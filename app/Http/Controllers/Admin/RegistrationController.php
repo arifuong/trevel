@@ -11,6 +11,7 @@ use App\Models\Package;
 use App\Models\Registration;
 use App\Models\RegistrationMember;
 use App\Services\BookingStatusService;
+use App\Services\DocumentRequirementService;
 use App\Services\ImageUploadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -73,10 +74,21 @@ class RegistrationController extends Controller
             }
         }
 
+        // Filter tambahan berdasarkan Blocking Stage (Tahap 1 vs Tahap 7)
+        if ($tab === 'aktif' && $blockingStage = $request->input('blocking_stage')) {
+            if ($blockingStage === 'tahap_1') {
+                $query->where('status', Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN);
+            } elseif ($blockingStage === 'tahap_7') {
+                $query->where('status', Registration::STATUS_MENUNGGU_KELENGKAPAN_KEBERANGKATAN);
+            }
+        }
+
         $registrations = $query->paginate(10)->withQueryString();
 
         $activeCount = Registration::where('status', '!=', Registration::STATUS_SELESAI)->count();
         $historyCount = Registration::where('status', Registration::STATUS_SELESAI)->count();
+        $blockingStageTahap1Count = Registration::where('status', Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN)->count();
+        $blockingStageTahap7Count = Registration::where('status', Registration::STATUS_MENUNGGU_KELENGKAPAN_KEBERANGKATAN)->count();
 
         // Additional stats for riwayat tab
         $completedMembersCount = DB::table('registration_members')
@@ -97,6 +109,9 @@ class RegistrationController extends Controller
             'completedMembersCount' => $completedMembersCount,
             'completedRevenue' => $completedRevenue,
             'currentPhase' => $request->input('phase'),
+            'currentBlockingStage' => $request->input('blocking_stage'),
+            'blockingStageTahap1Count' => $blockingStageTahap1Count,
+            'blockingStageTahap7Count' => $blockingStageTahap7Count,
             'totalRegistrations' => Registration::where('status', '!=', Registration::STATUS_DIBATALKAN)
                 ->where(function ($cq) {
                     $cq->whereNull('cancellation_status')
@@ -132,9 +147,9 @@ class RegistrationController extends Controller
 
     /**
      * Detail pendaftaran jamaah & verifikasi dokumen (Tahap Awal & Tahap Keberangkatan).
-     * PRD Section 6.6
+     * PRD Section 6.6 — Ditambahkan indikator blocking_stage.
      */
-    public function show(Registration $registration, BookingStatusService $bookingStatusService)
+    public function show(Registration $registration, BookingStatusService $bookingStatusService, DocumentRequirementService $docRequirementService)
     {
         $registration->load([
             'user',
@@ -151,6 +166,10 @@ class RegistrationController extends Controller
         $pendingMembers = $registration->members->where('document_status', RegistrationMember::DOC_STATUS_MENUNGGU_VERIFIKASI)->count();
 
         $departureSummary = $bookingStatusService->getDepartureDocumentsSummary($registration);
+        $documentsSummary = $docRequirementService->getDocumentsSummary($registration);
+
+        // Reload relasi documents agar sinkronisasi getDocumentsSummary terbaca
+        $registration->load('members.documents.documentType');
 
         return view('admin.registrations.show', [
             'registration' => $registration,
@@ -159,6 +178,7 @@ class RegistrationController extends Controller
             'rejectedMembers' => $rejectedMembers,
             'pendingMembers' => $pendingMembers,
             'departureSummary' => $departureSummary,
+            'documentsSummary' => $documentsSummary,
         ]);
     }
 
@@ -245,6 +265,18 @@ class RegistrationController extends Controller
                     'rejected_at' => null,
                     'rejected_by' => null,
                 ]);
+
+                // Sinkronkan dokumen Tahap 1 milik member ke status valid
+                $stageOneDocTypeIds = DocumentType::where('blocking_stage', DocumentType::BLOCKING_STAGE_TAHAP_1)->pluck('id');
+                JamaahDocument::where('registration_member_id', $lockedMember->id)
+                    ->whereIn('document_type_id', $stageOneDocTypeIds)
+                    ->where('status', JamaahDocument::STATUS_MENUNGGU_VERIFIKASI)
+                    ->update([
+                        'status' => JamaahDocument::STATUS_VALID,
+                        'rejection_reason' => null,
+                        'verified_by' => $admin->id,
+                        'verified_at' => now(),
+                    ]);
 
                 // Simpan history audit
                 DocumentVerificationHistory::create([
@@ -422,9 +454,9 @@ class RegistrationController extends Controller
     }
 
     /**
-     * Admin: Verifikasi Dokumen Keberangkatan (Visa Umrah, Vaksin Meningitis, Foto Visa).
+     * Admin: Verifikasi Dokumen Jamaah (Tahap 1 & Tahap 2).
      */
-    public function verifyDepartureDocument(Request $request, JamaahDocument $document, BookingStatusService $bookingStatusService)
+    public function verifyDepartureDocument(Request $request, JamaahDocument $document, BookingStatusService $bookingStatusService, DocumentRequirementService $docRequirementService)
     {
         $request->validate([
             'action' => ['required', 'in:approve,reject'],
@@ -439,7 +471,7 @@ class RegistrationController extends Controller
             $request->validate([
                 'rejection_reason' => ['required', 'string', 'min:5', 'max:1000'],
             ], [
-                'rejection_reason.required' => 'Alasan penolakan dokumen keberangkatan wajib diisi.',
+                'rejection_reason.required' => 'Alasan penolakan dokumen wajib diisi.',
                 'rejection_reason.min' => 'Alasan penolakan minimal 5 karakter.',
                 'rejection_reason.max' => 'Alasan penolakan maksimal 1000 karakter.',
             ]);
@@ -463,7 +495,7 @@ class RegistrationController extends Controller
             }
         }
 
-        return DB::transaction(function () use ($document, $request, $admin, $member, $registration, $docType, $bookingStatusService) {
+        return DB::transaction(function () use ($document, $request, $admin, $member, $registration, $docType, $bookingStatusService, $docRequirementService) {
             $lockedDoc = JamaahDocument::where('id', $document->id)->lockForUpdate()->firstOrFail();
 
             // Double check guard inside lock
@@ -485,18 +517,38 @@ class RegistrationController extends Controller
                 DocumentVerificationHistory::create([
                     'registration_member_id' => $member->id,
                     'status' => RegistrationMember::DOC_STATUS_DISETUJUI,
-                    'reason' => "Dokumen keberangkatan {$docType->name} disetujui oleh Admin.",
+                    'reason' => "Dokumen {$docType->name} disetujui oleh Admin.",
                     'action_by' => $admin->id,
                     'created_at' => now(),
                 ]);
+
+                // Sinkronkan status Tahap 1 member jika dokumen ini merupakan dokumen Tahap 1
+                if ($docType->blocking_stage === DocumentType::BLOCKING_STAGE_TAHAP_1 || $docType->phase === DocumentType::PHASE_AWAL) {
+                    $docRequirementService->syncMemberStageOneStatus($member, $admin->id);
+
+                    // Cek apakah SEMUA anggota registrasi sudah selesai Tahap 1
+                    $unapprovedCount = $registration->members()
+                        ->where('document_status', '!=', RegistrationMember::DOC_STATUS_DISETUJUI)
+                        ->count();
+
+                    if ($unapprovedCount === 0 && $registration->status === Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN) {
+                        $registration->update([
+                            'status' => Registration::STATUS_MENUNGGU_PEMBAYARAN_DP,
+                        ]);
+                    }
+                }
 
                 // Evaluasi apakah seluruh dokumen keberangkatan wajib sudah lengkap
                 $bookingStatusService->evaluateStatus($registration);
                 $registration->refresh();
 
-                $msg = $registration->status === Registration::STATUS_BERANGKAT
-                    ? "Dokumen {$docType->name} untuk {$member->name} disetujui. Seluruh dokumen keberangkatan jamaah telah LENGKAP & VALID! Status pendaftaran otomatis diperbarui menjadi 'Siap Berangkat'."
-                    : "Dokumen {$docType->name} untuk {$member->name} berhasil disetujui.";
+                if ($registration->status === Registration::STATUS_BERANGKAT) {
+                    $msg = "Dokumen {$docType->name} untuk {$member->name} disetujui. Seluruh dokumen keberangkatan jamaah telah LENGKAP & VALID! Status pendaftaran otomatis diperbarui menjadi 'Siap Berangkat'.";
+                } elseif ($registration->status === Registration::STATUS_MENUNGGU_PEMBAYARAN_DP && $docType->blocking_stage === DocumentType::BLOCKING_STAGE_TAHAP_1) {
+                    $msg = "Dokumen {$docType->name} untuk {$member->name} disetujui. Seluruh dokumen tahap awal jamaah telah LENGKAP & VALID! Status pendaftaran otomatis diperbarui menjadi 'Menunggu Pembayaran DP'.";
+                } else {
+                    $msg = "Dokumen {$docType->name} untuk {$member->name} berhasil disetujui.";
+                }
 
                 if ($request->wantsJson() || $request->ajax()) {
                     return response()->json(['success' => true, 'message' => $msg]);
@@ -517,10 +569,22 @@ class RegistrationController extends Controller
                 DocumentVerificationHistory::create([
                     'registration_member_id' => $member->id,
                     'status' => RegistrationMember::DOC_STATUS_DITOLAK,
-                    'reason' => ($wasValid ? "Koreksi darurat: " : "") . "Dokumen keberangkatan {$docType->name} ditolak: " . trim($request->rejection_reason),
+                    'reason' => ($wasValid ? "Koreksi darurat: " : "") . "Dokumen {$docType->name} ditolak: " . trim($request->rejection_reason),
                     'action_by' => $admin->id,
                     'created_at' => now(),
                 ]);
+
+                // Jika dokumen Tahap 1 ditolak, update member document_status via syncMemberStageOneStatus
+                if ($docType->blocking_stage === DocumentType::BLOCKING_STAGE_TAHAP_1 || $docType->phase === DocumentType::PHASE_AWAL) {
+                    $docRequirementService->syncMemberStageOneStatus($member, $admin->id);
+
+                    // Jika tadinya menunggu pembayaran DP, kembalikan ke menunggu verifikasi dokumen
+                    if ($registration->status === Registration::STATUS_MENUNGGU_PEMBAYARAN_DP) {
+                        $registration->update([
+                            'status' => Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN,
+                        ]);
+                    }
+                }
 
                 // Jika status pendaftaran tadinya berangkat, kembalikan ke menunggu_kelengkapan_keberangkatan
                 if ($registration->status === Registration::STATUS_BERANGKAT) {

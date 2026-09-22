@@ -38,6 +38,8 @@ class RegistrationMember extends Model
         'no_passport',
         'passport_file',
         'relationship',
+        'marital_status',
+        'has_ktp',
         'marriage_book_file',
         'birth_certificate_file',
         'document_status',
@@ -50,6 +52,7 @@ class RegistrationMember extends Model
 
     protected $appends = [
         'relationship_label',
+        'marital_status_label',
         'document_status_label',
         'gender_label',
     ];
@@ -73,6 +76,7 @@ class RegistrationMember extends Model
     {
         return [
             'birth_date' => 'date',
+            'has_ktp' => 'boolean',
             'verified_at' => 'datetime',
             'rejected_at' => 'datetime',
         ];
@@ -88,6 +92,22 @@ class RegistrationMember extends Model
                 'laki-laki' => 'Laki-laki',
                 'perempuan' => 'Perempuan',
                 default => $this->gender ? ucfirst($this->gender) : '-',
+            },
+        );
+    }
+
+    /**
+     * Accessor label status pernikahan (Menikah, Belum Menikah, dll)
+     */
+    protected function maritalStatusLabel(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => match ($this->marital_status) {
+                'menikah' => 'Menikah',
+                'belum_menikah' => 'Belum Menikah',
+                'cerai_hidup' => 'Cerai Hidup',
+                'cerai_mati' => 'Cerai Mati',
+                default => $this->marital_status ? ucwords(str_replace('_', ' ', $this->marital_status)) : 'Belum Menikah',
             },
         );
     }
@@ -179,27 +199,86 @@ class RegistrationMember extends Model
 
     public function getKtpUrlAttribute(): ?string
     {
-        return $this->ktp_file ? Storage::url($this->ktp_file) : null;
+        return $this->getMemberFileUrl('ktp_file');
     }
 
     public function getKkUrlAttribute(): ?string
     {
-        return $this->kk_file ? Storage::url($this->kk_file) : null;
+        return $this->getMemberFileUrl('kk_file');
     }
 
     public function getPassportUrlAttribute(): ?string
     {
-        return $this->passport_file ? Storage::url($this->passport_file) : null;
+        return $this->getMemberFileUrl('passport_file');
     }
 
     public function getMarriageBookUrlAttribute(): ?string
     {
-        return $this->marriage_book_file ? Storage::url($this->marriage_book_file) : null;
+        return $this->getMemberFileUrl('marriage_book_file');
     }
 
     public function getBirthCertificateUrlAttribute(): ?string
     {
-        return $this->birth_certificate_file ? Storage::url($this->birth_certificate_file) : null;
+        return $this->getMemberFileUrl('birth_certificate_file');
+    }
+
+    public function getKtpDownloadUrlAttribute(): ?string
+    {
+        return $this->getMemberFileUrl('ktp_file', true);
+    }
+
+    public function getKkDownloadUrlAttribute(): ?string
+    {
+        return $this->getMemberFileUrl('kk_file', true);
+    }
+
+    public function getPassportDownloadUrlAttribute(): ?string
+    {
+        return $this->getMemberFileUrl('passport_file', true);
+    }
+
+    public function getMarriageBookDownloadUrlAttribute(): ?string
+    {
+        return $this->getMemberFileUrl('marriage_book_file', true);
+    }
+
+    public function getBirthCertificateDownloadUrlAttribute(): ?string
+    {
+        return $this->getMemberFileUrl('birth_certificate_file', true);
+    }
+
+    public function getMemberFileUrl(string $type, bool $isDownload = false): ?string
+    {
+        $filePath = $this->{$type} ?? null;
+        if (!$filePath) {
+            return null;
+        }
+
+        if (\Illuminate\Support\Facades\Route::has('documents.member-file.show') && $this->id) {
+            $params = ['member' => $this, 'type' => $type];
+            if ($isDownload) {
+                $params['download'] = 1;
+            }
+            return route('documents.member-file.show', $params);
+        }
+
+        return Storage::url($filePath);
+    }
+
+    public function isMemberFilePdf(string $type): bool
+    {
+        $filePath = $this->{$type} ?? null;
+        return $filePath ? str_ends_with(strtolower($filePath), '.pdf') : false;
+    }
+
+    public function isMemberFileImage(string $type): bool
+    {
+        $filePath = $this->{$type} ?? null;
+        if (!$filePath) {
+            return false;
+        }
+        $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        return in_array($ext, ['jpg', 'jpeg', 'png', 'webp']);
     }
 
     // ──────────────────────────────────────────────────
@@ -236,6 +315,24 @@ class RegistrationMember extends Model
     public function verificationHistories(): HasMany
     {
         return $this->hasMany(DocumentVerificationHistory::class);
+    }
+
+    /**
+     * Apakah anggota ini berhubungan sebagai pasangan (suami/istri).
+     * Field relationship tetap digunakan untuk keperluan manifes dan mahram.
+     */
+    public function isSpouse(): bool
+    {
+        return in_array($this->relationship, ['suami', 'istri']);
+    }
+
+    /**
+     * Apakah calon jamaah berstatus menikah —
+     * menentukan apakah Buku Nikah wajib diupload pada Dokumen Kelompok B (Tahap 7).
+     */
+    public function isMarried(): bool
+    {
+        return $this->marital_status === 'menikah';
     }
 
     /**

@@ -289,8 +289,13 @@
                     <div class="px-6 py-4 bg-[#1B3B2B] text-white flex items-center justify-between">
                         <h3 class="text-sm sm:text-base font-bold truncate" x-text="previewTitle"></h3>
                         <div class="flex items-center gap-3">
-                            <a :href="previewUrl" target="_blank" download class="text-xs text-white/80 hover:text-white underline">
-                                Buka File Asli
+                            <a :href="previewUrl" target="_blank" class="text-xs text-white/80 hover:text-white underline flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+                                <span>Buka di Tab Baru</span>
+                            </a>
+                            <a :href="previewUrl + (previewUrl.includes('?') ? '&download=1' : '?download=1')" download class="text-xs text-emerald-300 hover:text-white underline flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                                <span>Unduh</span>
                             </a>
                             <button type="button" @click="closePreview()" class="text-white/80 hover:text-white p-1 cursor-pointer">
                                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -303,7 +308,14 @@
                             <img :src="previewUrl" :alt="previewTitle" class="max-h-[70vh] max-w-full object-contain rounded-lg shadow-md">
                         </template>
                         <template x-if="isPdf">
-                            <iframe :src="previewUrl" class="w-full h-[70vh] rounded-lg bg-white"></iframe>
+                            <object :data="previewUrl + '#toolbar=1&navpanes=1&scrollbar=1'" type="application/pdf" class="w-full h-[70vh] rounded-lg bg-white shadow-md">
+                                <iframe :src="previewUrl + '#toolbar=1&navpanes=1&scrollbar=1'" class="w-full h-[70vh] rounded-lg bg-white border-0">
+                                    <div class="p-6 text-center text-white">
+                                        <p class="text-xs mb-2">Browser tidak mendukung preview PDF langsung.</p>
+                                        <a :href="previewUrl" target="_blank" class="px-3 py-1 bg-emerald-600 text-white rounded text-xs font-bold">Buka PDF di Tab Baru</a>
+                                    </div>
+                                </iframe>
+                            </object>
                         </template>
                     </div>
 

@@ -83,6 +83,7 @@ Route::middleware(['auth', 'jamaah'])->group(function () {
         // Penggantian / Re-upload Dokumen Jamaah
         Route::post('/members/{member}/documents', [\App\Http\Controllers\Jamaah\RegistrationController::class, 'updateMemberDocument'])->name('members.documents.update');
         Route::post('/members/{member}/departure-documents/{documentType}', [\App\Http\Controllers\Jamaah\RegistrationController::class, 'uploadDepartureDocument'])->name('members.departure-documents.upload');
+        Route::post('/members/{member}/update-has-ktp', [\App\Http\Controllers\Jamaah\RegistrationController::class, 'updateHasKtp'])->name('members.update-has-ktp');
 
         // Profil Jamaah
         Route::get('/profil', [\App\Http\Controllers\Jamaah\ProfileController::class, 'show'])->name('profile');
@@ -190,5 +191,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/documents/receipt/{payment}', [\App\Http\Controllers\DocumentController::class, 'receipt'])->name('documents.receipt');
     Route::get('/documents/receipt/{payment}/download', [\App\Http\Controllers\DocumentController::class, 'downloadReceipt'])->name('documents.receipt.download');
     Route::get('/documents/receipt/{payment}/pdf', [\App\Http\Controllers\DocumentController::class, 'downloadReceiptPdf'])->name('documents.receipt.pdf');
+    Route::get('/documents/file/{document}', [\App\Http\Controllers\DocumentController::class, 'viewJamaahDocument'])->name('documents.file.show');
+    Route::get('/documents/member-file/{member}/{type}', [\App\Http\Controllers\DocumentController::class, 'viewMemberDocument'])->name('documents.member-file.show');
 });
 

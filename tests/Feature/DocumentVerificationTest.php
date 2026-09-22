@@ -267,10 +267,9 @@ class DocumentVerificationTest extends TestCase
         $response = $this->actingAs($this->jamaah1)->get(route('jamaah.my-registration'));
 
         $response->assertOk();
-        $response->assertSee('Mode Revisi Total');
+        $response->assertSee('Terdapat Dokumen yang Perlu Diperbaiki');
         $response->assertSee($reason);
-        $response->assertSee('Formulir Pengajuan Ulang', false);
-        $response->assertSee('Kirim Ulang Seluruh Data', false);
+        $response->assertSee('Checklist Dokumen Jamaah');
     }
 
     /**

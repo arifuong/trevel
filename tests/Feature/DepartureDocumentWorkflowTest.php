@@ -24,7 +24,7 @@ class DepartureDocumentWorkflowTest extends TestCase
         $this->assertCount(3, $departureTypes);
         $this->assertTrue($departureTypes->contains('code', DocumentType::CODE_VISA));
         $this->assertTrue($departureTypes->contains('code', DocumentType::CODE_VAKSIN_MENINGITIS));
-        $this->assertTrue($departureTypes->contains('code', DocumentType::CODE_FOTO_VISA));
+        $this->assertTrue($departureTypes->contains('code', DocumentType::CODE_PAS_FOTO));
     }
 
     public function test_lunas_status_evaluates_to_menunggu_kelengkapan_keberangkatan(): void
@@ -90,7 +90,10 @@ class DepartureDocumentWorkflowTest extends TestCase
             'document_status' => RegistrationMember::DOC_STATUS_DISETUJUI,
         ]);
 
-        $departureTypes = DocumentType::departurePhase()->get();
+        // Kelompok B yang wajib untuk diri_sendiri: Paspor, Visa, Vaksin, Foto Visa
+        $departureTypes = DocumentType::where('blocking_stage', DocumentType::BLOCKING_STAGE_TAHAP_7)
+            ->where('code', '!=', DocumentType::CODE_BUKU_NIKAH)
+            ->get();
         foreach ($departureTypes as $type) {
             JamaahDocument::create([
                 'registration_member_id' => $member->id,

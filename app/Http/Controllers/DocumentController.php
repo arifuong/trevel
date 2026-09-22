@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\TerbilangHelper;
+use App\Models\JamaahDocument;
 use App\Models\Payment;
 use App\Models\Registration;
+use App\Models\RegistrationMember;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class DocumentController extends Controller
 {
@@ -274,5 +277,137 @@ class DocumentController extends Controller
         return response()->download($filePath, basename($filePath), [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Layani pratinjau inline atau unduhan berkas JamaahDocument secara aman.
+     */
+    public function viewJamaahDocument(Request $request, JamaahDocument $document)
+    {
+        $user = $request->user();
+        $member = $document->member;
+        $registration = $member?->registration;
+
+        // Otorisasi: Admin atau Jamaah pemilik pendaftaran
+        if ($user->role !== 'admin' && (!$registration || $user->id !== $registration->user_id)) {
+            abort(403, 'Anda tidak memiliki akses untuk melihat dokumen ini.');
+        }
+
+        $filePath = $document->file_path;
+        if (!$filePath) {
+            abort(404, 'Berkas dokumen belum diunggah.');
+        }
+
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        $docName = $document->documentType?->name ?? 'Dokumen';
+        $memberName = $member?->name ?? 'Jamaah';
+        $cleanDocName = preg_replace('/[^A-Za-z0-9_\-]/', '_', "{$docName}_{$memberName}");
+        $filename = "{$cleanDocName}.{$extension}";
+
+        return $this->serveProtectedFile(
+            filePath: $filePath,
+            filename: $filename,
+            isDownload: $request->boolean('download'),
+            isPdf: ($extension === 'pdf' || $document->is_pdf)
+        );
+    }
+
+    /**
+     * Layani pratinjau inline atau unduhan berkas kolom legacy RegistrationMember secara aman.
+     */
+    public function viewMemberDocument(Request $request, RegistrationMember $member, string $type)
+    {
+        $user = $request->user();
+        $registration = $member->registration;
+
+        // Otorisasi: Admin atau Jamaah pemilik pendaftaran
+        if ($user->role !== 'admin' && (!$registration || $user->id !== $registration->user_id)) {
+            abort(403, 'Anda tidak memiliki akses untuk melihat dokumen ini.');
+        }
+
+        $validTypes = [
+            'ktp_file' => 'KTP',
+            'kk_file' => 'Kartu_Keluarga',
+            'passport_file' => 'Paspor',
+            'marriage_book_file' => 'Buku_Nikah',
+            'birth_certificate_file' => 'Akta_Kelahiran',
+        ];
+
+        if (!array_key_exists($type, $validTypes)) {
+            abort(404, 'Jenis dokumen tidak valid.');
+        }
+
+        $filePath = $member->{$type};
+        if (!$filePath) {
+            abort(404, 'Berkas dokumen belum diunggah.');
+        }
+
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        $docName = $validTypes[$type];
+        $cleanMemberName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $member->name);
+        $filename = "{$docName}_{$cleanMemberName}.{$extension}";
+
+        return $this->serveProtectedFile(
+            filePath: $filePath,
+            filename: $filename,
+            isDownload: $request->boolean('download'),
+            isPdf: ($extension === 'pdf')
+        );
+    }
+
+    /**
+     * Helper penyajian berkas dengan Content-Type & Content-Disposition yang tepat.
+     * Menjamin file PDF disajikan sebagai inline preview di browser tanpa memicu auto-download,
+     * serta mendukung Cloudflare R2 / S3 signed temporary URLs.
+     */
+    protected function serveProtectedFile(string $filePath, string $filename, bool $isDownload = false, bool $isPdf = false)
+    {
+        $disk = Storage::disk('public');
+
+        if (!$disk->exists($filePath)) {
+            $defaultDisk = Storage::disk(config('filesystems.default'));
+            if ($defaultDisk->exists($filePath)) {
+                $disk = $defaultDisk;
+            } else {
+                abort(404, 'Berkas fisik dokumen tidak ditemukan di server.');
+            }
+        }
+
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        $mimeType = match (true) {
+            $isPdf || $extension === 'pdf' => 'application/pdf',
+            in_array($extension, ['jpg', 'jpeg']) => 'image/jpeg',
+            $extension === 'png' => 'image/png',
+            $extension === 'webp' => 'image/webp',
+            default => $disk->mimeType($filePath) ?: 'application/octet-stream',
+        };
+
+        $disposition = $isDownload ? 'attachment' : 'inline';
+
+        // Cloud Object Storage (R2 / S3) Compatibility:
+        if (config('filesystems.default') === 's3') {
+            try {
+                $url = $disk->temporaryUrl(
+                    $filePath,
+                    now()->addMinutes(30),
+                    [
+                        'ResponseContentType' => $mimeType,
+                        'ResponseContentDisposition' => "{$disposition}; filename=\"{$filename}\"",
+                    ]
+                );
+                return redirect()->away($url);
+            } catch (\Throwable $e) {
+                // Fallback ke streaming server
+            }
+        }
+
+        // Response lokal / server proxy dengan header eksplisit
+        return $disk->response($filePath, $filename, [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => "{$disposition}; filename=\"{$filename}\"",
+            'Cache-Control' => 'private, no-cache, no-store, must-revalidate',
+            'Pragma' => 'no-cache',
+            'Expires' => '0',
+        ], $disposition);
     }
 }

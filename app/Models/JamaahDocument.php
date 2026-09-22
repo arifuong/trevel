@@ -32,7 +32,9 @@ class JamaahDocument extends Model
     protected $appends = [
         'status_label',
         'file_url',
+        'download_url',
         'is_pdf',
+        'is_image',
     ];
 
     protected function casts(): array
@@ -81,7 +83,30 @@ class JamaahDocument extends Model
     protected function fileUrl(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->file_path ? Storage::url($this->file_path) : null
+            get: function () {
+                if (!$this->file_path) {
+                    return null;
+                }
+                if (\Illuminate\Support\Facades\Route::has('documents.file.show') && $this->id) {
+                    return route('documents.file.show', $this);
+                }
+                return Storage::url($this->file_path);
+            }
+        );
+    }
+
+    protected function downloadUrl(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                if (!$this->file_path) {
+                    return null;
+                }
+                if (\Illuminate\Support\Facades\Route::has('documents.file.show') && $this->id) {
+                    return route('documents.file.show', ['document' => $this, 'download' => 1]);
+                }
+                return Storage::url($this->file_path);
+            }
         );
     }
 
@@ -89,6 +114,13 @@ class JamaahDocument extends Model
     {
         return Attribute::make(
             get: fn () => $this->file_path ? str_ends_with(strtolower($this->file_path), '.pdf') : false
+        );
+    }
+
+    protected function isImage(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->file_path ? (bool) preg_match('/\.(jpe?g|png|webp)$/i', $this->file_path) : false
         );
     }
 

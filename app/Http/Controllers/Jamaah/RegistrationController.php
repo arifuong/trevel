@@ -13,6 +13,7 @@ use App\Models\PackageVariant;
 use App\Models\Registration;
 use App\Models\RegistrationMember;
 use App\Services\BookingStatusService;
+use App\Services\DocumentRequirementService;
 use App\Services\ImageUploadService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -26,13 +27,11 @@ class RegistrationController extends Controller
 
     /**
      * Tampilkan form pendaftaran paket & anggota keluarga.
-     * PRD Section 6.2 & 6.3: Cek aturan "1 akun hanya boleh 1 pendaftaran aktif".
      */
     public function create(Request $request)
     {
         $user = $request->user();
 
-        // Business Rule PRD Section 6.1 & 6.2:
         // Satu akun hanya boleh memiliki 1 pendaftaran aktif pada satu waktu.
         if ($user->hasActiveRegistration()) {
             return redirect()->route('jamaah.my-registration')
@@ -62,6 +61,7 @@ class RegistrationController extends Controller
 
         $selectedVariantId = $request->query('variant_id');
         $selectedRoomType = $request->query('room_type', 'quad');
+        $documentTypes = DocumentType::all()->keyBy('code');
 
         return view('jamaah.registration.create', [
             'user' => $user,
@@ -69,6 +69,7 @@ class RegistrationController extends Controller
             'selectedPackage' => $selectedPackage,
             'selectedVariantId' => $selectedVariantId,
             'selectedRoomType' => $selectedRoomType,
+            'documentTypes' => $documentTypes,
         ]);
     }
 
@@ -135,44 +136,78 @@ class RegistrationController extends Controller
                 // Upload & Kompres KTP
                 $ktpPath = null;
                 if (isset($memberFiles['ktp_file'])) {
-                    $ktpPath = $this->imageUploadService->uploadDocument($memberFiles['ktp_file'], 'documents/ktp');
+                    $ktpPath = $this->uploadRegistrationDocument($memberFiles['ktp_file'], 'documents/ktp');
                     $uploadedPaths[] = $ktpPath;
                 }
 
                 // Upload & Kompres KK
                 $kkPath = null;
                 if (isset($memberFiles['kk_file'])) {
-                    $kkPath = $this->imageUploadService->uploadDocument($memberFiles['kk_file'], 'documents/kk');
+                    $kkPath = $this->uploadRegistrationDocument($memberFiles['kk_file'], 'documents/kk');
                     $uploadedPaths[] = $kkPath;
                 }
 
                 // Upload & Kompres Paspor
                 $passportPath = null;
                 if (isset($memberFiles['passport_file'])) {
-                    $passportPath = $this->imageUploadService->uploadDocument($memberFiles['passport_file'], 'documents/passport');
+                    $passportPath = $this->uploadRegistrationDocument($memberFiles['passport_file'], 'documents/passport');
                     $uploadedPaths[] = $passportPath;
                 }
 
-                // Upload & Kompres Buku Nikah (jika suami/istri)
+                // Upload & Kompres Buku Nikah
                 $marriagePath = null;
                 if (isset($memberFiles['marriage_book_file'])) {
-                    $marriagePath = $this->imageUploadService->uploadDocument($memberFiles['marriage_book_file'], 'documents/marriage');
+                    $marriagePath = $this->uploadRegistrationDocument($memberFiles['marriage_book_file'], 'documents/marriage');
                     $uploadedPaths[] = $marriagePath;
                 }
 
-                // Upload & Kompres Akta Lahir (jika anak)
+                // Upload & Kompres Akta Lahir
                 $birthPath = null;
                 if (isset($memberFiles['birth_certificate_file'])) {
-                    $birthPath = $this->imageUploadService->uploadDocument($memberFiles['birth_certificate_file'], 'documents/birth');
+                    $birthPath = $this->uploadRegistrationDocument($memberFiles['birth_certificate_file'], 'documents/birth');
                     $uploadedPaths[] = $birthPath;
                 }
 
-                RegistrationMember::create([
+                // Upload & Kompres Ijazah
+                $ijazahPath = null;
+                if (isset($memberFiles['ijazah_file'])) {
+                    $ijazahPath = $this->uploadRegistrationDocument($memberFiles['ijazah_file'], 'documents/ijazah');
+                    $uploadedPaths[] = $ijazahPath;
+                }
+
+                // Upload & Kompres Pas Foto
+                $pasFotoPath = null;
+                if (isset($memberFiles['pas_foto_file'])) {
+                    $pasFotoPath = $this->uploadRegistrationDocument($memberFiles['pas_foto_file'], 'documents/pas_foto', isPhoto: true);
+                    $uploadedPaths[] = $pasFotoPath;
+                }
+
+                // Upload & Kompres Visa Umrah
+                $visaPath = null;
+                if (isset($memberFiles['visa_file'])) {
+                    $visaPath = $this->uploadRegistrationDocument($memberFiles['visa_file'], 'documents/visa');
+                    $uploadedPaths[] = $visaPath;
+                }
+
+                // Upload & Kompres Sertifikat Vaksin Meningitis
+                $vaccinePath = null;
+                if (isset($memberFiles['vaccine_file'])) {
+                    $vaccinePath = $this->uploadRegistrationDocument($memberFiles['vaccine_file'], 'documents/vaccine');
+                    $uploadedPaths[] = $vaccinePath;
+                }
+
+                $maritalStatus = $member['marital_status'] ?? null;
+                if (empty($maritalStatus)) {
+                    $maritalStatus = in_array($member['relationship'] ?? '', ['suami', 'istri']) ? 'menikah' : 'belum_menikah';
+                }
+
+                $regMember = RegistrationMember::create([
                     'registration_id' => $registration->id,
                     'name' => $member['name'],
                     'birth_place' => $member['birth_place'] ?? null,
                     'birth_date' => $member['birth_date'] ?? null,
                     'gender' => $member['gender'] ?? null,
+                    'marital_status' => $maritalStatus,
                     'nik' => $member['nik'],
                     'address' => $member['address'] ?? null,
                     'ktp_file' => $ktpPath,
@@ -181,10 +216,41 @@ class RegistrationController extends Controller
                     'no_passport' => $member['no_passport'] ?? null,
                     'passport_file' => $passportPath,
                     'relationship' => $member['relationship'],
+                    'has_ktp' => filter_var($member['has_ktp'] ?? true, FILTER_VALIDATE_BOOLEAN),
                     'marriage_book_file' => $marriagePath,
                     'birth_certificate_file' => $birthPath,
                     'document_status' => RegistrationMember::DOC_STATUS_MENUNGGU_VERIFIKASI,
                 ]);
+
+                // Simpan berkas yang diunggah ke tabel jamaah_documents
+                $docTypeMapping = [
+                    DocumentType::CODE_KTP => $ktpPath,
+                    DocumentType::CODE_KK => $kkPath,
+                    DocumentType::CODE_PASPOR => $passportPath,
+                    DocumentType::CODE_BUKU_NIKAH => $marriagePath,
+                    DocumentType::CODE_AKTA_LAHIR => $birthPath,
+                    DocumentType::CODE_IJAZAH => $ijazahPath,
+                    DocumentType::CODE_PAS_FOTO => $pasFotoPath,
+                    DocumentType::CODE_VISA => $visaPath,
+                    DocumentType::CODE_VAKSIN_MENINGITIS => $vaccinePath,
+                ];
+
+                $activeDocTypes = DocumentType::whereIn('code', array_keys(array_filter($docTypeMapping)))->get()->keyBy('code');
+
+                foreach ($docTypeMapping as $code => $filePath) {
+                    if ($filePath && isset($activeDocTypes[$code])) {
+                        JamaahDocument::updateOrCreate(
+                            [
+                                'registration_member_id' => $regMember->id,
+                                'document_type_id' => $activeDocTypes[$code]->id,
+                            ],
+                            [
+                                'file_path' => $filePath,
+                                'status' => JamaahDocument::STATUS_MENUNGGU_VERIFIKASI,
+                            ]
+                        );
+                    }
+                }
 
                 // Sinkronkan ke profil user jika pemesan utama
                 if ($member['relationship'] === 'diri_sendiri') {
@@ -209,6 +275,11 @@ class RegistrationController extends Controller
                 'due_date' => $dpDueDate,
             ]);
 
+            // 4. Set status ke Menunggu Pembayaran DP
+            $registration->update([
+                'status' => Registration::STATUS_MENUNGGU_PEMBAYARAN_DP,
+            ]);
+
             DB::commit();
 
             return redirect()->route('jamaah.my-registration')
@@ -228,9 +299,10 @@ class RegistrationController extends Controller
 
     /**
      * Halaman "Status Pendaftaran Saya" (/my-registration).
-     * PRD Section 11: Menampilkan indikator tahapan (step indicator) dan detail pendaftaran.
+     * PRD Section 11: Menampilkan indikator tahapan (step indicator), detail pendaftaran,
+     * dan halaman "Dokumen Saya" dengan 2 section (Kelompok A + Kelompok B).
      */
-    public function show(Request $request, BookingStatusService $bookingStatusService)
+    public function show(Request $request, BookingStatusService $bookingStatusService, DocumentRequirementService $docRequirementService)
     {
         $user = $request->user();
         
@@ -251,17 +323,24 @@ class RegistrationController extends Controller
         }
 
         $departureSummary = null;
+        $documentsSummary = null;
         if ($registration) {
             // Sinkronisasi status booking jika sudah lunas
             $bookingStatusService->evaluateStatus($registration);
             $registration->refresh();
+            
+            // Summary lama untuk backward-compatibility dengan departureSummary
             $departureSummary = $bookingStatusService->getDepartureDocumentsSummary($registration);
+            
+            // Summary baru: Seluruh dokumen (Kelompok A + B) untuk halaman "Dokumen Saya"
+            $documentsSummary = $docRequirementService->getDocumentsSummary($registration);
         }
 
         return view('jamaah.registration.status', [
             'user' => $user,
             'registration' => $registration,
             'departureSummary' => $departureSummary,
+            'documentsSummary' => $documentsSummary,
         ]);
     }
 
@@ -388,6 +467,7 @@ class RegistrationController extends Controller
                 'no_kk' => trim($request->no_kk),
                 'no_passport' => $request->no_passport ? trim($request->no_passport) : null,
                 'relationship' => $request->relationship,
+                'marital_status' => $request->marital_status ?? (in_array($request->relationship, ['suami', 'istri']) ? 'menikah' : ($member->marital_status ?? 'belum_menikah')),
                 'ktp_file' => $newKtpPath,
                 'kk_file' => $newKkPath,
                 'passport_file' => $newPassportPath,
@@ -452,7 +532,8 @@ class RegistrationController extends Controller
     }
 
     /**
-     * Jamaah: Unggah / Ganti Dokumen Tahap Keberangkatan (Visa Umrah, Vaksin Meningitis, Foto Visa).
+     * Jamaah: Unggah / Ganti Dokumen (Semua jenis — Kelompok A maupun Kelompok B).
+     * Route tetap kompatibel: jamaah.members.departure-documents.upload
      */
     public function uploadDepartureDocument(Request $request, RegistrationMember $member, DocumentType $documentType, BookingStatusService $bookingStatusService)
     {
@@ -461,11 +542,6 @@ class RegistrationController extends Controller
         // Validasi otorisasi kepemilikan
         if ($member->registration->user_id !== $user->id) {
             abort(403, 'Anda tidak memiliki akses untuk mengunggah dokumen anggota ini.');
-        }
-
-        // Pastikan dokumen adalah dokumen tahap keberangkatan
-        if (!$documentType->isDeparturePhase()) {
-            return back()->with('error', 'Jenis dokumen ini bukan dokumen tahap keberangkatan.');
         }
 
         // Cek dokumen existing
@@ -481,22 +557,66 @@ class RegistrationController extends Controller
             return back()->with('warning', "Dokumen {$documentType->name} untuk {$member->name} sedang dalam proses verifikasi oleh admin.");
         }
 
+        // Guard penguncian pilihan dokumen identitas
+        $isIdentityDoc = in_array($documentType->code, [
+            DocumentType::CODE_KTP,
+            DocumentType::CODE_AKTA_LAHIR,
+            DocumentType::CODE_IJAZAH,
+        ]);
+
+        if ($isIdentityDoc) {
+            $hasKtpSubmitted = $member->documents()->whereHas('documentType', fn($q) => $q->where('code', DocumentType::CODE_KTP))->whereNotNull('file_path')->exists() || !empty($member->ktp_file);
+            $hasAktaSubmitted = $member->documents()->whereHas('documentType', fn($q) => $q->where('code', DocumentType::CODE_AKTA_LAHIR))->whereNotNull('file_path')->exists() || !empty($member->birth_certificate_file);
+            $hasIjazahSubmitted = $member->documents()->whereHas('documentType', fn($q) => $q->where('code', DocumentType::CODE_IJAZAH))->whereNotNull('file_path')->exists();
+
+            if ($member->has_ktp && $hasKtpSubmitted && $documentType->code !== DocumentType::CODE_KTP) {
+                if (!($member->relationship === 'anak' && $documentType->code === DocumentType::CODE_AKTA_LAHIR)) {
+                    if ($request->wantsJson()) {
+                        return response()->json(['message' => 'Pilihan dokumen identitas Anda sudah terkunci pada KTP.'], 422);
+                    }
+                    return back()->with('warning', 'Pilihan dokumen identitas Anda sudah terkunci pada KTP.');
+                }
+            }
+
+            if (!$member->has_ktp) {
+                if ($documentType->code === DocumentType::CODE_KTP) {
+                    if ($request->wantsJson()) {
+                        return response()->json(['message' => 'Pilihan dokumen identitas Anda telah ditetapkan tanpa KTP.'], 422);
+                    }
+                    return back()->with('warning', 'Pilihan dokumen identitas Anda telah ditetapkan tanpa KTP.');
+                }
+                if ($hasAktaSubmitted && $documentType->code === DocumentType::CODE_IJAZAH) {
+                    if ($request->wantsJson()) {
+                        return response()->json(['message' => 'Pilihan dokumen pengganti Anda sudah terkunci pada Akta Kelahiran.'], 422);
+                    }
+                    return back()->with('warning', 'Pilihan dokumen pengganti Anda sudah terkunci pada Akta Kelahiran.');
+                }
+                if ($hasIjazahSubmitted && $documentType->code === DocumentType::CODE_AKTA_LAHIR) {
+                    if ($request->wantsJson()) {
+                        return response()->json(['message' => 'Pilihan dokumen pengganti Anda sudah terkunci pada Ijazah.'], 422);
+                    }
+                    return back()->with('warning', 'Pilihan dokumen pengganti Anda sudah terkunci pada Ijazah.');
+                }
+            }
+        }
+
         // Aturan validasi file
-        $isPhoto = ($documentType->code === DocumentType::CODE_FOTO_VISA);
-        $mimesRule = $isPhoto ? 'mimes:jpg,jpeg,png,webp' : 'mimes:jpg,jpeg,png,webp,pdf';
+        $isPhoto = in_array($documentType->code, [DocumentType::CODE_PAS_FOTO, 'FOTO_VISA', 'PAS_FOTO']);
+        $allowsPdf = str_contains($documentType->allowed_mimes ?? '', 'pdf');
+        $mimesRule = $isPhoto ? 'mimes:jpg,jpeg,png,webp' : ($allowsPdf ? 'mimes:jpg,jpeg,png,webp,pdf' : 'mimes:jpg,jpeg,png,webp');
 
         $request->validate([
             'file' => ['required', 'file', $mimesRule, 'max:10240'],
         ], [
             'file.required' => "File {$documentType->name} wajib dipilih.",
             'file.mimes' => $isPhoto
-                ? 'Format file foto visa harus berformat JPG, JPEG, PNG, atau WEBP.'
-                : 'Format file harus JPG, JPEG, PNG, WEBP, atau PDF.',
+                ? "Format file {$documentType->name} harus berformat JPG, JPEG, PNG, atau WEBP."
+                : ($allowsPdf ? 'Format file harus JPG, JPEG, PNG, WEBP, atau PDF.' : 'Format file harus JPG, JPEG, PNG, atau WEBP.'),
             'file.max' => 'Ukuran file dokumen maksimal 10 MB.',
         ]);
 
         $file = $request->file('file');
-        $directory = 'documents/departure/' . strtolower($documentType->code);
+        $directory = 'documents/' . strtolower($documentType->code);
 
         DB::beginTransaction();
         try {
@@ -513,7 +633,7 @@ class RegistrationController extends Controller
                     $this->imageUploadService->deleteFile($existingDoc->file_path);
                 }
             } else {
-                // Gambar dikompresi melalui ImageUploadService (yang otomatis menghapus file lama jika ada)
+                // Gambar dikompresi melalui ImageUploadService
                 $uploadedPath = $this->imageUploadService->replaceFile(
                     oldPath: $existingDoc?->file_path,
                     newFile: $file,
@@ -541,11 +661,37 @@ class RegistrationController extends Controller
                 'registration_member_id' => $member->id,
                 'status' => RegistrationMember::DOC_STATUS_MENUNGGU_VERIFIKASI,
                 'reason' => ($existingDoc && $existingDoc->isRejected())
-                    ? "Jamaah mengunggah ulang berkas perbaikan keberangkatan: {$documentType->name}"
-                    : "Jamaah mengunggah berkas keberangkatan: {$documentType->name}",
+                    ? "Jamaah mengunggah ulang berkas perbaikan: {$documentType->name}"
+                    : "Jamaah mengunggah berkas: {$documentType->name}",
                 'action_by' => $user->id,
                 'created_at' => now(),
             ]);
+
+            // Sinkronisasi status has_ktp jika mengunggah dokumen identitas
+            if ($documentType->code === DocumentType::CODE_KTP) {
+                $member->update(['has_ktp' => true]);
+            } elseif (in_array($documentType->code, [DocumentType::CODE_AKTA_LAHIR, DocumentType::CODE_IJAZAH])) {
+                $member->update(['has_ktp' => false]);
+            }
+
+            // Sinkronisasi kolom legacy pada tabel registration_members untuk kompatibilitas
+            $legacyField = match ($documentType->code) {
+                DocumentType::CODE_KTP => 'ktp_file',
+                DocumentType::CODE_KK => 'kk_file',
+                DocumentType::CODE_PASPOR => 'passport_file',
+                DocumentType::CODE_BUKU_NIKAH => 'marriage_book_file',
+                DocumentType::CODE_AKTA_LAHIR => 'birth_certificate_file',
+                default => null,
+            };
+            if ($legacyField) {
+                $member->update([$legacyField => $uploadedPath]);
+            }
+
+            // Jika mengunggah dokumen Tahap 1, sinkronkan status Tahap 1 anggota
+            if ($documentType->blocking_stage === DocumentType::BLOCKING_STAGE_TAHAP_1 || $documentType->phase === DocumentType::PHASE_AWAL) {
+                $docReqService = app(\App\Services\DocumentRequirementService::class);
+                $docReqService->syncMemberStageOneStatus($member);
+            }
 
             DB::commit();
 
@@ -557,5 +703,55 @@ class RegistrationController extends Controller
             DB::rollBack();
             return back()->with('error', 'Terjadi kesalahan saat mengunggah dokumen: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Update status kepemilikan KTP member secara dinamis (checkbox 'Saya belum memiliki KTP').
+     */
+    public function updateHasKtp(Request $request, RegistrationMember $member)
+    {
+        if ($member->registration->user_id !== $request->user()->id) {
+            abort(403, 'Anda tidak memiliki akses untuk mengubah status dokumen anggota ini.');
+        }
+
+        // Cek apakah dokumen identitas sudah pernah diajukan
+        $hasKtpDoc = $member->documents()->whereHas('documentType', fn($q) => $q->where('code', DocumentType::CODE_KTP))->whereNotNull('file_path')->exists() || !empty($member->ktp_file);
+        $hasAktaDoc = $member->documents()->whereHas('documentType', fn($q) => $q->where('code', DocumentType::CODE_AKTA_LAHIR))->whereNotNull('file_path')->exists() || !empty($member->birth_certificate_file);
+        $hasIjazahDoc = $member->documents()->whereHas('documentType', fn($q) => $q->where('code', DocumentType::CODE_IJAZAH))->whereNotNull('file_path')->exists();
+
+        if ($hasKtpDoc || $hasAktaDoc || $hasIjazahDoc) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Status kepemilikan KTP tidak dapat diubah karena dokumen identitas sudah diajukan.',
+                'has_ktp' => (bool) $member->has_ktp,
+            ], 422);
+        }
+
+        $hasKtp = $request->boolean('has_ktp', true);
+        $member->update(['has_ktp' => $hasKtp]);
+
+        return response()->json([
+            'success' => true,
+            'has_ktp' => (bool) $member->has_ktp,
+            'member_id' => $member->id,
+        ]);
+    }
+
+    /**
+     * Upload berkas dokumen (gambar atau PDF) ke storage public.
+     */
+    protected function uploadRegistrationDocument(\Illuminate\Http\UploadedFile $file, string $directory, bool $isPhoto = false): string
+    {
+        $extension = strtolower($file->getClientOriginalExtension());
+        if ($extension === 'pdf') {
+            $fileName = time() . '_' . \Illuminate\Support\Str::random(12) . '.' . $extension;
+            return $file->storeAs($directory, $fileName, 'public');
+        }
+
+        if ($isPhoto) {
+            return $this->imageUploadService->uploadPhoto($file, $directory);
+        }
+
+        return $this->imageUploadService->uploadDocument($file, $directory);
     }
 }

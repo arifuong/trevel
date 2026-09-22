@@ -116,29 +116,78 @@
 
                         <div class="space-y-3.5">
                             
-                            {{-- Bank Syariah Indonesia (BSI) --}}
-                            <div class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/50">
-                                <div class="flex items-center justify-between mb-1">
-                                    <span class="text-xs font-bold text-emerald-950">Bank Syariah Indonesia (BSI)</span>
-                                    <span class="text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200">Syariah</span>
-                                </div>
-                                <div class="flex items-center justify-between mt-2 pt-2 border-t border-emerald-200/60">
-                                    <span class="font-mono text-sm sm:text-base font-bold text-[#12271E]">7123 4567 89</span>
-                                    <span class="text-[11px] text-[#526057]">a.n. PT Zein Internasional</span>
-                                </div>
-                            </div>
-
                             {{-- Bank Mandiri --}}
-                            <div class="p-4 rounded-2xl border border-[#E0E7DC] bg-[#F8FAF7]">
-                                <div class="flex items-center justify-between mb-1">
-                                    <span class="text-xs font-bold text-[#12271E]">Bank Mandiri</span>
-                                    <span class="text-[10px] font-semibold bg-[#EFF3EB] text-[#526057] px-2.5 py-0.5 rounded-full border border-[#CCD8C7]">Operasional</span>
-                                </div>
-                                <div class="flex items-center justify-between mt-2 pt-2 border-t border-[#E0E7DC]">
-                                    <span class="font-mono text-sm sm:text-base font-bold text-[#12271E]">1300 0123 4567 8</span>
-                                    <span class="text-[11px] text-[#526057]">a.n. PT Zein Internasional</span>
-                                </div>
-                            </div>
+<div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50">
+    <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-bold text-emerald-950">Bank Mandiri</span>
+        <span class="text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+            Mandiri
+        </span>
+    </div>
+
+    <div class="flex items-center justify-between mt-2 gap-3">
+        <div class="flex items-center gap-2">
+            <span
+                id="mandiri-account"
+                class="font-mono text-sm sm:text-base font-bold text-[#12271E]"
+            >
+                1320025416463
+            </span>
+
+            <button
+                type="button"
+                onclick="copyBankAccount('1320025416463', this)"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-100 transition text-[10px] sm:text-xs font-semibold"
+                title="Salin nomor rekening"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     class="w-3.5 h-3.5"
+                     fill="none"
+                     viewBox="0 0 24 24"
+                     stroke="currentColor"
+                     stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span>Copy</span>
+            </button>
+        </div>
+
+        <span class="text-[11px] text-[#526057] text-right">
+            a.n. PT Zein Internasional
+        </span>
+    </div>
+</div>
+
+<script>
+    function copyBankAccount(accountNumber, button) {
+        navigator.clipboard.writeText(accountNumber).then(() => {
+            const originalHTML = button.innerHTML;
+
+            button.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     class="w-3.5 h-3.5"
+                     fill="none"
+                     viewBox="0 0 24 24"
+                     stroke="currentColor"
+                     stroke-width="2">
+                    <path stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Tersalin</span>
+            `;
+
+            button.classList.add('bg-emerald-100');
+
+            setTimeout(() => {
+                button.innerHTML = originalHTML;
+                button.classList.remove('bg-emerald-100');
+            }, 2000);
+        });
+    }
+</script>
+
 
                         </div>
 

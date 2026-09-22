@@ -3,25 +3,104 @@
     @php
         $membersJson = $registration->members->map(function($m) use ($registration) {
             $isOwner = ($m->relationship === 'diri_sendiri');
+            $ktpDoc = $m->documents->first(fn($d) => $d->documentType?->code === \App\Models\DocumentType::CODE_KTP);
+            $kkDoc = $m->documents->first(fn($d) => $d->documentType?->code === \App\Models\DocumentType::CODE_KK);
+            $passportDoc = $m->documents->first(fn($d) => $d->documentType?->code === \App\Models\DocumentType::CODE_PASPOR);
+            $marriageDoc = $m->documents->first(fn($d) => $d->documentType?->code === \App\Models\DocumentType::CODE_BUKU_NIKAH);
+            $birthDoc = $m->documents->first(fn($d) => $d->documentType?->code === \App\Models\DocumentType::CODE_AKTA_LAHIR);
+            $ijazahDoc = $m->documents->first(fn($d) => $d->documentType?->code === \App\Models\DocumentType::CODE_IJAZAH);
+
+            $identityDoc = $ktpDoc;
+            $identityDocKey = 'ktp';
+            $identityTypeName = 'KTP';
+
+            if (!$m->has_ktp) {
+                if ($birthDoc && !empty($birthDoc->file_path)) {
+                    $identityDoc = $birthDoc;
+                    $identityDocKey = 'birth';
+                    $identityTypeName = 'Akta Kelahiran';
+                } elseif ($ijazahDoc && !empty($ijazahDoc->file_path)) {
+                    $identityDoc = $ijazahDoc;
+                    $identityDocKey = 'ijazah';
+                    $identityTypeName = 'Ijazah';
+                } else {
+                    $identityDoc = null;
+                    $identityDocKey = 'birth';
+                    $identityTypeName = 'Akta Kelahiran / Ijazah';
+                }
+            }
+
             return [
                 'id' => $m->id,
                 'name' => $m->name,
                 'relationship' => $m->relationship,
                 'relationship_label' => $m->relationship_label,
+                'marital_status' => $m->marital_status ?? 'belum_menikah',
+                'marital_status_label' => $m->marital_status_label ?? 'Belum Menikah',
                 'nik' => $m->nik,
                 'no_kk' => $m->no_kk,
                 'no_passport' => $m->no_passport ?? '',
-                'ktp_url' => $m->ktp_url ?? '',
-                'kk_url' => $m->kk_url ?? '',
-                'passport_url' => $m->passport_url ?? '',
-                'marriage_book_url' => $m->marriage_book_url ?? '',
-                'birth_certificate_url' => $m->birth_certificate_url ?? '',
+                'has_ktp' => (bool) $m->has_ktp,
+                'identity_doc_key' => $identityDocKey,
+                'identity_type_name' => $identityTypeName,
+                'identity_url' => $identityDoc?->file_url ?? '',
+                'ktp_url' => $m->ktp_url ?? ($ktpDoc?->file_url ?? ''),
+                'kk_url' => $m->kk_url ?? ($kkDoc?->file_url ?? ''),
+                'passport_url' => $m->passport_url ?? ($passportDoc?->file_url ?? ''),
+                'marriage_book_url' => $m->marriage_book_url ?? ($marriageDoc?->file_url ?? ''),
+                'birth_certificate_url' => $m->birth_certificate_url ?? ($birthDoc?->file_url ?? ''),
+                'ijazah_url' => $ijazahDoc?->file_url ?? '',
                 'document_status' => $m->document_status,
                 'document_status_label' => $m->document_status_label,
                 'rejection_reason' => $m->rejection_reason ?? '',
                 'verified_at' => $m->verified_at ? $m->verified_at->translatedFormat('d M Y, H:i') . ' WIB' : '',
                 'verified_by_name' => $m->verifiedByAdmin->name ?? '',
                 'verify_url' => route('admin.members.verify', $m),
+                'doc_verify_urls' => [
+                    'ktp' => $ktpDoc ? route('admin.documents.verify', $ktpDoc) : null,
+                    'kk' => $kkDoc ? route('admin.documents.verify', $kkDoc) : null,
+                    'passport' => $passportDoc ? route('admin.documents.verify', $passportDoc) : null,
+                    'marriage' => $marriageDoc ? route('admin.documents.verify', $marriageDoc) : null,
+                    'birth' => $birthDoc ? route('admin.documents.verify', $birthDoc) : null,
+                    'ijazah' => $ijazahDoc ? route('admin.documents.verify', $ijazahDoc) : null,
+                    'identity' => $identityDoc ? route('admin.documents.verify', $identityDoc) : null,
+                ],
+                'doc_download_urls' => [
+                    'ktp' => $ktpDoc?->download_url ?? $m->ktp_download_url,
+                    'kk' => $kkDoc?->download_url ?? $m->kk_download_url,
+                    'passport' => $passportDoc?->download_url ?? $m->passport_download_url,
+                    'marriage' => $marriageDoc?->download_url ?? $m->marriage_book_download_url,
+                    'birth' => $birthDoc?->download_url ?? $m->birth_certificate_download_url,
+                    'ijazah' => $ijazahDoc?->download_url,
+                    'identity' => $identityDoc?->download_url ?? ($identityDocKey === 'ktp' ? $m->ktp_download_url : ($identityDocKey === 'birth' ? $m->birth_certificate_download_url : null)),
+                ],
+                'doc_is_pdf' => [
+                    'ktp' => $ktpDoc ? $ktpDoc->is_pdf : $m->isMemberFilePdf('ktp_file'),
+                    'kk' => $kkDoc ? $kkDoc->is_pdf : $m->isMemberFilePdf('kk_file'),
+                    'passport' => $passportDoc ? $passportDoc->is_pdf : $m->isMemberFilePdf('passport_file'),
+                    'marriage' => $marriageDoc ? $marriageDoc->is_pdf : $m->isMemberFilePdf('marriage_book_file'),
+                    'birth' => $birthDoc ? $birthDoc->is_pdf : $m->isMemberFilePdf('birth_certificate_file'),
+                    'ijazah' => $ijazahDoc ? $ijazahDoc->is_pdf : false,
+                    'identity' => $identityDoc ? $identityDoc->is_pdf : ($identityDocKey === 'ktp' ? $m->isMemberFilePdf('ktp_file') : ($identityDocKey === 'birth' ? $m->isMemberFilePdf('birth_certificate_file') : false)),
+                ],
+                'doc_statuses' => [
+                    'ktp' => $ktpDoc?->status ?? 'belum_unggah',
+                    'kk' => $kkDoc?->status ?? 'belum_unggah',
+                    'passport' => $passportDoc?->status ?? 'belum_unggah',
+                    'marriage' => $marriageDoc?->status ?? 'belum_unggah',
+                    'birth' => $birthDoc?->status ?? 'belum_unggah',
+                    'ijazah' => $ijazahDoc?->status ?? 'belum_unggah',
+                    'identity' => $identityDoc?->status ?? 'belum_unggah',
+                ],
+                'doc_rejection_reasons' => [
+                    'ktp' => $ktpDoc?->rejection_reason ?? '',
+                    'kk' => $kkDoc?->rejection_reason ?? '',
+                    'passport' => $passportDoc?->rejection_reason ?? '',
+                    'marriage' => $marriageDoc?->rejection_reason ?? '',
+                    'birth' => $birthDoc?->rejection_reason ?? '',
+                    'ijazah' => $ijazahDoc?->rejection_reason ?? '',
+                    'identity' => $identityDoc?->rejection_reason ?? '',
+                ],
                 'birth_place' => $m->birth_place ?? ($isOwner ? ($registration->user->birth_place ?? '-') : '-'),
                 'birth_date' => $m->birth_date ? $m->birth_date->translatedFormat('d F Y') : ($isOwner && $registration->user->birth_date ? $registration->user->birth_date->translatedFormat('d F Y') : '-'),
                 'gender' => ($m->gender ? ($m->gender === 'laki-laki' ? 'Laki-laki' : ($m->gender === 'perempuan' ? 'Perempuan' : ucfirst($m->gender))) : ($isOwner ? ($registration->user->gender === 'laki-laki' ? 'Laki-laki' : ($registration->user->gender === 'perempuan' ? 'Perempuan' : '-')) : '-')),
@@ -29,25 +108,40 @@
                 'phone' => $isOwner ? ($registration->user->phone ?? '-') : '-',
             ];
         })->values()->toJson();
-    @endphp
-
-    <div x-data="{
-        currentPhaseTab: '{{ in_array($registration->status, [\App\Models\Registration::STATUS_MENUNGGU_KELENGKAPAN_KEBERANGKATAN, \App\Models\Registration::STATUS_BERANGKAT, \App\Models\Registration::STATUS_SELESAI]) ? 'keberangkatan' : 'awal' }}',
+    @endphp    <div x-data="{
+        currentPhaseTab: (function() {
+            try {
+                const saved = sessionStorage.getItem('admin_phase_tab_{{ $registration->id }}');
+                if (saved === 'awal' || saved === 'keberangkatan') return saved;
+            } catch(e) {}
+            return '{{ in_array($registration->status, [\App\Models\Registration::STATUS_MENUNGGU_KELENGKAPAN_KEBERANGKATAN, \App\Models\Registration::STATUS_BERANGKAT, \App\Models\Registration::STATUS_SELESAI]) ? 'keberangkatan' : 'awal' }}';
+        })(),
         completeModal: false,
         departureRejectModal: false,
         departureRejectAction: '',
         departureRejectDocName: '',
         departureRejectReason: '',
-        openDepartureReject(actionUrl, docName) {
+        departureRejectCardId: '',
+        savedScrollY: null,
+        openDepartureReject(actionUrl, docName, cardId = '') {
+            this.savedScrollY = window.scrollY;
             this.departureRejectAction = actionUrl;
             this.departureRejectDocName = docName;
             this.departureRejectReason = '';
+            this.departureRejectCardId = cardId || '';
             this.departureRejectModal = true;
+        },
+        closeDepartureReject() {
+            this.departureRejectModal = false;
+            this.departureRejectReason = '';
+            if (typeof this.savedScrollY === 'number') {
+                window.scrollTo({ top: this.savedScrollY, behavior: 'instant' });
+            }
         },
         splitViewer: false,
         members: {{ $membersJson }},
         activeMemberId: {{ $registration->members->first()?->id ?? 'null' }},
-        activeDoc: 'ktp', // 'ktp', 'kk', 'passport', 'marriage', 'birth'
+        activeDoc: 'ktp', // 'ktp', 'kk', 'passport', 'marriage', 'birth', 'ijazah', 'identity'
         zoomLevel: 100,
         rotation: 0,
         rejectMode: false,
@@ -60,30 +154,66 @@
         get currentDocUrl() {
             const m = this.activeMember;
             if (!m) return '';
+            if (this.activeDoc === 'identity') return m.identity_url || '';
             if (this.activeDoc === 'ktp') return m.ktp_url || '';
             if (this.activeDoc === 'kk') return m.kk_url || '';
             if (this.activeDoc === 'passport') return m.passport_url || '';
             if (this.activeDoc === 'marriage') return m.marriage_book_url || '';
             if (this.activeDoc === 'birth') return m.birth_certificate_url || '';
+            if (this.activeDoc === 'ijazah') return m.ijazah_url || '';
             return '';
+        },
+
+        get currentDocVerifyUrl() {
+            const m = this.activeMember;
+            if (!m || !m.doc_verify_urls) return null;
+            return m.doc_verify_urls[this.activeDoc] || null;
+        },
+
+        get currentDocStatus() {
+            const m = this.activeMember;
+            if (!m || !m.doc_statuses) return 'belum_unggah';
+            return m.doc_statuses[this.activeDoc] || 'belum_unggah';
+        },
+
+        get currentDocRejectionReason() {
+            const m = this.activeMember;
+            if (!m || !m.doc_rejection_reasons) return '';
+            return m.doc_rejection_reasons[this.activeDoc] || '';
         },
 
         get currentDocTitle() {
             const m = this.activeMember;
             if (!m) return '';
+            if (this.activeDoc === 'identity') return (m.identity_type_name || 'Dokumen Identitas') + ' — ' + m.name;
             if (this.activeDoc === 'ktp') return 'Foto KTP — ' + m.name;
             if (this.activeDoc === 'kk') return 'Kartu Keluarga (KK) — ' + m.name;
             if (this.activeDoc === 'passport') return 'Paspor — ' + m.name;
             if (this.activeDoc === 'marriage') return 'Buku Nikah — ' + m.name;
             if (this.activeDoc === 'birth') return 'Akta Kelahiran — ' + m.name;
+            if (this.activeDoc === 'ijazah') return 'Ijazah — ' + m.name;
             return 'Dokumen — ' + m.name;
         },
 
         get isPdf() {
-            return this.currentDocUrl.toLowerCase().endsWith('.pdf');
+            const m = this.activeMember;
+            if (m && m.doc_is_pdf && m.doc_is_pdf[this.activeDoc] !== undefined) {
+                return !!m.doc_is_pdf[this.activeDoc];
+            }
+            return this.currentDocUrl.toLowerCase().includes('.pdf');
+        },
+
+        get currentDocDownloadUrl() {
+            const m = this.activeMember;
+            if (m && m.doc_download_urls && m.doc_download_urls[this.activeDoc]) {
+                return m.doc_download_urls[this.activeDoc];
+            }
+            if (!this.currentDocUrl) return '';
+            return this.currentDocUrl + (this.currentDocUrl.includes('?') ? '&download=1' : '?download=1');
         },
 
         openSplitViewer(memberId, docType = 'ktp') {
+            this.savedScrollY = window.scrollY;
             this.activeMemberId = memberId;
             this.activeDoc = docType;
             this.zoomLevel = 100;
@@ -100,6 +230,9 @@
             this.rotation = 0;
             this.rejectMode = false;
             document.body.classList.remove('overflow-hidden');
+            if (typeof this.savedScrollY === 'number') {
+                window.scrollTo({ top: this.savedScrollY, behavior: 'instant' });
+            }
         },
 
         setDoc(type) {
@@ -123,71 +256,84 @@
 
         rotate() {
             this.rotation = (this.rotation + 90) % 360;
+        },
+
+        // ── Accordion section state ──
+        sectionStates: {},
+        toggleSection(sectionId) {
+            this.sectionStates[sectionId] = !this.sectionStates[sectionId];
+        },
+        isSectionOpen(sectionId) {
+            return !!this.sectionStates[sectionId];
         }
-    }">
+    }" 
+    x-init="$watch('currentPhaseTab', val => { try { sessionStorage.setItem('admin_phase_tab_{{ $registration->id }}', val); } catch(e) {} })"
+    class="max-w-[1600px] mx-auto w-full space-y-6 pb-12">
 
         {{-- Breadcrumb & Back --}}
-        <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" style="animation: fadeSlideUp 0.4s ease both">
-            <div class="flex items-center gap-2 text-xs text-[#526057]">
-                <a href="{{ route('admin.registrations.index') }}" class="hover:text-[#1B3B2B] flex items-center gap-1 font-medium transition-colors">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
-                    <span>Kembali ke Daftar Pendaftaran</span>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <a href="{{ route('admin.registrations.index') }}" 
+                   class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#1B3B2B] bg-white border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-all shadow-2xs">
+                    <svg class="w-4 h-4 text-[#1B3B2B]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+                    <span>Kembali ke Daftar Registrasi</span>
                 </a>
             </div>
-            <div class="flex items-center gap-2">
-                <span class="text-xs text-[#526057]">Status Pendaftaran:</span>
-                <span class="px-3 py-1 text-xs font-bold rounded-full 
-                    {{ $registration->status === 'selesai' ? 'bg-purple-100 text-purple-800 border border-purple-200' : ($registration->status === 'berangkat' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : ($registration->status === 'menunggu_pembayaran_dp' ? 'bg-blue-100 text-blue-800' : ($registration->status === 'menunggu_verifikasi_dokumen' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'))) }}">
+            <div class="flex items-center gap-2.5">
+                <span class="text-xs text-[#526057] font-medium">Status Pendaftaran:</span>
+                <span class="px-3.5 py-1 text-xs font-bold rounded-full 
+                    {{ $registration->status === 'selesai' ? 'bg-purple-100 text-purple-800 border border-purple-200' : ($registration->status === 'berangkat' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : ($registration->status === 'menunggu_pembayaran_dp' ? 'bg-blue-100 text-blue-800 border border-blue-200' : ($registration->status === 'menunggu_verifikasi_dokumen' ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200'))) }}">
                     {{ $registration->status_label }}
                 </span>
             </div>
         </div>
 
         {{-- Header Summary Card --}}
-        <div class="bg-white rounded-2xl border border-[#E0E7DC] p-6 sm:p-8 shadow-xs mb-8" style="animation: fadeSlideUp 0.4s ease 0.05s both">
+        <div class="bg-white rounded-2xl border border-[#E0E7DC] p-6 sm:p-7 shadow-xs">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <div class="lg:col-span-8">
-                    <div class="flex items-center gap-3 mb-2">
-                        <h1 class="text-2xl font-bold text-[#12271E]">
-                            Pendaftaran {{ $registration->registration_number }}
-                        </h1>
-                        <span class="text-xs font-mono bg-[#EFF3EB] text-[#1B3B2B] px-2.5 py-0.5 rounded-lg">
-                            {{ $registration->created_at->translatedFormat('d F Y, H:i') }} WIB
-                        </span>
+                <div class="lg:col-span-8 space-y-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-3 mb-1.5">
+                            <h1 class="text-xl sm:text-2xl font-bold text-[#12271E]">
+                                Pendaftaran {{ $registration->registration_number }}
+                            </h1>
+                            <span class="text-xs font-mono bg-[#EFF3EB] text-[#1B3B2B] px-2.5 py-1 rounded-lg border border-[#E0E7DC]">
+                                {{ $registration->created_at->translatedFormat('d F Y, H:i') }} WIB
+                            </span>
+                        </div>
+                        <p class="text-xs text-[#526057]">
+                            Pemesan Akun: <strong class="text-[#12271E]">{{ $registration->user->name }}</strong> &bull; Email: {{ $registration->user->email }} &bull; WhatsApp: {{ $registration->user->phone }}
+                        </p>
                     </div>
 
-                    <p class="text-xs text-[#526057] mb-4">
-                        Pemesan Akun: <strong class="text-[#12271E]">{{ $registration->user->name }}</strong> &bull; Email: {{ $registration->user->email }} &bull; Nomor WhatsApp: {{ $registration->user->phone }}
-                    </p>
-
-                    <div class="flex flex-wrap items-center gap-4 text-xs">
-                        <div class="bg-[#EFF3EB] px-3.5 py-2 rounded-xl border border-[#E0E7DC]">
-                            <span class="text-[#4D5E54] block text-[10px] uppercase font-bold">Paket Dipilih</span>
-                            <strong class="text-[#12271E] text-sm">{{ $registration->package->name }}</strong>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
+                        <div class="bg-[#F8FAF7] p-3 rounded-xl border border-[#E0E7DC]">
+                            <span class="text-[#526057] block text-[10px] uppercase font-bold">Paket Dipilih</span>
+                            <strong class="text-[#12271E] text-xs sm:text-sm truncate block mt-0.5" title="{{ $registration->package->name }}">{{ $registration->package->name }}</strong>
                         </div>
                         @if($registration->packageVariant)
-                        <div class="bg-[#EFF3EB] px-3.5 py-2 rounded-xl border border-[#E0E7DC]">
-                            <span class="text-[#4D5E54] block text-[10px] uppercase font-bold">Sub-Paket / Varian</span>
-                            <strong class="text-[#12271E] text-sm">{{ $registration->packageVariant->name }}</strong>
+                        <div class="bg-[#F8FAF7] p-3 rounded-xl border border-[#E0E7DC]">
+                            <span class="text-[#526057] block text-[10px] uppercase font-bold">Sub-Paket / Varian</span>
+                            <strong class="text-[#12271E] text-xs sm:text-sm truncate block mt-0.5" title="{{ $registration->packageVariant->name }}">{{ $registration->packageVariant->name }}</strong>
                         </div>
                         @endif
                         @if($registration->room_type)
-                        <div class="bg-[#EFF3EB] px-3.5 py-2 rounded-xl border border-[#E0E7DC]">
-                            <span class="text-[#4D5E54] block text-[10px] uppercase font-bold">Tipe Kamar</span>
-                            <strong class="text-[#12271E] text-sm">{{ ucfirst($registration->room_type) }}</strong>
+                        <div class="bg-[#F8FAF7] p-3 rounded-xl border border-[#E0E7DC]">
+                            <span class="text-[#526057] block text-[10px] uppercase font-bold">Tipe Kamar</span>
+                            <strong class="text-[#12271E] text-xs sm:text-sm truncate block mt-0.5">{{ ucfirst($registration->room_type) }}</strong>
                         </div>
                         @endif
-                        <div class="bg-[#EFF3EB] px-3.5 py-2 rounded-xl border border-[#E0E7DC]">
-                            <span class="text-[#4D5E54] block text-[10px] uppercase font-bold">Keberangkatan</span>
-                            <strong class="text-[#12271E] text-sm">{{ $registration->package->departure_date ? $registration->package->departure_date->translatedFormat('d M Y') : '-' }}</strong>
+                        <div class="bg-[#F8FAF7] p-3 rounded-xl border border-[#E0E7DC]">
+                            <span class="text-[#526057] block text-[10px] uppercase font-bold">Keberangkatan</span>
+                            <strong class="text-[#12271E] text-xs sm:text-sm block mt-0.5">{{ $registration->package->departure_date ? $registration->package->departure_date->translatedFormat('d M Y') : '-' }}</strong>
                         </div>
-                        <div class="bg-[#EFF3EB] px-3.5 py-2 rounded-xl border border-[#E0E7DC]">
-                            <span class="text-[#4D5E54] block text-[10px] uppercase font-bold">Total Biaya ({{ $totalMembers }} Jamaah)</span>
-                            <strong class="text-[#1B3B2B] font-bold text-sm">Rp {{ number_format($registration->invoice->total_price ?? 0, 0, ',', '.') }}</strong>
+                        <div class="bg-[#F8FAF7] p-3 rounded-xl border border-[#E0E7DC]">
+                            <span class="text-[#526057] block text-[10px] uppercase font-bold">Total ({{ $totalMembers }} Jamaah)</span>
+                            <strong class="text-[#1B3B2B] font-bold text-xs sm:text-sm block mt-0.5">Rp {{ number_format($registration->invoice->total_price ?? 0, 0, ',', '.') }}</strong>
                         </div>
                     </div>
 
-                    <div class="mt-4 pt-3 border-t border-[#E0E7DC] flex flex-wrap items-center gap-3">
+                    <div class="pt-3 border-t border-[#E0E7DC] flex flex-wrap items-center gap-2.5">
                         <a href="{{ route('documents.invoice', $registration) }}" target="_blank"
                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#1B3B2B] bg-[#EFF3EB] hover:bg-[#E0E7DC] border border-[#CCD8C7] transition-all shadow-2xs">
                             <svg class="w-4 h-4 text-[#1B3B2B]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
@@ -220,33 +366,33 @@
                 </div>
 
                 {{-- Status Progress Box --}}
-                <div class="lg:col-span-4 bg-[#F8FAF7] rounded-2xl p-5 border border-[#E0E7DC] text-center space-y-2">
-                    <span class="text-[10px] uppercase font-bold tracking-wider text-[#4D5E54] block">Progres Verifikasi Dokumen</span>
-                    <div class="flex items-center justify-center gap-3">
-                        <span class="text-3xl font-bold {{ $approvedMembers === $totalMembers ? 'text-emerald-700' : 'text-[#12271E]' }}">
+                <div class="lg:col-span-4 bg-[#F8FAF7] rounded-2xl p-5 border border-[#E0E7DC] text-center space-y-2.5">
+                    <span class="text-[10.5px] uppercase font-bold tracking-wider text-[#526057] block">Progres Verifikasi Dokumen</span>
+                    <div class="flex items-center justify-center gap-2">
+                        <span class="text-3xl font-extrabold {{ $approvedMembers === $totalMembers ? 'text-emerald-700' : 'text-[#12271E]' }}">
                             {{ $approvedMembers }} / {{ $totalMembers }}
                         </span>
-                        <span class="text-xs text-[#526057]">Diverifikasi</span>
+                        <span class="text-xs font-medium text-[#526057]">Jamaah Disetujui</span>
                     </div>
                     @if($registration->status === \App\Models\Registration::STATUS_SELESAI)
-                        <div class="p-2 rounded-lg bg-purple-50 text-purple-800 text-[11px] font-semibold border border-purple-200">
+                        <div class="p-2.5 rounded-xl bg-purple-50 text-purple-800 text-[11px] font-semibold border border-purple-200 leading-snug">
                             ✓ Seluruh tahapan ibadah & kepulangan selesai (Arsip)
                         </div>
                     @elseif($registration->status === \App\Models\Registration::STATUS_BERANGKAT)
-                        <div class="p-2 rounded-lg bg-emerald-50 text-emerald-800 text-[11px] font-semibold border border-emerald-200">
+                        <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-semibold border border-emerald-200 leading-snug">
                             ✓ Siap berangkat / Dalam pelaksanaan ibadah
                         </div>
                     @elseif($approvedMembers === $totalMembers)
-                        <div class="p-2 rounded-lg bg-emerald-50 text-emerald-800 text-[11px] font-semibold border border-emerald-200">
+                        <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-semibold border border-emerald-200 leading-snug">
                             ✓ Seluruh dokumen disetujui (Menunggu Pembayaran DP)
                         </div>
                     @elseif($rejectedMembers > 0)
-                        <div class="p-2 rounded-lg bg-red-50 text-red-800 text-[11px] font-semibold border border-red-200">
+                        <div class="p-2.5 rounded-xl bg-red-50 text-red-800 text-[11px] font-semibold border border-red-200 leading-snug">
                             {{ $rejectedMembers }} Dokumen perlu diperbaiki oleh jamaah
                         </div>
                     @else
-                        <div class="p-2 rounded-lg bg-amber-50 text-amber-800 text-[11px] font-semibold border border-amber-200">
-                            {{ $pendingMembers }} Dokumen menunggu pemeriksaan
+                        <div class="p-2.5 rounded-xl bg-amber-50 text-amber-800 text-[11px] font-semibold border border-amber-200 leading-snug">
+                            {{ $pendingMembers }} Dokumen menunggu pemeriksaan admin
                         </div>
                     @endif
                 </div>
@@ -254,22 +400,27 @@
         </div>
 
         {{-- ══════════════════════════════════════════════════════════════════════ --}}
+        {{-- INDIKATOR STATUS KELENGKAPAN DOKUMEN (TAHAP 1 VS TAHAP 7)             --}}
+        {{-- ══════════════════════════════════════════════════════════════════════ --}}
+        @include('admin.registrations.partials.blocking-stage-indicator', ['registration' => $registration, 'documentsSummary' => $documentsSummary])
+
+        {{-- ══════════════════════════════════════════════════════════════════════ --}}
         {{-- TAB SWITCHER: TAHAP AWAL VS TAHAP KEBERANGKATAN                       --}}
         {{-- ══════════════════════════════════════════════════════════════════════ --}}
-        <div class="flex items-center gap-3 border-b border-[#E0E7DC] pb-4 mb-6 overflow-x-auto">
+        <div class="flex items-center gap-3 border-b border-[#E0E7DC] pb-3 overflow-x-auto">
             <button type="button" @click="currentPhaseTab = 'awal'"
-                    class="px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shrink-0"
-                    :class="currentPhaseTab === 'awal' ? 'bg-[#1B3B2B] text-white shadow-xs' : 'bg-white text-[#526057] hover:bg-[#EFF3EB] border border-[#E0E7DC]'">
+                    class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shrink-0 shadow-2xs"
+                    :class="currentPhaseTab === 'awal' ? 'bg-[#1B3B2B] text-white' : 'bg-white text-[#526057] hover:bg-[#EFF3EB] border border-[#E0E7DC]'">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
                 <span>Tahap 1: Dokumen Pendaftaran Awal</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px]" :class="currentPhaseTab === 'awal' ? 'bg-white/20 text-white' : 'bg-[#EFF3EB] text-[#12271E]'">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" :class="currentPhaseTab === 'awal' ? 'bg-white/20 text-white' : 'bg-[#EFF3EB] text-[#12271E]'">
                     {{ $totalMembers }} Jamaah
                 </span>
             </button>
 
             <button type="button" @click="currentPhaseTab = 'keberangkatan'"
-                    class="px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shrink-0"
-                    :class="currentPhaseTab === 'keberangkatan' ? 'bg-[#1B3B2B] text-white shadow-xs' : 'bg-white text-[#526057] hover:bg-[#EFF3EB] border border-[#E0E7DC]'">
+                    class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shrink-0 shadow-2xs"
+                    :class="currentPhaseTab === 'keberangkatan' ? 'bg-[#1B3B2B] text-white' : 'bg-white text-[#526057] hover:bg-[#EFF3EB] border border-[#E0E7DC]'">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
                 <span>Tahap 7: Dokumen Keberangkatan</span>
                 @if(isset($departureSummary) && $departureSummary['total_pending'] > 0)
@@ -288,13 +439,13 @@
         <div x-show="currentPhaseTab === 'awal'" x-cloak class="space-y-6">
             <div class="flex items-center justify-between flex-wrap gap-3">
                 <div>
-                    <h2 class="text-lg font-bold text-[#12271E]">Daftar Dokumen Calon Jamaah (Tahap Awal)</h2>
+                    <h2 class="text-base sm:text-lg font-bold text-[#12271E]">Daftar Dokumen Calon Jamaah (Tahap Awal)</h2>
                     <p class="text-xs text-[#526057] mt-0.5">Gunakan Verification Split View untuk memeriksa foto dokumen asli dan data sistem secara berdampingan.</p>
                 </div>
                 
                 @if($registration->members->isNotEmpty())
                     <button type="button" @click="openSplitViewer({{ $registration->members->first()->id }}, 'ktp')"
-                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#1B3B2B] hover:bg-[#132E22] active:scale-[0.98] transition-all shadow-xs cursor-pointer">
+                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#1B3B2B] hover:bg-[#132E22] active:scale-[0.98] transition-all shadow-2xs cursor-pointer">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/></svg>
                         <span>Buka Verification Split View</span>
                     </button>
@@ -302,110 +453,316 @@
             </div>
 
             @foreach($registration->members as $idx => $member)
-                <div class="bg-white rounded-2xl border border-[#E0E7DC] p-6 sm:p-7 shadow-xs space-y-5" style="animation: fadeSlideUp 0.4s ease {{ 0.1 + ($idx * 0.05) }}s both">
+                @php
+                    $ktpDoc = $member->documents->first(fn($d) => $d->documentType?->code === \App\Models\DocumentType::CODE_KTP);
+                    $kkDoc = $member->documents->first(fn($d) => $d->documentType?->code === \App\Models\DocumentType::CODE_KK);
+                    $passportDoc = $member->documents->first(fn($d) => $d->documentType?->code === \App\Models\DocumentType::CODE_PASPOR);
+                    $marriageDoc = $member->documents->first(fn($d) => $d->documentType?->code === \App\Models\DocumentType::CODE_BUKU_NIKAH);
+                    $birthDoc = $member->documents->first(fn($d) => $d->documentType?->code === \App\Models\DocumentType::CODE_AKTA_LAHIR);
+                    $ijazahDoc = $member->documents->first(fn($d) => $d->documentType?->code === \App\Models\DocumentType::CODE_IJAZAH);
+
+                    $ktpStatus = $ktpDoc?->status ?? 'belum_unggah';
+                    $kkStatus = $kkDoc?->status ?? 'belum_unggah';
+                    $passportStatus = $passportDoc?->status ?? 'belum_unggah';
+                    $marriageStatus = $marriageDoc?->status ?? 'belum_unggah';
+                    $birthStatus = $birthDoc?->status ?? 'belum_unggah';
+                    $ijazahStatus = $ijazahDoc?->status ?? 'belum_unggah';
+
+                    // Dynamic Primary Identity Document Resolution
+                    if ($member->has_ktp) {
+                        $identityDoc = $ktpDoc;
+                        $identityStatus = $ktpStatus;
+                        $identityDocName = 'Foto / Scan KTP';
+                        $identityDocTypeKey = 'ktp';
+                        $identityDocNumber = $member->nik;
+                        $identityHasFile = (bool) ($member->ktp_url || ($ktpDoc && $ktpDoc->file_url));
+                    } else {
+                        if ($birthDoc && !empty($birthDoc->file_path)) {
+                            $identityDoc = $birthDoc;
+                            $identityStatus = $birthStatus;
+                            $identityDocName = 'Akta Kelahiran';
+                            $identityDocTypeKey = 'birth';
+                            $identityDocNumber = 'Pengganti KTP (Prioritas)';
+                        } elseif ($ijazahDoc && !empty($ijazahDoc->file_path)) {
+                            $identityDoc = $ijazahDoc;
+                            $identityStatus = $ijazahStatus;
+                            $identityDocName = 'Ijazah';
+                            $identityDocTypeKey = 'ijazah';
+                            $identityDocNumber = 'Pengganti KTP (Cadangan)';
+                            $identityHasFile = (bool) ($ijazahDoc && $ijazahDoc->file_url);
+                        } else {
+                            $identityDoc = null;
+                            $identityStatus = 'belum_unggah';
+                            $identityDocName = 'Akta Kelahiran / Ijazah';
+                            $identityDocTypeKey = 'birth';
+                            $identityDocNumber = 'Pengganti KTP (Belum Diunggah)';
+                            $identityHasFile = false;
+                        }
+                    }
+
+                    // Compute Tahap 1 (Stage 1) completion: identity + KK + required supplements
+                    $tahap1Complete = ($identityStatus === 'valid') && ($kkStatus === 'valid');
+                    if ($tahap1Complete && $member->isMarried() && $marriageStatus !== 'valid') $tahap1Complete = false;
+                    if ($tahap1Complete && $member->has_ktp && $member->relationship === 'anak' && $birthStatus !== 'valid') $tahap1Complete = false;
+
+                    // Compute Tahap 7 (Stage 7) completion from departure summary
+                    $tahap7Complete = false;
+                    if (isset($departureSummary['members_data'])) {
+                        foreach ($departureSummary['members_data'] as $dItem) {
+                            if ($dItem['member']->id === $member->id) {
+                                $tahap7Complete = collect($dItem['docs'])->every(fn($d) => !$d['doc_type']->is_required || $d['status'] === 'valid');
+                                break;
+                            }
+                        }
+                    }
+
+                    // Count Tahap 1 docs stats for section badge
+                    $tahap1Statuses = [$identityStatus, $kkStatus];
+                    if ($member->isMarried()) $tahap1Statuses[] = $marriageStatus;
+                    if ($member->has_ktp && $member->relationship === 'anak') $tahap1Statuses[] = $birthStatus;
+                    $tahap1ValidCount = count(array_filter($tahap1Statuses, fn($s) => $s === 'valid'));
+                    $tahap1TotalCount = count($tahap1Statuses);
+                @endphp
+
+                <div id="member-card-{{ $member->id }}" class="bg-[#F8FAF7] rounded-2xl border border-[#E0E7DC] shadow-xs overflow-hidden">
                     
-                    {{-- Header Member --}}
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E0E7DC]">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-full bg-[#1B3B2B] text-white flex items-center justify-center font-bold text-xs">
+                    {{-- Compact Header Member (Sesuai Referensi) --}}
+                    <div class="px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E0E7DC] bg-white">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-full bg-[#1B3B2B] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-2xs">
                                 {{ $idx + 1 }}
                             </span>
-                            <div>
-                                <h3 class="text-base font-bold text-[#12271E] flex items-center gap-2">
-                                    <span>{{ $member->name }}</span>
-                                    <span class="text-xs font-normal text-[#526057]">({{ $member->relationship_label }})</span>
-                                </h3>
-                                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#526057] mt-0.5">
-                                    <span>NIK: <strong class="font-mono text-[#12271E]">{{ $member->nik }}</strong></span>
-                                    <span>&bull; No. KK: <strong class="font-mono text-[#12271E]">{{ $member->no_kk }}</strong></span>
-                                    @if($member->birth_place || $member->birth_date)
-                                        <span>&bull; TTL: <strong class="text-[#12271E]">{{ $member->birth_place ?? '-' }}, {{ $member->birth_date ? $member->birth_date->translatedFormat('d M Y') : '-' }}</strong></span>
-                                    @endif
-                                    @if($member->gender)
-                                        <span>&bull; <strong class="text-[#12271E]">{{ $member->gender_label }}</strong></span>
-                                    @endif
-                                </div>
+                            <div class="min-w-0">
+                                <h3 class="text-sm font-bold text-[#12271E] uppercase tracking-wide">{{ $member->name }}</h3>
+                                <p class="text-xs text-[#526057] mt-0.5 truncate">
+                                    {{ $member->relationship_label }} &bull; Status: {{ $member->marital_status_label ?? 'Belum Menikah' }} &bull; NIK: <strong class="font-mono text-[#12271E]">{{ $member->nik }}</strong>
+                                </p>
                             </div>
                         </div>
-
-                        <div class="flex items-center gap-3">
-                            <button type="button" @click="openSplitViewer({{ $member->id }}, 'ktp')"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#1B3B2B] bg-[#EFF3EB] hover:bg-[#E0E7DC] transition-colors cursor-pointer border border-[#CCD8C7]">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                <span>Periksa & Bandingkan</span>
-                            </button>
-
-                            @if($member->document_status === 'disetujui')
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                                    Sudah Diverifikasi
-                                </span>
-                            @elseif($member->document_status === 'ditolak')
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                    Perlu Diperbaiki
+                        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                            @if($tahap1Complete)
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                    Tahap 1 Lengkap
                                 </span>
                             @else
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                    Menunggu Verifikasi
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">○ Tahap 1</span>
+                            @endif
+                            @if($tahap7Complete)
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                    Tahap 7 Keberangkatan
                                 </span>
+                            @else
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-[#526057] border border-[#E0E7DC]">○ Tahap 7 Keberangkatan</span>
                             @endif
                         </div>
                     </div>
 
+                    <div class="px-5 sm:px-6 py-4 space-y-4">
+
                     {{-- Rejection Reason Alert if any --}}
                     @if($member->document_status === 'ditolak' && $member->rejection_reason)
-                        <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800">
-                            <strong>Catatan Perbaikan:</strong> {{ $member->rejection_reason }}
+                        <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900 flex items-start gap-2.5">
+                            <svg class="w-4 h-4 text-red-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <div>
+                                <strong class="font-bold text-red-800">Catatan Perbaikan Dokumen Anggota:</strong>
+                                <p class="mt-0.5 leading-relaxed">{{ $member->rejection_reason }}</p>
+                            </div>
                         </div>
                     @endif
 
                     {{-- Verified Info --}}
                     @if($member->document_status === 'disetujui' && $member->verified_at)
-                        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
-                            <strong>✓ Final</strong> — Diverifikasi pada {{ $member->verified_at->translatedFormat('d M Y, H:i') }} WIB
-                            @if($member->verifiedByAdmin)
-                                oleh <strong>{{ $member->verifiedByAdmin->name }}</strong>
-                            @endif
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span><strong>Status Final:</strong> Diverifikasi pada {{ $member->verified_at->translatedFormat('d M Y, H:i') }} WIB @if($member->verifiedByAdmin) oleh <strong>{{ $member->verifiedByAdmin->name }}</strong> @endif</span>
                         </div>
                     @endif
 
-                    {{-- Document Files Grid --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                        
-                        {{-- 1. KTP --}}
-                        <div class="p-3.5 rounded-xl border border-[#E0E7DC] bg-[#F8FAF7] flex flex-col justify-between">
-                            <div>
-                                <span class="text-[10px] uppercase font-bold text-[#4D5E54] block mb-1">1. Foto / Scan KTP</span>
-                                <span class="text-xs font-mono text-[#12271E] block truncate">{{ $member->nik }}</span>
+                    {{-- ═══════════════════════════════════════════════════════════ --}}
+                    {{-- COLLAPSIBLE SECTION 1: DOKUMEN WAJIB SEKARANG (TAHAP 1)   --}}
+                    {{-- ═══════════════════════════════════════════════════════════ --}}
+                    <div x-data="{ openStage1: true }" x-cloak
+                         class="border border-[#E0E7DC] rounded-2xl overflow-hidden bg-white shadow-2xs">
+                        <button type="button" @click="openStage1 = !openStage1"
+                                class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 bg-white hover:bg-[#F8FAF7] transition-colors cursor-pointer text-left">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                                    <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="text-xs font-bold text-[#12271E] uppercase tracking-wider">DOKUMEN WAJIB SEKARANG</h4>
+                                    <p class="text-[11px] text-[#526057]">Wajib untuk Tahap 1 — Pendaftaran &amp; Verifikasi Berkas Awal</p>
+                                </div>
                             </div>
-                            <div class="mt-3 pt-2 border-t border-[#E0E7DC]">
-                                @if($member->ktp_url)
-                                    <button type="button" @click="openSplitViewer({{ $member->id }}, 'ktp')"
-                                            class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold text-[#1B3B2B] bg-white border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-colors cursor-pointer">
+                            <div class="flex items-center gap-2.5 shrink-0">
+                                @if($tahap1Complete)
+                                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Lengkap</span>
+                                @else
+                                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">{{ $tahap1ValidCount }}/{{ $tahap1TotalCount }} Valid</span>
+                                @endif
+                                <span class="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center text-[#526057] shrink-0">
+                                    <svg class="w-4 h-4 transition-transform duration-200" :class="openStage1 ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                                </span>
+                            </div>
+                        </button>
+
+                        <div x-show="openStage1" x-cloak
+                             x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
+                             x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2"
+                             class="border-t border-[#E0E7DC]">
+                            <div class="px-4 pb-4 pt-3">
+                    {{-- Document Files Grid: 3 Kolom --}}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        
+                        {{-- 1. Dokumen Identitas Diri (KTP / Akta Kelahiran / Ijazah) --}}
+                        <div id="doc-card-{{ $member->id }}-identity" class="p-4 rounded-xl border flex flex-col justify-between space-y-3 min-h-[220px] {{ $identityStatus === 'valid' ? 'border-emerald-200 bg-emerald-50/20 shadow-2xs' : ($identityStatus === 'ditolak' ? 'border-red-200 bg-red-50/20 shadow-2xs' : ($identityStatus === 'menunggu_verifikasi' ? 'border-amber-300 bg-amber-50/30 ring-2 ring-amber-100 shadow-2xs' : 'border-[#E0E7DC] bg-[#F8FAF7]')) }}">
+                            <div class="space-y-1.5">
+                                <span class="text-[10px] uppercase font-bold text-[#526057] tracking-wider block">1. Dokumen Identitas Diri</span>
+                                <div class="flex items-center gap-1.5">
+                                    <h4 class="text-xs font-bold text-[#12271E]">{{ $identityDocName }}</h4>
+                                    @if(!$member->has_ktp)
+                                        <span class="text-[9px] font-semibold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200 shrink-0">Pengganti KTP</span>
+                                    @endif
+                                </div>
+                                <span class="text-xs font-mono text-[#12271E] block truncate">{{ $identityDocNumber }}</span>
+
+                                {{-- Status Badge --}}
+                                <div class="pt-1">
+                                    @if($identityStatus === 'valid')
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                            <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                            <span>✓ Terverifikasi Valid</span>
+                                        </span>
+                                        @if($identityDoc?->verified_at)
+                                            <span class="text-[10px] text-[#526057] block mt-0.5">Diverifikasi: {{ $identityDoc->verified_at->translatedFormat('d M Y, H:i') }}</span>
+                                        @endif
+                                    @elseif($identityStatus === 'ditolak')
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">
+                                            <svg class="w-3.5 h-3.5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                            <span>Ditolak / Perlu Revisi</span>
+                                        </span>
+                                    @elseif($identityStatus === 'menunggu_verifikasi')
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+                                            <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                            <span>Menunggu Verifikasi</span>
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-medium bg-gray-100 text-[#526057]">
+                                            <span>Belum Diunggah</span>
+                                        </span>
+                                    @endif
+                                </div>
+
+                                @if($identityStatus === 'ditolak' && $identityDoc?->rejection_reason)
+                                    <div class="p-2 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-900 mt-2 space-y-0.5">
+                                        <span class="font-bold text-red-700 block">Alasan Penolakan:</span>
+                                        <p class="leading-snug">{{ $identityDoc->rejection_reason }}</p>
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="mt-3 pt-2.5 border-t border-[#E0E7DC] space-y-2">
+                                @if($identityHasFile)
+                                    <button type="button" @click="openSplitViewer({{ $member->id }}, '{{ $identityDocTypeKey }}')"
+                                            class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-[#1B3B2B] bg-white border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-colors cursor-pointer shadow-2xs">
                                         <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                        <span>Bandingkan KTP</span>
+                                        <span>Buka & Bandingkan {{ $identityDocName }}</span>
                                     </button>
+                                    @if($identityDoc && $identityDoc->status === \App\Models\JamaahDocument::STATUS_MENUNGGU_VERIFIKASI)
+                                        <div class="flex items-center gap-2 pt-0.5">
+                                            <form method="POST" action="{{ route('admin.documents.verify', $identityDoc) }}" class="flex-1" data-scroll-anchor="doc-card-{{ $member->id }}-identity">
+                                                @csrf
+                                                <input type="hidden" name="action" value="approve">
+                                                <button type="submit"
+                                                        class="w-full inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition-all cursor-pointer shadow-2xs">
+                                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                                    <span>Setujui</span>
+                                                </button>
+                                            </form>
+
+                                            <button type="button" @click="openDepartureReject('{{ route('admin.documents.verify', $identityDoc) }}', '{{ $identityDocName }} — {{ $member->name }}', 'doc-card-{{ $member->id }}-identity')"
+                                                    class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition-all cursor-pointer">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                <span>Tolak</span>
+                                            </button>
+                                        </div>
+                                    @endif
                                 @else
                                     <span class="text-xs text-red-500 font-semibold block text-center py-1">Belum Diunggah</span>
                                 @endif
                             </div>
                         </div>
 
-                        {{-- 2. KK --}}
-                        <div class="p-3.5 rounded-xl border border-[#E0E7DC] bg-[#F8FAF7] flex flex-col justify-between">
-                            <div>
-                                <span class="text-[10px] uppercase font-bold text-[#4D5E54] block mb-1">2. Kartu Keluarga (KK)</span>
+                        {{-- 2. Kartu Keluarga (KK) --}}
+                        <div id="doc-card-{{ $member->id }}-kk" class="p-4 rounded-xl border flex flex-col justify-between space-y-3 min-h-[220px] {{ $kkStatus === 'valid' ? 'border-emerald-200 bg-emerald-50/20 shadow-2xs' : ($kkStatus === 'ditolak' ? 'border-red-200 bg-red-50/20 shadow-2xs' : ($kkStatus === 'menunggu_verifikasi' ? 'border-amber-300 bg-amber-50/30 ring-2 ring-amber-100 shadow-2xs' : 'border-[#E0E7DC] bg-[#F8FAF7]')) }}">
+                            <div class="space-y-1.5">
+                                <span class="text-[10px] uppercase font-bold text-[#526057] tracking-wider block">2. Kartu Keluarga</span>
+                                <h4 class="text-xs font-bold text-[#12271E]">Kartu Keluarga (KK)</h4>
                                 <span class="text-xs font-mono text-[#12271E] block truncate">{{ $member->no_kk }}</span>
+
+                                {{-- Status Badge --}}
+                                <div class="pt-1">
+                                    @if($kkStatus === 'valid')
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                            <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                            <span>✓ Terverifikasi Valid</span>
+                                        </span>
+                                        @if($kkDoc?->verified_at)
+                                            <span class="text-[10px] text-[#526057] block mt-0.5">Diverifikasi: {{ $kkDoc->verified_at->translatedFormat('d M Y, H:i') }}</span>
+                                        @endif
+                                    @elseif($kkStatus === 'ditolak')
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">
+                                            <svg class="w-3.5 h-3.5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                            <span>Ditolak / Perlu Revisi</span>
+                                        </span>
+                                    @elseif($kkStatus === 'menunggu_verifikasi')
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+                                            <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                            <span>Menunggu Verifikasi</span>
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-medium bg-gray-100 text-[#526057]">
+                                            <span>Belum Diunggah</span>
+                                        </span>
+                                    @endif
+                                </div>
+
+                                @if($kkStatus === 'ditolak' && $kkDoc?->rejection_reason)
+                                    <div class="p-2 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-900 mt-2 space-y-0.5">
+                                        <span class="font-bold text-red-700 block">Alasan Penolakan:</span>
+                                        <p class="leading-snug">{{ $kkDoc->rejection_reason }}</p>
+                                    </div>
+                                @endif
                             </div>
-                            <div class="mt-3 pt-2 border-t border-[#E0E7DC]">
-                                @if($member->kk_url)
+
+                            <div class="mt-3 pt-2.5 border-t border-[#E0E7DC] space-y-2">
+                                @if($member->kk_url || ($kkDoc && $kkDoc->file_url))
                                     <button type="button" @click="openSplitViewer({{ $member->id }}, 'kk')"
-                                            class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold text-[#1B3B2B] bg-white border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-colors cursor-pointer">
+                                            class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-[#1B3B2B] bg-white border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-colors cursor-pointer shadow-2xs">
                                         <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                        <span>Bandingkan KK</span>
+                                        <span>Buka & Bandingkan KK</span>
                                     </button>
+                                    @if($kkDoc && $kkDoc->status === \App\Models\JamaahDocument::STATUS_MENUNGGU_VERIFIKASI)
+                                        <div class="flex items-center gap-2 pt-0.5">
+                                            <form method="POST" action="{{ route('admin.documents.verify', $kkDoc) }}" class="flex-1" data-scroll-anchor="doc-card-{{ $member->id }}-kk">
+                                                @csrf
+                                                <input type="hidden" name="action" value="approve">
+                                                <button type="submit"
+                                                        class="w-full inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition-all cursor-pointer shadow-2xs">
+                                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                                    <span>Setujui</span>
+                                                </button>
+                                            </form>
+
+                                            <button type="button" @click="openDepartureReject('{{ route('admin.documents.verify', $kkDoc) }}', 'Kartu Keluarga (KK) — {{ $member->name }}', 'doc-card-{{ $member->id }}-kk')"
+                                                    class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition-all cursor-pointer">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                <span>Tolak</span>
+                                            </button>
+                                        </div>
+                                    @endif
                                 @else
                                     <span class="text-xs text-red-500 font-semibold block text-center py-1">Belum Diunggah</span>
                                 @endif
@@ -413,18 +770,73 @@
                         </div>
 
                         {{-- 3. Paspor --}}
-                        <div class="p-3.5 rounded-xl border border-[#E0E7DC] bg-[#F8FAF7] flex flex-col justify-between">
-                            <div>
-                                <span class="text-[10px] uppercase font-bold text-[#4D5E54] block mb-1">3. Paspor (Opsional)</span>
+                        <div id="doc-card-{{ $member->id }}-passport" class="p-4 rounded-xl border flex flex-col justify-between space-y-3 min-h-[220px] {{ $passportStatus === 'valid' ? 'border-emerald-200 bg-emerald-50/20 shadow-2xs' : ($passportStatus === 'ditolak' ? 'border-red-200 bg-red-50/20 shadow-2xs' : ($passportStatus === 'menunggu_verifikasi' ? 'border-amber-300 bg-amber-50/30 ring-2 ring-amber-100 shadow-2xs' : 'border-[#E0E7DC] bg-[#F8FAF7]')) }}">
+                            <div class="space-y-1.5">
+                                <span class="text-[10px] uppercase font-bold text-[#526057] tracking-wider block">3. Paspor</span>
+                                <h4 class="text-xs font-bold text-[#12271E]">Paspor Jamaah</h4>
                                 <span class="text-xs font-mono text-[#12271E] block truncate">{{ $member->no_passport ?: 'Tidak ada nomor' }}</span>
+
+                                {{-- Status Badge --}}
+                                <div class="pt-1">
+                                    @if($passportStatus === 'valid')
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                            <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                            <span>✓ Terverifikasi Valid</span>
+                                        </span>
+                                        @if($passportDoc?->verified_at)
+                                            <span class="text-[10px] text-[#526057] block mt-0.5">Diverifikasi: {{ $passportDoc->verified_at->translatedFormat('d M Y, H:i') }}</span>
+                                        @endif
+                                    @elseif($passportStatus === 'ditolak')
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">
+                                            <svg class="w-3.5 h-3.5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                            <span>Ditolak / Perlu Revisi</span>
+                                        </span>
+                                    @elseif($passportStatus === 'menunggu_verifikasi')
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+                                            <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                            <span>Menunggu Verifikasi</span>
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-medium bg-gray-100 text-[#526057]">
+                                            <span>Tidak Diunggah</span>
+                                        </span>
+                                    @endif
+                                </div>
+
+                                @if($passportStatus === 'ditolak' && $passportDoc?->rejection_reason)
+                                    <div class="p-2 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-900 mt-2 space-y-0.5">
+                                        <span class="font-bold text-red-700 block">Alasan Penolakan:</span>
+                                        <p class="leading-snug">{{ $passportDoc->rejection_reason }}</p>
+                                    </div>
+                                @endif
                             </div>
-                            <div class="mt-3 pt-2 border-t border-[#E0E7DC]">
-                                @if($member->passport_url)
+
+                            <div class="mt-3 pt-2.5 border-t border-[#E0E7DC] space-y-2">
+                                @if($member->passport_url || ($passportDoc && $passportDoc->file_url))
                                     <button type="button" @click="openSplitViewer({{ $member->id }}, 'passport')"
-                                            class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold text-[#1B3B2B] bg-white border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-colors cursor-pointer">
+                                            class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-[#1B3B2B] bg-white border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-colors cursor-pointer shadow-2xs">
                                         <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                        <span>Bandingkan Paspor</span>
+                                        <span>Buka & Bandingkan Paspor</span>
                                     </button>
+                                    @if($passportDoc && $passportDoc->status === \App\Models\JamaahDocument::STATUS_MENUNGGU_VERIFIKASI)
+                                        <div class="flex items-center gap-2 pt-0.5">
+                                            <form method="POST" action="{{ route('admin.documents.verify', $passportDoc) }}" class="flex-1" data-scroll-anchor="doc-card-{{ $member->id }}-passport">
+                                                @csrf
+                                                <input type="hidden" name="action" value="approve">
+                                                <button type="submit"
+                                                        class="w-full inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition-all cursor-pointer shadow-2xs">
+                                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                                    <span>Setujui</span>
+                                                </button>
+                                            </form>
+
+                                            <button type="button" @click="openDepartureReject('{{ route('admin.documents.verify', $passportDoc) }}', 'Paspor — {{ $member->name }}', 'doc-card-{{ $member->id }}-passport')"
+                                                    class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition-all cursor-pointer">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                <span>Tolak</span>
+                                            </button>
+                                        </div>
+                                    @endif
                                 @else
                                     <span class="text-xs text-[#526057] block text-center py-1">Tidak Diunggah</span>
                                 @endif
@@ -432,71 +844,341 @@
                         </div>
 
                         {{-- 4. Dokumen Tambahan --}}
-                        <div class="p-3.5 rounded-xl border border-[#E0E7DC] bg-[#F8FAF7] flex flex-col justify-between">
-                            <div>
-                                <span class="text-[10px] uppercase font-bold text-[#4D5E54] block mb-1">
-                                    4. {{ $member->relationship === 'anak' ? 'Akta Kelahiran' : ($member->relationship === 'suami' || $member->relationship === 'istri' ? 'Buku Nikah' : 'Dokumen Pelengkap') }}
-                                </span>
-                                <span class="text-xs text-[#526057] block truncate">
-                                    {{ $member->relationship === 'anak' ? 'Persyaratan Anak' : ($member->relationship === 'suami' || $member->relationship === 'istri' ? 'Persyaratan Pasutri' : 'Tidak Wajib') }}
-                                </span>
+                        @php
+                            $hasActiveAdditional = false;
+                            $activeAddTitle = '4. Dokumen Pelengkap';
+                            $activeAddSubtitle = 'Opsional / Tambahan';
+                            $activeAddDoc = null;
+                            $activeAddStatus = 'belum_unggah';
+                            $activeAddType = 'none';
+
+                            if ($member->isMarried()) {
+                                $activeAddTitle = '4. Buku Nikah';
+                                $activeAddSubtitle = 'Persyaratan Jamaah Menikah';
+                                $activeAddDoc = $marriageDoc;
+                                $activeAddStatus = $marriageStatus;
+                                $activeAddType = 'marriage';
+                                $hasActiveAdditional = true;
+                            } elseif ($member->has_ktp && $member->relationship === 'anak') {
+                                $activeAddTitle = '4. Akta Kelahiran';
+                                $activeAddSubtitle = 'Persyaratan Anak';
+                                $activeAddDoc = $birthDoc;
+                                $activeAddStatus = $birthStatus;
+                                $activeAddType = 'birth';
+                                $hasActiveAdditional = true;
+                            }
+                        @endphp
+                        <div id="doc-card-{{ $member->id }}-additional" class="p-4 rounded-xl border flex flex-col justify-between space-y-3 min-h-[220px] {{ $activeAddStatus === 'valid' ? 'border-emerald-200 bg-emerald-50/20 shadow-2xs' : ($activeAddStatus === 'ditolak' ? 'border-red-200 bg-red-50/20 shadow-2xs' : ($activeAddStatus === 'menunggu_verifikasi' ? 'border-amber-300 bg-amber-50/30 ring-2 ring-amber-100 shadow-2xs' : 'border-[#E0E7DC] bg-[#F8FAF7]')) }}">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[10px] uppercase font-bold text-[#526057] tracking-wider">{{ $activeAddTitle }}</span>
+                                    @if($hasActiveAdditional)
+                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-medium bg-purple-50 text-purple-700 border border-purple-200">Pelengkap</span>
+                                    @endif
+                                </div>
+                                <h4 class="text-xs font-bold text-[#12271E]">{{ $hasActiveAdditional ? ($activeAddType === 'marriage' ? 'Buku Nikah' : 'Akta Kelahiran') : 'Dokumen Pelengkap' }}</h4>
+                                <span class="text-xs text-[#526057] block truncate">{{ $activeAddSubtitle }}</span>
+
+                                {{-- Status Badge --}}
+                                @if($hasActiveAdditional)
+                                    <div class="pt-1">
+                                        @if($activeAddStatus === 'valid')
+                                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                                <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                                <span>✓ Terverifikasi Valid</span>
+                                            </span>
+                                            @if($activeAddDoc?->verified_at)
+                                                <span class="text-[10px] text-[#526057] block mt-0.5">Diverifikasi: {{ $activeAddDoc->verified_at->translatedFormat('d M Y, H:i') }}</span>
+                                            @endif
+                                        @elseif($activeAddStatus === 'ditolak')
+                                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">
+                                                <svg class="w-3.5 h-3.5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                <span>Ditolak / Perlu Revisi</span>
+                                            </span>
+                                        @elseif($activeAddStatus === 'menunggu_verifikasi')
+                                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+                                                <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                <span>Menunggu Verifikasi</span>
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-medium bg-gray-100 text-[#526057]">
+                                                <span>Belum Diunggah</span>
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    @if($activeAddStatus === 'ditolak' && $activeAddDoc?->rejection_reason)
+                                        <div class="p-2 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-900 mt-2 space-y-0.5">
+                                            <span class="font-bold text-red-700 block">Alasan Penolakan:</span>
+                                            <p class="leading-snug">{{ $activeAddDoc->rejection_reason }}</p>
+                                        </div>
+                                    @endif
+                                @endif
                             </div>
-                            <div class="mt-3 pt-2 border-t border-[#E0E7DC]">
-                                @if($member->marriage_book_url)
-                                    <button type="button" @click="openSplitViewer({{ $member->id }}, 'marriage')"
-                                            class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold text-[#1B3B2B] bg-white border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-colors cursor-pointer">
-                                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                        <span>Buku Nikah</span>
-                                    </button>
-                                @elseif($member->birth_certificate_url)
-                                    <button type="button" @click="openSplitViewer({{ $member->id }}, 'birth')"
-                                            class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold text-[#1B3B2B] bg-white border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-colors cursor-pointer">
-                                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                        <span>Akta Kelahiran</span>
-                                    </button>
+
+                            <div class="mt-3 pt-2.5 border-t border-[#E0E7DC] space-y-2">
+                                @if($activeAddDoc && $activeAddDoc->file_url)
+                                    @if($activeAddType === 'marriage')
+                                        <button type="button" @click="openSplitViewer({{ $member->id }}, 'marriage')"
+                                                class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-[#1B3B2B] bg-white border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-colors cursor-pointer shadow-2xs">
+                                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                            <span>Buka & Bandingkan Buku Nikah</span>
+                                        </button>
+                                    @elseif($activeAddType === 'birth')
+                                        <button type="button" @click="openSplitViewer({{ $member->id }}, 'birth')"
+                                                class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-[#1B3B2B] bg-white border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-colors cursor-pointer shadow-2xs">
+                                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                            <span>Buka & Bandingkan Akta Lahir</span>
+                                        </button>
+                                    @else
+                                        <div class="flex items-center gap-1.5">
+                                            @if($activeAddDoc->is_pdf)
+                                                <button type="button" @click="window.openPdfViewer('{{ $activeAddDoc->file_url }}', '{{ $activeAddTitle }} — {{ $member->name }}', '{{ $activeAddDoc->download_url }}')"
+                                                        class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-[#1B3B2B] bg-white border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-colors cursor-pointer shadow-2xs">
+                                                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                                    <span>Lihat PDF</span>
+                                                </button>
+                                            @else
+                                                <a href="{{ $activeAddDoc->file_url }}" target="_blank"
+                                                   class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-[#1B3B2B] bg-white border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-colors cursor-pointer shadow-2xs">
+                                                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                                    <span>Lihat {{ $activeAddTitle }}</span>
+                                                </a>
+                                            @endif
+                                            <a href="{{ $activeAddDoc->download_url }}" :download="'{{ $activeAddTitle }}.' + ('{{ $activeAddDoc->is_pdf }}' ? 'pdf' : 'jpg')" title="Unduh Dokumen"
+                                               class="inline-flex items-center justify-center p-1.5 rounded-xl text-[#526057] bg-white border border-[#E0E7DC] hover:bg-[#EFF3EB] hover:text-[#1B3B2B] transition-colors cursor-pointer shadow-2xs">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                                            </a>
+                                        </div>
+                                    @endif
+
+                                    @if($activeAddStatus === \App\Models\JamaahDocument::STATUS_MENUNGGU_VERIFIKASI)
+                                        <div class="flex items-center gap-2 pt-0.5">
+                                            <form method="POST" action="{{ route('admin.documents.verify', $activeAddDoc) }}" class="flex-1" data-scroll-anchor="doc-card-{{ $member->id }}-additional">
+                                                @csrf
+                                                <input type="hidden" name="action" value="approve">
+                                                <button type="submit"
+                                                        class="w-full inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition-all cursor-pointer shadow-2xs">
+                                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                                    <span>Setujui</span>
+                                                </button>
+                                            </form>
+
+                                            <button type="button" @click="openDepartureReject('{{ route('admin.documents.verify', $activeAddDoc) }}', '{{ $activeAddTitle }} — {{ $member->name }}', 'doc-card-{{ $member->id }}-additional')"
+                                                    class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition-all cursor-pointer">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                <span>Tolak</span>
+                                            </button>
+                                        </div>
+                                    @endif
                                 @else
-                                    <span class="text-xs text-[#526057] block text-center py-1">-</span>
+                                    <span class="text-xs text-[#526057] block text-center py-1">{{ $hasActiveAdditional ? 'Belum Diunggah' : '-' }}</span>
                                 @endif
                             </div>
                         </div>
+                        </div>
+                        </div>
+                        </div>
+                        </div>
+                        {{-- End of DOKUMEN WAJIB SEKARANG / Tahap 1 accordion --}}
 
-                    </div>
-
-                    {{-- Admin Action Buttons --}}
-                    <div class="pt-3 border-t border-[#E0E7DC]">
-                        @if($member->document_status === 'disetujui')
-                            <div class="flex items-center justify-end gap-2">
-                                <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200">
-                                    <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                    <span>✓ Disetujui — Final</span>
+                        <div x-data="{ openStage7: true }" x-cloak
+                        class="border border-[#E0E7DC] rounded-2xl overflow-hidden bg-white shadow-2xs">
+                        <button type="button" @click="openStage7 = !openStage7"
+                                class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 bg-white hover:bg-[#F8FAF7] transition-colors cursor-pointer text-left">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <div class="w-8 h-8 rounded-full bg-slate-400 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                                    <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="text-xs font-bold text-[#12271E] uppercase tracking-wider">DOKUMEN PERSIAPAN KEBERANGKATAN</h4>
+                                    <p class="text-[11px] text-[#526057]">Boleh diunggah kapan saja &bull; Wajib sebelum keberangkatan (Tahap 7)</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2.5 shrink-0">
+                                @if($tahap7Complete)
+                                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Lengkap</span>
+                                @else
+                                    <span class="px-3 py-1 rounded-full text-xs font-medium text-gray-700 bg-gray-50 border border-gray-200">Wajib sebelum keberangkatan</span>
+                                @endif
+                                <span class="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center text-[#526057] shrink-0">
+                                    <svg class="w-4 h-4 transition-transform duration-200" :class="openStage7 ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
                                 </span>
                             </div>
-                        @elseif($member->document_status === 'ditolak')
-                            <div class="flex items-center justify-end gap-2">
-                                <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-red-800 bg-red-50 border border-red-200">
+                        </button>
+
+                        <div x-show="openStage7" x-cloak
+                             x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
+                             x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2"
+                             class="border-t border-[#E0E7DC]">
+                            <div class="px-4 pb-4 pt-3 space-y-4">
+                                <p class="text-xs text-[#526057]">Dokumen persiapan keberangkatan — wajib disiapkan sebelum keberangkatan (Tahap 7).</p>
+
+                                {{-- Dokumen Keberangkatan Grid --}}
+                                @php
+                                    $memberDepartureDocs = collect($departureSummary['members_data'])
+                                        ->first(fn($item) => $item['member']->id === $member->id)['docs'] ?? collect();
+                                @endphp
+                                @if($memberDepartureDocs->isNotEmpty())
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                        @foreach($memberDepartureDocs as $docItem)
+                                            @php
+                                                $docType = $docItem['doc_type'];
+                                                $doc = $docItem['document'];
+                                                $docStatus = $docItem['status'];
+                                            @endphp
+                                            <div id="departure-doc-card-{{ $member->id }}-{{ $docType->id }}"
+                                                 class="p-4 rounded-xl border flex flex-col justify-between min-h-[220px] transition-all shadow-2xs {{ $docStatus === 'valid' ? 'border-emerald-200 bg-emerald-50/20' : ($docStatus === 'ditolak' ? 'border-red-200 bg-red-50/25' : ($docStatus === 'menunggu_verifikasi' ? 'border-amber-300 bg-amber-50/30 ring-2 ring-amber-100' : 'border-[#E0E7DC] bg-[#F8FAF7]')) }}">
+                                                <div class="space-y-2">
+                                                    <div class="flex items-start justify-between gap-2">
+                                                        <div>
+                                                            <span class="text-[10px] font-bold uppercase tracking-wider text-[#526057] block">DOKUMEN KEBERANGKATAN</span>
+                                                            <h4 class="text-xs font-bold text-[#12271E] mt-0.5">{{ $docType->name }}</h4>
+                                                        </div>
+                                                        @if($docType->is_required)
+                                                            <span class="text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded border border-red-200 shrink-0">*Wajib</span>
+                                                        @endif
+                                                    </div>
+                                                    <p class="text-[11px] text-[#526057] leading-relaxed line-clamp-2">{{ $docType->description }}</p>
+                                                </div>
+
+                                                <div class="space-y-2 my-2">
+                                                    <div>
+                                                        @if($docStatus === 'valid')
+                                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                                                <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                                                <span>Terverifikasi Valid</span>
+                                                            </span>
+                                                            @if($doc?->verified_at)
+                                                                <span class="text-[10px] text-[#526057] block mt-1">Diverifikasi: {{ $doc->verified_at->translatedFormat('d M Y, H:i') }}</span>
+                                                            @endif
+                                                        @elseif($docStatus === 'ditolak')
+                                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">
+                                                                <svg class="w-3.5 h-3.5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                                <span>Ditolak / Perlu Perbaikan</span>
+                                                            </span>
+                                                        @elseif($docStatus === 'menunggu_verifikasi')
+                                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+                                                                <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                                <span>Menunggu Verifikasi</span>
+                                                            </span>
+                                                        @else
+                                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-gray-100 text-[#526057] border border-gray-200">
+                                                                <span>Belum Diunggah Jamaah</span>
+                                                            </span>
+                                                        @endif
+                                                    </div>
+
+                                                    @if($docStatus === 'ditolak' && $doc?->rejection_reason)
+                                                        <div class="p-2.5 rounded-lg bg-red-50 border border-red-200 text-[11px] text-red-900 space-y-0.5">
+                                                            <span class="font-bold text-red-700 block">Alasan Penolakan:</span>
+                                                            <p class="leading-snug">{{ $doc->rejection_reason }}</p>
+                                                        </div>
+                                                    @endif
+                                                </div>
+
+                                                <div class="pt-3 border-t border-[#E0E7DC] space-y-2">
+                                                    @if($doc && $doc->file_url)
+                                                        <div class="flex items-center gap-1.5">
+                                                            @if($doc->is_pdf)
+                                                                <button type="button" @click="window.openPdfViewer('{{ $doc->file_url }}', '{{ $docType->name }} — {{ $member->name }}', '{{ $doc->download_url }}')"
+                                                                        title="Buka File PDF"
+                                                                        class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-[#1B3B2B] bg-[#EFF3EB] hover:bg-[#E0E7DC] border border-[#CCD8C7] transition-all cursor-pointer">
+                                                                    <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                                                    <span>Lihat PDF</span>
+                                                                </button>
+                                                            @else
+                                                                <a href="{{ $doc->file_url }}" target="_blank"
+                                                                   class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-[#1B3B2B] bg-[#EFF3EB] hover:bg-[#E0E7DC] border border-[#CCD8C7] transition-all">
+                                                                    <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                                                    <span>Lihat Dokumen</span>
+                                                                </a>
+                                                            @endif
+                                                            <a href="{{ $doc->download_url }}" :download="'{{ $docType->name }}.' + ('{{ $doc->is_pdf }}' ? 'pdf' : 'jpg')" title="Unduh File"
+                                                               class="inline-flex items-center justify-center p-1.5 rounded-lg text-[#526057] bg-[#EFF3EB] hover:bg-[#E0E7DC] hover:text-[#1B3B2B] border border-[#CCD8C7] transition-all cursor-pointer">
+                                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                                                            </a>
+                                                        </div>
+
+                                                        @if($docStatus === 'valid' && $registration->status === \App\Models\Registration::STATUS_BERANGKAT)
+                                                            <div class="pt-1">
+                                                                <button type="button" @click="openDepartureReject('{{ route('admin.documents.verify', $doc) }}', '{{ $docType->name }} — {{ $member->name }}', 'departure-doc-card-{{ $member->id }}-{{ $docType->id }}')"
+                                                                        class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 transition-all cursor-pointer shadow-2xs"
+                                                                        title="Koreksi darurat: Batalkan verifikasi dokumen ini">
+                                                                    <svg class="w-3.5 h-3.5 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                                                    <span>Batalkan Verifikasi (Koreksi)</span>
+                                                                </button>
+                                                            </div>
+                                                        @elseif($docStatus !== 'valid')
+                                                            <div class="flex items-center gap-2 pt-1">
+                                                                <form method="POST" action="{{ route('admin.documents.verify', $doc) }}" class="flex-1" data-scroll-anchor="departure-doc-card-{{ $member->id }}-{{ $docType->id }}">
+                                                                    @csrf
+                                                                    <input type="hidden" name="action" value="approve">
+                                                                    <button type="submit"
+                                                                            class="w-full inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition-all cursor-pointer shadow-2xs">
+                                                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                                                        <span>Setujui</span>
+                                                                    </button>
+                                                                </form>
+                                                                <button type="button" @click="openDepartureReject('{{ route('admin.documents.verify', $doc) }}', '{{ $docType->name }} — {{ $member->name }}', 'departure-doc-card-{{ $member->id }}-{{ $docType->id }}')"
+                                                                        class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition-all cursor-pointer">
+                                                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                                    <span>Tolak</span>
+                                                                </button>
+                                                            </div>
+                                                        @endif
+                                                    @else
+                                                        <p class="text-center text-[11px] text-[#526057] italic py-1">Menunggu unggahan dari jamaah</p>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="text-xs text-[#526057] text-center py-2 italic">Tidak ada dokumen keberangkatan yang terdefinisi untuk jamaah ini.</p>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    </div>
+                    {{-- End of body padding div --}}
+
+                    {{-- Admin Action Buttons: Compact Member Verification Bar --}}
+                    <div class="px-5 sm:px-6 py-3 border-t border-[#E0E7DC] bg-[#F8FAF7] flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-b-2xl">
+                        <span class="text-xs font-bold text-[#12271E]">Aksi Verifikasi Anggota</span>
+
+                        <div>
+                            @if($member->document_status === 'disetujui')
+                                <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-300">
+                                    <svg class="w-4 h-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <span>✓ Disetujui — Final</span>
+                                </span>
+                            @elseif($member->document_status === 'ditolak')
+                                <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-red-800 bg-red-100 border border-red-300">
                                     <svg class="w-4 h-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                     <span>✕ Ditolak — Menunggu Jamaah Unggah Ulang</span>
                                 </span>
-                            </div>
-                        @else
-                            <div class="flex flex-wrap items-center justify-end gap-3">
-                                <form method="POST" action="{{ route('admin.members.verify', $member) }}" class="inline-block">
-                                    @csrf
-                                    <input type="hidden" name="action" value="approve">
-                                    <button type="submit" 
-                                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] transition-all shadow-xs cursor-pointer">
-                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                                        <span>Verifikasi & Setujui</span>
-                                    </button>
-                                </form>
+                            @else
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <form method="POST" action="{{ route('admin.members.verify', $member) }}" class="inline-block" data-scroll-anchor="member-card-{{ $member->id }}">
+                                        @csrf
+                                        <input type="hidden" name="action" value="approve">
+                                        <button type="submit" 
+                                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] transition-all shadow-2xs cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                            <span>Verifikasi &amp; Setujui Anggota</span>
+                                        </button>
+                                    </form>
 
-                                <button type="button" @click="openSplitViewer({{ $member->id }}, 'ktp'); rejectMode = true;"
-                                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 active:scale-[0.98] transition-all cursor-pointer">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                    <span>Minta Perbaikan</span>
-                                </button>
-                            </div>
-                        @endif
+                                    <button type="button" @click="openSplitViewer({{ $member->id }}, 'ktp'); rejectMode = true;"
+                                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 active:scale-[0.98] transition-all cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                        <span>Minta Perbaikan Anggota</span>
+                                    </button>
+                                </div>
+                            @endif
+                        </div>
                     </div>
 
                 </div>
@@ -504,22 +1186,22 @@
         </div>
 
         {{-- ══════════════════════════════════════════════════════════════════════ --}}
-        {{-- DAFTAR DOKUMEN TAHAP KEBERANGKATAN (VISA, VAKSIN, FOTO VISA)           --}}
+        {{-- DAFTAR DOKUMEN TAHAP KEBERANGKATAN (VISA, VAKSIN, PAS FOTO)           --}}
         {{-- ══════════════════════════════════════════════════════════════════════ --}}
         <div x-show="currentPhaseTab === 'keberangkatan'" x-cloak class="space-y-6">
-            <div class="bg-white rounded-2xl border border-[#E0E7DC] p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="bg-white rounded-2xl border border-[#E0E7DC] p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-lg font-bold text-[#12271E] flex items-center gap-2">
-                        <span>Verifikasi Dokumen Keberangkatan</span>
+                    <h2 class="text-base sm:text-lg font-bold text-[#12271E] flex items-center gap-2">
+                        <span>Verifikasi Dokumen Keberangkatan (Tahap 7)</span>
                     </h2>
-                    <p class="text-xs text-[#526057] mt-0.5">
-                        Periksa keabsahan Visa Umrah, Sertifikat Vaksin Meningitis, dan Pas Foto Khusus Visa. Status registrasi akan otomatis naik menjadi <strong>'Siap Berangkat'</strong> jika seluruh berkas wajib jamaah telah disetujui.
+                    <p class="text-xs text-[#526057] mt-0.5 leading-relaxed max-w-2xl">
+                        Periksa keabsahan Visa Umrah, Sertifikat Vaksin Meningitis, dan Pas Foto sesuai ketentuan travel. Status registrasi akan otomatis naik menjadi <strong class="text-[#12271E]">'Siap Berangkat'</strong> jika seluruh berkas wajib jamaah telah disetujui.
                     </p>
                 </div>
 
-                <div class="flex items-center gap-2 shrink-0 bg-[#F8FAF7] p-2.5 rounded-xl border border-[#E0E7DC]">
+                <div class="flex items-center gap-2 shrink-0 bg-[#F8FAF7] p-2 sm:p-2.5 rounded-xl border border-[#E0E7DC]">
                     <div class="text-center px-3 py-1">
-                        <span class="text-[10px] uppercase font-bold text-[#4D5E54] block">Valid</span>
+                        <span class="text-[10px] uppercase font-bold text-[#526057] block">Valid</span>
                         <span class="text-sm font-bold text-emerald-700">{{ $departureSummary['total_valid'] ?? 0 }} / {{ $departureSummary['total_required'] ?? 0 }}</span>
                     </div>
                     @if(($departureSummary['total_pending'] ?? 0) > 0)
@@ -543,26 +1225,24 @@
                         $mem = $item['member'];
                         $docs = $item['docs'];
                     @endphp
-                    <div class="bg-white rounded-2xl border border-[#E0E7DC] p-6 sm:p-7 shadow-xs space-y-5">
+                    <div id="departure-member-card-{{ $mem->id }}" class="bg-white rounded-2xl border border-[#E0E7DC] shadow-xs overflow-hidden">
                         
-                        {{-- Header Member --}}
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E0E7DC]">
-                            <div class="flex items-center gap-3">
-                                <span class="w-8 h-8 rounded-full bg-[#1B3B2B] text-white flex items-center justify-center font-bold text-xs">
+                        {{-- Compact Header Member (Consistent with Tahap 1) --}}
+                        <div class="px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E0E7DC]">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-8 h-8 rounded-full bg-[#1B3B2B] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-2xs">
                                     {{ $mIdx + 1 }}
                                 </span>
-                                <div>
-                                    <h3 class="text-base font-bold text-[#12271E] flex items-center gap-2">
-                                        <span>{{ $mem->name }}</span>
-                                        <span class="text-xs font-normal text-[#526057]">({{ $mem->relationship_label }})</span>
-                                    </h3>
-                                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#526057] mt-0.5">
-                                        <span>NIK: <strong class="font-mono text-[#12271E]">{{ $mem->nik }}</strong></span>
-                                        <span>&bull; No. Paspor: <strong class="font-mono text-[#12271E]">{{ $mem->no_passport ?: '-' }}</strong></span>
-                                    </div>
+                                <div class="min-w-0">
+                                    <h3 class="text-sm font-bold text-[#12271E] uppercase tracking-wide">{{ $mem->name }}</h3>
+                                    <p class="text-xs text-[#526057] mt-0.5 truncate">
+                                        {{ $mem->relationship_label }} &bull; NIK: <strong class="font-mono text-[#12271E]">{{ $mem->nik }}</strong> &bull; No. Paspor: <strong class="font-mono text-[#12271E]">{{ $mem->no_passport ?: '-' }}</strong>
+                                    </p>
                                 </div>
                             </div>
                         </div>
+
+                        <div class="p-5 sm:p-6 space-y-5">
 
                         {{-- Grid 3 Dokumen Keberangkatan --}}
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -572,65 +1252,85 @@
                                     $doc = $docItem['document'];
                                     $status = $docItem['status'];
                                 @endphp
-                                <div class="p-4 rounded-2xl border flex flex-col justify-between space-y-3.5 shadow-2xs {{ $status === 'valid' ? 'border-emerald-200 bg-emerald-50/10' : ($status === 'ditolak' ? 'border-red-200 bg-red-50/20' : ($status === 'menunggu_verifikasi' ? 'border-amber-300 bg-amber-50/20 ring-2 ring-amber-100' : 'border-[#E0E7DC] bg-[#F8FAF7]')) }}">
+                                <div id="departure-doc-card-{{ $mem->id }}-{{ $docType->id }}" class="p-4 rounded-xl border flex flex-col justify-between min-h-[220px] transition-all shadow-2xs {{ $status === 'valid' ? 'border-emerald-200 bg-emerald-50/20' : ($status === 'ditolak' ? 'border-red-200 bg-red-50/25' : ($status === 'menunggu_verifikasi' ? 'border-amber-300 bg-amber-50/30 ring-2 ring-amber-100' : 'border-[#E0E7DC] bg-[#F8FAF7]')) }}">
                                     
-                                    <div class="space-y-1.5">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <h4 class="text-xs font-bold text-[#12271E]">{{ $docType->name }}</h4>
+                                    <div class="space-y-2">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div>
+                                                <span class="text-[10px] font-bold uppercase tracking-wider text-[#526057] block">DOKUMEN KEBERANGKATAN</span>
+                                                <h4 class="text-xs font-bold text-[#12271E] mt-0.5">{{ $docType->name }}</h4>
+                                            </div>
                                             @if($docType->is_required)
-                                                <span class="text-[10px] font-bold text-red-500">*Wajib</span>
+                                                <span class="text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded border border-red-200 shrink-0">*Wajib</span>
                                             @endif
                                         </div>
                                         <p class="text-[11px] text-[#526057] leading-relaxed line-clamp-2">{{ $docType->description }}</p>
                                     </div>
 
-                                    <div>
-                                        @if($status === 'valid')
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                                <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                                                <span>✓ Terverifikasi Valid</span>
-                                            </span>
-                                            @if($doc?->verified_at)
-                                                <span class="text-[10px] text-[#526057] block mt-1">Diverifikasi: {{ $doc->verified_at->translatedFormat('d M Y, H:i') }}</span>
+                                    <div class="space-y-2 my-2">
+                                        <div>
+                                            @if($status === 'valid')
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                                    <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                                    <span>Terverifikasi Valid</span>
+                                                </span>
+                                                @if($doc?->verified_at)
+                                                    <span class="text-[10px] text-[#526057] block mt-1">Diverifikasi: {{ $doc->verified_at->translatedFormat('d M Y, H:i') }}</span>
+                                                @endif
+                                            @elseif($status === 'ditolak')
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">
+                                                    <svg class="w-3.5 h-3.5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                    <span>Ditolak / Perlu Perbaikan</span>
+                                                </span>
+                                            @elseif($status === 'menunggu_verifikasi')
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+                                                    <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                    <span>Menunggu Verifikasi</span>
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-gray-100 text-[#526057] border border-gray-200">
+                                                    <span>Belum Diunggah Jamaah</span>
+                                                </span>
                                             @endif
-                                        @elseif($status === 'ditolak')
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">
-                                                <svg class="w-3.5 h-3.5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                                <span>Ditolak / Perlu Perbaikan</span>
-                                            </span>
-                                        @elseif($status === 'menunggu_verifikasi')
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
-                                                <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                                <span>Menunggu Verifikasi</span>
-                                            </span>
-                                        @else
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-medium bg-gray-100 text-[#526057]">
-                                                <span>Belum Diunggah Jamaah</span>
-                                            </span>
+                                        </div>
+
+                                        @if($status === 'ditolak' && $doc?->rejection_reason)
+                                            <div class="p-2.5 rounded-lg bg-red-50 border border-red-200 text-[11px] text-red-900 space-y-0.5">
+                                                <span class="font-bold text-red-700 block">Alasan Penolakan:</span>
+                                                <p class="leading-snug">{{ $doc->rejection_reason }}</p>
+                                            </div>
                                         @endif
                                     </div>
-
-                                    @if($status === 'ditolak' && $doc?->rejection_reason)
-                                        <div class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-900 space-y-1">
-                                            <span class="font-bold text-red-700 block">Alasan Penolakan:</span>
-                                            <p class="leading-snug">{{ $doc->rejection_reason }}</p>
-                                        </div>
-                                    @endif
 
                                     {{-- Action Buttons --}}
                                     <div class="pt-3 border-t border-[#E0E7DC] space-y-2">
                                         @if($doc && $doc->file_url)
-                                            <a href="{{ $doc->file_url }}" target="_blank"
-                                               class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl text-xs font-semibold text-[#1B3B2B] bg-[#EFF3EB] hover:bg-[#E0E7DC] border border-[#CCD8C7] transition-all">
-                                                <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                                <span>{{ $doc->is_pdf ? 'Buka File PDF' : 'Buka Foto Dokumen' }}</span>
-                                            </a>
+                                            <div class="flex items-center gap-1.5">
+                                                @if($doc->is_pdf)
+                                                    <button type="button" @click="window.openPdfViewer('{{ $doc->file_url }}', '{{ $docType->name }} — {{ $mem->name }}', '{{ $doc->download_url }}')"
+                                                            title="Buka File PDF"
+                                                            class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-[#1B3B2B] bg-[#EFF3EB] hover:bg-[#E0E7DC] border border-[#CCD8C7] transition-all cursor-pointer">
+                                                        <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                                        <span>Lihat PDF</span>
+                                                    </button>
+                                                @else
+                                                    <a href="{{ $doc->file_url }}" target="_blank"
+                                                       class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-[#1B3B2B] bg-[#EFF3EB] hover:bg-[#E0E7DC] border border-[#CCD8C7] transition-all">
+                                                        <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                                        <span>Lihat Dokumen</span>
+                                                    </a>
+                                                @endif
+                                                <a href="{{ $doc->download_url }}" :download="'{{ $docType->name }}.' + ('{{ $doc->is_pdf }}' ? 'pdf' : 'jpg')" title="Unduh File"
+                                                   class="inline-flex items-center justify-center p-1.5 rounded-lg text-[#526057] bg-[#EFF3EB] hover:bg-[#E0E7DC] hover:text-[#1B3B2B] border border-[#CCD8C7] transition-all cursor-pointer">
+                                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                                                </a>
+                                            </div>
 
                                             @if($status === 'valid' && $registration->status === \App\Models\Registration::STATUS_BERANGKAT)
                                                 {{-- Mode Koreksi Darurat: Muncul HANYA jika booking sudah berstatus 'berangkat' --}}
                                                 <div class="pt-1">
-                                                    <button type="button" @click="openDepartureReject('{{ route('admin.documents.verify', $doc) }}', '{{ $docType->name }} — {{ $mem->name }}')"
-                                                            class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 transition-all cursor-pointer shadow-2xs"
+                                                    <button type="button" @click="openDepartureReject('{{ route('admin.documents.verify', $doc) }}', '{{ $docType->name }} — {{ $mem->name }}', 'departure-doc-card-{{ $mem->id }}-{{ $docType->id }}')"
+                                                            class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 transition-all cursor-pointer shadow-2xs"
                                                             title="Koreksi darurat: Batalkan verifikasi dokumen ini dan kembalikan status pendaftaran ke kelengkapan keberangkatan">
                                                         <svg class="w-3.5 h-3.5 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                                                         <span>Batalkan Verifikasi (Koreksi)</span>
@@ -639,24 +1339,22 @@
                                             @elseif($status !== 'valid')
                                                 {{-- Alur Verifikasi Normal: Setujui / Tolak --}}
                                                 <div class="flex items-center gap-2 pt-1">
-                                                    <form method="POST" action="{{ route('admin.documents.verify', $doc) }}" class="flex-1">
+                                                    <form method="POST" action="{{ route('admin.documents.verify', $doc) }}" class="flex-1" data-scroll-anchor="departure-doc-card-{{ $mem->id }}-{{ $docType->id }}">
                                                         @csrf
                                                         <input type="hidden" name="action" value="approve">
                                                         <button type="submit"
-                                                                class="w-full inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition-all cursor-pointer shadow-2xs">
+                                                                class="w-full inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition-all cursor-pointer shadow-2xs">
                                                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                                                             <span>Setujui</span>
                                                         </button>
                                                     </form>
 
-                                                    <button type="button" @click="openDepartureReject('{{ route('admin.documents.verify', $doc) }}', '{{ $docType->name }} — {{ $mem->name }}')"
-                                                            class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition-all cursor-pointer">
+                                                    <button type="button" @click="openDepartureReject('{{ route('admin.documents.verify', $doc) }}', '{{ $docType->name }} — {{ $mem->name }}', 'departure-doc-card-{{ $mem->id }}-{{ $docType->id }}')"
+                                                            class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition-all cursor-pointer">
                                                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                                         <span>Tolak</span>
                                                     </button>
                                                 </div>
-                                            @else
-                                                {{-- Dokumen valid & booking belum / sudah lewat status 'berangkat' -> Terkunci rapat, hanya tombol Buka Foto Dokumen yang tampil --}}
                                             @endif
                                         @else
                                             <p class="text-center text-[11px] text-[#526057] italic py-1">Menunggu unggahan dari jamaah</p>
@@ -666,6 +1364,7 @@
                             @endforeach
                         </div>
                     </div>
+                </div>
                 @endforeach
             @endif
         </div>
@@ -709,12 +1408,23 @@
 
                     {{-- Document Switcher Tabs --}}
                     <div class="hidden md:flex items-center gap-1.5 bg-black/20 p-1 rounded-xl border border-white/10 shrink-0">
-                        <button type="button" @click="setDoc('ktp')" 
-                                :class="activeDoc === 'ktp' ? 'bg-white text-[#1B3B2B] font-bold shadow-xs' : 'text-white/80 hover:text-white hover:bg-white/10'"
-                                class="px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1 cursor-pointer">
-                            <span>KTP</span>
-                            <span x-show="activeMember.ktp_url" class="text-emerald-500 font-bold">✓</span>
-                        </button>
+                        <template x-if="activeMember.has_ktp">
+                            <button type="button" @click="setDoc('ktp')" 
+                                    :class="activeDoc === 'ktp' ? 'bg-white text-[#1B3B2B] font-bold shadow-xs' : 'text-white/80 hover:text-white hover:bg-white/10'"
+                                    class="px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1 cursor-pointer">
+                                <span>KTP</span>
+                                <span x-show="activeMember.ktp_url" class="text-emerald-500 font-bold">✓</span>
+                            </button>
+                        </template>
+
+                        <template x-if="!activeMember.has_ktp">
+                            <button type="button" @click="setDoc(activeMember.identity_doc_key || 'birth')" 
+                                    :class="(activeDoc === activeMember.identity_doc_key || activeDoc === 'identity') ? 'bg-white text-[#1B3B2B] font-bold shadow-xs' : 'text-white/80 hover:text-white hover:bg-white/10'"
+                                    class="px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1 cursor-pointer">
+                                <span x-text="activeMember.identity_type_name || 'Dokumen Pengganti'"></span>
+                                <span x-show="activeMember.identity_url" class="text-emerald-500 font-bold">✓</span>
+                            </button>
+                        </template>
 
                         <button type="button" @click="setDoc('kk')" 
                                 :class="activeDoc === 'kk' ? 'bg-white text-[#1B3B2B] font-bold shadow-xs' : 'text-white/80 hover:text-white hover:bg-white/10'"
@@ -730,7 +1440,7 @@
                             <span x-show="activeMember.passport_url" class="text-emerald-500 font-bold">✓</span>
                         </button>
 
-                        <template x-if="activeMember.relationship === 'suami' || activeMember.relationship === 'istri'">
+                        <template x-if="activeMember.marital_status === 'menikah'">
                             <button type="button" @click="setDoc('marriage')" 
                                     :class="activeDoc === 'marriage' ? 'bg-white text-[#1B3B2B] font-bold shadow-xs' : 'text-white/80 hover:text-white hover:bg-white/10'"
                                     class="px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1 cursor-pointer">
@@ -739,7 +1449,7 @@
                             </button>
                         </template>
 
-                        <template x-if="activeMember.relationship === 'anak'">
+                        <template x-if="activeMember.has_ktp && (activeMember.relationship === 'anak' || activeMember.birth_certificate_url)">
                             <button type="button" @click="setDoc('birth')" 
                                     :class="activeDoc === 'birth' ? 'bg-white text-[#1B3B2B] font-bold shadow-xs' : 'text-white/80 hover:text-white hover:bg-white/10'"
                                     class="px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1 cursor-pointer">
@@ -770,13 +1480,18 @@
 
                 {{-- Mobile Doc Selector --}}
                 <div class="flex md:hidden items-center justify-around bg-[#12271E] px-2 py-2 text-white text-xs border-b border-white/10">
-                    <button type="button" @click="setDoc('ktp')" :class="activeDoc === 'ktp' ? 'text-emerald-400 font-bold underline' : 'text-white/70'">KTP</button>
+                    <template x-if="activeMember.has_ktp">
+                        <button type="button" @click="setDoc('ktp')" :class="activeDoc === 'ktp' ? 'text-emerald-400 font-bold underline' : 'text-white/70'">KTP</button>
+                    </template>
+                    <template x-if="!activeMember.has_ktp">
+                        <button type="button" @click="setDoc(activeMember.identity_doc_key || 'birth')" :class="(activeDoc === activeMember.identity_doc_key || activeDoc === 'identity') ? 'text-emerald-400 font-bold underline' : 'text-white/70'" x-text="activeMember.identity_type_name || 'Identitas'"></button>
+                    </template>
                     <button type="button" @click="setDoc('kk')" :class="activeDoc === 'kk' ? 'text-emerald-400 font-bold underline' : 'text-white/70'">KK</button>
                     <button type="button" @click="setDoc('passport')" :class="activeDoc === 'passport' ? 'text-emerald-400 font-bold underline' : 'text-white/70'">Paspor</button>
-                    <template x-if="activeMember.relationship === 'suami' || activeMember.relationship === 'istri'">
+                    <template x-if="activeMember.marital_status === 'menikah'">
                         <button type="button" @click="setDoc('marriage')" :class="activeDoc === 'marriage' ? 'text-emerald-400 font-bold underline' : 'text-white/70'">Buku Nikah</button>
                     </template>
-                    <template x-if="activeMember.relationship === 'anak'">
+                    <template x-if="activeMember.has_ktp && (activeMember.relationship === 'anak' || activeMember.birth_certificate_url)">
                         <button type="button" @click="setDoc('birth')" :class="activeDoc === 'birth' ? 'text-emerald-400 font-bold underline' : 'text-white/70'">Akta Lahir</button>
                     </template>
                 </div>
@@ -793,32 +1508,51 @@
                         <div class="px-4 py-2 bg-black/40 border-b border-white/10 flex items-center justify-between flex-wrap gap-2 shrink-0">
                             <div class="flex items-center gap-2">
                                 <span class="text-xs font-bold text-white flex items-center gap-1.5">
-                                    <span x-text="activeDoc === 'ktp' ? 'Foto KTP' : (activeDoc === 'kk' ? 'Kartu Keluarga' : (activeDoc === 'passport' ? 'Paspor' : 'Dokumen Tambahan'))"></span>
+                                    <span x-text="activeDoc === 'ktp' ? 'Foto KTP' : (activeDoc === 'birth' ? 'Akta Kelahiran' : (activeDoc === 'ijazah' ? 'Ijazah' : (activeDoc === 'kk' ? 'Kartu Keluarga' : (activeDoc === 'passport' ? 'Paspor' : (activeDoc === 'marriage' ? 'Buku Nikah' : (activeMember.identity_type_name || 'Dokumen'))))))"></span>
                                     <span class="text-[10px] text-zinc-400 font-normal">(Dokumen Asli)</span>
                                 </span>
                             </div>
 
                             <div class="flex items-center gap-2">
-                                {{-- Zoom Controls --}}
-                                <div class="inline-flex items-center bg-white/10 rounded-lg p-0.5 border border-white/10 text-xs">
-                                    <button type="button" @click="zoomOut()" title="Zoom Out" 
-                                            class="px-2 py-1 hover:bg-white/20 rounded text-white font-bold transition-colors cursor-pointer">−</button>
-                                    <button type="button" @click="resetZoom()" title="Reset Zoom" 
-                                            class="px-2.5 py-1 hover:bg-white/20 rounded font-mono text-[11px] text-emerald-400 font-semibold transition-colors cursor-pointer"
-                                            x-text="zoomLevel + '%'"></button>
-                                    <button type="button" @click="zoomIn()" title="Zoom In" 
-                                            class="px-2 py-1 hover:bg-white/20 rounded text-white font-bold transition-colors cursor-pointer">+</button>
-                                </div>
+                                {{-- Image Controls: Zoom & Rotate (Only for Images) --}}
+                                <template x-if="!isPdf">
+                                    <div class="flex items-center gap-2">
+                                        <div class="inline-flex items-center bg-white/10 rounded-lg p-0.5 border border-white/10 text-xs">
+                                            <button type="button" @click="zoomOut()" title="Zoom Out" 
+                                                    class="px-2 py-1 hover:bg-white/20 rounded text-white font-bold transition-colors cursor-pointer">−</button>
+                                            <button type="button" @click="resetZoom()" title="Reset Zoom" 
+                                                    class="px-2.5 py-1 hover:bg-white/20 rounded font-mono text-[11px] text-emerald-400 font-semibold transition-colors cursor-pointer"
+                                                    x-text="zoomLevel + '%'"></button>
+                                            <button type="button" @click="zoomIn()" title="Zoom In" 
+                                                    class="px-2 py-1 hover:bg-white/20 rounded text-white font-bold transition-colors cursor-pointer">+</button>
+                                        </div>
 
-                                {{-- Rotate Button --}}
-                                <button type="button" @click="rotate()" title="Putar 90 Derajat" 
-                                        class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white/90 transition-colors flex items-center gap-1 cursor-pointer">
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
-                                    <span class="hidden sm:inline">Putar</span>
-                                </button>
+                                        <button type="button" @click="rotate()" title="Putar 90 Derajat" 
+                                                class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white/90 transition-colors flex items-center gap-1 cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                                            <span class="hidden sm:inline">Putar</span>
+                                        </button>
+                                    </div>
+                                </template>
 
-                                {{-- Open In New Tab --}}
-                                <template x-if="currentDocUrl">
+                                {{-- PDF Controls: Tab Baru & Unduh --}}
+                                <template x-if="isPdf && currentDocUrl">
+                                    <div class="flex items-center gap-2">
+                                        <a :href="currentDocUrl" target="_blank" title="Buka PDF di tab baru"
+                                           class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs text-white transition-colors flex items-center gap-1 font-medium shadow-2xs">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+                                            <span>Tab Baru</span>
+                                        </a>
+                                        <a :href="currentDocDownloadUrl" :download="currentDocTitle + '.pdf'" title="Unduh file PDF"
+                                           class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white/90 transition-colors flex items-center gap-1 font-medium">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                                            <span class="hidden sm:inline">Unduh</span>
+                                        </a>
+                                    </div>
+                                </template>
+
+                                {{-- Open In New Tab for Images --}}
+                                <template x-if="!isPdf && currentDocUrl">
                                     <a :href="currentDocUrl" target="_blank" title="Buka gambar di tab baru"
                                        class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white/90 transition-colors flex items-center gap-1">
                                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
@@ -827,7 +1561,7 @@
                             </div>
                         </div>
 
-                        {{-- Image Viewport Container --}}
+                        {{-- Image / PDF Viewport Container --}}
                         <div class="flex-1 overflow-auto p-4 flex items-center justify-center relative min-h-0 bg-zinc-950 select-none">
                             
                             <template x-if="currentDocUrl && !isPdf">
@@ -840,7 +1574,18 @@
                             </template>
 
                             <template x-if="currentDocUrl && isPdf">
-                                <iframe :src="currentDocUrl" class="w-full h-full rounded-lg bg-white"></iframe>
+                                <div class="w-full h-full p-2 flex flex-col items-stretch">
+                                    <object :data="currentDocUrl + '#toolbar=1&navpanes=1&scrollbar=1'" type="application/pdf" class="w-full h-full rounded-lg bg-white shadow-xl min-h-[500px]">
+                                        <iframe :src="currentDocUrl + '#toolbar=1&navpanes=1&scrollbar=1'" class="w-full h-full rounded-lg bg-white border-0">
+                                            <div class="p-8 text-center text-zinc-300">
+                                                <p class="text-sm font-semibold mb-3">Browser Anda tidak dapat menampilkan file PDF secara langsung di frame ini.</p>
+                                                <a :href="currentDocUrl" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold">
+                                                    Buka PDF di Tab Baru
+                                                </a>
+                                            </div>
+                                        </iframe>
+                                    </object>
+                                </div>
                             </template>
 
                             <template x-if="!currentDocUrl">
@@ -855,8 +1600,21 @@
                         </div>
 
                         <div class="px-4 py-1.5 bg-black/50 border-t border-white/10 text-[11px] text-zinc-400 flex items-center justify-between shrink-0">
-                            <span>Tip: Gunakan tombol zoom [−] [+] untuk memperbesar bagian NIK / nama pada dokumen.</span>
-                            <span class="font-mono text-zinc-400" x-text="'Zoom: ' + zoomLevel + '%'"></span>
+                            <template x-if="!isPdf">
+                                <div class="flex items-center justify-between w-full">
+                                    <span>Tip: Gunakan tombol zoom [−] [+] untuk memperbesar bagian NIK / nama pada dokumen.</span>
+                                    <span class="font-mono text-zinc-400" x-text="'Zoom: ' + zoomLevel + '%'"></span>
+                                </div>
+                            </template>
+                            <template x-if="isPdf">
+                                <div class="flex items-center justify-between w-full">
+                                    <span>Tip: Gunakan toolbar PDF bawaan browser untuk navigasi halaman, zoom, atau cetak.</span>
+                                    <span class="text-emerald-400 font-semibold flex items-center gap-1">
+                                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/></svg>
+                                        Dokumen PDF
+                                    </span>
+                                </div>
+                            </template>
                         </div>
                     </div>
 
@@ -872,8 +1630,8 @@
                                 <p class="text-[11px] text-[#526057]">Bandingkan data yang terdaftar dengan foto dokumen asli di sebelah kiri.</p>
                             </div>
                             <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold"
-                                  :class="activeMember.document_status === 'disetujui' ? 'bg-emerald-100 text-emerald-800' : (activeMember.document_status === 'ditolak' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800')"
-                                  x-text="activeMember.document_status_label"></span>
+                                  :class="currentDocStatus === 'valid' ? 'bg-emerald-100 text-emerald-800' : (currentDocStatus === 'ditolak' ? 'bg-red-100 text-red-800' : (currentDocStatus === 'menunggu_verifikasi' ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-700'))"
+                                  x-text="currentDocStatus === 'valid' ? 'Terverifikasi Valid' : (currentDocStatus === 'ditolak' ? 'Ditolak' : (currentDocStatus === 'menunggu_verifikasi' ? 'Menunggu Verifikasi' : 'Belum Diunggah'))"></span>
                         </div>
 
                         {{-- Scrollable Data Area --}}
@@ -932,43 +1690,35 @@
                                         <span class="text-xs text-[#12271E] block mt-0.5 leading-relaxed" x-text="activeMember.address || '-'"></span>
                                     </div>
 
+                                    {{-- Nomor Telepon / HP --}}
+                                    <template x-if="activeMember.phone && activeMember.phone !== '-'">
+                                        <div class="p-3.5 rounded-xl bg-white border border-[#E0E7DC]">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-[#526057] block">Nomor Telepon / WhatsApp</span>
+                                            <span class="text-xs font-mono font-semibold text-[#12271E] block mt-0.5" x-text="activeMember.phone"></span>
+                                        </div>
+                                    </template>
                                 </div>
                             </template>
 
                             {{-- ══════════════════════════════════════════════ --}}
-                            {{-- TAB KK: DATA KARTU KELUARGA                    --}}
+                            {{-- TAB KK: DATA KELUARGA                         --}}
                             {{-- ══════════════════════════════════════════════ --}}
                             <template x-if="activeDoc === 'kk'">
                                 <div class="space-y-3.5">
-                                    
-                                    {{-- No KK Card Highlight --}}
-                                    <div class="p-4 rounded-2xl bg-white border-2 border-[#1B3B2B]/30 shadow-2xs space-y-1">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-[10px] font-bold uppercase tracking-wider text-[#526057]">Nomor Kartu Keluarga (KK)</span>
-                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">✓ 16 Digit Angka</span>
-                                        </div>
-                                        <div class="flex items-center justify-between pt-1">
-                                            <span class="text-xl font-mono font-extrabold text-[#12271E] tracking-wider" x-text="activeMember.no_kk"></span>
-                                        </div>
+                                    <div class="p-4 rounded-2xl bg-white border border-[#E0E7DC] space-y-2">
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#526057]">Nomor Kartu Keluarga (KK)</span>
+                                        <span class="text-lg font-mono font-bold text-[#12271E] block" x-text="activeMember.kk_number || 'Tidak tercatat'"></span>
                                     </div>
 
                                     <div class="p-4 rounded-2xl bg-white border border-[#E0E7DC] space-y-1">
-                                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#526057]">NIK Anggota pada KK Ini</span>
-                                        <span class="text-sm font-mono font-bold text-[#12271E] block" x-text="activeMember.nik"></span>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#526057]">Nama Anggota Jamaah</span>
+                                        <span class="text-sm font-bold text-[#12271E] block" x-text="activeMember.name"></span>
+                                        <span class="text-xs text-[#526057] block" x-text="'Hubungan dalam Rombongan: ' + activeMember.relationship_label"></span>
                                     </div>
 
-                                    <div class="p-4 rounded-2xl bg-white border border-[#E0E7DC] space-y-2">
-                                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#526057] block">Anggota Terdaftar Lainnya dalam Pendaftaran Ini:</span>
-                                        <div class="space-y-1.5 text-xs">
-                                            <template x-for="(m, idx) in members" :key="m.id">
-                                                <div class="p-2 rounded-lg bg-[#F8FAF7] flex items-center justify-between border border-[#E0E7DC]">
-                                                    <span class="font-medium text-[#12271E]" x-text="(idx+1) + '. ' + m.name"></span>
-                                                    <span class="font-mono text-[11px] text-[#526057]" x-text="m.no_kk"></span>
-                                                </div>
-                                            </template>
-                                        </div>
+                                    <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                                        <strong>Panduan Verifikasi KK:</strong> Pastikan nama jamaah dan hubungan keluarga pada rombongan sesuai dengan susunan anggota keluarga yang tercantum pada Kartu Keluarga asli.
                                     </div>
-
                                 </div>
                             </template>
 
@@ -977,37 +1727,32 @@
                             {{-- ══════════════════════════════════════════════ --}}
                             <template x-if="activeDoc === 'passport'">
                                 <div class="space-y-3.5">
-                                    
-                                    <div class="p-4 rounded-2xl bg-white border border-[#E0E7DC] space-y-1">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-[10px] font-bold uppercase tracking-wider text-[#526057]">Nomor Paspor</span>
-                                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#EFF3EB] text-[#1B3B2B] font-semibold">Dokumen Opsional</span>
-                                        </div>
-                                        <span class="text-xl font-mono font-bold text-[#12271E] block pt-1" 
-                                              x-text="activeMember.no_passport ? activeMember.no_passport : 'Belum Ada Nomor Paspor'"></span>
+                                    <div class="p-4 rounded-2xl bg-white border-2 border-[#1B3B2B]/30 shadow-2xs space-y-2">
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#526057]">Nomor Paspor</span>
+                                        <span class="text-xl font-mono font-extrabold text-[#12271E] block tracking-wider" x-text="activeMember.passport_number || 'Belum diisi'"></span>
                                     </div>
 
                                     <div class="p-4 rounded-2xl bg-white border border-[#E0E7DC] space-y-1">
-                                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#526057]">Nama Lengkap Calon Jamaah</span>
-                                        <span class="text-base font-bold text-[#12271E] block" x-text="activeMember.name"></span>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#526057]">Nama Lengkap Jamaah</span>
+                                        <span class="text-sm font-bold text-[#12271E] block" x-text="activeMember.name"></span>
                                     </div>
 
+                                    <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                                        <strong>Panduan Verifikasi Paspor:</strong> Pastikan ejaan nama, tempat & tanggal lahir, serta masa berlaku paspor masih aktif minimal 6 bulan dari jadwal keberangkatan.
+                                    </div>
                                 </div>
                             </template>
 
                             {{-- ══════════════════════════════════════════════ --}}
-                            {{-- TAB BUKU NIKAH / AKTA LAHIR                    --}}
+                            {{-- TAB DOKUMEN LAIN (BUKU NIKAH / AKTA)           --}}
                             {{-- ══════════════════════════════════════════════ --}}
                             <template x-if="activeDoc === 'marriage' || activeDoc === 'birth'">
                                 <div class="space-y-3.5">
-                                    <div class="p-4 rounded-2xl bg-white border border-[#E0E7DC] space-y-2">
-                                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#526057] block"
-                                              x-text="activeDoc === 'marriage' ? 'Persyaratan Dokumen Pasangan Suami/Istri' : 'Persyaratan Dokumen Anak'"></span>
-                                        <p class="text-xs text-[#526057] leading-relaxed">
-                                            Dokumen ini digunakan untuk verifikasi hubungan keluarga resmi bagi pasangan suami/istri atau anak.
-                                        </p>
-                                        <div class="pt-2 border-t border-[#E0E7DC]">
-                                            <span class="text-xs font-bold text-[#12271E]" x-text="'Nama Anggota: ' + activeMember.name"></span>
+                                    <div class="p-4 rounded-2xl bg-white border border-[#E0E7DC] space-y-1">
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#526057]" x-text="activeDoc === 'marriage' ? 'Dokumen: Buku Nikah' : 'Dokumen: Akta Kelahiran'"></span>
+                                        <span class="text-sm font-bold text-[#12271E] block" x-text="activeMember.name"></span>
+                                        <div class="pt-2 border-t border-[#E0E7DC] mt-2 space-y-1">
+                                            <span class="text-xs text-[#526057] block" x-text="'Status Pernikahan: ' + (activeMember.marital_status_label || 'Belum Menikah')"></span>
                                             <span class="text-xs text-[#526057] block" x-text="'Hubungan: ' + activeMember.relationship_label"></span>
                                         </div>
                                     </div>
@@ -1015,10 +1760,10 @@
                             </template>
 
                             {{-- Rejection Note if exists --}}
-                            <template x-if="activeMember.document_status === 'ditolak' && activeMember.rejection_reason">
+                            <template x-if="currentDocStatus === 'ditolak' && currentDocRejectionReason">
                                 <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900 space-y-1">
-                                    <strong class="block text-red-800">Catatan Perbaikan Sebelumnya:</strong>
-                                    <p x-text="activeMember.rejection_reason"></p>
+                                    <strong class="block text-red-800">Catatan Penolakan Dokumen:</strong>
+                                    <p x-text="currentDocRejectionReason"></p>
                                 </div>
                             </template>
 
@@ -1030,27 +1775,45 @@
                         <div class="p-4 bg-white border-t border-[#E0E7DC] shrink-0 space-y-3">
                             
                             {{-- STATUS DISPENSAI / FINAL --}}
-                            <template x-if="activeMember.document_status === 'disetujui'">
+                            <template x-if="currentDocStatus === 'valid'">
                                 <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center justify-between">
                                     <span class="font-bold flex items-center gap-1.5">
                                         <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        <span>✓ Dokumen Telah Diverifikasi & Disetujui (Final)</span>
+                                        <span>✓ Dokumen Ini Telah Diverifikasi & Valid</span>
                                     </span>
                                     <span class="text-[11px] text-emerald-700" x-text="activeMember.verified_at"></span>
                                 </div>
                             </template>
 
-                            <template x-if="activeMember.document_status === 'ditolak'">
+                            <template x-if="currentDocStatus === 'ditolak'">
                                 <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 flex items-center justify-between">
                                     <span class="font-bold flex items-center gap-1.5">
                                         <svg class="w-4 h-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                         <span>✕ Dokumen Berstatus Ditolak (Menunggu Revisi Jamaah)</span>
                                     </span>
+                                    <template x-if="currentDocVerifyUrl">
+                                        <form :action="currentDocVerifyUrl" method="POST" class="inline-block"
+                                              @submit="window.ZeinScrollPreserve && window.ZeinScrollPreserve.save('doc-card-' + activeMemberId + '-' + (activeDoc === 'ktp' || activeDoc === 'birth' || activeDoc === 'ijazah' ? 'identity' : activeDoc), { scrollY: savedScrollY })">
+                                            @csrf
+                                            <input type="hidden" name="action" value="approve">
+                                            <button type="submit" 
+                                                    class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold transition-colors cursor-pointer">
+                                                Setujui Dokumen Ini
+                                            </button>
+                                        </form>
+                                    </template>
+                                </div>
+                            </template>
+
+                            {{-- STATUS BELUM UNGGAH --}}
+                            <template x-if="currentDocStatus === 'belum_unggah'">
+                                <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-600 text-center">
+                                    Dokumen ini belum diunggah oleh jamaah.
                                 </div>
                             </template>
 
                             {{-- STATUS PENDING: APPROVE & REJECT ACTIONS --}}
-                            <template x-if="activeMember.document_status === 'menunggu_verifikasi'">
+                            <template x-if="currentDocStatus === 'menunggu_verifikasi'">
                                 <div>
                                     {{-- Default Action Buttons --}}
                                     <div x-show="!rejectMode" class="flex items-center justify-end gap-3">
@@ -1060,7 +1823,8 @@
                                             <span>Minta Perbaikan</span>
                                         </button>
 
-                                        <form :action="activeMember.verify_url" method="POST" class="inline-block">
+                                        <form :action="currentDocVerifyUrl || activeMember.verify_url" method="POST" class="inline-block"
+                                              @submit="window.ZeinScrollPreserve && window.ZeinScrollPreserve.save('doc-card-' + activeMemberId + '-' + (activeDoc === 'ktp' || activeDoc === 'birth' || activeDoc === 'ijazah' ? 'identity' : activeDoc), { scrollY: savedScrollY })">
                                             @csrf
                                             <input type="hidden" name="action" value="approve">
                                             <button type="submit" 
@@ -1073,7 +1837,8 @@
 
                                     {{-- Rejection Form Drawer inside viewer --}}
                                     <div x-show="rejectMode" class="space-y-3">
-                                        <form :action="activeMember.verify_url" method="POST" class="space-y-3">
+                                        <form :action="currentDocVerifyUrl || activeMember.verify_url" method="POST" class="space-y-3"
+                                              @submit="window.ZeinScrollPreserve && window.ZeinScrollPreserve.save('doc-card-' + activeMemberId + '-' + (activeDoc === 'ktp' || activeDoc === 'birth' || activeDoc === 'ijazah' ? 'identity' : activeDoc), { scrollY: savedScrollY })">
                                             @csrf
                                             <input type="hidden" name="action" value="reject">
 
@@ -1122,7 +1887,7 @@
                             </svg>
                         </div>
                         <div>
-                            <h3 class="text-sm font-bold text-[#12271E]">Tolak / Koreksi Dokumen Keberangkatan</h3>
+                            <h3 class="text-sm font-bold text-[#12271E]">Tolak / Minta Perbaikan Dokumen</h3>
                             <p class="text-xs text-[#526057]" x-text="'Dokumen: ' + departureRejectDocName"></p>
                         </div>
                     </div>
@@ -1134,7 +1899,8 @@
                         </div>
                     @endif
 
-                    <form :action="departureRejectAction" method="POST" class="space-y-4">
+                    <form :action="departureRejectAction" method="POST" class="space-y-4"
+                          @submit="window.ZeinScrollPreserve && window.ZeinScrollPreserve.save(departureRejectCardId, { scrollY: savedScrollY })">
                         @csrf
                         <input type="hidden" name="action" value="reject">
                         <div>
@@ -1143,12 +1909,12 @@
                             </label>
                             <textarea name="rejection_reason" rows="3" required minlength="5" x-model="departureRejectReason"
                                       class="w-full px-3 py-2 border border-red-200 rounded-xl text-xs text-[#12271E] focus:outline-none focus:ring-2 focus:ring-red-400/20 focus:border-red-500 placeholder:text-gray-400"
-                                      placeholder="Contoh: File scan visa buram atau barcode tidak terbaca. Harap unggah ulang file yang jelas."></textarea>
+                                      placeholder="Contoh: File scan dokumen buram atau tidak terbaca jelas. Harap unggah ulang file yang jelas."></textarea>
                             <p class="text-[10px] text-[#526057] mt-1">Alasan penolakan akan ditampilkan kepada jamaah agar dapat mengunggah ulang dokumen yang benar.</p>
                         </div>
 
                         <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
-                            <button type="button" @click="departureRejectModal = false; departureRejectReason = '';" 
+                            <button type="button" @click="closeDepartureReject()" 
                                     class="px-4 py-2 text-xs font-medium rounded-xl border border-[#CCD8C7] text-[#526057] hover:bg-gray-50 transition-colors cursor-pointer">
                                 Batal
                             </button>

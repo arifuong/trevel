@@ -17,7 +17,6 @@ class PaymentController extends Controller
 
     /**
      * Tampilkan halaman formulir upload bukti transfer DP.
-     * PRD Section 6.4 & 10
      */
     public function createDp(Request $request)
     {
@@ -56,7 +55,6 @@ class PaymentController extends Controller
 
     /**
      * Simpan bukti transfer DP.
-     * PRD Section 6.4 & 11:
      * Upload Bukti DP → Status Pendaftaran berubah menjadi 'menunggu_verifikasi_pembayaran_dp'
      */
     public function storeDp(StorePaymentRequest $request)
@@ -91,7 +89,6 @@ class PaymentController extends Controller
 
     /**
      * Tampilkan formulir pelunasan bertahap / cicilan tabungan umrah.
-     * PRD Section 6.5:
      * - Nominal bebas
      * - Upload bukti berkali-kali
      * - Jamaah hanya melihat total_paid & remaining_balance
@@ -132,8 +129,7 @@ class PaymentController extends Controller
     }
 
     /**
-     * Simpan setoran pelunasan / cicilan.
-     * PRD Section 6.5
+     * Simpan setoran pelunasan / cicilan
      */
     public function storePelunasan(Request $request)
     {

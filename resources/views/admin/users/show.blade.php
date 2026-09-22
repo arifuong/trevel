@@ -182,15 +182,30 @@
                             </span>
                         </div>
                         @if($primaryMember->ktp_file)
-                            <div class="h-32 rounded-xl overflow-hidden bg-zinc-200 border border-[#CCD8C7] relative group">
-                                <img src="{{ $primaryMember->ktp_url }}" alt="KTP {{ $primaryMember->name }}" class="w-full h-full object-cover">
-                                <a href="{{ route('admin.members.documents.preview', ['member' => $primaryMember->id, 'type' => 'ktp_file']) }}" 
-                                   target="_blank"
-                                   class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                    <span>Lihat Dokumen</span>
-                                </a>
-                            </div>
+                            @if($primaryMember->isMemberFilePdf('ktp_file'))
+                                <div class="h-32 rounded-xl overflow-hidden bg-red-50/60 border border-red-200/80 p-3 flex flex-col items-center justify-center text-center relative group">
+                                    <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center mb-1.5 shadow-2xs">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/></svg>
+                                    </div>
+                                    <span class="text-xs font-bold text-[#12271E]">Dokumen PDF</span>
+                                    <span class="text-[10px] text-[#526057]">Klik untuk melihat PDF</span>
+                                    <button type="button" @click="window.openPdfViewer('{{ $primaryMember->ktp_url }}', 'KTP — {{ $primaryMember->name }}', '{{ $primaryMember->ktp_download_url }}')"
+                                            class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5 cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        <span>Lihat PDF</span>
+                                    </button>
+                                </div>
+                            @else
+                                <div class="h-32 rounded-xl overflow-hidden bg-zinc-200 border border-[#CCD8C7] relative group">
+                                    <img src="{{ $primaryMember->ktp_url }}" alt="KTP {{ $primaryMember->name }}" class="w-full h-full object-cover">
+                                    <a href="{{ $primaryMember->ktp_url }}" 
+                                       target="_blank"
+                                       class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        <span>Lihat Dokumen</span>
+                                    </a>
+                                </div>
+                            @endif
                         @else
                             <div class="h-32 rounded-xl border border-dashed border-[#CCD8C7] flex items-center justify-center text-xs text-[#526057]/60">
                                 Berkas belum diunggah
@@ -207,15 +222,30 @@
                             </span>
                         </div>
                         @if($primaryMember->kk_file)
-                            <div class="h-32 rounded-xl overflow-hidden bg-zinc-200 border border-[#CCD8C7] relative group">
-                                <img src="{{ $primaryMember->kk_url }}" alt="KK {{ $primaryMember->name }}" class="w-full h-full object-cover">
-                                <a href="{{ route('admin.members.documents.preview', ['member' => $primaryMember->id, 'type' => 'kk_file']) }}" 
-                                   target="_blank"
-                                   class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                    <span>Lihat Dokumen</span>
-                                </a>
-                            </div>
+                            @if($primaryMember->isMemberFilePdf('kk_file'))
+                                <div class="h-32 rounded-xl overflow-hidden bg-red-50/60 border border-red-200/80 p-3 flex flex-col items-center justify-center text-center relative group">
+                                    <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center mb-1.5 shadow-2xs">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/></svg>
+                                    </div>
+                                    <span class="text-xs font-bold text-[#12271E]">Dokumen PDF</span>
+                                    <span class="text-[10px] text-[#526057]">Klik untuk melihat PDF</span>
+                                    <button type="button" @click="window.openPdfViewer('{{ $primaryMember->kk_url }}', 'KK — {{ $primaryMember->name }}', '{{ $primaryMember->kk_download_url }}')"
+                                            class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5 cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        <span>Lihat PDF</span>
+                                    </button>
+                                </div>
+                            @else
+                                <div class="h-32 rounded-xl overflow-hidden bg-zinc-200 border border-[#CCD8C7] relative group">
+                                    <img src="{{ $primaryMember->kk_url }}" alt="KK {{ $primaryMember->name }}" class="w-full h-full object-cover">
+                                    <a href="{{ $primaryMember->kk_url }}" 
+                                       target="_blank"
+                                       class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        <span>Lihat Dokumen</span>
+                                    </a>
+                                </div>
+                            @endif
                         @else
                             <div class="h-32 rounded-xl border border-dashed border-[#CCD8C7] flex items-center justify-center text-xs text-[#526057]/60">
                                 Berkas belum diunggah
@@ -232,20 +262,36 @@
                             </span>
                         </div>
                         @if($primaryMember->passport_file)
-                            <div class="h-32 rounded-xl overflow-hidden bg-zinc-200 border border-[#CCD8C7] relative group">
-                                <img src="{{ $primaryMember->passport_url }}" alt="Paspor {{ $primaryMember->name }}" class="w-full h-full object-cover">
-                                <a href="{{ route('admin.members.documents.preview', ['member' => $primaryMember->id, 'type' => 'passport_file']) }}" 
-                                   target="_blank"
-                                   class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                    <span>Lihat Dokumen</span>
-                                </a>
-                            </div>
+                            @if($primaryMember->isMemberFilePdf('passport_file'))
+                                <div class="h-32 rounded-xl overflow-hidden bg-red-50/60 border border-red-200/80 p-3 flex flex-col items-center justify-center text-center relative group">
+                                    <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center mb-1.5 shadow-2xs">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/></svg>
+                                    </div>
+                                    <span class="text-xs font-bold text-[#12271E]">Dokumen PDF</span>
+                                    <span class="text-[10px] text-[#526057]">Klik untuk melihat PDF</span>
+                                    <button type="button" @click="window.openPdfViewer('{{ $primaryMember->passport_url }}', 'Paspor — {{ $primaryMember->name }}', '{{ $primaryMember->passport_download_url }}')"
+                                            class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5 cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        <span>Lihat PDF</span>
+                                    </button>
+                                </div>
+                            @else
+                                <div class="h-32 rounded-xl overflow-hidden bg-zinc-200 border border-[#CCD8C7] relative group">
+                                    <img src="{{ $primaryMember->passport_url }}" alt="Paspor {{ $primaryMember->name }}" class="w-full h-full object-cover">
+                                    <a href="{{ $primaryMember->passport_url }}" 
+                                       target="_blank"
+                                       class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        <span>Lihat Dokumen</span>
+                                    </a>
+                                </div>
+                            @endif
                         @else
                             <div class="h-32 rounded-xl border border-dashed border-[#CCD8C7] flex items-center justify-center text-xs text-[#526057]/60">
                                 Berkas belum diunggah
                             </div>
                         @endif
+                    </div>
                     </div>
 
                 </div>

@@ -1,283 +1,408 @@
 <x-layouts.admin :title="($currentTab === 'riwayat' ? 'Riwayat Booking Selesai' : 'Verifikasi Dokumen & Pendaftaran') . ' — Admin PT. Zein Internasional'">
 
-    {{-- Header --}}
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" style="animation: fadeSlideUp 0.4s ease both">
-        <div>
-            <h1 class="text-2xl sm:text-3xl font-bold text-[#12271E] tracking-tight">
-                {{ $currentTab === 'riwayat' ? 'Riwayat Booking & Perjalanan Selesai' : 'Verifikasi Dokumen & Pendaftaran' }}
-            </h1>
-            <p class="text-xs sm:text-sm text-[#526057] mt-1">
-                {{ $currentTab === 'riwayat' ? 'Arsip seluruh pendaftaran dan perjalanan ibadah jamaah yang telah tuntas dilaksanakan.' : 'Periksa kelengkapan berkas, validasi pembayaran, dan pantau status calon jamaah aktif.' }}
-            </p>
-        </div>
-    </div>
+    <div class="max-w-[1600px] mx-auto w-full space-y-6">
 
-    {{-- Tab Switcher: Aktif vs Riwayat --}}
-    <div class="flex items-center gap-3 mb-6" style="animation: fadeSlideUp 0.4s ease 0.03s both">
-        <a href="{{ route('admin.registrations.index', array_merge(request()->except('page', 'tab', 'status', 'phase'), ['tab' => 'aktif'])) }}"
-           class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all {{ $currentTab === 'aktif' ? 'bg-[#1B3B2B] text-white shadow-xs' : 'bg-white text-[#526057] border border-[#E0E7DC] hover:bg-[#EFF3EB]' }}">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" /></svg>
-            <span>Booking Aktif</span>
-            <span class="px-2 py-0.5 rounded-full text-xs font-mono {{ $currentTab === 'aktif' ? 'bg-white/20 text-white' : 'bg-[#EFF3EB] text-[#12271E]' }}">
-                {{ $activeCount }}
-            </span>
-        </a>
-        <a href="{{ route('admin.registrations.index', array_merge(request()->except('page', 'tab', 'status', 'phase'), ['tab' => 'riwayat'])) }}"
-           class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all {{ $currentTab === 'riwayat' ? 'bg-[#1B3B2B] text-white shadow-xs' : 'bg-white text-[#526057] border border-[#E0E7DC] hover:bg-[#EFF3EB]' }}">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-            <span>Riwayat Selesai</span>
-            <span class="px-2 py-0.5 rounded-full text-xs font-mono {{ $currentTab === 'riwayat' ? 'bg-white/20 text-white' : 'bg-[#EFF3EB] text-[#12271E]' }}">
-                {{ $historyCount }}
-            </span>
-        </a>
-    </div>
-
-    @if($currentTab === 'aktif')
-        {{-- Kartu Ringkasan Status (Tab Aktif) --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6" style="animation: fadeSlideUp 0.4s ease 0.05s both">
-            <div class="bg-white rounded-xl border border-[#E0E7DC] p-4 flex items-center justify-between shadow-2xs">
-                <div>
-                    <span class="text-[11px] text-[#526057] block font-medium">Total Booking Aktif</span>
-                    <span class="text-xl font-bold text-[#12271E] mt-0.5 block">{{ $activeCount }}</span>
-                </div>
-                <div class="w-9 h-9 rounded-lg bg-[#EFF3EB] text-[#1B3B2B] flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-xl border border-amber-200 p-4 flex items-center justify-between shadow-2xs">
-                <div>
-                    <span class="text-[11px] text-amber-800 block font-semibold">Verifikasi Tahap Awal</span>
-                    <span class="text-xl font-bold text-amber-900 mt-0.5 block">{{ $pendingDocsCount }}</span>
-                </div>
-                <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-xl border border-purple-200 p-4 flex items-center justify-between shadow-2xs">
-                <div>
-                    <span class="text-[11px] text-purple-800 block font-semibold">Dokumen Keberangkatan</span>
-                    <span class="text-xl font-bold text-purple-900 mt-0.5 block">{{ $pendingDepartureDocsCount ?? 0 }}</span>
-                </div>
-                <div class="w-9 h-9 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-xl border border-blue-200 p-4 flex items-center justify-between shadow-2xs">
-                <div>
-                    <span class="text-[11px] text-blue-800 block font-semibold">Menunggu Bayar DP</span>
-                    <span class="text-xl font-bold text-blue-900 mt-0.5 block">{{ $pendingPaymentCount }}</span>
-                </div>
-                <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/></svg>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-xl border border-emerald-200 p-4 flex items-center justify-between shadow-2xs">
-                <div>
-                    <span class="text-[11px] text-emerald-800 block font-semibold">Jamaah Lunas / Berangkat</span>
-                    <span class="text-xl font-bold text-emerald-900 mt-0.5 block">{{ $verifiedJamaahCount }}</span>
-                </div>
-                <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
+        {{-- ═══════════════════════════════════════════════════════════════
+             1. HEADER HALAMAN
+             ═══════════════════════════════════════════════════════════════ --}}
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-[26px] font-bold text-[#12271E] tracking-tight">
+                    {{ $currentTab === 'riwayat' ? 'Riwayat Booking & Perjalanan Selesai' : 'Verifikasi Dokumen & Pendaftaran' }}
+                </h1>
+                <p class="text-xs sm:text-sm text-[#526057] mt-1.5 leading-relaxed">
+                    {{ $currentTab === 'riwayat' ? 'Arsip seluruh pendaftaran dan perjalanan ibadah jamaah yang telah tuntas dilaksanakan.' : 'Periksa kelengkapan berkas, validasi pembayaran, dan pantau status calon jamaah aktif.' }}
+                </p>
             </div>
         </div>
-    @else
-        {{-- Kartu Ringkasan Status (Tab Riwayat Selesai) --}}
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6" style="animation: fadeSlideUp 0.4s ease 0.05s both">
-            <div class="bg-white rounded-xl border border-purple-200 p-4 flex items-center justify-between shadow-2xs">
-                <div>
-                    <span class="text-[11px] text-purple-800 block font-semibold">Total Perjalanan Selesai</span>
-                    <span class="text-xl font-bold text-purple-950 mt-0.5 block">{{ $historyCount }} Booking</span>
-                </div>
-                <div class="w-9 h-9 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-            </div>
 
-            <div class="bg-white rounded-xl border border-[#E0E7DC] p-4 flex items-center justify-between shadow-2xs">
-                <div>
-                    <span class="text-[11px] text-[#526057] block font-medium">Total Jamaah Terlayani</span>
-                    <span class="text-xl font-bold text-[#12271E] mt-0.5 block">{{ $completedMembersCount }} Jamaah</span>
-                </div>
-                <div class="w-9 h-9 rounded-lg bg-[#EFF3EB] text-[#1B3B2B] flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" /></svg>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-xl border border-emerald-200 p-4 flex items-center justify-between shadow-2xs">
-                <div>
-                    <span class="text-[11px] text-emerald-800 block font-semibold">Total Nilai Transaksi Tuntas</span>
-                    <span class="text-xl font-bold text-emerald-950 mt-0.5 block">Rp {{ number_format($completedRevenue, 0, ',', '.') }}</span>
-                </div>
-                <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6H2.25m0 0v10.5m0-10.5h19.5m0 0v10.5m-19.5 0a.75.75 0 00.75.75h.75m0 0v.75m0-1.5h16.5m0 0v.75m-16.5-.75V6m16.5 0v10.5m0 0a.75.75 0 01-.75.75h-.75" /></svg>
-                </div>
-            </div>
+        {{-- ═══════════════════════════════════════════════════════════════
+             2. TAB BOOKING: AKTIF VS RIWAYAT (SEGMENTED NAVIGATION)
+             ═══════════════════════════════════════════════════════════════ --}}
+        <div class="flex items-center gap-2.5">
+            <a href="{{ route('admin.registrations.index', array_merge(request()->except('page', 'tab', 'status', 'phase', 'blocking_stage'), ['tab' => 'aktif'])) }}"
+               class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all {{ $currentTab === 'aktif' ? 'bg-[#1B3B2B] text-white shadow-xs border border-[#1B3B2B]' : 'bg-white text-[#526057] border border-[#E0E7DC] hover:text-[#12271E] hover:border-[#CCD8C7] hover:bg-[#F8FAF7]' }}">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
+                </svg>
+                <span>Booking Aktif</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold {{ $currentTab === 'aktif' ? 'bg-white/20 text-white' : 'bg-[#EFF3EB] text-[#1B3B2B] border border-[#D5DFD1]' }}">
+                    {{ $activeCount }}
+                </span>
+            </a>
+            <a href="{{ route('admin.registrations.index', array_merge(request()->except('page', 'tab', 'status', 'phase', 'blocking_stage'), ['tab' => 'riwayat'])) }}"
+               class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all {{ $currentTab === 'riwayat' ? 'bg-[#1B3B2B] text-white shadow-xs border border-[#1B3B2B]' : 'bg-white text-[#526057] border border-[#E0E7DC] hover:text-[#12271E] hover:border-[#CCD8C7] hover:bg-[#F8FAF7]' }}">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Riwayat Selesai</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold {{ $currentTab === 'riwayat' ? 'bg-white/20 text-white' : 'bg-[#EFF3EB] text-[#12271E] border border-[#D5DFD1]' }}">
+                    {{ $historyCount }}
+                </span>
+            </a>
         </div>
-    @endif
 
-    {{-- Filter & Pencarian --}}
-    <div class="bg-white rounded-2xl border border-[#E0E7DC] shadow-xs mb-6 overflow-hidden" style="animation: fadeSlideUp 0.4s ease 0.1s both">
+        {{-- ═══════════════════════════════════════════════════════════════
+             3. STATISTIC CARDS (5 KOLOM TAB AKTIF / 3 KOLOM TAB RIWAYAT)
+             ═══════════════════════════════════════════════════════════════ --}}
         @if($currentTab === 'aktif')
-            {{-- Phase Quick Filter Tabs --}}
-            <div class="flex items-center gap-1 p-2 bg-[#F8FAF7] border-b border-[#E0E7DC] overflow-x-auto text-xs font-semibold">
-                <a href="{{ route('admin.registrations.index', array_merge(request()->except('phase', 'page'), ['tab' => 'aktif'])) }}"
-                   class="px-3.5 py-1.5 rounded-xl transition-all {{ !request('phase') ? 'bg-[#1B3B2B] text-white shadow-xs' : 'text-[#526057] hover:bg-[#EFF3EB]' }}">
-                    Semua Tahap
-                </a>
-                <a href="{{ route('admin.registrations.index', array_merge(request()->except('phase', 'page'), ['phase' => 'awal', 'tab' => 'aktif'])) }}"
-                   class="px-3.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 {{ request('phase') === 'awal' ? 'bg-[#1B3B2B] text-white shadow-xs' : 'text-[#526057] hover:bg-[#EFF3EB]' }}">
-                    <span>Tahap 1: Verifikasi Awal</span>
-                    @if($pendingDocsCount > 0)
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ request('phase') === 'awal' ? 'bg-amber-400 text-amber-950 font-bold' : 'bg-amber-100 text-amber-800' }}">
-                            {{ $pendingDocsCount }}
-                        </span>
-                    @endif
-                </a>
-                <a href="{{ route('admin.registrations.index', array_merge(request()->except('phase', 'page'), ['phase' => 'keberangkatan', 'tab' => 'aktif'])) }}"
-                   class="px-3.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 {{ request('phase') === 'keberangkatan' ? 'bg-[#1B3B2B] text-white shadow-xs' : 'text-[#526057] hover:bg-[#EFF3EB]' }}">
-                    <span>Tahap 7: Dokumen Keberangkatan (Visa & Vaksin)</span>
-                    @if(($pendingDepartureDocsCount ?? 0) > 0)
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ request('phase') === 'keberangkatan' ? 'bg-purple-400 text-purple-950 font-bold' : 'bg-purple-100 text-purple-800' }}">
-                            {{ $pendingDepartureDocsCount }}
-                        </span>
-                    @endif
-                </a>
-            </div>
-        @endif
-
-        <div class="p-4 sm:p-5">
-            <form method="GET" action="{{ route('admin.registrations.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                <input type="hidden" name="tab" value="{{ $currentTab }}">
-                @if(request('phase') && $currentTab === 'aktif')
-                    <input type="hidden" name="phase" value="{{ request('phase') }}">
-                @endif
-
-                {{-- Search --}}
-                <div class="{{ $currentTab === 'aktif' ? 'sm:col-span-6' : 'sm:col-span-10' }} relative">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama jamaah, email, nomor HP, paket, atau nomor pendaftaran..."
-                           class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0E7DC] text-xs sm:text-sm text-[#12271E] placeholder-[#526057]/50 focus:outline-none focus:ring-2 focus:ring-[#1B3B2B]/20 focus:border-[#1B3B2B] transition-all">
-                    <svg class="w-4 h-4 text-[#526057] absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-                </div>
-
-                @if($currentTab === 'aktif')
-                    {{-- Filter Status --}}
-                    <div class="sm:col-span-4">
-                        <select name="status" 
-                                class="w-full px-4 py-2.5 rounded-xl border border-[#E0E7DC] text-xs sm:text-sm text-[#12271E] focus:outline-none focus:ring-2 focus:ring-[#1B3B2B]/20 focus:border-[#1B3B2B] transition-all bg-white">
-                            <option value="">Semua Status Aktif</option>
-                            <option value="menunggu_verifikasi_dokumen" {{ request('status') === 'menunggu_verifikasi_dokumen' ? 'selected' : '' }}>Menunggu Verifikasi Dokumen</option>
-                            <option value="menunggu_pembayaran_dp" {{ request('status') === 'menunggu_pembayaran_dp' ? 'selected' : '' }}>Menunggu Pembayaran DP</option>
-                            <option value="menunggu_verifikasi_pembayaran_dp" {{ request('status') === 'menunggu_verifikasi_pembayaran_dp' ? 'selected' : '' }}>Menunggu Verifikasi DP</option>
-                            <option value="jamaah" {{ request('status') === 'jamaah' ? 'selected' : '' }}>Sudah Terdaftar Resmi</option>
-                            <option value="cicilan_pelunasan" {{ request('status') === 'cicilan_pelunasan' ? 'selected' : '' }}>Proses Pelunasan</option>
-                            <option value="lunas" {{ request('status') === 'lunas' ? 'selected' : '' }}>Lunas</option>
-                            <option value="menunggu_kelengkapan_keberangkatan" {{ request('status') === 'menunggu_kelengkapan_keberangkatan' ? 'selected' : '' }}>Kelengkapan Dokumen Keberangkatan</option>
-                            <option value="berangkat" {{ request('status') === 'berangkat' ? 'selected' : '' }}>Siap Berangkat</option>
-                            <option value="dibatalkan" {{ request('status') === 'dibatalkan' ? 'selected' : '' }}>Dibatalkan</option>
-                        </select>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
+                {{-- 1. Total Booking Aktif --}}
+                <div class="bg-white rounded-2xl border border-[#E0E7DC] p-4.5 sm:p-5 flex items-center justify-between shadow-2xs hover:border-[#CCD8C7] transition-all min-h-[96px]">
+                    <div class="min-w-0 pr-2">
+                        <span class="text-xs font-medium text-[#526057] block truncate">Total Booking Aktif</span>
+                        <span class="text-2xl font-bold tracking-tight text-[#12271E] mt-1 block">{{ $activeCount }}</span>
                     </div>
-                @endif
-
-                {{-- Submit & Reset Buttons --}}
-                <div class="sm:col-span-2 flex items-center gap-2">
-                    <button type="submit" 
-                            class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-white bg-[#1B3B2B] hover:bg-[#132E22] transition-colors text-center cursor-pointer">
-                        Cari
-                    </button>
-                    @if(request('search') || request('status') || request('phase'))
-                        <a href="{{ route('admin.registrations.index', ['tab' => $currentTab]) }}" 
-                            class="p-2.5 rounded-xl border border-[#E0E7DC] text-[#526057] hover:text-[#12271E] hover:bg-[#EFF3EB] transition-colors"
-                            title="Reset filter">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                        </a>
-                    @endif
+                    <div class="w-10 h-10 rounded-xl bg-[#EFF3EB] text-[#1B3B2B] flex items-center justify-center shrink-0 border border-[#D5DFD1]">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+                        </svg>
+                    </div>
                 </div>
 
-            </form>
-        </div>
+                {{-- 2. Verifikasi Tahap Awal --}}
+                <div class="bg-white rounded-2xl border border-amber-200/80 p-4.5 sm:p-5 flex items-center justify-between shadow-2xs hover:border-amber-300 transition-all min-h-[96px]">
+                    <div class="min-w-0 pr-2">
+                        <span class="text-xs font-medium text-amber-800 block truncate">Verifikasi Tahap Awal</span>
+                        <span class="text-2xl font-bold tracking-tight text-amber-950 mt-1 block">{{ $pendingDocsCount }}</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-200">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                </div>
 
-        {{-- Table --}}
-        <div class="overflow-x-auto border-t border-[#E0E7DC]">
-            <table class="w-full text-left text-xs sm:text-sm">
-                <thead class="bg-[#EFF3EB] text-[#12271E] uppercase text-[10px] sm:text-[11px] font-bold tracking-wider border-b border-[#E0E7DC]">
-                    <tr>
-                        <th class="py-3.5 px-4 sm:px-6">No. Pendaftaran</th>
-                        <th class="py-3.5 px-4">Nama Jamaah</th>
-                        <th class="py-3.5 px-4">Paket Umrah</th>
-                        <th class="py-3.5 px-4 text-center">Jumlah Anggota</th>
-                        <th class="py-3.5 px-4 text-center">Status</th>
-                        <th class="py-3.5 px-4 text-right">Total Biaya</th>
-                        <th class="py-3.5 px-4 sm:px-6 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-[#E0E7DC]">
-                    @forelse($registrations as $reg)
-                        <tr class="hover:bg-[#F8FAF7] transition-colors">
-                            <td class="py-4 px-4 sm:px-6 whitespace-nowrap">
-                                <span class="font-mono font-bold text-xs bg-[#EFF3EB] text-[#1B3B2B] px-2.5 py-1 rounded-md">
-                                    {{ $reg->registration_number }}
-                                </span>
-                                <span class="text-[10px] text-[#526057] block mt-1">
-                                    {{ $reg->created_at->translatedFormat('d M Y, H:i') }}
-                                </span>
-                            </td>
-                            <td class="py-4 px-4">
-                                <div class="font-semibold text-[#12271E]">{{ $reg->user->name }}</div>
-                                <div class="text-[11px] text-[#526057] mt-0.5">{{ $reg->user->phone }}</div>
-                            </td>
-                            <td class="py-4 px-4">
-                                <div class="font-semibold text-[#12271E]">{{ $reg->package->name }}</div>
-                                <div class="text-[11px] text-[#526057]">Berangkat: {{ $reg->package->departure_date ? $reg->package->departure_date->translatedFormat('d M Y') : '-' }}</div>
-                            </td>
-                            <td class="py-4 px-4 text-center whitespace-nowrap">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EFF3EB] text-[#12271E]">
-                                    {{ $reg->members->count() }} Orang
-                                </span>
-                            </td>
-                            <td class="py-4 px-4 text-center whitespace-nowrap">
-                                <x-status-badge :status="$reg->status" size="xs" />
-                            </td>
-                            <td class="py-4 px-4 text-right whitespace-nowrap font-bold text-[#12271E]">
-                                Rp {{ number_format($reg->invoice->total_price ?? 0, 0, ',', '.') }}
-                            </td>
-                            <td class="py-4 px-4 sm:px-6 text-right whitespace-nowrap">
-                                <a href="{{ route('admin.registrations.show', $reg) }}" 
-                                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#1B3B2B] hover:bg-[#132E22] transition-colors shadow-2xs">
-                                    <span>{{ $currentTab === 'riwayat' ? 'Lihat Arsip / Detail' : 'Periksa Berkas' }}</span>
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                                </a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="py-12 text-center text-[#526057]">
-                                <div class="w-12 h-12 rounded-2xl bg-[#EFF3EB] text-[#526057] flex items-center justify-center mx-auto mb-3">
-                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
-                                </div>
-                                <p class="font-semibold text-sm text-[#12271E]">
-                                    {{ $currentTab === 'riwayat' ? 'Belum Ada Riwayat Perjalanan Selesai' : 'Belum Ada Pendaftaran Aktif' }}
-                                </p>
-                                <p class="text-xs mt-1">
-                                    {{ $currentTab === 'riwayat' ? 'Data jamaah yang telah tuntas melaksanakan ibadah akan diarsipkan di sini.' : 'Tidak ditemukan pendaftaran jamaah aktif yang sesuai filter pencarian.' }}
-                                </p>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                {{-- 3. Dokumen Keberangkatan --}}
+                <div class="bg-white rounded-2xl border border-purple-200/80 p-4.5 sm:p-5 flex items-center justify-between shadow-2xs hover:border-purple-300 transition-all min-h-[96px]">
+                    <div class="min-w-0 pr-2">
+                        <span class="text-xs font-medium text-purple-800 block truncate">Dokumen Keberangkatan</span>
+                        <span class="text-2xl font-bold tracking-tight text-purple-950 mt-1 block">{{ $pendingDepartureDocsCount ?? 0 }}</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center shrink-0 border border-purple-200">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                </div>
 
-        {{-- Pagination --}}
-        @if($registrations->hasPages())
-            <div class="p-4 border-t border-[#E0E7DC] bg-[#EFF3EB]/30">
-                {{ $registrations->links() }}
+                {{-- 4. Menunggu Bayar DP --}}
+                <div class="bg-white rounded-2xl border border-blue-200/80 p-4.5 sm:p-5 flex items-center justify-between shadow-2xs hover:border-blue-300 transition-all min-h-[96px]">
+                    <div class="min-w-0 pr-2">
+                        <span class="text-xs font-medium text-blue-800 block truncate">Menunggu Bayar DP</span>
+                        <span class="text-2xl font-bold tracking-tight text-blue-950 mt-1 block">{{ $pendingPaymentCount }}</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0 border border-blue-200">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/>
+                        </svg>
+                    </div>
+                </div>
+
+                {{-- 5. Jamaah Lunas / Berangkat --}}
+                <div class="bg-white rounded-2xl border border-emerald-200/80 p-4.5 sm:p-5 flex items-center justify-between shadow-2xs hover:border-emerald-300 transition-all min-h-[96px]">
+                    <div class="min-w-0 pr-2">
+                        <span class="text-xs font-medium text-emerald-800 block truncate">Jamaah Lunas / Berangkat</span>
+                        <span class="text-2xl font-bold tracking-tight text-emerald-950 mt-1 block">{{ $verifiedJamaahCount }}</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        @else
+            {{-- Kartu Ringkasan Status (Tab Riwayat Selesai) --}}
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
+                {{-- 1. Total Perjalanan Selesai --}}
+                <div class="bg-white rounded-2xl border border-purple-200/80 p-4.5 sm:p-5 flex items-center justify-between shadow-2xs hover:border-purple-300 transition-all min-h-[96px]">
+                    <div class="min-w-0 pr-2">
+                        <span class="text-xs font-medium text-purple-800 block truncate">Total Perjalanan Selesai</span>
+                        <span class="text-2xl font-bold tracking-tight text-purple-950 mt-1 block">{{ $historyCount }} Booking</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center shrink-0 border border-purple-200">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                </div>
+
+                {{-- 2. Total Jamaah Terlayani --}}
+                <div class="bg-white rounded-2xl border border-[#E0E7DC] p-4.5 sm:p-5 flex items-center justify-between shadow-2xs hover:border-[#CCD8C7] transition-all min-h-[96px]">
+                    <div class="min-w-0 pr-2">
+                        <span class="text-xs font-medium text-[#526057] block truncate">Total Jamaah Terlayani</span>
+                        <span class="text-2xl font-bold tracking-tight text-[#12271E] mt-1 block">{{ $completedMembersCount }} Jamaah</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-[#EFF3EB] text-[#1B3B2B] flex items-center justify-center shrink-0 border border-[#D5DFD1]">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                        </svg>
+                    </div>
+                </div>
+
+                {{-- 3. Total Nilai Transaksi Tuntas --}}
+                <div class="bg-white rounded-2xl border border-emerald-200/80 p-4.5 sm:p-5 flex items-center justify-between shadow-2xs hover:border-emerald-300 transition-all min-h-[96px]">
+                    <div class="min-w-0 pr-2">
+                        <span class="text-xs font-medium text-emerald-800 block truncate">Total Nilai Transaksi Tuntas</span>
+                        <span class="text-2xl font-bold tracking-tight text-emerald-950 mt-1 block">Rp {{ number_format($completedRevenue, 0, ',', '.') }}</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6H2.25m0 0v10.5m0-10.5h19.5m0 0v10.5m-19.5 0a.75.75 0 00.75.75h.75m0 0v.75m0-1.5h16.5m0 0v.75m-16.5-.75V6m16.5 0v10.5m0 0a.75.75 0 01-.75.75h-.75" />
+                        </svg>
+                    </div>
+                </div>
             </div>
         @endif
+
+        {{-- ═══════════════════════════════════════════════════════════════
+             4. FILTER, QUICK TABS, & PENCARIAN
+             ═══════════════════════════════════════════════════════════════ --}}
+        <div class="bg-white rounded-2xl border border-[#E0E7DC] shadow-xs overflow-hidden">
+            @if($currentTab === 'aktif')
+                {{-- Quick Phase Navigation & Secondary Priority Filter --}}
+                <div class="px-4 sm:px-5 py-3 bg-[#F8FAF7] border-b border-[#E0E7DC] flex flex-wrap items-center justify-between gap-3 text-xs">
+                    {{-- Primary Phase Segmented Tabs --}}
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <a href="{{ route('admin.registrations.index', array_merge(request()->except('phase', 'blocking_stage', 'page'), ['tab' => 'aktif'])) }}"
+                           class="px-3.5 py-1.5 rounded-xl font-semibold transition-all inline-flex items-center gap-2 {{ !request('phase') && !request('blocking_stage') ? 'bg-[#1B3B2B] text-white shadow-xs' : 'text-[#526057] hover:text-[#12271E] hover:bg-white' }}">
+                            <span>Semua Tahap</span>
+                        </a>
+                        <a href="{{ route('admin.registrations.index', array_merge(request()->except('phase', 'blocking_stage', 'page'), ['phase' => 'awal', 'tab' => 'aktif'])) }}"
+                           class="px-3.5 py-1.5 rounded-xl font-semibold transition-all inline-flex items-center gap-2 {{ request('phase') === 'awal' ? 'bg-[#1B3B2B] text-white shadow-xs' : 'text-[#526057] hover:text-[#12271E] hover:bg-white' }}">
+                            <span>Tahap 1: Verifikasi Awal</span>
+                            @if($pendingDocsCount > 0)
+                                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono {{ request('phase') === 'awal' ? 'bg-amber-400 text-amber-950' : 'bg-amber-100 text-amber-800' }}">
+                                    {{ $pendingDocsCount }}
+                                </span>
+                            @endif
+                        </a>
+                        <a href="{{ route('admin.registrations.index', array_merge(request()->except('phase', 'blocking_stage', 'page'), ['phase' => 'keberangkatan', 'tab' => 'aktif'])) }}"
+                           class="px-3.5 py-1.5 rounded-xl font-semibold transition-all inline-flex items-center gap-2 {{ request('phase') === 'keberangkatan' ? 'bg-[#1B3B2B] text-white shadow-xs' : 'text-[#526057] hover:text-[#12271E] hover:bg-white' }}">
+                            <span>Tahap 7: Dokumen Keberangkatan</span>
+                            @if(($pendingDepartureDocsCount ?? 0) > 0)
+                                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono {{ request('phase') === 'keberangkatan' ? 'bg-purple-400 text-purple-950' : 'bg-purple-100 text-purple-800' }}">
+                                    {{ $pendingDepartureDocsCount }}
+                                </span>
+                            @endif
+                        </a>
+                    </div>
+
+                    {{-- Secondary Information: Filter Cepat --}}
+                    <div class="flex items-center gap-1.5 text-xs">
+                        <span class="text-[11px] font-semibold text-[#526057]/80 uppercase tracking-wider shrink-0 flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 text-[#526057]/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                            </svg>
+                            <span>Prioritas:</span>
+                        </span>
+                        <a href="{{ route('admin.registrations.index', array_merge(request()->except('blocking_stage', 'phase', 'page'), ['blocking_stage' => 'tahap_1', 'tab' => 'aktif'])) }}"
+                           class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 {{ request('blocking_stage') === 'tahap_1' ? 'bg-amber-800 text-white shadow-xs' : 'bg-white text-amber-800 border border-amber-200/80 hover:bg-amber-50' }}">
+                            <span>Perlu Verifikasi Tahap 1</span>
+                            @if(($blockingStageTahap1Count ?? 0) > 0)
+                                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono {{ request('blocking_stage') === 'tahap_1' ? 'bg-white text-amber-900' : 'bg-amber-100 text-amber-800' }}">
+                                    {{ $blockingStageTahap1Count }}
+                                </span>
+                            @endif
+                        </a>
+                        <a href="{{ route('admin.registrations.index', array_merge(request()->except('blocking_stage', 'phase', 'page'), ['blocking_stage' => 'tahap_7', 'tab' => 'aktif'])) }}"
+                           class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 {{ request('blocking_stage') === 'tahap_7' ? 'bg-purple-800 text-white shadow-xs' : 'bg-white text-purple-800 border border-purple-200/80 hover:bg-purple-50' }}">
+                            <span>Perlu Verifikasi Tahap 7</span>
+                            @if(($blockingStageTahap7Count ?? 0) > 0)
+                                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono {{ request('blocking_stage') === 'tahap_7' ? 'bg-white text-purple-900' : 'bg-purple-100 text-purple-800' }}">
+                                    {{ $blockingStageTahap7Count }}
+                                </span>
+                            @endif
+                        </a>
+                    </div>
+                </div>
+            @endif
+
+            {{-- Filter Bar: Search, Status, & Cari --}}
+            <div class="p-4 sm:p-5">
+                <form method="GET" action="{{ route('admin.registrations.index') }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <input type="hidden" name="tab" value="{{ $currentTab }}">
+                    @if(request('phase') && $currentTab === 'aktif')
+                        <input type="hidden" name="phase" value="{{ request('phase') }}">
+                    @endif
+                    @if(request('blocking_stage') && $currentTab === 'aktif')
+                        <input type="hidden" name="blocking_stage" value="{{ request('blocking_stage') }}">
+                    @endif
+
+                    {{-- Search Input (Flexible Width) --}}
+                    <div class="relative flex-grow">
+                        <input type="text" name="search" value="{{ request('search') }}" 
+                               placeholder="Cari nama jamaah, email, nomor HP, paket, atau nomor pendaftaran..."
+                               class="w-full h-10.5 pl-10 pr-4 rounded-xl border border-[#E0E7DC] bg-white text-xs sm:text-sm text-[#12271E] placeholder-[#526057]/50 focus:outline-none focus:ring-2 focus:ring-[#1B3B2B]/20 focus:border-[#1B3B2B] transition-all">
+                        <svg class="w-4 h-4 text-[#526057]/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+                        </svg>
+                    </div>
+
+                    @if($currentTab === 'aktif')
+                        {{-- Filter Status Dropdown --}}
+                        <div class="w-full sm:w-64 shrink-0">
+                            <select name="status" 
+                                    class="w-full h-10.5 px-3.5 rounded-xl border border-[#E0E7DC] text-xs sm:text-sm text-[#12271E] focus:outline-none focus:ring-2 focus:ring-[#1B3B2B]/20 focus:border-[#1B3B2B] transition-all bg-white cursor-pointer">
+                                <option value="">Semua Status Aktif</option>
+                                <option value="menunggu_verifikasi_dokumen" {{ request('status') === 'menunggu_verifikasi_dokumen' ? 'selected' : '' }}>Menunggu Verifikasi Dokumen</option>
+                                <option value="menunggu_pembayaran_dp" {{ request('status') === 'menunggu_pembayaran_dp' ? 'selected' : '' }}>Menunggu Pembayaran DP</option>
+                                <option value="menunggu_verifikasi_pembayaran_dp" {{ request('status') === 'menunggu_verifikasi_pembayaran_dp' ? 'selected' : '' }}>Menunggu Verifikasi DP</option>
+                                <option value="jamaah" {{ request('status') === 'jamaah' ? 'selected' : '' }}>Sudah Terdaftar Resmi</option>
+                                <option value="cicilan_pelunasan" {{ request('status') === 'cicilan_pelunasan' ? 'selected' : '' }}>Proses Pelunasan</option>
+                                <option value="lunas" {{ request('status') === 'lunas' ? 'selected' : '' }}>Lunas</option>
+                                <option value="menunggu_kelengkapan_keberangkatan" {{ request('status') === 'menunggu_kelengkapan_keberangkatan' ? 'selected' : '' }}>Kelengkapan Dokumen Keberangkatan</option>
+                                <option value="berangkat" {{ request('status') === 'berangkat' ? 'selected' : '' }}>Siap Berangkat</option>
+                                <option value="dibatalkan" {{ request('status') === 'dibatalkan' ? 'selected' : '' }}>Dibatalkan</option>
+                            </select>
+                        </div>
+                    @endif
+
+                    {{-- Actions: Cari & Reset Buttons --}}
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="submit" 
+                                class="h-10.5 px-5 rounded-xl text-xs font-bold text-white bg-[#1B3B2B] hover:bg-[#12271E] transition-colors inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer w-full sm:w-auto">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+                            </svg>
+                            <span>Cari</span>
+                        </button>
+                        @if(request('search') || request('status') || request('phase') || request('blocking_stage'))
+                            <a href="{{ route('admin.registrations.index', ['tab' => $currentTab]) }}" 
+                               class="h-10.5 w-10.5 rounded-xl border border-[#E0E7DC] bg-white text-[#526057] hover:text-[#12271E] hover:bg-[#EFF3EB] transition-colors inline-flex items-center justify-center shrink-0"
+                               title="Reset filter">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </a>
+                        @endif
+                    </div>
+                </form>
+            </div>
+
+            {{-- ═══════════════════════════════════════════════════════════
+                 5. TABEL DATA REGISTRASI
+                 ═══════════════════════════════════════════════════════════ --}}
+            <div class="overflow-x-auto border-t border-[#E0E7DC]">
+                <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                    <thead class="bg-[#F8FAF7] text-[#12271E] uppercase text-[11px] font-bold tracking-wider border-b border-[#E0E7DC]">
+                        <tr>
+                            <th scope="col" class="py-3.5 px-4 sm:px-6 whitespace-nowrap">No. Pendaftaran</th>
+                            <th scope="col" class="py-3.5 px-4">Nama Jamaah</th>
+                            <th scope="col" class="py-3.5 px-4">Paket Umrah</th>
+                            <th scope="col" class="py-3.5 px-4 text-center whitespace-nowrap">Jumlah Anggota</th>
+                            <th scope="col" class="py-3.5 px-4 text-center whitespace-nowrap">Status</th>
+                            <th scope="col" class="py-3.5 px-4 text-right whitespace-nowrap">Total Biaya</th>
+                            <th scope="col" class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#E0E7DC]/80 bg-white">
+                        @forelse($registrations as $reg)
+                            <tr class="hover:bg-[#F9FBF8] transition-colors group">
+                                {{-- 1. No. Pendaftaran --}}
+                                <td class="py-4 px-4 sm:px-6 whitespace-nowrap align-middle">
+                                    <div class="inline-flex items-center gap-1.5 font-mono font-bold text-xs bg-[#EFF3EB] text-[#1B3B2B] px-2.5 py-1 rounded-lg border border-[#D5DFD1]">
+                                        <span>{{ $reg->registration_number }}</span>
+                                    </div>
+                                    <div class="text-[11px] text-[#526057] mt-1 flex items-center gap-1 font-normal">
+                                        <svg class="w-3 h-3 text-[#526057]/60 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        <span>{{ $reg->created_at->translatedFormat('d M Y, H:i') }}</span>
+                                    </div>
+                                </td>
+
+                                {{-- 2. Nama Jamaah --}}
+                                <td class="py-4 px-4 align-middle">
+                                    <div class="font-bold text-[#12271E] text-xs sm:text-sm tracking-tight group-hover:text-[#1B3B2B] transition-colors">
+                                        {{ $reg->user->name }}
+                                    </div>
+                                    <div class="text-[11px] text-[#526057] mt-0.5 flex items-center gap-1 font-normal">
+                                        <svg class="w-3 h-3 text-[#526057]/60 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                                        </svg>
+                                        <span>{{ $reg->user->phone }}</span>
+                                    </div>
+                                </td>
+
+                                {{-- 3. Paket Umrah --}}
+                                <td class="py-4 px-4 align-middle">
+                                    <div class="font-semibold text-[#12271E] text-xs sm:text-sm">
+                                        {{ $reg->package->name }}
+                                    </div>
+                                    <div class="text-[11px] text-[#526057] mt-0.5 flex items-center gap-1 font-normal">
+                                        <svg class="w-3 h-3 text-[#526057]/60 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.253M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 9v7.5" />
+                                        </svg>
+                                        <span>Berangkat: {{ $reg->package->departure_date ? $reg->package->departure_date->translatedFormat('d M Y') : '-' }}</span>
+                                    </div>
+                                </td>
+
+                                {{-- 4. Jumlah Anggota --}}
+                                <td class="py-4 px-4 text-center whitespace-nowrap align-middle">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#EFF3EB] text-[#1B3B2B] border border-[#D5DFD1]">
+                                        <svg class="w-3.5 h-3.5 text-[#1B3B2B]/70 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                                        </svg>
+                                        <span>{{ $reg->members->count() }} Orang</span>
+                                    </span>
+                                </td>
+
+                                {{-- 5. Status --}}
+                                <td class="py-4 px-4 text-center whitespace-nowrap align-middle">
+                                    <x-status-badge :status="$reg->status" size="xs" />
+                                </td>
+
+                                {{-- 6. Total Biaya --}}
+                                <td class="py-4 px-4 text-right whitespace-nowrap align-middle">
+                                    <span class="font-bold text-[#12271E] text-xs sm:text-sm font-mono tracking-tight">
+                                        Rp {{ number_format($reg->invoice->total_price ?? 0, 0, ',', '.') }}
+                                    </span>
+                                </td>
+
+                                {{-- 7. Aksi --}}
+                                <td class="py-4 px-4 sm:px-6 text-right whitespace-nowrap align-middle">
+                                    <a href="{{ route('admin.registrations.show', $reg) }}" 
+                                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#1B3B2B] hover:bg-[#12271E] transition-all shadow-2xs group/btn">
+                                        <span>{{ $currentTab === 'riwayat' ? 'Lihat Arsip / Detail' : 'Periksa Berkas' }}</span>
+                                        <svg class="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                                        </svg>
+                                    </a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="py-12 px-4 text-center text-[#526057]">
+                                    <div class="w-12 h-12 rounded-2xl bg-[#EFF3EB] text-[#526057] flex items-center justify-center mx-auto mb-3 border border-[#D5DFD1]">
+                                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+                                        </svg>
+                                    </div>
+                                    <p class="font-bold text-sm text-[#12271E]">
+                                        {{ $currentTab === 'riwayat' ? 'Belum Ada Riwayat Perjalanan Selesai' : 'Belum Ada Pendaftaran Aktif' }}
+                                    </p>
+                                    <p class="text-xs text-[#526057] mt-1 max-w-sm mx-auto">
+                                        {{ $currentTab === 'riwayat' ? 'Data jamaah yang telah tuntas melaksanakan ibadah akan diarsipkan di sini.' : 'Tidak ditemukan pendaftaran jamaah aktif yang sesuai filter pencarian.' }}
+                                    </p>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            {{-- ═══════════════════════════════════════════════════════════
+                 6. PAGINATION
+                 ═══════════════════════════════════════════════════════════ --}}
+            @if($registrations->hasPages())
+                <div class="p-4 border-t border-[#E0E7DC] bg-[#F8FAF7]">
+                    {{ $registrations->links() }}
+                </div>
+            @endif
+
+        </div>
 
     </div>
 

@@ -44,24 +44,65 @@ class StoreRegistrationRequest extends FormRequest
             'members.*.gender' => ['required', 'in:laki-laki,perempuan'],
             'members.*.nik' => ['required', 'string', 'digits:16', 'regex:/^[0-9]{16}$/'],
             'members.*.address' => ['required', 'string', 'max:1000'],
-            'members.*.ktp_file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
-            'members.*.no_kk' => ['required', 'string', 'digits:16', 'regex:/^[0-9]{16}$/'],
-            'members.*.kk_file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
-            'members.*.no_passport' => ['nullable', 'string', 'max:50'],
-            'members.*.passport_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
-            'members.*.relationship' => ['required', 'in:diri_sendiri,suami,istri,anak,orang_tua,saudara'],
-            'members.*.marriage_book_file' => [
+            'members.*.has_ktp' => ['nullable'],
+            'members.*.ktp_file' => [
                 'nullable',
-                'required_if:members.*.relationship,suami,istri',
+                function ($attribute, $value, $fail) {
+                    preg_match('/members\.(\d+)\.ktp_file/', $attribute, $matches);
+                    $index = $matches[1] ?? null;
+                    if ($index !== null) {
+                        $hasKtp = $this->input("members.{$index}.has_ktp", true);
+                        $hasKtpBool = filter_var($hasKtp, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? true;
+                        if ($hasKtpBool && empty($value)) {
+                            $fail('Foto / Scan KTP wajib diunggah.');
+                        }
+                    }
+                },
                 'file',
                 'mimes:jpg,jpeg,png,webp',
                 'max:10240',
             ],
+            'members.*.selected_replacement' => ['nullable', 'string', 'in:AKTA_LAHIR,IJAZAH'],
+            'members.*.no_kk' => ['required', 'string', 'digits:16', 'regex:/^[0-9]{16}$/'],
+            'members.*.kk_file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'members.*.no_passport' => ['nullable', 'string', 'max:50'],
+            'members.*.passport_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
+            'members.*.relationship' => ['required', 'in:diri_sendiri,suami,istri,anak,orang_tua,saudara'],
+            'members.*.marital_status' => ['nullable', 'string', 'in:belum_menikah,menikah,cerai_hidup,cerai_mati'],
+            'members.*.marriage_book_file' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png,webp,pdf',
+                'max:10240',
+            ],
             'members.*.birth_certificate_file' => [
                 'nullable',
-                'required_if:members.*.relationship,anak',
+                'file',
+                'mimes:jpg,jpeg,png,webp,pdf',
+                'max:10240',
+            ],
+            'members.*.ijazah_file' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png,webp,pdf',
+                'max:10240',
+            ],
+            'members.*.pas_foto_file' => [
+                'nullable',
                 'file',
                 'mimes:jpg,jpeg,png,webp',
+                'max:10240',
+            ],
+            'members.*.visa_file' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png,webp,pdf',
+                'max:10240',
+            ],
+            'members.*.vaccine_file' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png,webp,pdf',
                 'max:10240',
             ],
         ];
@@ -94,16 +135,23 @@ class StoreRegistrationRequest extends FormRequest
             'members.*.kk_file.required' => 'Foto / Scan KK wajib diunggah.',
             'members.*.kk_file.mimes' => 'Format file KK harus berupa JPG, JPEG, PNG, atau WEBP.',
             'members.*.kk_file.max' => 'Ukuran file KK maksimal 10 MB.',
-            'members.*.passport_file.mimes' => 'Format file Paspor harus berupa JPG, JPEG, PNG, atau WEBP.',
+            'members.*.passport_file.mimes' => 'Format file Paspor harus berupa JPG, JPEG, PNG, WEBP, atau PDF.',
             'members.*.passport_file.max' => 'Ukuran file Paspor maksimal 10 MB.',
             'members.*.relationship.required' => 'Hubungan keluarga wajib dipilih.',
             'members.*.relationship.in' => 'Hubungan keluarga tidak valid.',
-            'members.*.marriage_book_file.required_if' => 'Scan Buku Nikah wajib diunggah untuk pendaftaran suami/istri.',
-            'members.*.marriage_book_file.mimes' => 'Format file Buku Nikah harus berupa JPG, JPEG, PNG, atau WEBP.',
+            'members.*.marital_status.in' => 'Pilihan status pernikahan tidak valid.',
+            'members.*.marriage_book_file.mimes' => 'Format file Buku Nikah harus berupa JPG, JPEG, PNG, WEBP, atau PDF.',
             'members.*.marriage_book_file.max' => 'Ukuran file Buku Nikah maksimal 10 MB.',
-            'members.*.birth_certificate_file.required_if' => 'Scan Akta Kelahiran wajib diunggah untuk pendaftaran anak.',
-            'members.*.birth_certificate_file.mimes' => 'Format file Akta Kelahiran harus berupa JPG, JPEG, PNG, atau WEBP.',
+            'members.*.birth_certificate_file.mimes' => 'Format file Akta Kelahiran harus berupa JPG, JPEG, PNG, WEBP, atau PDF.',
             'members.*.birth_certificate_file.max' => 'Ukuran file Akta Kelahiran maksimal 10 MB.',
+            'members.*.ijazah_file.mimes' => 'Format file Ijazah harus berupa JPG, JPEG, PNG, WEBP, atau PDF.',
+            'members.*.ijazah_file.max' => 'Ukuran file Ijazah maksimal 10 MB.',
+            'members.*.pas_foto_file.mimes' => 'Format file Pas Foto harus berupa JPG, JPEG, PNG, atau WEBP.',
+            'members.*.pas_foto_file.max' => 'Ukuran file Pas Foto maksimal 10 MB.',
+            'members.*.visa_file.mimes' => 'Format file Visa Umrah harus berupa JPG, JPEG, PNG, WEBP, atau PDF.',
+            'members.*.visa_file.max' => 'Ukuran file Visa Umrah maksimal 10 MB.',
+            'members.*.vaccine_file.mimes' => 'Format file Sertifikat Vaksin harus berupa JPG, JPEG, PNG, WEBP, atau PDF.',
+            'members.*.vaccine_file.max' => 'Ukuran file Sertifikat Vaksin maksimal 10 MB.',
         ];
     }
 

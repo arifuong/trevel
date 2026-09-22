@@ -2,8 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\DocumentType;
-use App\Models\JamaahDocument;
 use App\Models\Payment;
 use App\Models\Registration;
 use App\Models\RegistrationMember;
@@ -11,15 +9,26 @@ use Illuminate\Support\Facades\Log;
 
 class BookingStatusService
 {
+    protected DocumentRequirementService $docRequirementService;
+
+    public function __construct(DocumentRequirementService $docRequirementService)
+    {
+        $this->docRequirementService = $docRequirementService;
+    }
+
     /**
      * Evaluasi dan sinkronisasi status booking/pendaftaran.
      *
      * Rules:
-     * 1. Jika pendaftaran dibatalkan, jangan ubah status.
-     * 2. Jika seluruh pembayaran lunas (remaining_balance <= 0) dan seluruh payment terverifikasi:
-     *    - Cek apakah seluruh dokumen wajib phase 'keberangkatan' sudah valid untuk setiap anggota:
-     *      * Jika YA -> status berpindah ke 'berangkat' (Siap Berangkat)
-     *      * Jika BELUM -> status berpindah ke 'menunggu_kelengkapan_keberangkatan'
+     * 1. Jika pendaftaran dibatalkan/selesai, jangan ubah status.
+     * 2. TAHAP 1 (Verifikasi Dokumen Awal):
+     *    - Booking baru bisa melewati Tahap 1 (menuju Menunggu Pembayaran DP)
+     *      jika isStageOneComplete() TRUE untuk SETIAP jamaah aktif.
+     * 3. TAHAP 7 (Kelengkapan Dokumen Keberangkatan):
+     *    - Jika seluruh pembayaran lunas (remaining_balance <= 0) dan seluruh payment terverifikasi:
+     *      * Cek apakah seluruh dokumen Kelompok B (tahap_7) sudah valid untuk setiap anggota:
+     *        - Jika YA -> status berpindah ke 'berangkat' (Siap Berangkat)
+     *        - Jika BELUM -> status berpindah ke 'menunggu_kelengkapan_keberangkatan'
      */
     public function evaluateStatus(Registration $registration): string
     {
@@ -27,6 +36,23 @@ class BookingStatusService
             return $registration->status;
         }
 
+        // ══════════════════════════════════════════════════════════════════════
+        // TAHAP 1: Evaluasi Dokumen Kelompok A (KK + KTP / Akta / Ijazah)
+        // ══════════════════════════════════════════════════════════════════════
+        if ($registration->status === Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN) {
+            if ($this->hasCompletedRequiredInitialDocuments($registration)) {
+                $registration->update([
+                    'status' => Registration::STATUS_MENUNGGU_PEMBAYARAN_DP,
+                ]);
+                Log::info("Booking {$registration->registration_number} status updated to MENUNGGU_PEMBAYARAN_DP (Tahap 1 Terlewati).");
+                return Registration::STATUS_MENUNGGU_PEMBAYARAN_DP;
+            }
+            return Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN;
+        }
+
+        // ══════════════════════════════════════════════════════════════════════
+        // TAHAP 7: Evaluasi Dokumen Kelompok B Setelah Pembayaran Lunas
+        // ══════════════════════════════════════════════════════════════════════
         $invoice = $registration->invoice;
         $isFullyPaid = ($invoice && (float) $invoice->remaining_balance <= 0)
             || in_array($registration->status, [
@@ -73,9 +99,11 @@ class BookingStatusService
     }
 
     /**
-     * Cek apakah SELURUH dokumen dengan document_types.phase = 'keberangkatan'
-     * YANG BERSIFAT WAJIB (is_required = true) sudah berstatus VALID / DISETUJUI
-     * untuk SETIAP jamaah/anggota aktif dalam booking tersebut.
+     * Cek apakah SELURUH dokumen Kelompok B (blocking_stage = tahap_7)
+     * sudah berstatus VALID untuk SETIAP jamaah/anggota aktif dalam booking tersebut.
+     *
+     * Menggunakan DocumentRequirementService::isStageSevenComplete() yang
+     * memperhitungkan: Paspor, Buku Nikah (jika pasangan), Visa, Vaksin, Foto Visa.
      */
     public function hasCompletedRequiredDepartureDocuments(Registration $registration): bool
     {
@@ -84,24 +112,32 @@ class BookingStatusService
             return false;
         }
 
-        $requiredDepartureDocTypes = DocumentType::where('phase', DocumentType::PHASE_KEBERANGKATAN)
-            ->where('is_required', true)
-            ->get();
+        foreach ($members as $member) {
+            if (!$this->docRequirementService->isStageSevenComplete($member)) {
+                return false;
+            }
+        }
 
-        if ($requiredDepartureDocTypes->isEmpty()) {
-            return true;
+        return true;
+    }
+
+    /**
+     * Cek apakah SELURUH dokumen Kelompok A (blocking_stage = tahap_1)
+     * sudah berstatus VALID untuk SETIAP jamaah/anggota aktif dalam booking tersebut.
+     *
+     * Menggunakan DocumentRequirementService::isStageOneComplete() yang
+     * memperhitungkan: KK + (KTP atau Akta/Ijazah berdasarkan has_ktp).
+     */
+    public function hasCompletedRequiredInitialDocuments(Registration $registration): bool
+    {
+        $members = $registration->members;
+        if ($members->isEmpty()) {
+            return false;
         }
 
         foreach ($members as $member) {
-            foreach ($requiredDepartureDocTypes as $docType) {
-                $doc = JamaahDocument::where('registration_member_id', $member->id)
-                    ->where('document_type_id', $docType->id)
-                    ->first();
-
-                // Dokumen harus ada dan berstatus 'valid' atau 'disetujui'
-                if (!$doc || !$doc->isValid()) {
-                    return false;
-                }
+            if (!$this->docRequirementService->isStageOneComplete($member)) {
+                return false;
             }
         }
 
@@ -114,66 +150,6 @@ class BookingStatusService
      */
     public function getDepartureDocumentsSummary(Registration $registration): array
     {
-        $departureDocTypes = DocumentType::where('phase', DocumentType::PHASE_KEBERANGKATAN)->get();
-        $members = $registration->members()->with(['documents.documentType'])->get();
-
-        $totalRequired = 0;
-        $totalValid = 0;
-        $totalPending = 0;
-        $totalMissing = 0;
-        $totalRejected = 0;
-
-        $membersData = [];
-
-        foreach ($members as $member) {
-            $memberDocs = [];
-            foreach ($departureDocTypes as $docType) {
-                $doc = $member->documents->first(fn($d) => $d->document_type_id === $docType->id);
-                $isRequired = $docType->is_required;
-
-                if ($isRequired) {
-                    $totalRequired++;
-                }
-
-                $status = 'belum_unggah';
-                if ($doc) {
-                    if ($doc->isValid()) {
-                        $status = 'valid';
-                        if ($isRequired) $totalValid++;
-                    } elseif ($doc->isRejected()) {
-                        $status = 'ditolak';
-                        if ($isRequired) $totalRejected++;
-                    } else {
-                        $status = 'menunggu_verifikasi';
-                        if ($isRequired) $totalPending++;
-                    }
-                } else {
-                    if ($isRequired) $totalMissing++;
-                }
-
-                $memberDocs[] = [
-                    'doc_type' => $docType,
-                    'document' => $doc,
-                    'status' => $status,
-                ];
-            }
-
-            $membersData[] = [
-                'member' => $member,
-                'docs' => $memberDocs,
-            ];
-        }
-
-        return [
-            'departure_doc_types' => $departureDocTypes,
-            'members_data' => $membersData,
-            'total_required' => $totalRequired,
-            'total_valid' => $totalValid,
-            'total_pending' => $totalPending,
-            'total_missing' => $totalMissing,
-            'total_rejected' => $totalRejected,
-            'is_all_valid' => $totalRequired > 0 && ($totalValid === $totalRequired),
-            'is_complete' => $totalRequired > 0 && ($totalValid === $totalRequired),
-        ];
+        return $this->docRequirementService->getDocumentsSummary($registration);
     }
 }

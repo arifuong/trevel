@@ -1,5 +1,6 @@
 import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
+import './scroll-preservation';
 
 Alpine.plugin(collapse);
 window.Alpine = Alpine;
@@ -185,6 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
        LIGHTBOX
        ============================================= */
     window.openLightbox = (src, caption) => {
+        const savedScrollY = window.scrollY;
         const overlay = document.createElement('div');
         overlay.className =
             'fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-2 sm:p-4 md:p-6 lightbox-overlay cursor-pointer backdrop-blur-md';
@@ -224,6 +226,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.style.overflow = 'hidden';
         const cleanup = () => {
             document.body.style.overflow = '';
+            if (typeof savedScrollY === 'number') {
+                window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+            }
         };
         const mo = new MutationObserver(() => {
             if (!document.body.contains(overlay)) {
@@ -240,6 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
        VIDEO MODAL (YOUTUBE EMBED LIGHTBOX)
        ============================================= */
     window.openVideoModal = (embedUrl, caption) => {
+        const savedScrollY = window.scrollY;
         const overlay = document.createElement('div');
         overlay.className =
             'fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-3 sm:p-6 md:p-8 cursor-pointer backdrop-blur-md';
@@ -284,6 +290,122 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.style.overflow = 'hidden';
         const cleanup = () => {
             document.body.style.overflow = '';
+            if (typeof savedScrollY === 'number') {
+                window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+            }
+        };
+        const mo = new MutationObserver(() => {
+            if (!document.body.contains(overlay)) {
+                cleanup();
+                mo.disconnect();
+            }
+        });
+        mo.observe(document.body, { childList: true });
+
+        document.body.appendChild(overlay);
+    };
+
+    /* =============================================
+       UNIVERSAL PDF VIEWER MODAL
+       Allows instant viewing of PDF files in the browser
+       without triggering an automatic download.
+       ============================================= */
+    window.openPdfViewer = (pdfUrl, title = 'Dokumen PDF', downloadUrl = null) => {
+        const savedScrollY = window.scrollY;
+        const downloadLink = downloadUrl || (pdfUrl + (pdfUrl.includes('?') ? '&' : '?') + 'download=1');
+        const overlay = document.createElement('div');
+        overlay.className =
+            'fixed inset-0 z-[100] bg-black/85 flex items-center justify-center p-2 sm:p-4 md:p-6 backdrop-blur-md cursor-pointer';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', title || 'Pratinjau Dokumen PDF');
+
+        overlay.innerHTML = `
+            <div class="relative bg-white rounded-2xl w-full max-w-5xl h-[92vh] max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-[#E0E7DC] cursor-default" onclick="event.stopPropagation()">
+                <!-- Header -->
+                <div class="px-4 sm:px-6 py-3.5 bg-[#1B3B2B] text-white flex items-center justify-between gap-3 shrink-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-emerald-400 shrink-0">
+                            <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="text-xs sm:text-sm md:text-base font-bold text-white truncate">${title}</h3>
+                            <span class="text-[10px] sm:text-[11px] text-white/70 block">Pratinjau Dokumen PDF Resmi</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer" title="Buka di Tab Baru" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+                            <span class="hidden sm:inline">Tab Baru</span>
+                        </a>
+                        <a href="${downloadLink}" download title="Unduh File PDF" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors shadow-xs">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                            <span>Unduh PDF</span>
+                        </a>
+                        <button type="button" class="p-1.5 rounded-lg bg-white/10 text-white/80 hover:text-white hover:bg-white/20 transition-colors cursor-pointer" aria-label="Tutup">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PDF Container with Native Browser PDF Viewer & Fallback -->
+                <div class="flex-1 bg-zinc-900 overflow-hidden relative min-h-0 flex flex-col">
+                    <object data="${pdfUrl}" type="application/pdf" class="w-full h-full border-0">
+                        <iframe src="${pdfUrl}" class="w-full h-full border-0 bg-white">
+                            <div class="p-8 text-center text-zinc-300 space-y-4 my-auto">
+                                <div class="w-12 h-12 rounded-full bg-white/10 text-white/40 flex items-center justify-center mx-auto">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                                </div>
+                                <p class="text-sm font-medium">Dokumen PDF tidak dapat ditampilkan langsung di browser ini.</p>
+                                <a href="${downloadLink}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs shadow-md">
+                                    Unduh File PDF
+                                </a>
+                            </div>
+                        </iframe>
+                    </object>
+                </div>
+
+                <!-- Footer Toolbar -->
+                <div class="px-4 sm:px-6 py-2.5 bg-[#F8FAF7] border-t border-[#E0E7DC] flex items-center justify-between text-xs text-[#526057] shrink-0">
+                    <span class="text-[11px] text-[#526057] truncate mr-2">Gunakan kontrol bawaan browser di dalam layar PDF untuk zoom, scroll, atau navigasi halaman.</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a href="${downloadLink}" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#1B3B2B] bg-[#EFF3EB] hover:bg-[#E0E7DC] border border-[#CCD8C7] transition-all">
+                            <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                            <span>Download PDF</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Close on backdrop click
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) overlay.remove();
+        });
+
+        // Close button
+        overlay
+            .querySelector('button[aria-label="Tutup"]')
+            .addEventListener('click', () => overlay.remove());
+
+        // Close on Escape
+        const escHandler = (e) => {
+            if (e.key === 'Escape') {
+                overlay.remove();
+                document.removeEventListener('keydown', escHandler);
+            }
+        };
+        document.addEventListener('keydown', escHandler);
+
+        // Prevent body scroll & restore scroll position on close
+        document.body.style.overflow = 'hidden';
+        const cleanup = () => {
+            document.body.style.overflow = '';
+            if (typeof savedScrollY === 'number') {
+                window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+            }
         };
         const mo = new MutationObserver(() => {
             if (!document.body.contains(overlay)) {

@@ -102,12 +102,24 @@ class MobileMarketplaceFlowTest extends TestCase
         $response->assertSee('Mulai Dari', false);
         $response->assertSee('Daftar Sekarang');
 
-        // Memastikan tidak ada badge VIP EXCLUSIVE di bawah tab / di atas galeri
+        // Memastikan header sederhana: tombol kembali & nama paket, tanpa subtitle PT. Zein Internasional
+        $response->assertSee(route('paket'));
+        $response->assertSee($this->package->name);
+
+        // Memastikan tidak ada subtitle PT. Zein Internasional pada header sebelum tab
         $content = $response->getContent();
-        $tabPos = strpos($content, 'Galeri</a>');
-        $galeriPos = strpos($content, 'id="sec-galeri"');
+        $h1Pos = strpos($content, '<h1 class="text-sm sm:text-base font-semibold text-[#12271E] truncate">');
+        $tabPos = strpos($content, 'Galeri</a>', $h1Pos);
+        $galeriPos = strpos($content, 'id="sec-galeri"', $tabPos);
+        $this->assertNotFalse($h1Pos);
         $this->assertNotFalse($tabPos);
         $this->assertNotFalse($galeriPos);
+        
+        $betweenHeaderAndTab = substr($content, $h1Pos, $tabPos - $h1Pos);
+        $this->assertStringNotContainsString('PT. Zein Internasional', $betweenHeaderAndTab);
+        $this->assertStringNotContainsString('PT. Zein International', $betweenHeaderAndTab);
+
+        // Memastikan tidak ada badge VIP EXCLUSIVE di bawah tab / di atas galeri
         $betweenTabAndGaleri = substr($content, $tabPos, $galeriPos - $tabPos);
         $this->assertStringNotContainsString('VIP EXCLUSIVE', $betweenTabAndGaleri);
         $this->assertStringNotContainsString('UMROH REGULER SPESIAL', $betweenTabAndGaleri);

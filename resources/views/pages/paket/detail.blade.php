@@ -100,47 +100,32 @@
         ═══════════════════════════════════════════════════════════════ --}}
         <div class="bg-[#F8FAF7] min-h-screen text-[#12271E] -mt-6 max-w-full overflow-x-hidden pb-24 md:pb-28">
 
-            {{-- 1. Sticky Top Navigation & Breadcrumbs Bar --}}
-            <div class="sticky top-[80px] z-30 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-2xs">
-                <div class="max-w-4xl mx-auto flex items-center justify-between px-3 sm:px-6 py-2.5 gap-2">
+            {{-- Main Content Container (Max-W-4xl Centered) --}}
+            <div class="max-w-4xl mx-auto px-0 sm:px-4 space-y-3 pt-2 sm:pt-4">
+
+                {{-- 1. Simple Header: ← {{ nama paket }} --}}
+                <div class="px-3 sm:px-0 flex items-center gap-2.5">
                     <a href="{{ route('paket') }}" 
-                       class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700 hover:text-black active:scale-95 transition-all shrink-0 cursor-pointer"
+                       class="text-gray-700 hover:text-black active:scale-95 transition-all shrink-0 p-1 -ml-1 cursor-pointer"
                        aria-label="Kembali ke Katalog">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
                         </svg>
                     </a>
-
-                    <div class="min-w-0 flex-1 px-2">
-                        <p class="text-xs sm:text-sm font-bold text-[#12271E] truncate">{{ $package['name'] }}</p>
-                        <p class="text-[10px] sm:text-xs text-gray-400 font-medium">PT. Zein Internasional</p>
-                    </div>
-
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <x-share-button 
-                            :url="url()->current()"
-                            :title="$package['name'] . ' — PT. Zein Internasional'"
-                            :text="'Yuk lihat paket ' . $package['name'] . ' mulai dari ' . $package['price_formatted'] . ' bersama PT. Zein Internasional!'"
-                            variant="icon"
-                        />
-                    </div>
+                    <h1 class="text-sm sm:text-base font-semibold text-[#12271E] truncate">
+                        {{ $package['name'] }}
+                    </h1>
                 </div>
 
                 {{-- Anchor Tabs: Galeri | Jadwal & Pesawat | Pilihan Varian | Hotel & Penginapan | Fasilitas | Tentang Paket --}}
-                <div class="border-t border-gray-100 bg-white">
-                    <div class="max-w-4xl mx-auto flex items-center gap-1.5 px-3 sm:px-6 py-1.5 text-[11px] sm:text-xs font-semibold text-gray-500 overflow-x-auto no-scrollbar whitespace-nowrap">
-                        <a href="#sec-galeri" class="px-3 py-1 rounded-full bg-[#EFF3EB] text-[#1B3B2B] font-bold shrink-0">Galeri</a>
-                        <a href="#sec-jadwal-pesawat" class="px-3 py-1 rounded-full hover:bg-gray-100 hover:text-gray-900 transition-colors shrink-0">Jadwal & Pesawat</a>
-                        <a href="#sec-varian" class="px-3 py-1 rounded-full hover:bg-gray-100 hover:text-gray-900 transition-colors shrink-0">Pilihan Varian</a>
-                        <a href="#sec-hotel" class="px-3 py-1 rounded-full hover:bg-gray-100 hover:text-gray-900 transition-colors shrink-0">Hotel & Penginapan</a>
-                        <a href="#sec-fasilitas" class="px-3 py-1 rounded-full hover:bg-gray-100 hover:text-gray-900 transition-colors shrink-0">Fasilitas</a>
-                        <a href="#sec-tentang" class="px-3 py-1 rounded-full hover:bg-gray-100 hover:text-gray-900 transition-colors shrink-0">Tentang Paket</a>
-                    </div>
+                <div class="px-3 sm:px-0 flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-gray-500 overflow-x-auto no-scrollbar whitespace-nowrap">
+                    <a href="#sec-galeri" class="px-3 py-1 rounded-full bg-[#EFF3EB] text-[#1B3B2B] font-bold shrink-0">Galeri</a>
+                    <a href="#sec-jadwal-pesawat" class="px-3 py-1 rounded-full hover:bg-gray-200/60 hover:text-gray-900 transition-colors shrink-0">Jadwal & Pesawat</a>
+                    <a href="#sec-varian" class="px-3 py-1 rounded-full hover:bg-gray-200/60 hover:text-gray-900 transition-colors shrink-0">Pilihan Varian</a>
+                    <a href="#sec-hotel" class="px-3 py-1 rounded-full hover:bg-gray-200/60 hover:text-gray-900 transition-colors shrink-0">Hotel & Penginapan</a>
+                    <a href="#sec-fasilitas" class="px-3 py-1 rounded-full hover:bg-gray-200/60 hover:text-gray-900 transition-colors shrink-0">Fasilitas</a>
+                    <a href="#sec-tentang" class="px-3 py-1 rounded-full hover:bg-gray-200/60 hover:text-gray-900 transition-colors shrink-0">Tentang Paket</a>
                 </div>
-            </div>
-
-            {{-- Main Content Container (Max-W-4xl Centered) --}}
-            <div class="max-w-4xl mx-auto px-0 sm:px-4 space-y-3 sm:space-y-4 pt-0 sm:pt-4">
 
                 {{-- 2. Galeri Foto Marketplace (HANYA FOTO PAKET & VARIAN — TANPA BADGE DI SINI) --}}
                 <div id="sec-galeri" class="relative bg-zinc-900 w-full overflow-hidden aspect-[4/3] sm:aspect-[16/9] max-w-full sm:rounded-3xl shadow-sm">

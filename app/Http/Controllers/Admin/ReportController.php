@@ -278,33 +278,6 @@ class ReportController extends Controller
     }
 
     /**
-     * Alias method untuk kompatibilitas route / test lama
-     */
-    public function jamaah(Request $request)
-    {
-        $request->merge(['tab' => 'jamaah']);
-        return $this->index($request);
-    }
-
-    public function payments(Request $request)
-    {
-        $request->merge(['tab' => 'pembayaran']);
-        return $this->index($request);
-    }
-
-    public function receivables(Request $request)
-    {
-        $request->merge(['tab' => 'piutang']);
-        return $this->index($request);
-    }
-
-    public function departures(Request $request)
-    {
-        $request->merge(['tab' => 'keberangkatan']);
-        return $this->index($request);
-    }
-
-    /**
      * Ekspor Laporan Jamaah (CSV / PDF)
      */
     public function exportJamaah(Request $request, string $format = 'csv')

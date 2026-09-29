@@ -127,11 +127,11 @@ Route::prefix('admin')->group(function () {
         Route::delete('packages/{package}/variants/{variant}', [\App\Http\Controllers\Admin\PackageVariantController::class, 'destroy'])->name('admin.packages.variants.destroy');
 
         // ── Master Data: Hotel ──
-        Route::resource('hotels', \App\Http\Controllers\Admin\HotelController::class)->names('admin.hotels');
+        Route::resource('hotels', \App\Http\Controllers\Admin\HotelController::class)->names('admin.hotels')->except(['show']);
         Route::get('api/hotels/search', [\App\Http\Controllers\Admin\HotelController::class, 'search'])->name('admin.api.hotels.search');
 
         // ── Master Data: Maskapai ──
-        Route::resource('airlines', \App\Http\Controllers\Admin\AirlineController::class)->names('admin.airlines');
+        Route::resource('airlines', \App\Http\Controllers\Admin\AirlineController::class)->names('admin.airlines')->except(['show']);
         Route::get('api/airlines/search', [\App\Http\Controllers\Admin\AirlineController::class, 'search'])->name('admin.api.airlines.search');
 
         // Manajemen Jamaah — Sumber data: registration_members (SELURUH jamaah termasuk tanpa akun)

@@ -18,6 +18,7 @@ class RegistrationCancellation extends Model
 
     protected $fillable = [
         'registration_id',
+        'registration_member_id',
         'user_id',
         'reason',
         'fee_amount',
@@ -92,7 +93,15 @@ class RegistrationCancellation extends Model
     }
 
     /**
-     * Relasi ke user / jamaah yang mengajukan.
+     * Relasi ke anggota jamaah spesifik (untuk pembatalan sebagian/parsial).
+     */
+    public function member(): BelongsTo
+    {
+        return $this->belongsTo(RegistrationMember::class, 'registration_member_id');
+    }
+
+    /**
+     * Relasi ke user / agen / jamaah yang mengajukan.
      */
     public function user(): BelongsTo
     {
@@ -128,5 +137,48 @@ class RegistrationCancellation extends Model
     public function isRejected(): bool
     {
         return $this->status === self::STATUS_REJECTED;
+    }
+
+    /**
+     * Apakah pembatalan ini diajukan oleh Agen.
+     */
+    public function isFromAgen(): bool
+    {
+        return (bool) ($this->user && $this->user->isAgen());
+    }
+
+    /**
+     * Apakah ini pembatalan sebagian / parsial (satu anggota jamaah tertentu).
+     */
+    public function isPartial(): bool
+    {
+        return $this->registration_member_id !== null;
+    }
+
+    /**
+     * Apakah ini pembatalan seluruh booking.
+     */
+    public function isFull(): bool
+    {
+        return $this->registration_member_id === null;
+    }
+
+    // ──────────────────────────────────────────────────
+    // PRD Compatibility Aliases
+    // ──────────────────────────────────────────────────
+
+    public function getBookingIdAttribute(): int
+    {
+        return $this->registration_id;
+    }
+
+    public function getBookingJamaahIdAttribute(): ?int
+    {
+        return $this->registration_member_id;
+    }
+
+    public function getRequestedByAttribute(): int
+    {
+        return $this->user_id;
     }
 }

@@ -16,10 +16,20 @@ class AdminSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@zeintour.com'],
             [
-                'name' => 'Admin Zein Tour',
-                'phone' => '6282121483337',
-                'password' => Hash::make('admin123'),
+                'name' => 'Administrator Zein Tour',
+                'phone' => '6281234567890',
+                'password' => Hash::make('admin123'), // Jangan lupa ubah di production!
                 'role' => 'admin',
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'agen@zeintour.com'],
+            [
+                'name' => 'Agen Demo Zein Tour',
+                'phone' => '6281234000001',
+                'password' => Hash::make('agen123'),
+                'role' => 'agen',
             ]
         );
     }

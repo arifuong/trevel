@@ -7,6 +7,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Jamaah\DashboardController as JamaahDashboardController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\ManualRegistrationController;
+use App\Http\Controllers\Agen\AgenBookingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,6 +27,8 @@ Route::get('/profil', [LandingController::class, 'profil'])->name('profil');
 Route::get('/legalitas', [LandingController::class, 'legalitas'])->name('legalitas');
 Route::get('/paket', [LandingController::class, 'paket'])->name('paket');
 Route::get('/paket/{slug}', [LandingController::class, 'paketDetail'])->name('paket.detail');
+Route::get('/detail-paket/{slug}', fn($slug) => redirect()->route('paket.detail', $slug))->name('paket.detail.alias');
+Route::get('/paket/{slug}/daftar', [LandingController::class, 'paketDaftar'])->name('paket.daftar');
 Route::get('/galeri', [LandingController::class, 'galeri'])->name('galeri');
 Route::get('/kontak', [LandingController::class, 'kontak'])->name('kontak');
 
@@ -130,11 +134,21 @@ Route::prefix('admin')->group(function () {
         Route::resource('airlines', \App\Http\Controllers\Admin\AirlineController::class)->names('admin.airlines');
         Route::get('api/airlines/search', [\App\Http\Controllers\Admin\AirlineController::class, 'search'])->name('admin.api.airlines.search');
 
-        // Manajemen User / Jamaah
+        // Manajemen Jamaah — Sumber data: registration_members (SELURUH jamaah termasuk tanpa akun)
+        Route::get('/jamaah', [\App\Http\Controllers\Admin\JamaahController::class, 'index'])->name('admin.jamaah.index');
+
+        // Manajemen Akun Jamaah (legacy — tetap tersedia untuk keperluan manajemen akun/reset password)
         Route::get('/users', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('admin.users.index');
         Route::get('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'show'])->name('admin.users.show');
         Route::delete('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'destroy'])->name('admin.users.destroy');
         Route::get('/members/{member}/documents/{type}/preview', [\App\Http\Controllers\Admin\UserController::class, 'viewDocument'])->name('admin.members.documents.preview');
+
+        // ── Kelola Akun Admin & Agen ──
+        Route::get('/admin-users', [\App\Http\Controllers\Admin\UserController::class, 'adminIndex'])->name('admin.admin-users.index');
+        Route::get('/admin-users/create', [\App\Http\Controllers\Admin\UserController::class, 'createAdmin'])->name('admin.admin-users.create');
+        Route::post('/admin-users', [\App\Http\Controllers\Admin\UserController::class, 'storeAdmin'])->name('admin.admin-users.store');
+        Route::patch('/admin-users/{user}/toggle-active', [\App\Http\Controllers\Admin\UserController::class, 'toggleActiveAdmin'])->name('admin.admin-users.toggle-active');
+        Route::delete('/admin-users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'destroyAdmin'])->name('admin.admin-users.destroy');
 
         // PRD Section 6.6: Verifikasi Dokumen & Pendaftaran
         Route::get('/registrations', [\App\Http\Controllers\Admin\RegistrationController::class, 'index'])->name('admin.registrations.index');
@@ -150,13 +164,15 @@ Route::prefix('admin')->group(function () {
             return redirect()->route('admin.packages.show', $package);
         })->name('admin.departures.show');
 
-        // PRD Section 6.7: Verifikasi Pembayaran
+        // PRD Section 6.7: Verifikasi & Pencatatan Pembayaran
         Route::get('/payments', [\App\Http\Controllers\Admin\PaymentController::class, 'index'])->name('admin.payments.index');
         Route::post('/payments/{payment}/verify', [\App\Http\Controllers\Admin\PaymentController::class, 'verify'])->name('admin.payments.verify');
+        Route::post('/registrations/{registration}/payments', [\App\Http\Controllers\Admin\PaymentController::class, 'storePayment'])->name('admin.registrations.payments.store');
 
         // PRD Section 6.10: Validasi Pembatalan Jamaah
         Route::get('/cancellations', [\App\Http\Controllers\Admin\CancellationController::class, 'index'])->name('admin.cancellations.index');
         Route::post('/cancellations/{cancellation}/verify', [\App\Http\Controllers\Admin\CancellationController::class, 'verify'])->name('admin.cancellations.verify');
+
 
         // ── Galeri Media (Foto & Video) ──
         Route::resource('galleries', \App\Http\Controllers\Admin\GalleryController::class)->names('admin.galleries');
@@ -178,6 +194,47 @@ Route::prefix('admin')->group(function () {
             Route::get('/receivables/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportReceivables'])->name('receivables.export');
             Route::get('/departures/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportDepartures'])->name('departures.export');
         });
+
+        // ── Pengaturan Sistem ──
+        Route::get('/settings', [\App\Http\Controllers\Admin\SystemSettingController::class, 'index'])->name('admin.settings.index');
+        Route::post('/settings', [\App\Http\Controllers\Admin\SystemSettingController::class, 'update'])->name('admin.settings.update');
+
+        // ── Pengaturan Akun Admin & Super Admin ──
+        Route::get('/pengaturan-akun', [\App\Http\Controllers\AccountSettingController::class, 'index'])->name('admin.account-settings.index');
+        Route::put('/pengaturan-akun/profil', [\App\Http\Controllers\AccountSettingController::class, 'updateProfile'])->name('admin.account-settings.update-profile');
+        Route::put('/pengaturan-akun/email', [\App\Http\Controllers\AccountSettingController::class, 'updateEmail'])->name('admin.account-settings.update-email');
+        Route::put('/pengaturan-akun/password', [\App\Http\Controllers\AccountSettingController::class, 'updatePassword'])->name('admin.account-settings.update-password');
+        Route::post('/pengaturan-akun/photo', [\App\Http\Controllers\AccountSettingController::class, 'updatePhoto'])->name('admin.account-settings.update-photo');
+        Route::delete('/pengaturan-akun/photo', [\App\Http\Controllers\AccountSettingController::class, 'deletePhoto'])->name('admin.account-settings.delete-photo');
+    });
+
+    // ═══════════════════════════════════════════════════════
+    // Pendaftaran Manual (Admin & Agen)
+    // ═══════════════════════════════════════════════════════
+    Route::middleware(['auth', 'admin_or_agen'])->group(function () {
+        Route::get('/pendaftaran-manual', [ManualRegistrationController::class, 'create'])->name('admin.manual-registration.create');
+        Route::post('/pendaftaran-manual', [ManualRegistrationController::class, 'store'])->name('admin.manual-registration.store');
+    });
+
+    // ═══════════════════════════════════════════════════════
+    // Area Agen (Protected: role agen)
+    // ═══════════════════════════════════════════════════════
+    Route::middleware(['auth', 'agen'])->prefix('agen')->name('agen.')->group(function () {
+        Route::get('/bookings', [AgenBookingController::class, 'index'])->name('bookings.index');
+        Route::get('/bookings/{registration}', [AgenBookingController::class, 'show'])->name('bookings.show');
+        Route::post('/bookings/{registration}/cancel', [AgenBookingController::class, 'requestCancellation'])->name('bookings.cancel');
+        Route::get('/bookings/{registration}/pembayaran', [\App\Http\Controllers\Agen\AgenPaymentController::class, 'create'])->name('bookings.payment.create');
+        Route::post('/bookings/{registration}/pembayaran', [\App\Http\Controllers\Agen\AgenPaymentController::class, 'store'])->name('bookings.payment.store');
+        Route::post('/members/{member}/documents/{documentType}', [AgenBookingController::class, 'uploadDocument'])->name('members.documents.upload');
+        Route::post('/members/{member}/update-has-ktp', [AgenBookingController::class, 'updateHasKtp'])->name('members.update-has-ktp');
+
+        // Pengaturan Akun Agen
+        Route::get('/pengaturan-akun', [\App\Http\Controllers\Agen\AccountSettingController::class, 'index'])->name('account-settings.index');
+        Route::put('/pengaturan-akun/profil', [\App\Http\Controllers\Agen\AccountSettingController::class, 'updateProfile'])->name('account-settings.update-profile');
+        Route::put('/pengaturan-akun/email', [\App\Http\Controllers\Agen\AccountSettingController::class, 'updateEmail'])->name('account-settings.update-email');
+        Route::put('/pengaturan-akun/password', [\App\Http\Controllers\Agen\AccountSettingController::class, 'updatePassword'])->name('account-settings.update-password');
+        Route::post('/pengaturan-akun/photo', [\App\Http\Controllers\Agen\AccountSettingController::class, 'updatePhoto'])->name('account-settings.update-photo');
+        Route::delete('/pengaturan-akun/photo', [\App\Http\Controllers\Agen\AccountSettingController::class, 'deletePhoto'])->name('account-settings.delete-photo');
     });
 });
 
@@ -185,6 +242,10 @@ Route::prefix('admin')->group(function () {
 // Dokumen Resmi (Invoice & Kwitansi) — Auth Protected
 // ═══════════════════════════════════════════════════════
 Route::middleware('auth')->group(function () {
+    // Unified endpoint upload dokumen & sinkronisasi status KTP (bisa digunakan bersama oleh Jamaah & Agen)
+    Route::post('/members/{member}/documents/{documentType}', [\App\Http\Controllers\DocumentUploadController::class, 'upload'])->name('members.documents.upload');
+    Route::post('/members/{member}/update-has-ktp', [\App\Http\Controllers\DocumentUploadController::class, 'updateHasKtp'])->name('members.update-has-ktp');
+
     Route::get('/documents/invoice/{registration}', [\App\Http\Controllers\DocumentController::class, 'invoice'])->name('documents.invoice');
     Route::get('/documents/invoice/{registration}/download', [\App\Http\Controllers\DocumentController::class, 'downloadInvoice'])->name('documents.invoice.download');
     Route::get('/documents/invoice/{registration}/pdf', [\App\Http\Controllers\DocumentController::class, 'downloadInvoicePdf'])->name('documents.invoice.pdf');

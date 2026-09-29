@@ -36,9 +36,11 @@ class PaymentController extends Controller
 
         $registration->load(['package', 'members', 'invoice', 'payments']);
 
-        // Default nominal DP: Rp 5.000.000 x jumlah jamaah (PRD Section 10)
-        $defaultDpPerPax = 5000000;
-        $recommendedDp = $defaultDpPerPax * $registration->members->count();
+        // Estimasi nominal DP otomatis terhitung berdasarkan persentase sistem
+        $recommendedDp = $registration->calculateDpAmount();
+        $totalPrice = $registration->invoice && (float) $registration->invoice->total_price > 0
+            ? (float) $registration->invoice->total_price
+            : (float) $registration->calculateOfficialTotalPrice();
 
         // Cari pembayaran DP terakhir yang ditolak (jika ada)
         $lastRejectedDp = $registration->payments
@@ -49,6 +51,7 @@ class PaymentController extends Controller
         return view('jamaah.payment.dp', [
             'registration' => $registration,
             'recommendedDp' => $recommendedDp,
+            'totalPrice' => $totalPrice,
             'lastRejectedDp' => $lastRejectedDp,
         ]);
     }
@@ -76,6 +79,7 @@ class PaymentController extends Controller
             'amount' => $request->amount,
             'proof_file' => $proofPath,
             'status' => Payment::STATUS_MENUNGGU_VERIFIKASI,
+            'uploaded_by' => $user->id,
         ]);
 
         // Perbarui status pendaftaran ke Tahap 3: Menunggu Verifikasi Pembayaran DP
@@ -165,6 +169,7 @@ class PaymentController extends Controller
             'amount' => $request->amount,
             'proof_file' => $proofPath,
             'status' => Payment::STATUS_MENUNGGU_VERIFIKASI,
+            'uploaded_by' => $user->id,
         ]);
 
         return redirect()->route('jamaah.my-registration')

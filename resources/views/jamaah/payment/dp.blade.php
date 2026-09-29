@@ -67,17 +67,22 @@
                             @csrf
 
                             {{-- Nominal Pembayaran --}}
+                            @php
+                                $dpPercentage = $registration->getDpPercentage();
+                                $totalPrice = $totalPrice ?? ($registration->invoice && (float)$registration->invoice->total_price > 0 ? (float)$registration->invoice->total_price : (float)$registration->calculateOfficialTotalPrice());
+                            @endphp
                             <div>
-                                <label for="amount" class="block text-[11px] font-bold text-[#4D5E54] uppercase tracking-wider mb-1.5">
-                                    Nominal Pembayaran DP (Rp) <span class="text-red-500">*</span>
-                                </label>
-                                <div class="relative">
-                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#1B3B2B]">Rp</span>
-                                    <input type="number" id="amount" name="amount" value="{{ old('amount', $recommendedDp) }}" required min="1000000" step="10000"
-                                           class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-[#E0E7DC] text-sm font-bold text-[#12271E] focus:outline-none focus:ring-2 focus:ring-[#1B3B2B]/20 focus:border-[#1B3B2B]">
-                                </div>
+                                <x-currency-input 
+                                    id="amount"
+                                    name="amount"
+                                    :label="'Nominal Pembayaran DP (Rp)'"
+                                    :required="true"
+                                    :min="1000"
+                                    :value="old('amount', $recommendedDp)"
+                                    placeholder="Contoh: 5.000.000"
+                                />
                                 <p class="text-[11px] text-[#526057] mt-1.5 leading-relaxed">
-                                    Nominal DP yang dianjurkan: <strong class="text-[#1B3B2B]">Rp {{ number_format($recommendedDp, 0, ',', '.') }}</strong> (Rp 5.000.000 &times; {{ $registration->members->count() }} Jamaah)
+                                    Estimasi DP {{ $dpPercentage }}% dari total Rp {{ number_format($totalPrice, 0, ',', '.') }}. Anda dapat mengubah nominal ini jika berbeda dengan jumlah yang dibayarkan.
                                 </p>
                             </div>
 

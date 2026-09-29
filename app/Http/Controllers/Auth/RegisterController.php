@@ -7,13 +7,19 @@ use App\Http\Requests\RegisterRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
+use Illuminate\Http\Request;
+
 class RegisterController extends Controller
 {
     /**
      * Tampilkan form registrasi jamaah.
      */
-    public function showForm()
+    public function showForm(Request $request)
     {
+        if ($request->filled('package') && !$request->session()->has('url.intended')) {
+            $request->session()->put('url.intended', route('paket.daftar', $request->query('package')));
+        }
+
         return view('auth.register');
     }
 
@@ -41,7 +47,7 @@ class RegisterController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('jamaah.dashboard')
+        return redirect()->intended(route('jamaah.dashboard'))
             ->with('success', 'Pendaftaran akun berhasil! Selamat datang di PT. Zein Internasional, ' . $user->name . '.');
     }
 }

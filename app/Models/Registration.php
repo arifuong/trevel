@@ -33,6 +33,7 @@ class Registration extends Model
 
     protected $fillable = [
         'user_id',
+        'created_by',
         'package_id',
         'package_variant_id',
         'room_type',
@@ -248,6 +249,29 @@ class Registration extends Model
     }
 
     /**
+     * Ambil persentase DP minimum yang dikonfigurasi pada pengaturan sistem (default: 30%).
+     */
+    public function getDpPercentage(): int
+    {
+        return (int) SystemSetting::get('dp_percentage', 30);
+    }
+
+    /**
+     * Menghitung estimasi nominal DP berdasarkan persentase DP terhadap total harga booking,
+     * dibulatkan ke ribuan terdekat.
+     */
+    public function calculateDpAmount(): float
+    {
+        $percentage = $this->getDpPercentage();
+        $totalPrice = $this->invoice && (float) $this->invoice->total_price > 0
+            ? (float) $this->invoice->total_price
+            : (float) $this->calculateOfficialTotalPrice();
+
+        $rawDp = $totalPrice * ($percentage / 100);
+        return (float) (round($rawDp / 1000) * 1000);
+    }
+
+    /**
      * Perhitungan Cancellation Fee & Estimasi Refund
      * PERSIS sesuai tabel di PRD Bagian "8. Business Rules" & Section 6.10:
      * - Belum bayar DP sama sekali -> Bebas biaya (0%), refund Rp 0
@@ -256,7 +280,7 @@ class Registration extends Model
      * - 15 hari sebelum keberangkatan (H-15 s/d H-7) -> 65% dari harga paket
      * - 6 hari sebelum keberangkatan (H-6 s/d H) -> 85% dari harga paket
      */
-    public function calculateCancellationFee(): array
+    public function calculateCancellationFee(?int $memberId = null): array
     {
         $invoice = $this->invoice;
         $totalPaid = $invoice ? (float) $invoice->total_paid : 0;
@@ -264,6 +288,12 @@ class Registration extends Model
         $totalPrice = $invoice && $invoice->total_price > 0
             ? (float) $invoice->total_price
             : $this->calculateOfficialTotalPrice();
+
+        $memberCount = max(1, $this->members()->count());
+        if ($memberId !== null) {
+            $totalPrice = $totalPrice / $memberCount;
+            $totalPaid = $totalPaid / $memberCount;
+        }
 
         $departureDate = $this->package && $this->package->departure_date 
             ? Carbon::parse($this->package->departure_date) 
@@ -328,6 +358,14 @@ class Registration extends Model
     }
 
     /**
+     * Admin atau agen yang mendaftarkan.
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
      * Pendaftaran untuk satu paket.
      */
     public function package(): BelongsTo
@@ -385,10 +423,56 @@ class Registration extends Model
 
     /**
      * Cek apakah ada pengajuan pembatalan yang sedang menunggu verifikasi admin.
+     * Jika $memberId diberikan, cek khusus anggota jamaah tersebut.
+     * Jika $memberId null, cek pembatalan seluruh booking.
      */
-    public function hasPendingCancellation(): bool
+    public function hasPendingCancellation(?int $memberId = null): bool
     {
-        return $this->cancellation_status === RegistrationCancellation::STATUS_PENDING;
+        if ($memberId !== null) {
+            return $this->hasPendingCancellationForMember($memberId);
+        }
+
+        return $this->hasPendingFullCancellation();
+    }
+
+    /**
+     * Cek apakah pembatalan seluruh booking sedang pending.
+     */
+    public function hasPendingFullCancellation(): bool
+    {
+        if ($this->cancellation_status === RegistrationCancellation::STATUS_PENDING) {
+            return true;
+        }
+
+        return $this->cancellations()
+            ->whereNull('registration_member_id')
+            ->where('status', RegistrationCancellation::STATUS_PENDING)
+            ->exists();
+    }
+
+    /**
+     * Cek apakah pembatalan untuk anggota jamaah spesifik sedang pending.
+     */
+    public function hasPendingCancellationForMember(int $memberId): bool
+    {
+        return $this->cancellations()
+            ->where('registration_member_id', $memberId)
+            ->where('status', RegistrationCancellation::STATUS_PENDING)
+            ->exists();
+    }
+
+    /**
+     * Cek apakah ada pengajuan pembatalan apapun (seluruh booking maupun anggota) yang sedang pending.
+     */
+    public function hasAnyPendingCancellation(): bool
+    {
+        if ($this->cancellation_status === RegistrationCancellation::STATUS_PENDING) {
+            return true;
+        }
+
+        return $this->cancellations()
+            ->where('status', RegistrationCancellation::STATUS_PENDING)
+            ->exists();
     }
 
     /**

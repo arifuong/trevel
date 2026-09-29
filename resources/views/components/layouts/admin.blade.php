@@ -65,9 +65,9 @@
             ],
             [
                 'name' => 'Manajemen Jamaah',
-                'route' => 'admin.users.index',
-                'pattern' => 'admin.users.*',
-                'desc' => 'Kelola dan pantau seluruh data jamaah terdaftar',
+                'route' => 'admin.jamaah.index',
+                'pattern' => 'admin.jamaah.*',
+                'desc' => 'Seluruh data jamaah terdaftar (termasuk tanpa akun login)',
                 'icon_svg' => 'M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z',
                 'is_bottom_tab' => false,
             ],
@@ -140,6 +140,87 @@
                 'section' => 'Laporan & Rekap',
             ],
         ];
+
+        // Filter menu berdasarkan role user yang login
+        $userRole = auth()->user()->role ?? 'admin';
+        
+        // Menu khusus Agen: hanya Daftarkan Jamaah Baru, Booking Saya & Pengaturan Akun
+        if ($userRole === 'agen') {
+            $adminNavItems = [
+                [
+                    'name' => 'Booking Saya',
+                    'route' => 'agen.bookings.index',
+                    'pattern' => 'agen.bookings.*',
+                    'desc' => 'Lihat status seluruh booking jamaah yang Anda daftarkan',
+                    'icon_svg' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+                    'is_bottom_tab' => true,
+                    'tab_label' => 'Booking',
+                ],
+                [
+                    'name' => 'Daftarkan Jamaah',
+                    'route' => 'admin.manual-registration.create',
+                    'pattern' => 'admin.manual-registration.*',
+                    'desc' => 'Buat pendaftaran jamaah baru secara manual',
+                    'icon_svg' => 'M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z',
+                    'is_bottom_tab' => true,
+                    'tab_label' => 'Daftarkan',
+                ],
+                [
+                    'name' => 'Pengaturan Akun',
+                    'route' => 'agen.account-settings.index',
+                    'pattern' => 'agen.account-settings.*',
+                    'desc' => 'Kelola profil, nomor WhatsApp, email, dan kata sandi Anda',
+                    'icon_svg' => 'M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.964 0a9 9 0 10-11.963 0m11.964 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z',
+                    'is_bottom_tab' => true,
+                    'tab_label' => 'Akun',
+                ],
+            ];
+        } else {
+            // Admin: Tambahkan menu Daftarkan Jamaah & Kelola Akun di posisi yang sesuai
+            // Sisipkan "Daftarkan Jamaah" setelah "Manajemen Jamaah"
+            $insertIndex = 2; // After Manajemen Jamaah (index 1)
+            array_splice($adminNavItems, $insertIndex, 0, [[
+                'name' => 'Daftarkan Jamaah',
+                'route' => 'admin.manual-registration.create',
+                'pattern' => 'admin.manual-registration.*',
+                'desc' => 'Buat pendaftaran jamaah baru secara manual',
+                'icon_svg' => 'M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z',
+                'is_bottom_tab' => false,
+            ]]);
+
+            // Tambahkan "Kelola Akun Admin" di akhir
+            $adminNavItems[] = [
+                'name' => 'Kelola Akun',
+                'route' => 'admin.admin-users.index',
+                'pattern' => 'admin.admin-users.*',
+                'desc' => 'Kelola akun admin dan agen',
+                'icon_svg' => 'M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75',
+                'is_bottom_tab' => false,
+                'section' => 'Pengaturan',
+            ];
+
+            // Tambahkan "Pengaturan Sistem"
+            $adminNavItems[] = [
+                'name' => 'Pengaturan Sistem',
+                'route' => 'admin.settings.index',
+                'pattern' => 'admin.settings.*',
+                'desc' => 'Pengaturan parameter & konfigurasi sistem',
+                'icon_svg' => 'M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z M15 12a3 3 0 11-6 0 3 3 0 016 0z',
+                'is_bottom_tab' => false,
+                'section' => 'Pengaturan',
+            ];
+
+            // Tambahkan "Pengaturan Akun" di section Pengaturan
+            $adminNavItems[] = [
+                'name' => 'Pengaturan Akun',
+                'route' => 'admin.account-settings.index',
+                'pattern' => 'admin.account-settings.*',
+                'desc' => 'Kelola profil, email, dan kata sandi akun Anda',
+                'icon_svg' => 'M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.964 0a9 9 0 10-11.963 0m11.964 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z',
+                'is_bottom_tab' => false,
+                'section' => 'Pengaturan',
+            ];
+        }
     @endphp
 
     {{-- ═══════════════════════════════════════════════════════════════
@@ -149,14 +230,14 @@
         
         {{-- Logo & Brand --}}
         <div class="h-16 flex items-center px-6 border-b border-white/10">
-            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group focus:outline-none" aria-label="Beranda Admin">
+            <a href="{{ auth()->user()->role === 'agen' ? route('agen.bookings.index') : route('admin.dashboard') }}" class="flex items-center gap-3 group focus:outline-none" aria-label="Beranda Admin">
                 <img src="{{ asset('images/logo-zein.webp') }}" 
                      alt="Logo Zein Tour" 
                      class="h-8 w-auto brightness-0 invert object-contain" 
                      width="110" 
                      height="32">
                 <span class="text-[10px] uppercase font-bold tracking-widest text-[#E5C88F] bg-[#1B3B2B] px-2 py-0.5 rounded border border-[#C2A264]/30">
-                    Admin
+                    {{ auth()->user()->role === 'agen' ? 'Agen' : 'Admin' }}
                 </span>
             </a>
         </div>
@@ -203,15 +284,21 @@
             </a>
 
             <div class="flex items-center justify-between pt-2 border-t border-white/10">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-full bg-[#1B3B2B] text-[#E5C88F] flex items-center justify-center font-bold text-xs border border-[#C2A264]/40">
-                        {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
+                <a href="{{ auth()->user()->role === 'agen' ? route('agen.account-settings.index') : route('admin.account-settings.index') }}" 
+                   class="flex items-center gap-2.5 flex-1 min-w-0 group hover:opacity-90 transition-opacity"
+                   title="Buka Pengaturan Akun">
+                    <div class="w-8 h-8 rounded-full overflow-hidden bg-[#1B3B2B] text-[#E5C88F] flex items-center justify-center font-bold text-xs border border-[#C2A264]/40 shrink-0">
+                        @if(auth()->user()->avatar_url)
+                            <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-full h-full object-cover">
+                        @else
+                            {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
+                        @endif
                     </div>
-                    <div class="truncate max-w-[100px]">
-                        <span class="text-xs font-semibold text-white block leading-tight truncate">{{ auth()->user()->name ?? 'Admin' }}</span>
-                        <span class="text-[9px] text-[#E5C88F] block leading-tight font-medium">Pengelola</span>
+                    <div class="truncate max-w-[105px]">
+                        <span class="text-xs font-semibold text-white block leading-tight truncate group-hover:text-[#E5C88F] transition-colors">{{ auth()->user()->name ?? 'Admin' }}</span>
+                        <span class="text-[9px] text-[#E5C88F] block leading-tight font-medium">{{ auth()->user()->role === 'agen' ? 'Agen' : (auth()->user()->role === 'super_admin' ? 'Super Admin' : 'Pengelola') }}</span>
                     </div>
-                </div>
+                </a>
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf
                     <button type="submit" 
@@ -239,20 +326,26 @@
                      width="90" 
                      height="28">
                 <span class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider text-[#E5C88F] bg-[#1B3B2B] px-1.5 py-0.5 rounded border border-[#C2A264]/30 shrink-0">
-                    Admin
+                    {{ auth()->user()->role === 'agen' ? 'Agen' : 'Admin' }}
                 </span>
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 {{-- Info User Mobile --}}
-                <div class="flex items-center gap-1.5 bg-white/10 rounded-full py-1 pl-1.5 pr-2.5 border border-white/10">
-                    <div class="w-5 h-5 rounded-full bg-[#1B3B2B] text-[#E5C88F] text-[10px] font-bold flex items-center justify-center shrink-0 border border-[#C2A264]/30">
-                        {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
+                <a href="{{ auth()->user()->role === 'agen' ? route('agen.account-settings.index') : route('admin.account-settings.index') }}" 
+                   class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 rounded-full py-1 pl-1.5 pr-2.5 border border-white/10 transition-colors"
+                   title="Buka Pengaturan Akun">
+                    <div class="w-5 h-5 rounded-full overflow-hidden bg-[#1B3B2B] text-[#E5C88F] text-[10px] font-bold flex items-center justify-center shrink-0 border border-[#C2A264]/30">
+                        @if(auth()->user()->avatar_url)
+                            <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-full h-full object-cover">
+                        @else
+                            {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
+                        @endif
                     </div>
                     <span class="text-[11px] font-semibold text-white max-w-[65px] sm:max-w-[100px] truncate">
                         {{ explode(' ', auth()->user()->name ?? 'Admin')[0] }}
                     </span>
-                </div>
+                </a>
 
                 <a href="{{ route('home') }}" target="_blank" 
                    class="p-2 text-white/70 hover:text-white rounded-lg transition-colors"
@@ -411,10 +504,10 @@
         </div>
 
         {{-- Bar Navigasi Bawah Mobile (4 Tab: 3 Tab Utama + Fitur Lainnya) --}}
-        <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-[#E0E7DC] shadow-[0_-8px_20px_rgba(18,43,31,0.08)]"
+        <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-[#E0E7DC] shadow-[0_-8px_20px_rgba(18,43,31,0.08)]"
              style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));">
             
-            <div class="grid grid-cols-4 items-center h-16 px-1 max-w-md mx-auto relative">
+            <div class="grid {{ $userRole === 'agen' ? 'grid-cols-3' : 'grid-cols-4' }} items-center h-16 px-1 max-w-md mx-auto relative">
                 @foreach($adminNavItems as $nav)
                     @if(!empty($nav['is_bottom_tab']))
                         @php
@@ -438,6 +531,7 @@
                     @endif
                 @endforeach
 
+                @if($userRole !== 'agen')
                 {{-- 4. Fitur Lainnya (Drawer Toggle) --}}
                 <button type="button" 
                         @click="showMoreMenu = !showMoreMenu"
@@ -455,6 +549,7 @@
                         Fitur Lainnya
                     </span>
                 </button>
+                @endif
 
             </div>
         </nav>

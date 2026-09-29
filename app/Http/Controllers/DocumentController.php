@@ -19,12 +19,7 @@ class DocumentController extends Controller
      */
     public function invoice(Request $request, Registration $registration)
     {
-        $user = $request->user();
-
-        // Validasi hak akses: Admin atau Jamaah pemilik pendaftaran
-        if ($user->role !== 'admin' && $user->id !== $registration->user_id) {
-            abort(403, 'Anda tidak memiliki akses untuk melihat invoice pendaftaran ini.');
-        }
+        $this->authorize('view', $registration);
 
         $registration->load([
             'user',
@@ -77,12 +72,7 @@ class DocumentController extends Controller
      */
     public function downloadInvoicePdf(Request $request, Registration $registration)
     {
-        $user = $request->user();
-
-        // Validasi hak akses RBAC: Admin atau Jamaah pemilik pendaftaran
-        if ($user->role !== 'admin' && $user->id !== $registration->user_id) {
-            abort(403, 'Anda tidak memiliki akses untuk mengunduh invoice pendaftaran ini.');
-        }
+        $this->authorize('view', $registration);
 
         $registration->load([
             'user',
@@ -145,13 +135,12 @@ class DocumentController extends Controller
      */
     public function receipt(Request $request, Payment $payment)
     {
-        $user = $request->user();
         $registration = $payment->registration;
-
-        // Validasi hak akses: Admin atau Jamaah pemilik pembayaran
-        if ($user->role !== 'admin' && $user->id !== $registration->user_id) {
-            abort(403, 'Anda tidak memiliki akses untuk melihat kwitansi pembayaran ini.');
+        if (!$registration) {
+            abort(404, 'Data pendaftaran tidak ditemukan.');
         }
+
+        $this->authorize('view', $registration);
 
         // Kwitansi hanya sah untuk pembayaran yang sudah disetujui
         if ($payment->status !== Payment::STATUS_DISETUJUI) {
@@ -184,13 +173,12 @@ class DocumentController extends Controller
      */
     public function downloadReceiptPdf(Request $request, Payment $payment)
     {
-        $user = $request->user();
         $registration = $payment->registration;
-
-        // Validasi hak akses RBAC: Admin atau Jamaah pemilik pembayaran
-        if ($user->role !== 'admin' && $user->id !== $registration->user_id) {
-            abort(403, 'Anda tidak memiliki akses untuk mengunduh kwitansi pembayaran ini.');
+        if (!$registration) {
+            abort(404, 'Data pendaftaran tidak ditemukan.');
         }
+
+        $this->authorize('view', $registration);
 
         if ($payment->status !== Payment::STATUS_DISETUJUI) {
             return back()->with('error', 'Kwitansi resmi hanya dapat diunduh untuk pembayaran yang telah disetujui Admin.');
@@ -237,11 +225,7 @@ class DocumentController extends Controller
             return $this->downloadInvoicePdf($request, $registration);
         }
 
-        $user = $request->user();
-
-        if ($user->role !== 'admin' && $user->id !== $registration->user_id) {
-            abort(403, 'Anda tidak memiliki akses untuk mengunduh invoice pendaftaran ini.');
-        }
+        $this->authorize('view', $registration);
 
         $filePath = $excelService->getOrGenerateInvoicePath($registration);
 
@@ -261,12 +245,12 @@ class DocumentController extends Controller
             return $this->downloadReceiptPdf($request, $payment);
         }
 
-        $user = $request->user();
         $registration = $payment->registration;
-
-        if ($user->role !== 'admin' && $user->id !== $registration->user_id) {
-            abort(403, 'Anda tidak memiliki akses untuk mengunduh kwitansi pembayaran ini.');
+        if (!$registration) {
+            abort(404, 'Data pendaftaran tidak ditemukan.');
         }
+
+        $this->authorize('view', $registration);
 
         if ($payment->status !== Payment::STATUS_DISETUJUI) {
             return back()->with('error', 'Kwitansi resmi hanya dapat diunduh untuk pembayaran yang telah disetujui Admin.');
@@ -284,14 +268,15 @@ class DocumentController extends Controller
      */
     public function viewJamaahDocument(Request $request, JamaahDocument $document)
     {
-        $user = $request->user();
         $member = $document->member;
         $registration = $member?->registration;
 
-        // Otorisasi: Admin atau Jamaah pemilik pendaftaran
-        if ($user->role !== 'admin' && (!$registration || $user->id !== $registration->user_id)) {
-            abort(403, 'Anda tidak memiliki akses untuk melihat dokumen ini.');
+        if (!$registration) {
+            abort(404, 'Data pendaftaran tidak ditemukan.');
         }
+
+        // Otorisasi RBAC via RegistrationPolicy::view (Admin, Agen pembuat, atau Jamaah pemilik)
+        $this->authorize('view', $registration);
 
         $filePath = $document->file_path;
         if (!$filePath) {
@@ -317,13 +302,14 @@ class DocumentController extends Controller
      */
     public function viewMemberDocument(Request $request, RegistrationMember $member, string $type)
     {
-        $user = $request->user();
         $registration = $member->registration;
 
-        // Otorisasi: Admin atau Jamaah pemilik pendaftaran
-        if ($user->role !== 'admin' && (!$registration || $user->id !== $registration->user_id)) {
-            abort(403, 'Anda tidak memiliki akses untuk melihat dokumen ini.');
+        if (!$registration) {
+            abort(404, 'Data pendaftaran tidak ditemukan.');
         }
+
+        // Otorisasi RBAC via RegistrationPolicy::view (Admin, Agen pembuat, atau Jamaah pemilik)
+        $this->authorize('view', $registration);
 
         $validTypes = [
             'ktp_file' => 'KTP',

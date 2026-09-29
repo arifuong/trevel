@@ -175,106 +175,122 @@
     </footer>
 
     {{-- ═══════════════════════════════════════════════════════════════
-         NAVIGASI BAWAH LAYAR MOBILE (JAMAAH)
+         NAVIGASI BAWAH LAYAR MOBILE (JAMAAH) — 5 TABS MODERN
+         Item: Beranda | Bayar | Dokumen | Perjalanan | Profil
          ═══════════════════════════════════════════════════════════════ --}}
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-lg border-t border-[#E0E7DC] shadow-[0_-8px_20px_rgba(27,59,43,0.06)]"
+    @php
+        $userActiveReg = auth()->user()?->registrations()
+            ->whereNotIn('status', [\App\Models\Registration::STATUS_SELESAI, \App\Models\Registration::STATUS_DIBATALKAN])
+            ->first();
+        $navPayUrl = route('jamaah.my-registration');
+        if ($userActiveReg) {
+            if (in_array($userActiveReg->status, [\App\Models\Registration::STATUS_MENUNGGU_PEMBAYARAN_DP, 'dokumen_disetujui'])) {
+                $navPayUrl = route('jamaah.payment.dp');
+            } elseif (in_array($userActiveReg->status, [\App\Models\Registration::STATUS_JAMAAH, \App\Models\Registration::STATUS_CICILAN_PELUNASAN])) {
+                $navPayUrl = route('jamaah.payment.pelunasan');
+            }
+        }
+        $isHome = request()->routeIs('jamaah.dashboard');
+        $isPay = request()->routeIs('jamaah.payment.*');
+        $isDocs = request()->routeIs('jamaah.my-registration') || request()->routeIs('jamaah.registration.*');
+        $isJourney = request()->routeIs('jamaah.history*') || request()->routeIs('paket*');
+        $isProfile = request()->routeIs('jamaah.profile*');
+    @endphp
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-xl border-t border-[#E8E4D9] shadow-[0_-4px_25px_rgba(22,78,58,0.06)]"
          style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));">
-        
-        <div class="grid grid-cols-5 items-center h-16 px-1.5 max-w-md mx-auto relative">
+        <div class="grid grid-cols-5 items-center h-16 px-2 max-w-md mx-auto">
             
             {{-- 1. Beranda --}}
-            @php $isHome = request()->routeIs('jamaah.dashboard'); @endphp
             <a href="{{ route('jamaah.dashboard') }}" 
-               class="flex flex-col items-center justify-center h-full min-h-[44px] py-1 text-center transition-all group {{ $isHome ? 'text-[#1B3B2B]' : 'text-[#526057] hover:text-[#1B3B2B]' }}"
+               class="flex flex-col items-center justify-center h-full min-h-[44px] py-1 text-center transition-all group {{ $isHome ? 'text-[#164E3A]' : 'text-[#8C988F] hover:text-[#164E3A]' }}"
                aria-label="Beranda">
-                <div class="relative p-1 rounded-xl transition-transform duration-200 {{ $isHome ? 'scale-110' : 'group-active:scale-95' }}">
-                    <svg class="w-5 h-5 {{ $isHome ? 'stroke-[2.5]' : 'stroke-2' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div class="relative flex flex-col items-center">
+                    <svg class="w-5 h-5 {{ $isHome ? 'stroke-[2.3] text-[#164E3A]' : 'stroke-[1.75] text-[#8C988F]' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
                     </svg>
                     @if($isHome)
-                        <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#1B3B2B] rounded-full"></span>
+                        <span class="w-1.5 h-1.5 bg-[#164E3A] rounded-full mt-0.5"></span>
+                    @else
+                        <span class="w-1.5 h-1.5 opacity-0 mt-0.5"></span>
                     @endif
                 </div>
-                <span class="text-[10px] tracking-tight mt-0.5 {{ $isHome ? 'font-bold text-[#1B3B2B]' : 'font-medium text-[#526057]' }}">
+                <span class="text-[10px] tracking-tight {{ $isHome ? 'font-bold text-[#164E3A]' : 'font-medium text-[#8C988F]' }}">
                     Beranda
                 </span>
             </a>
 
-            {{-- 2. Paket --}}
-            @php $isPaket = request()->routeIs('paket*'); @endphp
-            <a href="{{ route('paket') }}" 
-               class="flex flex-col items-center justify-center h-full min-h-[44px] py-1 text-center transition-all group {{ $isPaket ? 'text-[#1B3B2B]' : 'text-[#526057] hover:text-[#1B3B2B]' }}"
-               aria-label="Paket Umrah">
-                <div class="relative p-1 rounded-xl transition-transform duration-200 {{ $isPaket ? 'scale-110' : 'group-active:scale-95' }}">
-                    <svg class="w-5 h-5 {{ $isPaket ? 'stroke-[2.5]' : 'stroke-2' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            {{-- 2. Bayar --}}
+            <a href="{{ $navPayUrl }}" 
+               class="flex flex-col items-center justify-center h-full min-h-[44px] py-1 text-center transition-all group {{ $isPay ? 'text-[#164E3A]' : 'text-[#8C988F] hover:text-[#164E3A]' }}"
+               aria-label="Bayar">
+                <div class="relative flex flex-col items-center">
+                    <svg class="w-5 h-5 {{ $isPay ? 'stroke-[2.3] text-[#164E3A]' : 'stroke-[1.75] text-[#8C988F]' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
                     </svg>
-                    @if($isPaket)
-                        <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#1B3B2B] rounded-full"></span>
+                    @if($isPay)
+                        <span class="w-1.5 h-1.5 bg-[#164E3A] rounded-full mt-0.5"></span>
+                    @else
+                        <span class="w-1.5 h-1.5 opacity-0 mt-0.5"></span>
                     @endif
                 </div>
-                <span class="text-[10px] tracking-tight mt-0.5 {{ $isPaket ? 'font-bold text-[#1B3B2B]' : 'font-medium text-[#526057]' }}">
-                    Paket
+                <span class="text-[10px] tracking-tight {{ $isPay ? 'font-bold text-[#164E3A]' : 'font-medium text-[#8C988F]' }}">
+                    Bayar
                 </span>
             </a>
 
-            {{-- 3. TOMBOL AKSI UTAMA TENGAH (DAFTAR / STATUS) --}}
-            @php 
-                $hasActiveReg = auth()->user()?->hasActiveRegistration();
-                $centerUrl = $hasActiveReg ? route('jamaah.my-registration') : route('jamaah.registration.create');
-            @endphp
-            <div class="flex flex-col items-center justify-center relative -top-3">
-                <a href="{{ $centerUrl }}" 
-                   class="w-12 h-12 rounded-full bg-[#1B3B2B] text-white flex items-center justify-center shadow-lg shadow-[#1B3B2B]/35 border-4 border-white hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none"
-                   title="{{ $hasActiveReg ? 'Lihat Pendaftaran Saya' : 'Daftar Paket Baru' }}"
-                   aria-label="{{ $hasActiveReg ? 'Lihat Pendaftaran Saya' : 'Daftar Paket Baru' }}">
-                    @if($hasActiveReg)
-                        <svg class="w-5 h-5 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
+            {{-- 3. Dokumen --}}
+            <a href="{{ route('jamaah.my-registration') }}" 
+               class="flex flex-col items-center justify-center h-full min-h-[44px] py-1 text-center transition-all group {{ $isDocs ? 'text-[#164E3A]' : 'text-[#8C988F] hover:text-[#164E3A]' }}"
+               aria-label="Dokumen">
+                <div class="relative flex flex-col items-center">
+                    <svg class="w-5 h-5 {{ $isDocs ? 'stroke-[2.3] text-[#164E3A]' : 'stroke-[1.75] text-[#8C988F]' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                    </svg>
+                    @if($isDocs)
+                        <span class="w-1.5 h-1.5 bg-[#164E3A] rounded-full mt-0.5"></span>
                     @else
-                        <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-                        </svg>
+                        <span class="w-1.5 h-1.5 opacity-0 mt-0.5"></span>
                     @endif
-                </a>
-                <span class="text-[9.5px] font-bold text-[#1B3B2B] tracking-tight mt-0.5">
-                    {{ $hasActiveReg ? 'Status' : 'Daftar' }}
+                </div>
+                <span class="text-[10px] tracking-tight {{ $isDocs ? 'font-bold text-[#164E3A]' : 'font-medium text-[#8C988F]' }}">
+                    Dokumen
                 </span>
-            </div>
+            </a>
 
-            {{-- 4. Riwayat Perjalanan --}}
-            @php $isHistory = request()->routeIs('jamaah.history*'); @endphp
+            {{-- 4. Perjalanan --}}
             <a href="{{ route('jamaah.history') }}" 
-               class="flex flex-col items-center justify-center h-full min-h-[44px] py-1 text-center transition-all group {{ $isHistory ? 'text-[#1B3B2B]' : 'text-[#526057] hover:text-[#1B3B2B]' }}"
-               aria-label="Riwayat Perjalanan">
-                <div class="relative p-1 rounded-xl transition-transform duration-200 {{ $isHistory ? 'scale-110' : 'group-active:scale-95' }}">
-                    <svg class="w-5 h-5 {{ $isHistory ? 'stroke-[2.5]' : 'stroke-2' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+               class="flex flex-col items-center justify-center h-full min-h-[44px] py-1 text-center transition-all group {{ $isJourney ? 'text-[#164E3A]' : 'text-[#8C988F] hover:text-[#164E3A]' }}"
+               aria-label="Perjalanan">
+                <div class="relative flex flex-col items-center">
+                    <svg class="w-5 h-5 {{ $isJourney ? 'stroke-[2.3] text-[#164E3A]' : 'stroke-[1.75] text-[#8C988F]' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    @if($isHistory)
-                        <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#1B3B2B] rounded-full"></span>
+                    @if($isJourney)
+                        <span class="w-1.5 h-1.5 bg-[#164E3A] rounded-full mt-0.5"></span>
+                    @else
+                        <span class="w-1.5 h-1.5 opacity-0 mt-0.5"></span>
                     @endif
                 </div>
-                <span class="text-[10px] tracking-tight mt-0.5 {{ $isHistory ? 'font-bold text-[#1B3B2B]' : 'font-medium text-[#526057]' }}">
-                    Riwayat
+                <span class="text-[10px] tracking-tight {{ $isJourney ? 'font-bold text-[#164E3A]' : 'font-medium text-[#8C988F]' }}">
+                    Perjalanan
                 </span>
             </a>
 
-            {{-- 5. Profil Saya --}}
-            @php $isProfile = request()->routeIs('jamaah.profile*'); @endphp
+            {{-- 5. Profil --}}
             <a href="{{ route('jamaah.profile') }}" 
-               class="flex flex-col items-center justify-center h-full min-h-[44px] py-1 text-center transition-all group {{ $isProfile ? 'text-[#1B3B2B]' : 'text-[#526057] hover:text-[#1B3B2B]' }}"
-               aria-label="Profil Saya">
-                <div class="relative p-1 rounded-xl transition-transform duration-200 {{ $isProfile ? 'scale-110' : 'group-active:scale-95' }}">
-                    <svg class="w-5 h-5 {{ $isProfile ? 'stroke-[2.5]' : 'stroke-2' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+               class="flex flex-col items-center justify-center h-full min-h-[44px] py-1 text-center transition-all group {{ $isProfile ? 'text-[#164E3A]' : 'text-[#8C988F] hover:text-[#164E3A]' }}"
+               aria-label="Profil">
+                <div class="relative flex flex-col items-center">
+                    <svg class="w-5 h-5 {{ $isProfile ? 'stroke-[2.3] text-[#164E3A]' : 'stroke-[1.75] text-[#8C988F]' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                     </svg>
                     @if($isProfile)
-                        <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#1B3B2B] rounded-full"></span>
+                        <span class="w-1.5 h-1.5 bg-[#164E3A] rounded-full mt-0.5"></span>
+                    @else
+                        <span class="w-1.5 h-1.5 opacity-0 mt-0.5"></span>
                     @endif
                 </div>
-                <span class="text-[10px] tracking-tight mt-0.5 {{ $isProfile ? 'font-bold text-[#1B3B2B]' : 'font-medium text-[#526057]' }}">
+                <span class="text-[10px] tracking-tight {{ $isProfile ? 'font-bold text-[#164E3A]' : 'font-medium text-[#8C988F]' }}">
                     Profil
                 </span>
             </a>

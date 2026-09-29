@@ -13,8 +13,12 @@ class LoginController extends Controller
     /**
      * Tampilkan form login jamaah (Email & Password).
      */
-    public function showForm()
+    public function showForm(Request $request)
     {
+        if ($request->filled('package') && !$request->session()->has('url.intended')) {
+            $request->session()->put('url.intended', route('paket.daftar', $request->query('package')));
+        }
+
         return view('auth.login');
     }
 

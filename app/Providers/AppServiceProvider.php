@@ -6,6 +6,9 @@ use App\Contracts\WhatsAppNotificationInterface;
 use App\Services\DummyWhatsAppNotification;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Gate;
+use App\Models\Registration;
+use App\Policies\RegistrationPolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,5 +30,7 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->environment('production') || request()->header('X-Forwarded-Proto') === 'https') {
             URL::forceScheme('https');
         }
+
+        Gate::policy(Registration::class, RegistrationPolicy::class);
     }
 }

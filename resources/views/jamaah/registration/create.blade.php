@@ -3,10 +3,27 @@
     <section class="py-8 sm:py-12 bg-[#F3F6F1] min-h-screen">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
-            {{-- Breadcrumb & Header --}}
-            <div>
+            {{-- Mobile Header: Marketplace Style (< Kembali  Pendaftaran Paket) --}}
+            <div class="lg:hidden flex items-center justify-between gap-3 pb-2 -mt-2">
+                <a href="{{ $selectedPackage ? route('paket.detail', $selectedPackage->slug) : route('paket') }}" 
+                   class="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B3B2B] bg-white px-3 py-2 rounded-xl border border-[#E0E7DC] shadow-2xs active:scale-95 transition-all">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                    <span>Kembali</span>
+                </a>
+                <h1 class="text-base font-bold text-[#12271E] tracking-tight">Pendaftaran Paket</h1>
+                <div class="w-16"></div>
+            </div>
+
+            {{-- Desktop Header: Breadcrumb & Title --}}
+            <div class="hidden lg:block">
                 <nav class="flex items-center gap-2 text-xs text-[#526057] mb-3">
                     <a href="{{ route('jamaah.dashboard') }}" class="hover:text-[#1B3B2B] transition-colors">Beranda</a>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    <a href="{{ route('paket') }}" class="hover:text-[#1B3B2B] transition-colors">Katalog Paket</a>
+                    @if($selectedPackage)
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        <a href="{{ route('paket.detail', $selectedPackage->slug) }}" class="hover:text-[#1B3B2B] transition-colors">{{ $selectedPackage->name }}</a>
+                    @endif
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     <span class="text-[#12271E] font-medium">Form Pendaftaran Paket</span>
                 </nav>
@@ -35,43 +52,132 @@
                   action="{{ route('jamaah.registration.store') }}" 
                   enctype="multipart/form-data"
                   x-data="registrationForm({{ Js::from($packages) }}, {{ $selectedPackage->id ?? ($packages->first()->id ?? 1) }}, {{ $selectedVariantId ? (int)$selectedVariantId : 'null' }}, '{{ $selectedRoomType ?? 'quad' }}', '{{ addslashes(auth()->user()->name) }}')"
-                  class="space-y-8">
+                  class="space-y-6 sm:space-y-8">
                 @csrf
 
-                {{-- 1. Pilihan Paket & Sub-Paket --}}
-                <div class="bg-white rounded-2xl border border-[#E0E7DC] p-6 sm:p-8 shadow-xs space-y-6" style="animation: fadeSlideUp 0.4s ease 0.1s both">
-                    <div class="flex items-center gap-3 pb-4 border-b border-[#E0E7DC]">
-                        <div class="w-8 h-8 rounded-full bg-[#1B3B2B] text-white flex items-center justify-center font-bold text-xs">1</div>
-                        <div>
-                            <h2 class="text-base sm:text-lg font-bold text-[#12271E]">Pilihan Paket & Sub-Paket Perjalanan</h2>
-                            <p class="text-[11px] text-[#526057]">Pilih paket ibadah induk, varian layanan, dan tipe kamar yang diinginkan</p>
+                {{-- ═══════════════════════════════════════════════════════════════
+                     A. PAKET YANG DIPILIH (Marketplace Card Experience)
+                     ═══════════════════════════════════════════════════════════════ --}}
+                <div class="bg-white rounded-2xl sm:rounded-3xl border border-[#E0E7DC] p-5 sm:p-7 shadow-xs space-y-4" style="animation: fadeSlideUp 0.4s ease 0.05s both">
+                    <div class="flex items-center justify-between pb-3 border-b border-[#E0E7DC]">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-xl bg-[#EFF3EB] text-[#1B3B2B] flex items-center justify-center font-bold text-xs">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+                            </div>
+                            <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#12271E]">
+                                Paket yang Dipilih
+                            </span>
                         </div>
+                        <button type="button" 
+                                @click="showAllPackages = !showAllPackages" 
+                                class="text-xs font-bold text-[#1B3B2B] hover:text-[#132E22] inline-flex items-center gap-1.5 py-1 px-2.5 rounded-lg bg-[#EFF3EB] hover:bg-[#E0E7DC] transition-all cursor-pointer">
+                            <span x-text="showAllPackages ? 'Tutup Pilihan' : 'Ganti Paket Lain'"></span>
+                            <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="showAllPackages ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                        </button>
                     </div>
 
-                    {{-- 1A. Pilih Paket Induk --}}
-                    <div>
+                    {{-- Selected Package Hero Preview --}}
+                    <template x-if="getSelectedPackage()">
+                        <div class="flex flex-col sm:flex-row gap-4 sm:items-center">
+                            <template x-if="getSelectedPackage()?.thumbnail">
+                                <img :src="getSelectedPackage().thumbnail" :alt="getSelectedPackage().name" class="w-full sm:w-36 h-28 object-cover rounded-2xl border border-[#CCD8C7] shrink-0">
+                            </template>
+                            <div class="flex-1 min-w-0 space-y-1.5">
+                                <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1B3B2B]/10 text-[#1B3B2B] uppercase tracking-wider"
+                                      x-text="getSelectedPackage()?.type ? getSelectedPackage().type.toUpperCase() : 'UMRAH'"></span>
+                                <h3 class="text-base sm:text-lg font-bold text-[#12271E] tracking-tight leading-snug" x-text="getSelectedPackage()?.name"></h3>
+                                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#526057]">
+                                    <span class="flex items-center gap-1">
+                                        <svg class="w-3.5 h-3.5 text-[#1B3B2B]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        <span x-text="getSelectedPackage()?.duration ? getSelectedPackage().duration + ' Hari' : '-'"></span>
+                                    </span>
+                                    <span class="text-zinc-300">•</span>
+                                    <span class="flex items-center gap-1">
+                                        <svg class="w-3.5 h-3.5 text-[#1B3B2B]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+                                        <span x-text="getSelectedPackage()?.departure_date_formatted || getSelectedPackage()?.departure_date || 'Segera Diumumkan'"></span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="text-left sm:text-right pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E0E7DC] shrink-0">
+                                <span class="text-[10px] uppercase font-bold text-[#526057] block">Harga Mulai Dari</span>
+                                <span class="font-sans font-extrabold text-lg sm:text-xl text-[#1B3B2B] block" x-text="getPackageStartingPrice(getSelectedPackage())"></span>
+                                <span class="text-[10px] text-gray-500">Per Jamaah</span>
+                            </div>
+                        </div>
+                    </template>
+
+                    {{-- Option to Switch Package Grid --}}
+                    <div x-show="showAllPackages" x-transition class="pt-4 border-t border-[#E0E7DC] space-y-3">
                         <label class="block text-[11px] font-semibold text-[#4D5E54] uppercase tracking-wider mb-2">
-                            Pilih Paket Ibadah <span class="text-red-500">*</span>
+                            Pilih Paket Ibadah Lainnya <span class="text-red-500">*</span>
                         </label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                             <template x-for="pkg in packages" :key="pkg.id">
-                                <label class="relative flex flex-col p-4 rounded-2xl border transition-all cursor-pointer select-none"
+                                <label class="relative flex flex-col p-3.5 rounded-2xl border transition-all cursor-pointer select-none"
                                        :class="selectedPackageId == pkg.id ? 'border-[#1B3B2B] bg-[#EFF3EB]/60 ring-2 ring-[#1B3B2B]/20 shadow-xs' : 'border-[#E0E7DC] bg-white hover:border-[#1B3B2B]/40'">
-                                    
-                                    <div class="flex items-start justify-between gap-3 mb-2">
+                                    <div class="flex items-start justify-between gap-2 mb-1.5">
                                         <div>
-                                            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1B3B2B]/10 text-[#1B3B2B] uppercase tracking-wider mb-1" x-text="pkg.duration ? pkg.duration + ' Hari' : 'Paket Umrah'"></span>
-                                            <h3 class="font-bold text-sm text-[#12271E]" x-text="pkg.name"></h3>
+                                            <span class="inline-block text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#1B3B2B]/10 text-[#1B3B2B] uppercase tracking-wider mb-0.5" x-text="pkg.duration ? pkg.duration + ' Hari' : 'Paket Umrah'"></span>
+                                            <h4 class="font-bold text-xs sm:text-sm text-[#12271E]" x-text="pkg.name"></h4>
                                         </div>
                                         <input type="radio" name="package_id" :value="pkg.id" x-model="selectedPackageId" @change="onPackageChange()" class="mt-1 text-[#1B3B2B] focus:ring-[#1B3B2B]">
                                     </div>
-
-                                    <div class="mt-auto pt-3 border-t border-[#E0E7DC]/60 flex items-baseline justify-between">
-                                        <span class="text-[11px] text-[#526057]">Mulai dari</span>
-                                        <span class="font-bold text-sm sm:text-base text-[#1B3B2B]" x-text="getPackageStartingPrice(pkg)"></span>
+                                    <div class="mt-auto pt-2 border-t border-[#E0E7DC]/60 flex items-baseline justify-between text-xs">
+                                        <span class="text-[10px] text-[#526057]">Mulai dari</span>
+                                        <span class="font-bold text-xs sm:text-sm text-[#1B3B2B]" x-text="getPackageStartingPrice(pkg)"></span>
                                     </div>
                                 </label>
                             </template>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- ═══════════════════════════════════════════════════════════════
+                     B. DATA PEMESAN / PENANGGUNG JAWAB (Auto-filled from auth profile)
+                     ═══════════════════════════════════════════════════════════════ --}}
+                <div class="bg-white rounded-2xl sm:rounded-3xl border border-[#E0E7DC] p-5 sm:p-7 shadow-xs space-y-4" style="animation: fadeSlideUp 0.4s ease 0.08s both">
+                    <div class="flex items-center justify-between pb-3 border-b border-[#E0E7DC]">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-xl bg-[#EFF3EB] text-[#1B3B2B] flex items-center justify-center font-bold text-xs">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                            </div>
+                            <div>
+                                <h2 class="text-sm sm:text-base font-bold text-[#12271E]">Data Jamaah Pemesan (Penanggung Jawab)</h2>
+                                <p class="text-[11px] text-[#526057]">Data akun Anda otomatis terisi sebagai kontak penanggung jawab pemesanan.</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                            Akun Terverifikasi
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="bg-[#F8FAF7] rounded-xl p-3 border border-[#E0E7DC]">
+                            <span class="text-[10px] font-semibold text-[#526057] block mb-0.5">Nama Lengkap</span>
+                            <span class="font-bold text-[#12271E] block truncate">{{ auth()->user()->name }}</span>
+                        </div>
+                        <div class="bg-[#F8FAF7] rounded-xl p-3 border border-[#E0E7DC]">
+                            <span class="text-[10px] font-semibold text-[#526057] block mb-0.5">Alamat Email</span>
+                            <span class="font-bold text-[#12271E] block truncate">{{ auth()->user()->email }}</span>
+                        </div>
+                        <div class="bg-[#F8FAF7] rounded-xl p-3 border border-[#E0E7DC]">
+                            <span class="text-[10px] font-semibold text-[#526057] block mb-0.5">Nomor Telepon / WhatsApp</span>
+                            <span class="font-bold text-[#12271E] block truncate">{{ auth()->user()->phone_formatted ?? auth()->user()->phone }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- ═══════════════════════════════════════════════════════════════
+                     C. DETAIL PENDAFTARAN (Sub-Paket & Tipe Kamar)
+                     ═══════════════════════════════════════════════════════════════ --}}
+                <div x-show="currentVariants.length > 0" class="bg-white rounded-2xl sm:rounded-3xl border border-[#E0E7DC] p-5 sm:p-7 shadow-xs space-y-6" style="animation: fadeSlideUp 0.4s ease 0.1s both">
+                    <div class="flex items-center gap-2.5 pb-3 border-b border-[#E0E7DC]">
+                        <div class="w-7 h-7 rounded-xl bg-[#EFF3EB] text-[#1B3B2B] flex items-center justify-center font-bold text-xs">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12"/></svg>
+                        </div>
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold text-[#12271E]">Pilihan Layanan & Tipe Kamar</h2>
+                            <p class="text-[11px] text-[#526057]">Pilih sub-paket varian dan tipe kamar hotel sesuai kebutuhan Anda</p>
                         </div>
                     </div>
 
@@ -156,6 +262,30 @@
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                             <span>+ Tambah Anggota Keluarga</span>
                         </button>
+                    </div>
+
+                    {{-- Stepper Jumlah Jamaah (Marketplace Style: [-] X Jamaah [+]) --}}
+                    <div class="flex items-center justify-between bg-[#F8FAF7] p-3.5 sm:p-4 rounded-2xl border border-[#E0E7DC] mb-6 shadow-2xs">
+                        <div>
+                            <span class="text-xs sm:text-sm font-bold text-[#12271E] block">Jumlah Jamaah</span>
+                            <span class="text-[11px] text-[#526057] block">Termasuk jamaah utama (pemesan) dan anggota keluarga yang didaftarkan</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-white rounded-xl border border-[#CCD8C7] p-1 shadow-2xs shrink-0">
+                            <button type="button" 
+                                    @click="if(members.length > 1) removeMember(members.length - 1)" 
+                                    :disabled="members.length <= 1"
+                                    class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-base text-[#1B3B2B] hover:bg-[#EFF3EB] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                                    aria-label="Kurangi Jamaah">
+                                &minus;
+                            </button>
+                            <span class="w-8 text-center font-bold text-sm text-[#12271E]" x-text="members.length"></span>
+                            <button type="button" 
+                                    @click="addMember()" 
+                                    class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-base text-white bg-[#1B3B2B] hover:bg-[#132E22] active:scale-95 transition-all"
+                                    aria-label="Tambah Jamaah">
+                                +
+                            </button>
+                        </div>
                     </div>
 
                     {{-- Members Accordion / Repeater --}}
@@ -1006,33 +1136,34 @@
 
                 </div>
 
-                {{-- 3. Sticky Bottom Bar: Review & Submit --}}
-                <div class="bg-white rounded-2xl border border-[#E0E7DC] p-6 sm:p-8 shadow-md sticky bottom-4 z-30" style="animation: fadeSlideUp 0.4s ease 0.2s both">
-                    <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                {{-- 3. Sticky Bottom Bar: Review & Submit (Marketplace Experience) --}}
+                <div class="fixed sm:sticky bottom-0 sm:bottom-4 inset-x-0 sm:inset-x-auto z-40 bg-white/95 sm:bg-white backdrop-blur-md sm:backdrop-blur-none border-t sm:border border-[#E0E7DC] p-3.5 sm:p-6 rounded-t-2xl sm:rounded-2xl shadow-[0_-8px_25px_rgba(0,0,0,0.08)] sm:shadow-md" 
+                     style="animation: fadeSlideUp 0.4s ease 0.2s both; padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));">
+                    <div class="flex items-center justify-between gap-3 sm:gap-6 max-w-6xl mx-auto">
                         
-                        <div>
-                            <span class="text-[10px] uppercase tracking-wider text-[#4D5E54] font-bold block mb-1">Ringkasan Biaya Pendaftaran</span>
-                            <div class="flex items-baseline gap-2">
-                                <span class="text-2xl sm:text-3xl font-bold text-[#1B3B2B]" x-text="calculateTotalFormatted()"></span>
-                                <span class="text-xs text-[#526057]" x-text="'(' + members.length + ' Orang Jamaah)'"></span>
+                        <div class="min-w-0">
+                            <span class="text-[9px] sm:text-[10px] uppercase tracking-wider text-[#4D5E54] font-bold block mb-0.5">Total Biaya Pendaftaran</span>
+                            <div class="flex items-baseline gap-1.5 sm:gap-2">
+                                <span class="text-lg sm:text-2xl lg:text-3xl font-extrabold text-[#1B3B2B] truncate" x-text="calculateTotalFormatted()"></span>
+                                <span class="text-[11px] sm:text-xs text-[#526057] shrink-0" x-text="'(' + members.length + ' Jamaah)'"></span>
                             </div>
-                            <p class="text-[11px] text-[#526057] mt-1">
+                            <p class="hidden sm:block text-[11px] text-[#526057] mt-0.5">
                                 Pembayaran Uang Muka (DP) dilakukan setelah seluruh berkas diverifikasi.
                             </p>
                         </div>
 
-                        <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                             <button type="button" 
                                     @click="openReviewModal()"
-                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold text-[#1B3B2B] bg-[#EFF3EB] hover:bg-[#E0E7DC] active:scale-[0.98] transition-all cursor-pointer border border-[#CCD8C7]">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                <span>Preview Ringkasan</span>
+                                    class="inline-flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3.5 rounded-xl text-xs sm:text-sm font-bold text-[#1B3B2B] bg-[#EFF3EB] hover:bg-[#E0E7DC] active:scale-[0.98] transition-all cursor-pointer border border-[#CCD8C7]">
+                                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <span>Preview</span>
                             </button>
 
                             <button type="submit" 
-                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#1B3B2B] hover:bg-[#132E22] active:scale-[0.98] transition-all shadow-md cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
-                                <span>Kirim Pendaftaran</span>
+                                    class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-5 sm:px-8 py-2.5 sm:py-3.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#1B3B2B] hover:bg-[#132E22] active:scale-[0.98] transition-all shadow-md cursor-pointer">
+                                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+                                <span>Lanjutkan</span>
                             </button>
                         </div>
 
@@ -1261,6 +1392,7 @@
                 selectedVariantId: initialVariantId,
                 selectedRoomType: initialRoomType || 'quad',
                 showReviewModal: false,
+                showAllPackages: false,
 
                 init() {
                     const currentPkg = this.getSelectedPackage();
@@ -1296,6 +1428,7 @@
                 },
 
                 onPackageChange() {
+                    this.showAllPackages = false;
                     const pkg = this.getSelectedPackage();
                     if (pkg && pkg.variants && pkg.variants.length > 0) {
                         this.selectedVariantId = pkg.variants[0].id;

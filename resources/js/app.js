@@ -3,6 +3,239 @@ import collapse from '@alpinejs/collapse';
 import './scroll-preservation';
 
 Alpine.plugin(collapse);
+
+/**
+ * Real-time Currency Formatting (Indonesian Rupiah / Thousands Separator with Dot)
+ * ===============================================================================
+ */
+window.formatRupiah = function(val) {
+    if (val === null || val === undefined || val === '') return '';
+    let digits = String(val).replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.length > 1) {
+        digits = digits.replace(/^0+(?=\d)/, '');
+    }
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+};
+
+window.parseRupiah = function(val) {
+    if (val === null || val === undefined || val === '') return '';
+    let digits = String(val).replace(/\D/g, '');
+    if (digits.length > 1) {
+        digits = digits.replace(/^0+(?=\d)/, '');
+    }
+    return digits;
+};
+
+Alpine.directive('currency', (el, { expression }, { Alpine, effect, cleanup }) => {
+    const findHidden = () => {
+        if (el.nextElementSibling && el.nextElementSibling.classList.contains('x-currency-raw')) {
+            return el.nextElementSibling;
+        }
+        if (el.parentElement) {
+            return el.parentElement.querySelector('.x-currency-raw');
+        }
+        return null;
+    };
+
+    let hidden = findHidden();
+    // If no hidden input exists and el has a name, create hidden input and transfer name
+    if (!hidden && el.getAttribute('name')) {
+        const originalName = el.getAttribute('name');
+        el.removeAttribute('name');
+        hidden = document.createElement('input');
+        hidden.type = 'hidden';
+        hidden.name = originalName;
+        hidden.className = 'x-currency-raw';
+        hidden.value = window.parseRupiah(el.value);
+        el.parentNode.insertBefore(hidden, el.nextSibling);
+    }
+
+    // Effect: sync from Alpine expression if present
+    if (expression) {
+        effect(() => {
+            const raw = Alpine.evaluate(el, expression);
+            const clean = window.parseRupiah(raw);
+            const formatted = window.formatRupiah(clean);
+
+            if (el.value !== formatted) {
+                el.value = formatted;
+            }
+            const currentHidden = findHidden();
+            if (currentHidden && currentHidden.value !== clean) {
+                currentHidden.value = clean;
+            }
+        });
+    } else {
+        // Initial format from hidden or input
+        const currentHidden = findHidden();
+        const initVal = currentHidden && currentHidden.value ? currentHidden.value : el.value;
+        const clean = window.parseRupiah(initVal);
+        el.value = window.formatRupiah(clean);
+        if (currentHidden) {
+            currentHidden.value = clean;
+        }
+    }
+
+    const onInput = (e) => {
+        const input = el;
+        const cursorPos = input.selectionStart || 0;
+        const oldVal = input.value;
+        const digitsBefore = oldVal.slice(0, cursorPos).replace(/\D/g, '').length;
+
+        const clean = window.parseRupiah(oldVal);
+        const formatted = window.formatRupiah(clean);
+
+        input.value = formatted;
+
+        const currentHidden = findHidden();
+        if (currentHidden) {
+            currentHidden.value = clean;
+            currentHidden.dispatchEvent(new Event('input', { bubbles: true }));
+            currentHidden.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        if (expression) {
+            const evaluateSet = Alpine.evaluateLater(el, `${expression} = ${clean ? "'" + clean + "'" : "''"}`);
+            evaluateSet();
+        }
+
+        // Restore cursor position
+        let newPos = 0;
+        let digitCount = 0;
+        for (let i = 0; i < formatted.length; i++) {
+            if (/\d/.test(formatted[i])) digitCount++;
+            if (digitCount === digitsBefore) {
+                newPos = i + 1;
+                break;
+            }
+        }
+        if (digitsBefore === 0) newPos = 0;
+        if (digitCount < digitsBefore) newPos = formatted.length;
+        input.setSelectionRange(newPos, newPos);
+    };
+
+    const onKeydown = (e) => {
+        const allowedKeys = [
+            'Backspace', 'Delete', 'Tab', 'Escape', 'Enter',
+            'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
+            'Home', 'End'
+        ];
+        if (allowedKeys.includes(e.key)) return;
+        if (e.ctrlKey || e.metaKey) return;
+        if (!/^[0-9]$/.test(e.key)) {
+            e.preventDefault();
+        }
+    };
+
+    const onPaste = (e) => {
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData).getData('text');
+        const cleanPasted = window.parseRupiah(pasted);
+        if (!cleanPasted) return;
+
+        const start = el.selectionStart || 0;
+        const end = el.selectionEnd || 0;
+        const beforeDigits = window.parseRupiah(el.value.slice(0, start));
+        const afterDigits = window.parseRupiah(el.value.slice(end));
+        const combined = beforeDigits + cleanPasted + afterDigits;
+        const clean = window.parseRupiah(combined);
+        const formatted = window.formatRupiah(clean);
+
+        el.value = formatted;
+        const currentHidden = findHidden();
+        if (currentHidden) {
+            currentHidden.value = clean;
+            currentHidden.dispatchEvent(new Event('input', { bubbles: true }));
+            currentHidden.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        if (expression) {
+            const evaluateSet = Alpine.evaluateLater(el, `${expression} = ${clean ? "'" + clean + "'" : "''"}`);
+            evaluateSet();
+        }
+
+        const targetDigits = beforeDigits.length + cleanPasted.length;
+        let newPos = 0;
+        let digitCount = 0;
+        for (let i = 0; i < formatted.length; i++) {
+            if (/\d/.test(formatted[i])) digitCount++;
+            if (digitCount === targetDigits) {
+                newPos = i + 1;
+                break;
+            }
+        }
+        el.setSelectionRange(newPos, newPos);
+    };
+
+    el.addEventListener('input', onInput);
+    el.addEventListener('keydown', onKeydown);
+    el.addEventListener('paste', onPaste);
+
+    // Form submit listener to ensure raw numeric value is synced
+    if (el.form) {
+        const onFormSubmit = () => {
+            const currentHidden = findHidden();
+            if (currentHidden) {
+                currentHidden.value = window.parseRupiah(el.value);
+            }
+        };
+        el.form.addEventListener('submit', onFormSubmit);
+        cleanup(() => {
+            if (el.form) el.form.removeEventListener('submit', onFormSubmit);
+        });
+    }
+
+    cleanup(() => {
+        el.removeEventListener('input', onInput);
+        el.removeEventListener('keydown', onKeydown);
+        el.removeEventListener('paste', onPaste);
+    });
+});
+
+Alpine.data('currencyInput', (config = {}) => ({
+    rawValue: '',
+    displayValue: '',
+    init() {
+        const initVal = config.initialValue !== undefined && config.initialValue !== null ? config.initialValue : '';
+        this.setRaw(initVal);
+        this.$watch('rawValue', (val) => {
+            const formatted = window.formatRupiah(val);
+            if (this.displayValue !== formatted) {
+                this.displayValue = formatted;
+            }
+        });
+    },
+    setRaw(val) {
+        this.rawValue = window.parseRupiah(val);
+        this.displayValue = window.formatRupiah(this.rawValue);
+    },
+    onInput(e) {
+        const input = e.target;
+        const cursorPos = input.selectionStart || 0;
+        const oldVal = input.value;
+        const digitsBefore = oldVal.slice(0, cursorPos).replace(/\D/g, '').length;
+
+        const clean = window.parseRupiah(oldVal);
+        this.rawValue = clean;
+        this.displayValue = window.formatRupiah(clean);
+        input.value = this.displayValue;
+
+        let newPos = 0;
+        let digitCount = 0;
+        for (let i = 0; i < this.displayValue.length; i++) {
+            if (/\d/.test(this.displayValue[i])) digitCount++;
+            if (digitCount === digitsBefore) {
+                newPos = i + 1;
+                break;
+            }
+        }
+        if (digitsBefore === 0) newPos = 0;
+        if (digitCount < digitsBefore) newPos = this.displayValue.length;
+        input.setSelectionRange(newPos, newPos);
+    }
+}));
+
 window.Alpine = Alpine;
 Alpine.start();
 

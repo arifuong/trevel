@@ -171,11 +171,20 @@
                                     <div class="space-y-3">
                                         <div>
                                             <label class="block text-[10px] font-semibold text-[#526057] uppercase tracking-wider mb-1">Harga Normal</label>
-                                            <input type="number" :name="`prices[${index}][normal_price]`" x-model="price.normal_price" 
-                                                :placeholder="price.is_active ? 'Contoh: 35000000' : 'Kosong (Nonaktif)'" 
-                                                :required="price.is_active" 
-                                                :class="!price.is_active ? 'bg-gray-100/80 text-gray-500 border-dashed' : 'bg-white'"
-                                                class="w-full rounded-xl border border-[#E0E7DC] text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1B3B2B]/20 focus:border-[#1B3B2B] transition-colors">
+                                            <div class="relative">
+                                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#526057] select-none pointer-events-none">Rp</span>
+                                                <input type="text" 
+                                                    x-currency="price.normal_price" 
+                                                    :placeholder="price.is_active ? 'Contoh: 35.000.000' : 'Kosong (Nonaktif)'" 
+                                                    :required="price.is_active" 
+                                                    :class="!price.is_active ? 'bg-gray-100/80 text-gray-500 border-dashed' : 'bg-white'"
+                                                    inputmode="numeric"
+                                                    class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E0E7DC] text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3B2B]/20 focus:border-[#1B3B2B] transition-colors">
+                                                <input type="hidden" 
+                                                    :name="`prices[${index}][normal_price]`" 
+                                                    :value="price.normal_price" 
+                                                    class="x-currency-raw">
+                                            </div>
                                         </div>
                                         
                                         <div x-show="price.is_active" class="flex items-center gap-2">
@@ -189,10 +198,19 @@
 
                                         <div x-show="price.is_active && price.has_promo" x-transition>
                                             <label class="block text-[10px] font-semibold text-[#1B3B2B] uppercase tracking-wider mb-1">Harga Promo</label>
-                                            <input type="number" :name="`prices[${index}][promo_price]`" x-model="price.promo_price" 
-                                                :placeholder="price.is_active ? 'Contoh: 33000000' : '-'" 
-                                                :class="!price.is_active ? 'bg-gray-100/80 text-gray-500 border-dashed' : 'bg-white'"
-                                                class="w-full rounded-xl border border-[#1B3B2B]/30 bg-[#EFF3EB]/30 text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1B3B2B]/20 focus:border-[#1B3B2B] transition-colors">
+                                            <div class="relative">
+                                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#1B3B2B] select-none pointer-events-none">Rp</span>
+                                                <input type="text" 
+                                                    x-currency="price.promo_price" 
+                                                    :placeholder="price.is_active ? 'Contoh: 33.000.000' : '-'" 
+                                                    :class="!price.is_active ? 'bg-gray-100/80 text-gray-500 border-dashed' : 'bg-white'"
+                                                    inputmode="numeric"
+                                                    class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#1B3B2B]/30 bg-[#EFF3EB]/30 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3B2B]/20 focus:border-[#1B3B2B] transition-colors">
+                                                <input type="hidden" 
+                                                    :name="`prices[${index}][promo_price]`" 
+                                                    :value="price.promo_price" 
+                                                    class="x-currency-raw">
+                                            </div>
                                         </div>
                                     </div>
                                 </td>

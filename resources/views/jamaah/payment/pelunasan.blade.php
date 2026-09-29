@@ -98,12 +98,15 @@
                                 <label for="amount" class="block text-[11px] font-semibold text-[#4D5E54] uppercase tracking-wider mb-1.5">
                                     Nominal Transfer (Rp) <span class="text-red-500">* (Nominal Bebas)</span>
                                 </label>
-                                <div class="relative">
-                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#1B3B2B]">Rp</span>
-                                    <input type="number" id="amount" name="amount" x-model="amount" required min="100000" max="{{ $remainingBalance }}" step="10000"
-                                           class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-[#E0E7DC] text-sm font-bold text-[#12271E] focus:outline-none focus:ring-2 focus:ring-[#1B3B2B]/20 focus:border-[#1B3B2B]"
-                                           placeholder="Contoh: 5000000">
-                                </div>
+                                <x-currency-input 
+                                    id="amount"
+                                    name="amount"
+                                    :required="true"
+                                    :min="100000"
+                                    :max="$remainingBalance"
+                                    placeholder="Contoh: 5.000.000"
+                                    model="amount"
+                                />
                                 <p class="text-[11px] text-[#526057] mt-1">
                                     Minimal setoran Rp 100.000 &bull; Maksimal Rp {{ number_format($remainingBalance, 0, ',', '.') }}
                                 </p>

@@ -125,19 +125,50 @@
                     <tbody class="divide-y divide-[#E0E7DC]">
                         @forelse($cancellations as $cancel)
                             @php
-                                $user = $cancel->user ?? $cancel->registration->user;
+                                $requester = $cancel->user;
+                                $jamaahUser = $cancel->registration->user;
                                 $pkg = $cancel->registration->package;
                                 $reg = $cancel->registration;
+                                $member = $cancel->member;
+                                $isFromAgen = $cancel->isFromAgen();
+                                $isPartial = $cancel->isPartial();
                             @endphp
                             <tr class="hover:bg-[#EFF3EB]/30 transition-colors">
                                 
-                                {{-- Jamaah --}}
+                                {{-- Jamaah & Pengaju --}}
                                 <td class="py-4 px-4 sm:px-6">
                                     <div class="font-bold text-[#12271E] text-xs sm:text-sm">
-                                        {{ $user->name ?? 'Jamaah' }}
+                                        {{ $jamaahUser->name ?? 'Jamaah' }}
                                     </div>
                                     <div class="text-[11px] text-[#526057] mt-0.5">
-                                        {{ $user->phone_formatted ?? '-' }} &bull; {{ $reg->registration_number ?? '-' }}
+                                        {{ $jamaahUser->phone_formatted ?? '-' }} &bull; {{ $reg->registration_number ?? '-' }}
+                                    </div>
+
+                                    {{-- Cakupan Pembatalan --}}
+                                    <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+                                        @if($isPartial && $member)
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-200">
+                                                <svg class="w-3 h-3 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                                                <span>Pembatalan Jamaah: <strong>{{ $member->name }}</strong></span>
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-gray-50 text-gray-700 border border-gray-200">
+                                                Seluruh Booking ({{ $reg->members->count() }} Jamaah)
+                                            </span>
+                                        @endif
+
+                                        {{-- Badge Sumber: Agen vs Jamaah --}}
+                                        @if($isFromAgen && $requester)
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
+                                                <svg class="w-3 h-3 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                                Diajukan oleh: Agen {{ $requester->name }}
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-gray-50 text-gray-700 border border-gray-200">
+                                                <svg class="w-3 h-3 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/></svg>
+                                                Diajukan oleh: Jamaah (Online)
+                                            </span>
+                                        @endif
                                     </div>
                                 </td>
 
@@ -209,15 +240,17 @@
                                                 @click="openDetail({
                                                     id: {{ $cancel->id }},
                                                     reg_id: '{{ $reg->registration_number ?? '-' }}',
-                                                    name: '{{ addslashes($user->name ?? '') }}',
+                                                    name: '{{ addslashes($jamaahUser->name ?? '') }}',
+                                                    requester_label: '{{ $isFromAgen ? 'Agen ' . addslashes($requester->name ?? '') : 'Jamaah Langsung' }}',
+                                                    scope_label: '{{ $isPartial && $member ? 'Pembatalan Jamaah: ' . addslashes($member->name) : 'Seluruh Booking (' . $reg->members->count() . ' Jamaah)' }}',
                                                     package: '{{ addslashes($pkg->name ?? '') }}',
                                                     reason: '{{ addslashes($cancel->reason) }}',
                                                     status: '{{ $cancel->status }}',
                                                     status_label: '{{ $cancel->status_label }}',
                                                     requested_at: '{{ $cancel->requested_at ? $cancel->requested_at->translatedFormat('d F Y, H:i') : $cancel->created_at->translatedFormat('d F Y, H:i') }} WIB',
-                                                    fee_category: '{{ addslashes($cancel->category ?? '-') }}',
-                                                    fee_amount: '{{ $cancel->fee_amount_formatted }}',
-                                                    refund_amount: '{{ $cancel->refund_amount_formatted }}',
+                                                    fee_category: '{{ addslashes($cancel->category ?? 'Dihitung saat persetujuan Admin') }}',
+                                                    fee_amount: '{{ (float)$cancel->fee_amount > 0 ? $cancel->fee_amount_formatted : 'Sesuai kebijakan refund' }}',
+                                                    refund_amount: '{{ (float)$cancel->refund_amount > 0 ? $cancel->refund_amount_formatted : 'Sesuai kebijakan refund' }}',
                                                     rejection_reason: '{{ addslashes($cancel->rejection_reason ?? '') }}',
                                                     verify_url: '{{ route('admin.cancellations.verify', $cancel) }}'
                                                 })"
@@ -232,7 +265,7 @@
                                                 @csrf
                                                 <input type="hidden" name="action" value="approve">
                                                 <button type="submit" 
-                                                        onclick="return confirm('Apakah Anda yakin ingin MENYETUJUI pembatalan ini? Pendaftaran akan diubah menjadi dibatalkan, kuota dikembalikan, dan jamaah dikeluarkan dari reminder pembayaran.')"
+                                                        onclick="return confirm('Apakah Anda yakin ingin MENYETUJUI pembatalan ini? Status dan kuota kursi akan disesuaikan, dan notifikasi konfirmasi akan dikirim.')"
                                                         class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] transition-all shadow-xs cursor-pointer">
                                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                                                     <span>Setujui</span>
@@ -241,7 +274,7 @@
 
                                             {{-- Reject Direct Button --}}
                                             <button type="button" 
-                                                    @click="openReject('{{ route('admin.cancellations.verify', $cancel) }}', '{{ addslashes($user->name ?? '') }}')"
+                                                    @click="openReject('{{ route('admin.cancellations.verify', $cancel) }}', '{{ addslashes($jamaahUser->name ?? '') }}')"
                                                     class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 active:scale-[0.98] transition-all cursor-pointer">
                                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                                 <span>Tolak</span>
@@ -323,6 +356,17 @@
                     <div class="flex justify-between py-1 border-b border-[#E0E7DC]/60">
                         <span class="font-semibold text-[#4D5E54]">Nama Jamaah:</span>
                         <strong class="text-[#12271E] font-bold" x-text="selectedCancellation?.name"></strong>
+                    </div>
+
+                    <div class="flex justify-between py-1 border-b border-[#E0E7DC]/60">
+                        <span class="font-semibold text-[#4D5E54]">Diajukan Oleh:</span>
+                        <strong class="text-[#12271E] font-bold" x-text="selectedCancellation?.requester_label"></strong>
+                    </div>
+
+                    <div class="flex justify-between py-1 border-b border-[#E0E7DC]/60">
+                        <span class="font-semibold text-[#4D5E54]">Cakupan Pembatalan:</span>
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#EFF3EB] text-[#1B3B2B] border border-[#D5DFD1]"
+                              x-text="selectedCancellation?.scope_label"></span>
                     </div>
 
                     <div class="flex justify-between py-1 border-b border-[#E0E7DC]/60">

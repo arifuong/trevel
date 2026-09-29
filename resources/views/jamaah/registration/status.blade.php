@@ -476,7 +476,7 @@
                                             <a href="{{ route('jamaah.payment.dp') }}" 
                                                class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700 active:scale-[0.98] transition-all shadow-sm">
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
-                                                <span>Upload Ulang Bukti DP</span>
+                                                <span>Upload Bukti Pembayaran DP</span>
                                             </a>
                                         </div>
                                     @else
@@ -501,14 +501,14 @@
                                             <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                             <span>Menunggu Verifikasi DP</span>
                                         </div>
-                                        <p class="text-[11px] text-amber-900 leading-relaxed">Tim keuangan kami sedang memeriksa bukti setoran DP Anda. Status akan otomatis diperbarui.</p>
+                                        <p class="text-[11px] text-amber-900 leading-relaxed">Tim keuangan kami sedang memeriksa bukti setoran DP Anda. Pembayaran sedang menunggu verifikasi Admin. Status akan otomatis diperbarui.</p>
                                     </div>
                                 @elseif(in_array($registration->status, ['jamaah', 'cicilan_pelunasan']))
                                     @if($lastPelunasan && $lastPelunasan->status === 'ditolak' && !$hasPendingPayment)
                                         <div class="p-4 rounded-xl bg-red-50/90 border border-red-200 text-xs text-red-900 space-y-2.5">
                                             <div class="flex items-center gap-2 text-red-800 font-bold text-xs">
                                                 <svg class="w-4 h-4 text-red-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
-                                                <span>Pembayaran Pelunasan Ditolak</span>
+                                                <span>Pembayaran Ditolak</span>
                                             </div>
                                             <div class="p-2.5 rounded-lg bg-white border border-red-200 text-[11px]">
                                                 <span class="font-bold text-red-700">Alasan: </span>
@@ -517,7 +517,7 @@
                                             <a href="{{ route('jamaah.payment.pelunasan') }}" 
                                                class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700 active:scale-[0.98] transition-all shadow-sm">
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
-                                                <span>Upload Ulang Pelunasan</span>
+                                                <span>Upload Bukti Pembayaran Pelunasan</span>
                                             </a>
                                         </div>
                                     @elseif($hasPendingPayment)
@@ -534,7 +534,7 @@
                                                 <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                                 <span class="font-bold text-xs">Pembayaran Terverifikasi</span>
                                             </div>
-                                            <p class="text-[11px] text-emerald-900 leading-relaxed">Anda dapat menyetor pelunasan secara bertahap kapan saja sesuai kemampuan tabungan Anda.</p>
+                                            <p class="text-[11px] text-emerald-900 leading-relaxed">Pembayaran telah diverifikasi. Anda dapat menyetor pelunasan secara bertahap kapan saja sesuai kemampuan tabungan Anda.</p>
                                             @if(($registration->invoice->remaining_balance ?? 0) > 0)
                                                 <a href="{{ route('jamaah.payment.pelunasan') }}" 
                                                    class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-[#1B3B2B] hover:bg-[#132E22] active:scale-[0.98] transition-all shadow-sm">

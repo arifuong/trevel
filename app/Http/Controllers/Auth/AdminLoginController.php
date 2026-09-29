@@ -33,14 +33,26 @@ class AdminLoginController extends Controller
 
         $user = Auth::user();
 
-        if ($user->role !== 'admin') {
+        // Cek apakah akun sudah dinonaktifkan
+        if (!$user->is_active) {
             Auth::logout();
             return back()
                 ->withInput($request->only('email'))
-                ->withErrors(['email' => 'Anda tidak memiliki akses admin.']);
+                ->withErrors(['email' => 'Akun Anda telah dinonaktifkan. Silakan hubungi administrator.']);
+        }
+
+        if (!$user->isAdminOrAgen()) {
+            Auth::logout();
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => 'Anda tidak memiliki akses admin atau agen.']);
         }
 
         $request->session()->regenerate();
+
+        if ($user->isAgen()) {
+            return redirect()->intended(route('agen.bookings.index'));
+        }
 
         return redirect()->intended(route('admin.dashboard'));
     }

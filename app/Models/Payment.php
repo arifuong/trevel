@@ -37,6 +37,7 @@ class Payment extends Model
         'rejected_at',
         'verified_by',
         'verified_at',
+        'uploaded_by',
     ];
 
     protected $appends = [
@@ -169,5 +170,13 @@ class Payment extends Model
     public function verifiedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    /**
+     * User (Admin / Agen) yang mengunggah / mencatat pembayaran.
+     */
+    public function uploadedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'uploaded_by');
     }
 }

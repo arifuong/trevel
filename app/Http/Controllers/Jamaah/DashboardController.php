@@ -21,7 +21,7 @@ class DashboardController extends Controller
         // 1. Ambil seluruh pendaftaran aktif (status BUKAN 'selesai' dan BUKAN 'dibatalkan')
         $activeRegistrations = $user->registrations()
             ->whereNotIn('status', [Registration::STATUS_SELESAI, Registration::STATUS_DIBATALKAN])
-            ->with(['package', 'packageVariant', 'members', 'payments', 'invoice', 'latestCancellation'])
+            ->with(['package', 'packageVariant', 'members.documents.documentType', 'payments', 'invoice', 'latestCancellation'])
             ->get();
 
         // Urutkan pendaftaran aktif berdasarkan prioritas perhatian:

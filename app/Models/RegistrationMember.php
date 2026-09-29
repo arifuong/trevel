@@ -365,4 +365,40 @@ class RegistrationMember extends Model
 
         return $this->documents()->whereHas('documentType', fn($q) => $q->where('code', $code))->first();
     }
+
+    /**
+     * Riwayat pengajuan pembatalan untuk anggota jamaah ini.
+     */
+    public function cancellations(): HasMany
+    {
+        return $this->hasMany(RegistrationCancellation::class, 'registration_member_id');
+    }
+
+    /**
+     * Pengajuan pembatalan terkini untuk anggota jamaah ini.
+     */
+    public function latestCancellation(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(RegistrationCancellation::class, 'registration_member_id')->latestOfMany();
+    }
+
+    /**
+     * Cek apakah anggota jamaah ini memiliki pengajuan pembatalan yang sedang menunggu verifikasi Admin.
+     */
+    public function hasPendingCancellation(): bool
+    {
+        return $this->cancellations()
+            ->where('status', RegistrationCancellation::STATUS_PENDING)
+            ->exists();
+    }
+
+    /**
+     * Cek apakah pembatalan untuk anggota jamaah ini telah disetujui Admin.
+     */
+    public function isCancelled(): bool
+    {
+        return $this->cancellations()
+            ->where('status', RegistrationCancellation::STATUS_APPROVED)
+            ->exists();
+    }
 }

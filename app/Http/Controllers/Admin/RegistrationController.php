@@ -33,7 +33,7 @@ class RegistrationController extends Controller
             $tab = 'aktif';
         }
 
-        $query = Registration::with(['user', 'package', 'members', 'invoice'])->latest();
+        $query = Registration::with(['user', 'package', 'members', 'invoice', 'creator'])->latest();
 
         if ($tab === 'riwayat') {
             $query->where('status', Registration::STATUS_SELESAI);
@@ -157,7 +157,8 @@ class RegistrationController extends Controller
             'packageVariant',
             'members.documents.documentType',
             'invoice',
-            'payments'
+            'payments',
+            'creator',
         ]);
 
         $totalMembers = $registration->members->count();
@@ -375,12 +376,20 @@ class RegistrationController extends Controller
 
     /**
      * Admin: Unggah / Ganti dokumen anggota jamaah dengan kompresi terpusat.
-     * GUARD: Tidak boleh mengubah dokumen yang sudah VERIFIED.
+     * GUARD: Tidak boleh mengubah dokumen yang sudah VERIFIED (kecuali Admin mengunggah ulang).
+     *
+     * ATURAN BISNIS:
+     * - Admin (isAdmin): dokumen langsung valid (auto-verify), konsisten dengan pendaftaran manual
+     * - Agen: tetap menunggu_verifikasi (tidak berubah)
      */
     public function updateMemberDocument(Request $request, RegistrationMember $member)
     {
+        $currentUser = $request->user();
+        $isAdmin = $currentUser->isAdmin();
+
         // GUARD: Dokumen verified tidak boleh diganti via workflow normal
-        if ($member->isVerified()) {
+        // KECUALI oleh Admin (yang bisa mengganti dan langsung re-verify)
+        if (!$isAdmin && $member->isVerified()) {
             return back()->with('error', 'Dokumen yang sudah diverifikasi tidak dapat diubah.');
         }
 
@@ -415,6 +424,57 @@ class RegistrationController extends Controller
             type: 'document'
         );
 
+        // Admin: dokumen langsung valid (staf kantor tepercaya)
+        // Non-admin: dokumen menunggu verifikasi
+        if ($isAdmin) {
+            $member->update([
+                $docType => $newPath,
+                'document_status' => RegistrationMember::DOC_STATUS_DISETUJUI,
+                'rejection_reason' => null,
+                'verified_at' => now(),
+                'verified_by' => $currentUser->id,
+                'rejected_at' => null,
+                'rejected_by' => null,
+            ]);
+
+            // Sinkronkan JamaahDocument record jika ada DocumentType yang sesuai
+            $docTypeCodeMap = [
+                'ktp_file' => DocumentType::CODE_KTP,
+                'kk_file' => DocumentType::CODE_KK,
+                'passport_file' => DocumentType::CODE_PASPOR,
+                'marriage_book_file' => DocumentType::CODE_BUKU_NIKAH,
+                'birth_certificate_file' => DocumentType::CODE_AKTA_LAHIR,
+            ];
+
+            $docTypeCode = $docTypeCodeMap[$docType] ?? null;
+            if ($docTypeCode) {
+                $documentTypeModel = DocumentType::where('code', $docTypeCode)->first();
+                if ($documentTypeModel) {
+                    JamaahDocument::updateOrCreate(
+                        [
+                            'registration_member_id' => $member->id,
+                            'document_type_id' => $documentTypeModel->id,
+                        ],
+                        [
+                            'file_path' => $newPath,
+                            'status' => JamaahDocument::STATUS_VALID,
+                            'rejection_reason' => null,
+                            'verified_by' => $currentUser->id,
+                            'verified_at' => now(),
+                        ]
+                    );
+                }
+            }
+
+            // Evaluasi apakah booking bisa maju ke tahap berikutnya
+            $registration = $member->registration;
+            $bookingStatusService = app(BookingStatusService::class);
+            $bookingStatusService->evaluateStatus($registration);
+
+            return back()->with('success', 'Dokumen berhasil diperbarui dan terverifikasi otomatis.');
+        }
+
+        // Non-admin (Agen): tetap menunggu_verifikasi
         $member->update([
             $docType => $newPath,
             'document_status' => RegistrationMember::DOC_STATUS_MENUNGGU_VERIFIKASI,

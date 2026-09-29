@@ -8,6 +8,13 @@
     Ditampilkan SEJAK TAHAP 1 pendaftaran, bukan menunggu Tahap 7.
 --}}
 
+@php
+    $registration = $registration ?? null;
+    if ($registration && !isset($documentsSummary)) {
+        $documentsSummary = app(\App\Services\DocumentRequirementService::class)->getDocumentsSummary($registration);
+    }
+@endphp
+
 @if(isset($documentsSummary) && $registration)
 @php
     $currentStep = $registration->step_number;
@@ -76,6 +83,16 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
+                    @if($mem->hasPendingCancellation())
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse"></span>
+                            <span>Pengajuan Pembatalan: Menunggu Validasi</span>
+                        </span>
+                    @elseif($mem->isCancelled())
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-300">
+                            <span>Jamaah Dibatalkan</span>
+                        </span>
+                    @endif
                     @if($stageOneComplete)
                         <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">✓ Tahap 1 Lengkap</span>
                     @else
@@ -192,7 +209,7 @@
                             toggleHasKtp(checked) {
                                 this.hasKtp = !checked;
                                 // Sinkronisasi status has_ktp ke server secara async
-                                fetch('{{ route('jamaah.members.update-has-ktp', $mem) }}', {
+                                fetch('{{ route('members.update-has-ktp', $mem) }}', {
                                     method: 'POST',
                                     headers: {
                                         'Content-Type': 'application/json',
@@ -278,7 +295,7 @@
                                         @endif
 
                                         @if((!$ktpDoc || $ktpStatus === 'ditolak') && $registration->status !== \App\Models\Registration::STATUS_SELESAI)
-                                            <form method="POST" action="{{ route('jamaah.members.departure-documents.upload', [$mem, $ktpType]) }}" enctype="multipart/form-data" class="space-y-2 pt-1" data-scroll-anchor="jamaah-doc-{{ $mem->id }}-ktp">
+                                            <form method="POST" action="{{ route('members.documents.upload', [$mem, $ktpType]) }}" enctype="multipart/form-data" class="space-y-2 pt-1" data-scroll-anchor="jamaah-doc-{{ $mem->id }}-ktp">
                                                 @csrf
                                                 <input type="file" name="file" required accept=".jpg,.jpeg,.png,.webp"
                                                        class="block w-full text-xs text-[#526057] file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-[#EFF3EB] file:text-[#1B3B2B] hover:file:bg-[#E0E7DC] cursor-pointer border border-[#CCD8C7] rounded-xl p-1 bg-white">
@@ -361,7 +378,7 @@
                                                 @endif
 
                                                 @if((!$aktaDoc || $aktaStatus === 'ditolak') && $registration->status !== \App\Models\Registration::STATUS_SELESAI)
-                                                    <form method="POST" action="{{ route('jamaah.members.departure-documents.upload', [$mem, $aktaType]) }}" enctype="multipart/form-data" class="space-y-2 pt-1" data-scroll-anchor="jamaah-doc-{{ $mem->id }}-akta">
+                                                    <form method="POST" action="{{ route('members.documents.upload', [$mem, $aktaType]) }}" enctype="multipart/form-data" class="space-y-2 pt-1" data-scroll-anchor="jamaah-doc-{{ $mem->id }}-akta">
                                                         @csrf
                                                         <input type="file" name="file" required accept=".jpg,.jpeg,.png,.webp,.pdf"
                                                                class="block w-full text-xs text-[#526057] file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-[#EFF3EB] file:text-[#1B3B2B] hover:file:bg-[#E0E7DC] cursor-pointer border border-[#CCD8C7] rounded-xl p-1 bg-white">
@@ -420,7 +437,7 @@
                                                 @endif
 
                                                 @if((!$ijazahDoc || $ijazahStatus === 'ditolak') && $registration->status !== \App\Models\Registration::STATUS_SELESAI)
-                                                    <form method="POST" action="{{ route('jamaah.members.departure-documents.upload', [$mem, $ijazahType]) }}" enctype="multipart/form-data" class="space-y-2 pt-1" data-scroll-anchor="jamaah-doc-{{ $mem->id }}-ijazah">
+                                                    <form method="POST" action="{{ route('members.documents.upload', [$mem, $ijazahType]) }}" enctype="multipart/form-data" class="space-y-2 pt-1" data-scroll-anchor="jamaah-doc-{{ $mem->id }}-ijazah">
                                                         @csrf
                                                         <input type="file" name="file" required accept=".jpg,.jpeg,.png,.webp,.pdf"
                                                                class="block w-full text-xs text-[#526057] file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-[#EFF3EB] file:text-[#1B3B2B] hover:file:bg-[#E0E7DC] cursor-pointer border border-[#CCD8C7] rounded-xl p-1 bg-white">

@@ -196,6 +196,8 @@ class PackageVariant extends Model
             if ($ignoreRegistrationId) {
                 $q->where('id', '!=', $ignoreRegistrationId);
             }
+        })->whereDoesntHave('cancellations', function ($cq) {
+            $cq->where('status', RegistrationCancellation::STATUS_APPROVED);
         })->count();
     }
 

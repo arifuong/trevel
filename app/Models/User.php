@@ -31,6 +31,7 @@ class User extends Authenticatable
         'address',
         'password',
         'role',
+        'is_active',
     ];
 
     protected $hidden = [
@@ -50,6 +51,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'birth_date' => 'date:Y-m-d',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -144,11 +146,19 @@ class User extends Authenticatable
     }
 
     /**
-     * Cek apakah user adalah admin.
+     * Cek apakah user adalah admin atau super admin.
      */
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return in_array($this->role, ['admin', 'super_admin'], true);
+    }
+
+    /**
+     * Cek apakah user adalah super admin.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
     }
 
     /**
@@ -160,12 +170,36 @@ class User extends Authenticatable
     }
 
     /**
+     * Cek apakah user adalah agen.
+     */
+    public function isAgen(): bool
+    {
+        return $this->role === 'agen';
+    }
+
+    /**
+     * Cek apakah user adalah admin atau agen (akses panel administrasi).
+     */
+    public function isAdminOrAgen(): bool
+    {
+        return in_array($this->role, ['admin', 'super_admin', 'agen'], true);
+    }
+
+    /**
      * Satu user bisa punya banyak pendaftaran.
      * Business Rule: hanya 1 aktif pada satu waktu (divalidasi di logic).
      */
     public function registrations(): HasMany
     {
         return $this->hasMany(Registration::class);
+    }
+
+    /**
+     * Booking yang DIBUAT oleh user ini (sebagai admin/agen, via created_by).
+     */
+    public function createdRegistrations(): HasMany
+    {
+        return $this->hasMany(Registration::class, 'created_by');
     }
 
     /**

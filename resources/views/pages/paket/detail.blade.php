@@ -629,19 +629,11 @@
                                         Lihat Paket yang Masih Tersedia &rarr;
                                     </a>
                                 @else
-                                    @auth
-                                        <a :href="'{{ route('jamaah.registration.create') }}?package_id={{ $package['id'] }}' + (activeVariant ? '&variant_id=' + activeVariant.id : '')"
-                                           class="w-full h-12 inline-flex items-center justify-center gap-2 px-5 rounded-full text-xs sm:text-sm font-semibold text-white bg-[#1B3B2B] hover:bg-[#132E22] transition-all duration-200 shadow-md hover:shadow-lg cursor-pointer">
-                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
-                                            <span x-text="activeVariant ? 'Daftar ' + activeVariant.name + ' Sekarang' : 'Daftar Paket Ini Sekarang'"></span>
-                                        </a>
-                                    @else
-                                        <a href="{{ route('register') }}"
-                                           class="w-full h-12 inline-flex items-center justify-center gap-2 px-5 rounded-full text-xs sm:text-sm font-semibold text-white bg-[#1B3B2B] hover:bg-[#132E22] transition-all duration-200 shadow-md hover:shadow-lg cursor-pointer">
-                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
-                                            <span>Daftar Sekarang Online</span>
-                                        </a>
-                                    @endauth
+                                    <a :href="'{{ url('/paket/' . $package['slug'] . '/daftar') }}' + (activeVariant ? '?variant_id=' + activeVariant.id : '')"
+                                       class="w-full h-12 inline-flex items-center justify-center gap-2 px-5 rounded-full text-xs sm:text-sm font-semibold text-white bg-[#1B3B2B] hover:bg-[#132E22] active:scale-[0.98] transition-all duration-200 shadow-md hover:shadow-lg cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                                        <span x-text="activeVariant ? 'Daftar ' + activeVariant.name + ' Sekarang' : 'Daftar Sekarang'"></span>
+                                    </a>
 
                                     {{-- WhatsApp Button (Secondary Lighter Style) --}}
                                     <a :href="'https://wa.me/{{ $whatsapp }}?text=Assalamu%27alaikum,%20saya%20ingin%20konsultasi%20paket%20{{ urlencode($package['name']) }}' + (activeVariant ? '%20varian%20' + encodeURIComponent(activeVariant.name) : '')"
@@ -675,6 +667,27 @@
                 </div>
             </div>
         </section>
+
+        {{-- Mobile Sticky Bottom Bar (Marketplace Experience) --}}
+        <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] px-4 py-2.5 shadow-[0_-8px_20px_rgba(0,0,0,0.06)]"
+             style="padding-bottom: max(0.6rem, env(safe-area-inset-bottom, 0px));">
+            <div class="flex items-center justify-between gap-3 max-w-md mx-auto">
+                <div class="min-w-0 flex-1">
+                    <span class="text-[10px] text-gray-500 uppercase font-bold tracking-wider block">Mulai Dari</span>
+                    <span class="text-base font-extrabold text-[#1B3B2B] truncate block"
+                          x-text="activeVariant ? activeVariant.lowest_price_formatted : '{{ $package['price_formatted'] }}'"></span>
+                </div>
+                @if(!empty($package['is_sold_out']))
+                    <span class="px-4 py-2 rounded-xl bg-red-100 text-red-700 text-xs font-bold shrink-0">Sold Out</span>
+                @else
+                    <a :href="'{{ url('/paket/' . $package['slug'] . '/daftar') }}' + (activeVariant ? '?variant_id=' + activeVariant.id : '')"
+                       class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#1B3B2B] hover:bg-[#132E22] active:scale-95 transition-all shadow-md shrink-0">
+                        <span>Daftar Sekarang</span>
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                    </a>
+                @endif
+            </div>
+        </div>
 
         {{-- Lightbox Modal --}}
         <div x-show="lightboxOpen" 

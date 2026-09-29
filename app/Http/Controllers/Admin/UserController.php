@@ -169,4 +169,118 @@ class UserController extends Controller
         return redirect()->route('admin.users.index')
             ->with('success', $result['message']);
     }
+
+    /**
+     * Daftar akun admin dan agen.
+     */
+    public function adminIndex(Request $request)
+    {
+        $query = User::whereIn('role', ['admin', 'agen'])
+            ->withCount(['createdRegistrations as bookings_count'])
+            ->latest();
+        
+        if ($search = trim($request->input('search', ''))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        if ($role = $request->input('role')) {
+            $query->where('role', $role);
+        }
+
+        $adminUsers = $query->paginate(15)->withQueryString();
+
+        return view('admin.admin-users.index', [
+            'adminUsers' => $adminUsers,
+        ]);
+    }
+
+    /**
+     * Form buat akun admin/agen baru.
+     */
+    public function createAdmin()
+    {
+        return view('admin.admin-users.create');
+    }
+
+    /**
+     * Simpan akun admin/agen baru.
+     */
+    public function storeAdmin(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['required', 'string', 'max:20'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'role' => ['required', 'in:admin,agen'],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'phone.required' => 'Nomor HP/WhatsApp wajib diisi.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'role.required' => 'Role wajib dipilih.',
+            'role.in' => 'Role tidak valid.',
+        ]);
+
+        User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'phone' => $request->phone,
+            'password' => $request->password,
+            'role' => $request->role,
+        ]);
+
+        return redirect()->route('admin.admin-users.index')
+            ->with('success', 'Akun ' . ($request->role === 'agen' ? 'Agen' : 'Admin') . ' berhasil dibuat.');
+    }
+
+    /**
+     * Toggle status aktif/nonaktif akun admin/agen.
+     * Soft-deactivation: akun yang dinonaktifkan tidak bisa login tapi riwayat booking tetap utuh.
+     */
+    public function toggleActiveAdmin(User $user)
+    {
+        // Guard: Jangan izinkan menonaktifkan diri sendiri
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+        }
+
+        $user->update([
+            'is_active' => !$user->is_active,
+        ]);
+
+        $status = $user->is_active ? 'diaktifkan kembali' : 'dinonaktifkan';
+        return back()->with('success', "Akun {$user->name} berhasil {$status}.");
+    }
+
+    /**
+     * Hapus permanen akun admin/agen.
+     * Guard: Hanya boleh menghapus akun yang BELUM PERNAH membuat booking apapun.
+     */
+    public function destroyAdmin(User $user)
+    {
+        // Guard: Jangan izinkan menghapus diri sendiri
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+
+        // Guard: Cek apakah user pernah membuat booking
+        $hasBookings = Registration::where('created_by', $user->id)->exists();
+        if ($hasBookings) {
+            return back()->with('error', "Akun {$user->name} tidak dapat dihapus karena sudah memiliki riwayat booking. Gunakan fitur 'Nonaktifkan' sebagai gantinya.");
+        }
+
+        $userName = $user->name;
+        $user->delete();
+
+        return redirect()->route('admin.admin-users.index')
+            ->with('success', "Akun {$userName} berhasil dihapus permanen.");
+    }
 }

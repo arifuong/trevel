@@ -64,6 +64,8 @@ class Package extends Model
         'total_quota',
         'status_label',
         'type_label',
+        'thumbnail',
+        'departure_date_formatted',
     ];
 
     /**
@@ -108,6 +110,33 @@ class Package extends Model
     }
 
     /**
+     * URL Foto Utama / Thumbnail Paket
+     */
+    protected function thumbnail(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                if ($this->main_photo) {
+                    return \App\Helpers\ImageHelper::url($this->main_photo);
+                }
+                return ($this->package_type === 'haji')
+                    ? 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fm=webp&fit=crop&w=480&q=70'
+                    : 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fm=webp&fit=crop&w=480&q=70';
+            }
+        );
+    }
+
+    /**
+     * Tanggal keberangkatan terformat ramah pengguna (contoh: 20 Agustus 2026)
+     */
+    protected function departureDateFormatted(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->departure_date ? $this->departure_date->translatedFormat('d F Y') : '-'
+        );
+    }
+
+    /**
      * Hitung total kapasitas kuota (jika ada varian, jumlahkan kuota varian aktif; jika tidak ada, gunakan kuota paket).
      */
     public function getTotalQuota(): int
@@ -145,6 +174,8 @@ class Package extends Model
             if ($ignoreRegistrationId) {
                 $q->where('id', '!=', $ignoreRegistrationId);
             }
+        })->whereDoesntHave('cancellations', function ($cq) {
+            $cq->where('status', RegistrationCancellation::STATUS_APPROVED);
         })->count();
     }
 

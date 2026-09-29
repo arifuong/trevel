@@ -28,7 +28,8 @@ class PaymentController extends Controller
             'registration.package',
             'registration.invoice',
             'rejectedBy',
-            'verifiedBy'
+            'verifiedBy',
+            'uploadedBy',
         ])->latest();
 
         if ($status = $request->input('status')) {
@@ -223,6 +224,157 @@ class PaymentController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Terjadi kesalahan saat memproses verifikasi pembayaran: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Admin mencatat pembayaran secara langsung (Cash / Transfer fisik).
+     * Status langsung DISETUJUI / TERVERIFIKASI, audit timestamps & verified_by otomatis terisi.
+     */
+    public function storePayment(Request $request, Registration $registration, \App\Services\ImageUploadService $imageUploadService)
+    {
+        $this->authorize('recordPayment', $registration);
+
+        $invoice = $registration->invoice;
+        $maxAmount = $invoice ? (float) $invoice->remaining_balance : (float) $registration->calculateOfficialTotalPrice();
+
+        $request->validate([
+            'type' => ['required', 'in:dp,pelunasan'],
+            'amount' => ['required', 'numeric', 'min:1000', 'max:' . max(1000, $maxAmount)],
+            'proof_file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
+        ], [
+            'type.required' => 'Jenis pembayaran (DP / Pelunasan) wajib dipilih.',
+            'type.in' => 'Jenis pembayaran tidak valid.',
+            'amount.required' => 'Nominal pembayaran wajib diisi.',
+            'amount.numeric' => 'Nominal harus berupa angka.',
+            'amount.min' => 'Nominal minimal Rp 1.000.',
+            'amount.max' => 'Nominal tidak boleh melebihi sisa tagihan (Rp ' . number_format($maxAmount, 0, ',', '.') . ').',
+            'proof_file.required' => 'Bukti pembayaran/kuitansi/struk transfer wajib diunggah.',
+            'proof_file.mimes' => 'Format file bukti harus berupa JPG, JPEG, PNG, WEBP, atau PDF.',
+            'proof_file.max' => 'Ukuran file maksimal 10 MB.',
+        ]);
+
+        $user = $registration->user;
+        $package = $registration->package;
+
+        DB::beginTransaction();
+        try {
+            // 1. Upload Bukti Fisik / Struk
+            $folder = $request->type === Payment::TYPE_DP ? 'payments/dp' : 'payments/pelunasan';
+            $file = $request->file('proof_file');
+            $extension = strtolower($file->getClientOriginalExtension());
+            if ($extension === 'pdf') {
+                $fileName = time() . '_' . \Illuminate\Support\Str::random(12) . '.' . $extension;
+                $proofPath = $file->storeAs($folder, $fileName, 'public');
+            } else {
+                $proofPath = $imageUploadService->uploadDocument($file, $folder);
+            }
+
+            // 2. Simpan Payment dengan status langsung DISETUJUI
+            $payment = Payment::create([
+                'registration_id' => $registration->id,
+                'type' => $request->type,
+                'amount' => $request->amount,
+                'proof_file' => $proofPath,
+                'status' => Payment::STATUS_DISETUJUI,
+                'uploaded_by' => auth()->id(),
+                'verified_by' => auth()->id(),
+                'verified_at' => Carbon::now(),
+            ]);
+
+            // 3. Hitung ulang total pembayaran yang disetujui
+            $totalPaid = (float) $registration->payments()
+                ->where('status', Payment::STATUS_DISETUJUI)
+                ->sum('amount');
+
+            // 4. Update Invoice
+            if (!$invoice) {
+                $totalPrice = $registration->calculateOfficialTotalPrice();
+                $invoice = Invoice::create([
+                    'registration_id' => $registration->id,
+                    'total_price' => $totalPrice,
+                    'total_paid' => $totalPaid,
+                    'remaining_balance' => max(0, $totalPrice - $totalPaid),
+                    'due_date' => Carbon::now()->addDays(7),
+                ]);
+            } else {
+                $remaining = max(0, (float) $invoice->total_price - $totalPaid);
+                $invoice->update([
+                    'total_paid' => $totalPaid,
+                    'remaining_balance' => $remaining,
+                ]);
+            }
+
+            $isFullyPaid = $invoice->remaining_balance <= 0;
+
+            // 5. Update status registrasi sesuai alur 8 Tahap Persiapan Ibadah
+            if ($isFullyPaid) {
+                $registration->update([
+                    'status' => Registration::STATUS_LUNAS,
+                ]);
+                $bookingStatusService = app(\App\Services\BookingStatusService::class);
+                $bookingStatusService->evaluateStatus($registration);
+            } elseif ($payment->type === Payment::TYPE_DP) {
+                $registration->update([
+                    'status' => Registration::STATUS_JAMAAH,
+                ]);
+            } else {
+                $registration->update([
+                    'status' => Registration::STATUS_CICILAN_PELUNASAN,
+                ]);
+            }
+
+            // 6. Generate Dokumen Excel (Kwitansi & Invoice)
+            try {
+                $excelDocService = app(\App\Services\ExcelDocumentService::class);
+                $excelDocService->generateReceipt($payment->fresh());
+                $excelDocService->generateInvoice($registration->fresh());
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('Gagal generate dokumen Excel: ' . $e->getMessage());
+            }
+
+            // 7. Notifikasi WhatsApp ke Jamaah
+            $formattedAmount = 'Rp ' . number_format((float) $payment->amount, 0, ',', '.');
+            $formattedTotalPaid = 'Rp ' . number_format((float) $invoice->total_paid, 0, ',', '.');
+            $formattedRemaining = 'Rp ' . number_format((float) $invoice->remaining_balance, 0, ',', '.');
+            $regId = $registration->registration_number;
+
+            if ($isFullyPaid) {
+                $waMessage = "Assalamu'alaikum Wr. Wb. Bapak/Ibu {$user->name},\n\n" .
+                    "Alhamdulillah wa syukurillah, pembayaran paket {$package->name} Anda ({$regId}) sebesar {$formattedAmount} telah dicatat dan diverifikasi langsung oleh Admin kantor. Pembayaran Anda telah LUNAS SEPENUHNYA dengan total pembayaran {$formattedTotalPaid}.\n\n" .
+                    "Selamat! Anda telah menyelesaikan seluruh administrasi pembayaran ibadah Umrah/Haji bersama PT. Zein Internasional.\n\n" .
+                    "Tim kami akan segera menghubungi Anda untuk koordinasi bimbingan manasik dan jadwal persiapan ibadah Anda.\n\n" .
+                    "Jazakumullah khairan katsiran atas kepercayaan Anda.\n" .
+                    "PT. Zein Internasional";
+            } elseif ($payment->type === Payment::TYPE_DP) {
+                $waMessage = "Assalamu'alaikum Wr. Wb. Bapak/Ibu {$user->name},\n\n" .
+                    "Alhamdulillah, pembayaran DP Anda sebesar {$formattedAmount} untuk pendaftaran {$package->name} telah BERHASIL DICATAT & DIVERIFIKASI langsung oleh Admin PT. Zein Internasional.\n\n" .
+                    "📋 Nomor Registrasi: {$regId}\n" .
+                    "🕋 Status Anda: Resmi Terdaftar sebagai Jamaah\n" .
+                    "💰 Sisa Tagihan Pelunasan: {$formattedRemaining}\n\n" .
+                    "Kuitansi resmi dapat diunduh di dashboard Anda.\n\n" .
+                    "Jazakumullah khairan katsiran.\n" .
+                    "PT. Zein Internasional";
+            } else {
+                $waMessage = "Assalamu'alaikum Wr. Wb. Bapak/Ibu {$user->name},\n\n" .
+                    "Alhamdulillah, pembayaran cicilan pelunasan Anda sebesar {$formattedAmount} untuk paket {$package->name} ({$regId}) telah BERHASIL DICATAT & DIVERIFIKASI oleh Admin PT. Zein Internasional.\n\n" .
+                    "💵 Total Terbayar: {$formattedTotalPaid}\n" .
+                    "💰 Sisa Tagihan: {$formattedRemaining}\n\n" .
+                    "Kuitansi resmi telah diperbarui di dashboard Anda.\n\n" .
+                    "PT. Zein Internasional";
+            }
+
+            if ($user && !empty($user->phone)) {
+                $this->whatsapp->sendMessage($user->phone, $waMessage);
+            }
+
+            DB::commit();
+
+            return back()->with('success', "Pembayaran sebesar {$formattedAmount} berhasil dicatat dan langsung terverifikasi.");
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Terjadi kesalahan saat mencatat pembayaran: ' . $e->getMessage());
         }
     }
 }

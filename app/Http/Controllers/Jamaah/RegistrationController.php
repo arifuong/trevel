@@ -32,10 +32,19 @@ class RegistrationController extends Controller
     {
         $user = $request->user();
 
-        // Satu akun hanya boleh memiliki 1 pendaftaran aktif pada satu waktu.
+        // Satu akun hanya boleh memiliki 1 pendaftaran aktif pada satu waktu (Pencegahan Duplikasi).
         if ($user->hasActiveRegistration()) {
+            $activeReg = $user->activeRegistration();
+            $targetPkgId = $request->query('package_id');
+            $targetSlug = $request->query('package');
+
+            if ($activeReg && ($activeReg->package_id == $targetPkgId || ($targetSlug && $activeReg->package?->slug == $targetSlug))) {
+                return redirect()->route('jamaah.my-registration')
+                    ->with('warning', 'Anda sudah terdaftar pada paket ' . ($activeReg->package->name ?? 'ini') . '. Silakan pantau status pendaftaran dan kelengkapan dokumen Anda.');
+            }
+
             return redirect()->route('jamaah.my-registration')
-                ->with('warning', 'Anda sudah memiliki 1 pendaftaran yang sedang aktif. Anda tidak dapat membuat pendaftaran baru sampai pendaftaran sebelumnya selesai atau dibatalkan.');
+                ->with('warning', 'Anda sudah memiliki 1 pendaftaran yang sedang aktif pada paket ' . ($activeReg->package->name ?? 'sebelumnya') . '. Anda tidak dapat membuat pendaftaran baru sampai pendaftaran sebelumnya selesai atau dibatalkan.');
         }
 
         // Ambil paket yang aktif & masih ada kuota beserta varian-variannya

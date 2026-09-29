@@ -16,10 +16,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\SecurityAndPerformanceHeaders::class);
         $middleware->redirectTo(
             guests: fn (Request $request) => $request->is('admin*') ? route('admin.login') : route('login'),
-            users: fn (Request $request) => $request->user()?->isAdmin() ? route('admin.dashboard') : route('jamaah.dashboard'),
+            users: fn (Request $request) => match (true) {
+                $request->user()?->isAdmin() => route('admin.dashboard'),
+                $request->user()?->isAgen() => route('agen.bookings.index'),
+                default => route('jamaah.dashboard'),
+            },
         );
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'agen' => \App\Http\Middleware\AgenMiddleware::class,
+            'admin_or_agen' => \App\Http\Middleware\AdminOrAgenMiddleware::class,
             'jamaah' => \App\Http\Middleware\JamaahMiddleware::class,
         ]);
     })

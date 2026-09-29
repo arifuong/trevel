@@ -330,8 +330,13 @@ class PackageVariantController extends Controller
                     $promoPrice = ($hasPromo && !empty($priceData['promo_price']) && (float) $priceData['promo_price'] > 0) ? (float) $priceData['promo_price'] : null;
 
                     if ($existingPrices->has($roomType)) {
-                        $existingPrices->get($roomType)->update([
-                            'normal_price' => ($normalPrice !== null && $normalPrice !== '') ? (float) $normalPrice : 0,
+                        $existing = $existingPrices->get($roomType);
+                        $finalNormalPrice = ($normalPrice !== null && $normalPrice !== '')
+                            ? (float) $normalPrice
+                            : (!$isActive ? (float) $existing->normal_price : 0);
+
+                        $existing->update([
+                            'normal_price' => $finalNormalPrice,
                             'promo_price' => $promoPrice,
                             'is_active' => $isActive,
                             'sort_order' => $sortOrder++,

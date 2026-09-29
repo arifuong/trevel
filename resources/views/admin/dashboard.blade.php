@@ -14,7 +14,7 @@
                     {{ now()->translatedFormat('l, d M Y') }}
                 </span>
                 <h1 class="text-lg sm:text-xl font-extrabold text-[#12271E] tracking-tight truncate">
-                    Halo, {{ explode(' ', auth()->user()->name)[0] }}
+                    Halo, {{ auth()->user()->role === 'super_admin' ? 'Super Admin' : (auth()->user()->name ?? 'Administrator') }}
                 </h1>
                 <p class="text-[11px] text-[#526057] truncate">Pusat Kendali Operasional</p>
             </div>
@@ -22,12 +22,12 @@
             <a href="{{ route('admin.packages.create') }}" 
                class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white bg-[#1B3B2B] hover:bg-[#132E22] active:scale-95 transition-all shadow-xs border border-[#2D5A43]">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                <span>Paket</span>
+                <span>+ Paket</span>
             </a>
         </div>
 
         {{-- Mobile Card Utama: Ringkasan Statistik Sistem --}}
-        <div class="bg-[#1B3B2B] text-white rounded-3xl p-4 sm:p-5 shadow-lg relative overflow-hidden border border-[#2D5A43]">
+        <div class="bg-gradient-to-br from-[#134E3A] via-[#165B40] to-[#12422f] text-white rounded-3xl p-4 sm:p-5 shadow-sm relative overflow-hidden border border-white/10">
             {{-- Background decorative elements --}}
             <div class="absolute -right-8 -top-8 w-36 h-36 bg-[#C2A264]/15 rounded-full blur-2xl pointer-events-none"></div>
             <div class="absolute -left-8 -bottom-8 w-36 h-36 bg-emerald-400/10 rounded-full blur-2xl pointer-events-none"></div>
@@ -105,11 +105,11 @@
         {{-- Mobile Perlu Tindakan (Action Required Queues) --}}
         <div class="space-y-2">
             <div class="flex items-center justify-between">
-                <h2 class="text-[11px] font-bold uppercase tracking-wider text-[#4D5E54] flex items-center gap-1.5">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-[#4D5E54] flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full {{ ($pendingDocsCount + $pendingPaymentsCount + $pendingCancellationsCount) > 0 ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500' }}"></span>
-                    <span>Perlu Tindakan</span>
+                    <span>PERLU TINDAKAN</span>
                 </h2>
-                <span class="text-[10px] font-semibold text-[#526057]">
+                <span class="text-xs font-semibold text-[#526057]">
                     {{ $pendingDocsCount + $pendingPaymentsCount + $pendingCancellationsCount }} Antrean
                 </span>
             </div>
@@ -191,7 +191,7 @@
                 </a>
 
                 {{-- Jamaah --}}
-                <a href="{{ route('admin.users.index') }}" 
+                <a href="{{ route('admin.jamaah.index') }}" 
                    class="bg-white rounded-2xl border border-[#E0E7DC] p-2.5 flex flex-col items-center text-center shadow-2xs active:scale-95 transition-all">
                     <div class="w-10 h-10 rounded-xl bg-[#EFF3EB] text-[#1B3B2B] flex items-center justify-center mb-1.5 shrink-0">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>

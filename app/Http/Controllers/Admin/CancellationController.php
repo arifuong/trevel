@@ -23,6 +23,8 @@ class CancellationController extends Controller
     public function index(Request $request)
     {
         $query = RegistrationCancellation::with([
+            'user',
+            'member',
             'registration.user',
             'registration.package',
             'registration.members',
@@ -37,6 +39,13 @@ class CancellationController extends Controller
                     $uq->where('name', 'like', "%{$search}%")
                        ->orWhere('email', 'like', "%{$search}%")
                        ->orWhere('phone', 'like', "%{$search}%");
+                })->orWhereHas('registration.user', function ($ruq) use ($search) {
+                    $ruq->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%");
+                })->orWhereHas('member', function ($mq) use ($search) {
+                    $mq->where('name', 'like', "%{$search}%")
+                       ->orWhere('nik', 'like', "%{$search}%");
                 })->orWhereHas('registration.package', function ($pq) use ($search) {
                     $pq->where('name', 'like', "%{$search}%");
                 })->orWhere('reason', 'like', "%{$search}%")
@@ -92,10 +101,30 @@ class CancellationController extends Controller
         DB::beginTransaction();
 
         try {
+            $isPartial = $cancellation->registration_member_id !== null;
+
             if ($request->action === 'approve') {
+                $feeAmount = (float) $cancellation->fee_amount;
+                $refundAmount = (float) $cancellation->refund_amount;
+                $feePercentage = (int) $cancellation->fee_percentage;
+                $category = $cancellation->category;
+
+                // Jika nominal belum dihitung (misal diajukan oleh Agen), hitung otomatis sesuai kebijakan refund
+                if ($feeAmount <= 0 && $refundAmount <= 0) {
+                    $calcFee = $registration->calculateCancellationFee($cancellation->registration_member_id);
+                    $feeAmount = (float) $calcFee['fee_amount'];
+                    $refundAmount = (float) $calcFee['refund_amount'];
+                    $feePercentage = (int) $calcFee['fee_percentage'];
+                    $category = $calcFee['category'];
+                }
+
                 // 1. Update status pengajuan pembatalan
                 $cancellation->update([
                     'status' => RegistrationCancellation::STATUS_APPROVED,
+                    'fee_amount' => $feeAmount,
+                    'fee_percentage' => $feePercentage,
+                    'refund_amount' => $refundAmount,
+                    'category' => $category,
                     'processed_by' => auth()->id(),
                     'processed_at' => Carbon::now(),
                     'rejection_reason' => null,
@@ -103,11 +132,26 @@ class CancellationController extends Controller
                     'rejected_at' => null,
                 ]);
 
-                // 2. Update status registrasi menjadi 'dibatalkan'
-                $registration->update([
-                    'status' => Registration::STATUS_DIBATALKAN,
-                    'cancellation_status' => RegistrationCancellation::STATUS_APPROVED,
-                ]);
+                // 2. Update status registrasi
+                if ($isPartial) {
+                    // Cek apakah seluruh anggota jamaah sudah dibatalkan
+                    $remainingActiveCount = $registration->members()
+                        ->where('id', '!=', $cancellation->registration_member_id)
+                        ->whereDoesntHave('cancellations', fn($cq) => $cq->where('status', RegistrationCancellation::STATUS_APPROVED))
+                        ->count();
+
+                    if ($remainingActiveCount === 0) {
+                        $registration->update([
+                            'status' => Registration::STATUS_DIBATALKAN,
+                            'cancellation_status' => RegistrationCancellation::STATUS_APPROVED,
+                        ]);
+                    }
+                } else {
+                    $registration->update([
+                        'status' => Registration::STATUS_DIBATALKAN,
+                        'cancellation_status' => RegistrationCancellation::STATUS_APPROVED,
+                    ]);
+                }
 
                 // 3. Status kuota kursi otomatis kembali tersedia via perhitungan dinamis non-dibatalkan
                 if ($registration->packageVariant && $registration->packageVariant->status === \App\Models\PackageVariant::STATUS_SOLD_OUT) {
@@ -124,14 +168,17 @@ class CancellationController extends Controller
                 // 4. Kirim notifikasi WhatsApp ke jamaah
                 $regId = $registration->registration_number;
                 $packageName = $package->name ?? 'Paket Umrah/Haji';
-                $refundFormatted = 'Rp ' . number_format((float) $cancellation->refund_amount, 0, ',', '.');
-                $feeFormatted = 'Rp ' . number_format((float) $cancellation->fee_amount, 0, ',', '.');
+                $refundFormatted = 'Rp ' . number_format($refundAmount, 0, ',', '.');
+                $feeFormatted = 'Rp ' . number_format($feeAmount, 0, ',', '.');
+                $targetLabel = $isPartial && $cancellation->member
+                    ? "anggota jamaah {$cancellation->member->name}"
+                    : "pendaftaran Anda";
 
-                if ($cancellation->fee_amount > 0 || $cancellation->refund_amount > 0) {
+                if ($feeAmount > 0 || $refundAmount > 0) {
                     $waMessage = "Assalamu'alaikum Wr. Wb. Bapak/Ibu {$user->name},\n\n" .
-                        "Pengajuan pembatalan pendaftaran Anda ({$regId}) untuk {$packageName} telah DISETUJUI oleh tim PT. Zein Internasional.\n\n" .
+                        "Pengajuan pembatalan {$targetLabel} ({$regId}) untuk {$packageName} telah DISETUJUI oleh tim PT. Zein Internasional.\n\n" .
                         "📋 Rincian Pembatalan & Pengembalian Dana:\n" .
-                        "• Kategori: {$cancellation->category}\n" .
+                        "• Kategori: {$category}\n" .
                         "• Potongan Biaya: {$feeFormatted}\n" .
                         "• Estimasi Refund: {$refundFormatted}\n\n" .
                         "Tim keuangan kami akan segera menghubungi Anda untuk koordinasi transfer pengembalian dana ke nomor rekening Anda.\n\n" .
@@ -139,16 +186,39 @@ class CancellationController extends Controller
                         "PT. Zein Internasional";
                 } else {
                     $waMessage = "Assalamu'alaikum Wr. Wb. Bapak/Ibu {$user->name},\n\n" .
-                        "Pengajuan pembatalan pendaftaran Anda ({$regId}) untuk {$packageName} telah DISETUJUI oleh tim PT. Zein Internasional.\n\n" .
+                        "Pengajuan pembatalan {$targetLabel} ({$regId}) untuk {$packageName} telah DISETUJUI oleh tim PT. Zein Internasional.\n\n" .
                         "Karena belum melakukan pembayaran DP, pembatalan ini tidak dikenakan biaya apapun.\n\n" .
                         "Terima kasih atas minat Anda bersama PT. Zein Internasional.";
                 }
 
-                $this->whatsapp->sendMessage($user->phone, $waMessage);
+                if ($user->phone) {
+                    $this->whatsapp->sendMessage($user->phone, $waMessage);
+                }
+
+                // 5. Notifikasi WhatsApp ke Agen (jika pengajuan diajukan oleh Agen)
+                if ($cancellation->user && $cancellation->user->isAgen() && $cancellation->user->phone) {
+                    $agen = $cancellation->user;
+                    $targetAgenLabel = $isPartial && $cancellation->member
+                        ? "anggota jamaah {$cancellation->member->name}"
+                        : "seluruh booking";
+
+                    $waMessageAgen = "Assalamu'alaikum Wr. Wb. Rekan Agen {$agen->name},\n\n" .
+                        "Pengajuan pembatalan untuk {$targetAgenLabel} pada booking {$regId} ({$packageName}) telah DISETUJUI oleh Admin PT. Zein Internasional.\n\n" .
+                        "📋 Rincian Pembatalan:\n" .
+                        "• Nama Pemesan: {$user->name}\n" .
+                        "• Nomor Registrasi: {$regId}\n" .
+                        "• Potongan Biaya: {$feeFormatted}\n" .
+                        "• Estimasi Refund: {$refundFormatted}\n\n" .
+                        "Silakan koordinasi dengan pihak kantor dan jamaah terkait proses administrasi pengembalian dana.\n\n" .
+                        "Jazakumullah khairan katsiran.\n" .
+                        "PT. Zein Internasional";
+
+                    $this->whatsapp->sendMessage($agen->phone, $waMessageAgen);
+                }
 
                 DB::commit();
 
-                return back()->with('success', 'Pengajuan pembatalan berhasil disetujui. Status pendaftaran diubah menjadi Dibatalkan, kuota kursi telah dikembalikan, dan notifikasi telah dikirim.');
+                return back()->with('success', 'Pengajuan pembatalan berhasil disetujui. Kuota kursi telah diperbarui dan notifikasi telah dikirim.');
 
             } else {
                 // Reject Action
@@ -161,20 +231,44 @@ class CancellationController extends Controller
                     'rejected_at' => Carbon::now(),
                 ]);
 
-                $registration->update([
-                    'cancellation_status' => RegistrationCancellation::STATUS_REJECTED,
-                ]);
+                if (!$isPartial) {
+                    $registration->update([
+                        'cancellation_status' => RegistrationCancellation::STATUS_REJECTED,
+                    ]);
+                }
 
-                // Kirim notifikasi WhatsApp penolakan pembatalan
+                // Kirim notifikasi WhatsApp penolakan pembatalan ke jamaah
                 $regId = $registration->registration_number;
                 $packageName = $package->name ?? 'Paket Umrah/Haji';
+                $targetLabel = $isPartial && $cancellation->member
+                    ? "anggota jamaah {$cancellation->member->name}"
+                    : "pendaftaran Anda";
+
                 $waMessage = "Assalamu'alaikum Wr. Wb. Bapak/Ibu {$user->name},\n\n" .
-                    "Pengajuan pembatalan pendaftaran Anda ({$regId}) untuk {$packageName} TIDAK DAPAT DISETUJUI dengan alasan:\n\n" .
+                    "Pengajuan pembatalan {$targetLabel} ({$regId}) untuk {$packageName} TIDAK DAPAT DISETUJUI dengan alasan:\n\n" .
                     "\"{$rejectionReason}\"\n\n" .
                     "Pendaftaran dan jadwal ibadah Anda tetap aktif. Silakan akses dashboard atau hubungi kami untuk informasi lebih lanjut.\n\n" .
                     "PT. Zein Internasional";
 
-                $this->whatsapp->sendMessage($user->phone, $waMessage);
+                if ($user->phone) {
+                    $this->whatsapp->sendMessage($user->phone, $waMessage);
+                }
+
+                // Notifikasi WhatsApp ke Agen (jika pengajuan diajukan oleh Agen)
+                if ($cancellation->user && $cancellation->user->isAgen() && $cancellation->user->phone) {
+                    $agen = $cancellation->user;
+                    $targetAgenLabel = $isPartial && $cancellation->member
+                        ? "anggota jamaah {$cancellation->member->name}"
+                        : "seluruh booking";
+
+                    $waMessageAgen = "Assalamu'alaikum Wr. Wb. Rekan Agen {$agen->name},\n\n" .
+                        "Pengajuan pembatalan untuk {$targetAgenLabel} pada booking {$regId} ({$packageName}) TIDAK DAPAT DISETUJUI oleh Admin dengan alasan:\n\n" .
+                        "\"{$rejectionReason}\"\n\n" .
+                        "Status pendaftaran jamaah tetap aktif. Silakan hubungi admin operasional jika ada hal yang perlu dikoordinasikan.\n\n" .
+                        "PT. Zein Internasional";
+
+                    $this->whatsapp->sendMessage($agen->phone, $waMessageAgen);
+                }
 
                 DB::commit();
 

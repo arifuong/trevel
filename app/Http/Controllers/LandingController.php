@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Package;
 
 class LandingController extends Controller
 {
@@ -842,6 +844,73 @@ class LandingController extends Controller
             ->values();
 
         return view('pages.paket.detail', compact('company', 'package', 'otherPackages'));
+    }
+
+    /**
+     * Marketplace Flow: Daftar Paket Langsung (/paket/{slug}/daftar)
+     * Menangani autentikasi, intended URL, role redirection, dan pencegahan duplikasi registrasi.
+     */
+    public function paketDaftar(string $slug, Request $request)
+    {
+        // 1. Cek Autentikasi Pengguna
+        if (!Auth::check()) {
+            // Simpan intended URL lengkap (termasuk query parameters jika ada)
+            $request->session()->put('url.intended', $request->fullUrl());
+
+            return redirect()->route('login')
+                ->with('info', 'Silakan masuk ke akun jamaah Anda untuk melanjutkan pendaftaran paket ini.');
+        }
+
+        $user = Auth::user();
+
+        // 2. Proteksi Role: Jika Admin / Super Admin / Agen mengakses, arahkan ke pendaftaran manual
+        if ($user->isAdminOrAgen()) {
+            $package = Package::where('slug', $slug)->first();
+            return redirect()->route('admin.manual-registration.create', array_filter(['package_id' => $package?->id]))
+                ->with('info', 'Anda masuk sebagai Admin/Agen. Silakan daftarkan jamaah melalui formulir pendaftaran manual.');
+        }
+
+        // 3. Cari Data Paket
+        $package = Package::where('status', 'aktif')->where('slug', $slug)->first();
+        if (!$package) {
+            $pkgData = collect($this->getPackagesData())->firstWhere('slug', $slug);
+            if ($pkgData && !empty($pkgData['id'])) {
+                $package = Package::where('status', 'aktif')->find($pkgData['id']);
+            }
+        }
+
+        if (!$package) {
+            return redirect()->route('paket')
+                ->with('error', 'Paket yang Anda pilih tidak ditemukan atau sudah tidak aktif.');
+        }
+
+        // 4. Validasi Kuota
+        if ($package->remaining_quota <= 0) {
+            return redirect()->route('paket.detail', $slug)
+                ->with('warning', 'Maaf, kuota kursi untuk paket ini telah habis (Sold Out).');
+        }
+
+        // 5. Cek Pencegahan Duplikasi Pendaftaran (TEST 6)
+        if ($user->hasActiveRegistration()) {
+            $activeReg = $user->activeRegistration();
+            if ($activeReg && $activeReg->package_id == $package->id) {
+                return redirect()->route('jamaah.my-registration')
+                    ->with('warning', 'Anda sudah terdaftar pada paket ' . $package->name . '. Silakan pantau status pendaftaran dan kelengkapan dokumen Anda.');
+            }
+
+            return redirect()->route('jamaah.my-registration')
+                ->with('warning', 'Anda sudah memiliki 1 pendaftaran yang sedang aktif pada paket ' . ($activeReg->package->name ?? 'sebelumnya') . '. Selesaikan atau batalkan pendaftaran tersebut sebelum mendaftar paket baru.');
+        }
+
+        // 6. Masuk Langsung ke Form Pendaftaran / Checkout
+        $queryParams = array_filter([
+            'package_id' => $package->id,
+            'package' => $package->slug,
+            'variant_id' => $request->query('variant_id'),
+            'room_type' => $request->query('room_type'),
+        ]);
+
+        return redirect()->route('jamaah.registration.create', $queryParams);
     }
 
     /**

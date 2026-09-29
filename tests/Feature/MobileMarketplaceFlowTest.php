@@ -76,7 +76,7 @@ class MobileMarketplaceFlowTest extends TestCase
     }
 
     /**
-     * TEST 1: Halaman detail paket memuat elemen desktop locked dan elemen mobile marketplace Shopee style
+     * TEST 1: Halaman detail paket memuat unified responsive layout (Shopee style) tanpa badge di bawah tab
      */
     public function test_1_package_detail_renders_both_locked_desktop_and_mobile_marketplace(): void
     {
@@ -84,26 +84,33 @@ class MobileMarketplaceFlowTest extends TestCase
 
         $response->assertStatus(200);
 
-        // Desktop layout terbungkus rapi
-        $response->assertSee('hidden lg:block');
-
-        // Mobile layout Shopee style
-        $response->assertSee('lg:hidden');
+        // Unified layout anchors
         $response->assertSee('sec-galeri');
+        $response->assertSee('sec-jadwal-pesawat');
         $response->assertSee('sec-varian');
-        $response->assertSee('sec-tentang');
-        $response->assertSee('sec-fasilitas');
         $response->assertSee('sec-hotel');
+        $response->assertSee('sec-fasilitas');
+        $response->assertSee('sec-tentang');
 
         // Gallery counter & indicator (Shopee Style)
         $response->assertSee('galleryPhotos.length');
 
-        // Variant bottom sheet drawer
+        // Variant bottom sheet drawer / modal
         $response->assertSee('variantSheetOpen');
 
         // Sticky bottom action bar
         $response->assertSee('Mulai Dari', false);
         $response->assertSee('Daftar Sekarang');
+
+        // Memastikan tidak ada badge VIP EXCLUSIVE di bawah tab / di atas galeri
+        $content = $response->getContent();
+        $tabPos = strpos($content, 'Galeri</a>');
+        $galeriPos = strpos($content, 'id="sec-galeri"');
+        $this->assertNotFalse($tabPos);
+        $this->assertNotFalse($galeriPos);
+        $betweenTabAndGaleri = substr($content, $tabPos, $galeriPos - $tabPos);
+        $this->assertStringNotContainsString('VIP EXCLUSIVE', $betweenTabAndGaleri);
+        $this->assertStringNotContainsString('UMROH REGULER SPESIAL', $betweenTabAndGaleri);
     }
 
     /**

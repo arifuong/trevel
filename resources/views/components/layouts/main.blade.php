@@ -75,13 +75,13 @@
     @vite(['resources/css/app.css'])
     @stack('styles')
 </head>
-<body class="font-sans antialiased text-[#526057] bg-white flex flex-col min-h-screen selection:bg-[#1B3B2B] selection:text-white" x-data="{ mobileMenuOpen: false }">
+<body class="font-sans antialiased text-[#526057] bg-white flex flex-col min-h-screen selection:bg-[#1B3B2B] selection:text-white overflow-x-hidden w-full max-w-full" x-data="{ mobileMenuOpen: false }">
     
     <!-- Navbar Component (Top Utility Bar + Main White Navbar) -->
     <x-navbar :company="$company ?? null" />
 
     <!-- Main Content Slot -->
-    <main class="flex-grow pt-[108px] lg:pt-[118px]">
+    <main class="flex-grow pt-[108px] lg:pt-[118px] overflow-x-hidden w-full max-w-full">
         {{ $slot }}
     </main>
 

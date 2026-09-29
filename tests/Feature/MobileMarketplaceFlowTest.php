@@ -264,4 +264,64 @@ class MobileMarketplaceFlowTest extends TestCase
         $this->assertEquals(RegistrationMember::DOC_STATUS_MENUNGGU_VERIFIKASI, $member->document_status);
         $this->assertEquals(Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN, $registration->status);
     }
+
+    /**
+     * TEST 6: Detail paket memisahkan foto hotel dari gallery utama dan menampilkan logo maskapai
+     */
+    public function test_6_package_detail_separates_hotel_photos_and_displays_airline_logos(): void
+    {
+        // 1. Buat Maskapai
+        $airline = \App\Models\Airline::create([
+            'name' => 'Qatar Airways',
+            'code' => 'QR',
+            'logo' => 'airlines/logos/qatar.jpg',
+            'status' => 'aktif',
+        ]);
+        $this->variantVip->airlines()->attach($airline->id);
+
+        // 2. Buat Hotel Makkah & Madinah dengan Foto
+        $hotelMakkah = \App\Models\Hotel::create([
+            'name' => 'Hotel Al Safwah Royale Orchid',
+            'city' => 'makkah',
+            'star_rating' => 5,
+            'distance_to_haram' => '50m ke Masjidil Haram',
+            'main_photo' => 'hotels/photos/safwah.jpg',
+            'status' => 'aktif',
+        ]);
+        \App\Models\HotelPhoto::create([
+            'hotel_id' => $hotelMakkah->id,
+            'photo_path' => 'hotels/photos/safwah_room.jpg',
+            'caption' => 'Kamar Safwah',
+            'category' => 'room',
+            'sort_order' => 1,
+        ]);
+
+        $this->variantVip->update([
+            'hotel_makkah_id' => $hotelMakkah->id,
+        ]);
+
+        $response = $this->get('/paket/' . $this->package->slug);
+        $response->assertStatus(200);
+
+        $content = $response->getContent();
+
+        // 1. Verifikasi body dan main memiliki overflow-x-hidden untuk mencegah horizontal scroll pada mobile
+        $this->assertStringContainsString('overflow-x-hidden', $content);
+
+        // 2. Verifikasi galleryPhotos Alpine getter TIDAK memuat hotel_makkah_photos atau hotel_madinah_photos
+        $this->assertStringNotContainsString('this.activeVariant.hotel_makkah_photos', $content);
+        $this->assertStringNotContainsString('this.activeVariant.hotel_madinah_photos', $content);
+
+        // 3. Verifikasi Foto Hotel hanya berada di section Hotel & Penginapan
+        $response->assertSee('sec-hotel');
+        $response->assertSee('Hotel & Penginapan', false);
+        $response->assertSee('Hotel Al Safwah Royale Orchid');
+        $response->assertSee('safwah_room.jpg');
+
+        // 4. Verifikasi Logo Maskapai dan Kode IATA ditampilkan
+        $response->assertSee('Qatar Airways');
+        $response->assertSee('sec-jadwal-pesawat');
+        $response->assertSee('Maskapai Penerbangan');
+        $response->assertSee('qatar.jpg');
+    }
 }

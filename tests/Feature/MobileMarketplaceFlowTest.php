@@ -1,0 +1,267 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Package;
+use App\Models\PackageVariant;
+use App\Models\PackageVariantPrice;
+use App\Models\Registration;
+use App\Models\RegistrationMember;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Tests\TestCase;
+
+class MobileMarketplaceFlowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected Package $package;
+    protected PackageVariant $variantVip;
+    protected User $adminUser;
+    protected User $agenUser;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->adminUser = User::factory()->create([
+            'role' => 'admin',
+            'name' => 'Administrator Zein',
+            'email' => 'admin@zeintour.test',
+        ]);
+
+        $this->agenUser = User::factory()->create([
+            'role' => 'agen',
+            'name' => 'Agen Amanah',
+            'email' => 'agen@zeintour.test',
+        ]);
+
+        $this->package = Package::create([
+            'name' => 'Umrah Plus Turki 15 Hari',
+            'slug' => 'umrah-plus-turki-15-hari',
+            'package_type' => 'umrah',
+            'duration' => 15,
+            'price' => 35000000,
+            'quota' => 45,
+            'departure_date' => now()->addMonths(3),
+            'status' => 'aktif',
+            'facilities' => "Hotel Makkah ★5\nHotel Madinah ★4\nTiket Pesawat Direct",
+        ]);
+
+        $this->variantVip = PackageVariant::create([
+            'package_id' => $this->package->id,
+            'name' => 'VIP',
+            'slug' => 'vip',
+            'quota' => 15,
+            'status' => 'aktif',
+        ]);
+
+        PackageVariantPrice::create([
+            'package_variant_id' => $this->variantVip->id,
+            'room_type' => 'quad',
+            'normal_price' => 35000000,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        PackageVariantPrice::create([
+            'package_variant_id' => $this->variantVip->id,
+            'room_type' => 'triple',
+            'normal_price' => 37000000,
+            'promo_price' => 36000000,
+            'is_active' => true,
+            'sort_order' => 2,
+        ]);
+    }
+
+    /**
+     * TEST 1: Halaman detail paket memuat elemen desktop locked dan elemen mobile marketplace Shopee style
+     */
+    public function test_1_package_detail_renders_both_locked_desktop_and_mobile_marketplace(): void
+    {
+        $response = $this->get('/paket/' . $this->package->slug);
+
+        $response->assertStatus(200);
+
+        // Desktop layout terbungkus rapi
+        $response->assertSee('hidden lg:block');
+
+        // Mobile layout Shopee style
+        $response->assertSee('lg:hidden');
+        $response->assertSee('sec-galeri');
+        $response->assertSee('sec-varian');
+        $response->assertSee('sec-tentang');
+        $response->assertSee('sec-fasilitas');
+        $response->assertSee('sec-hotel');
+
+        // Gallery counter & indicator (Shopee Style)
+        $response->assertSee('galleryPhotos.length');
+
+        // Variant bottom sheet drawer
+        $response->assertSee('variantSheetOpen');
+
+        // Sticky bottom action bar
+        $response->assertSee('Mulai Dari', false);
+        $response->assertSee('Daftar Sekarang');
+    }
+
+    /**
+     * TEST 2: Admin/Agen mengklik daftar pada detail paket, diteruskan ke manual registration membawa variant & room_type
+     */
+    public function test_2_admin_and_agen_redirection_from_detail_carries_variant_and_room_type(): void
+    {
+        // Admin
+        $responseAdmin = $this->actingAs($this->adminUser)->get(
+            '/paket/' . $this->package->slug . '/daftar?variant_id=' . $this->variantVip->id . '&room_type=triple'
+        );
+        $responseAdmin->assertRedirect(route('admin.manual-registration.create', [
+            'package_id' => $this->package->id,
+            'variant_id' => $this->variantVip->id,
+            'room_type' => 'triple',
+        ]));
+
+        // Agen
+        $responseAgen = $this->actingAs($this->agenUser)->get(
+            '/paket/' . $this->package->slug . '/daftar?variant_id=' . $this->variantVip->id . '&room_type=triple'
+        );
+        $responseAgen->assertRedirect(route('admin.manual-registration.create', [
+            'package_id' => $this->package->id,
+            'variant_id' => $this->variantVip->id,
+            'room_type' => 'triple',
+        ]));
+    }
+
+    /**
+     * TEST 3: Halaman tambah jamaah manual memuat locked desktop form dan mobile checkout marketplace form
+     */
+    public function test_3_manual_registration_form_renders_locked_desktop_and_mobile_checkout(): void
+    {
+        $response = $this->actingAs($this->adminUser)->get(route('admin.manual-registration.create', [
+            'package_id' => $this->package->id,
+            'variant_id' => $this->variantVip->id,
+            'room_type' => 'triple',
+        ]));
+
+        $response->assertStatus(200);
+
+        // Desktop form terisolasi
+        $response->assertSee('id="desktop-manual-reg-form"', false);
+        $response->assertSee('hidden lg:block');
+
+        // Mobile form checkout terisolasi
+        $response->assertSee('id="mobile-manual-reg-form"', false);
+        $response->assertSee('mobileMembers');
+        $response->assertSee('addMobileMember()');
+        $response->assertSee('reviewModalOpen');
+        $response->assertSee('totalEstimatedPriceFormatted');
+
+        // Sticky bottom action docked above mobile nav
+        $response->assertSee('bottom: calc(4rem + env(safe-area-inset-bottom, 0px));', false);
+    }
+
+    /**
+     * TEST 4: Pendaftaran manual oleh Admin langsung menghasilkan dokumen valid dan redirect ke detail booking
+     */
+    public function test_4_admin_manual_registration_submission_succeeds_with_auto_valid(): void
+    {
+        $payload = [
+            'package_id' => $this->package->id,
+            'package_variant_id' => $this->variantVip->id,
+            'room_type' => 'quad',
+            'penanggung_jawab' => [
+                'name' => 'Bapak Penanggung Jawab',
+                'email' => 'pj.keluarga@zeintour.test',
+                'phone' => '081234567890',
+            ],
+            'members' => [
+                [
+                    'name' => 'Jamaah Satu Admin',
+                    'nik' => '3201010101010001',
+                    'no_kk' => '3201010101010000',
+                    'birth_place' => 'Bandung',
+                    'birth_date' => '1990-01-01',
+                    'gender' => 'laki-laki',
+                    'relationship' => 'diri_sendiri',
+                    'marital_status' => 'menikah',
+                    'address' => 'Jl. Merdeka No. 1 Bandung',
+                    'has_ktp' => '1',
+                ],
+                [
+                    'name' => 'Jamaah Dua Admin',
+                    'nik' => '3201010101010002',
+                    'no_kk' => '3201010101010000',
+                    'birth_place' => 'Bandung',
+                    'birth_date' => '1992-05-15',
+                    'gender' => 'perempuan',
+                    'relationship' => 'istri',
+                    'marital_status' => 'menikah',
+                    'address' => 'Jl. Merdeka No. 1 Bandung',
+                    'has_ktp' => '1',
+                ],
+            ],
+        ];
+
+        $response = $this->actingAs($this->adminUser)->post(
+            route('admin.manual-registration.store'),
+            $payload
+        );
+
+        $registration = Registration::where('created_by', $this->adminUser->id)->latest()->first();
+        $this->assertNotNull($registration);
+
+        $response->assertRedirect(route('admin.registrations.show', $registration));
+
+        // Verifikasi dokumen jamaah langsung disetujui (Admin role rule)
+        $this->assertEquals(2, $registration->members()->count());
+        foreach ($registration->members as $member) {
+            $this->assertEquals(RegistrationMember::DOC_STATUS_DISETUJUI, $member->document_status);
+        }
+    }
+
+    /**
+     * TEST 5: Pendaftaran manual oleh Agen menghasilkan dokumen pending verifikasi dan redirect ke portal agen
+     */
+    public function test_5_agen_manual_registration_submission_succeeds_with_pending_status(): void
+    {
+        $payload = [
+            'package_id' => $this->package->id,
+            'package_variant_id' => $this->variantVip->id,
+            'room_type' => 'triple',
+            'penanggung_jawab' => [
+                'name' => 'Bapak Jamaah Agen',
+                'email' => 'pj.agen@zeintour.test',
+                'phone' => '081298765432',
+            ],
+            'members' => [
+                [
+                    'name' => 'Jamaah Binaan Agen',
+                    'nik' => '3202020202020001',
+                    'no_kk' => '3202020202020000',
+                    'birth_place' => 'Jakarta',
+                    'birth_date' => '1985-08-20',
+                    'gender' => 'laki-laki',
+                    'relationship' => 'diri_sendiri',
+                    'marital_status' => 'menikah',
+                    'address' => 'Jl. Sudirman No. 45 Jakarta',
+                    'has_ktp' => '1',
+                ],
+            ],
+        ];
+
+        $response = $this->actingAs($this->agenUser)->post(
+            route('admin.manual-registration.store'),
+            $payload
+        );
+
+        $registration = Registration::where('created_by', $this->agenUser->id)->latest()->first();
+        $this->assertNotNull($registration);
+
+        $response->assertRedirect(route('agen.bookings.show', $registration));
+
+        // Verifikasi dokumen jamaah agen berstatus menunggu verifikasi
+        $member = $registration->members()->first();
+        $this->assertEquals(RegistrationMember::DOC_STATUS_MENUNGGU_VERIFIKASI, $member->document_status);
+        $this->assertEquals(Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN, $registration->status);
+    }
+}

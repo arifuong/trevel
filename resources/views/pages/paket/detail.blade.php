@@ -27,6 +27,11 @@
         activeIndex: 0,
         lightboxOpen: false,
         lightboxImage: '',
+        currentPhotoIndex: 0,
+        selectedRoomType: 'quad',
+        variantSheetOpen: false,
+        showMoreDesc: false,
+        activeTab: 'ringkasan',
         openLightbox(url) {
             if(url) {
                 this.lightboxImage = url;
@@ -35,8 +40,70 @@
         },
         get activeVariant() {
             return this.variants && this.variants.length > 0 ? this.variants[this.activeIndex] : null;
+        },
+        get galleryPhotos() {
+            let photos = [];
+            const mainPkgPhoto = '{{ !empty($package['thumbnail']) ? $package['thumbnail'] : '' }}';
+            if (mainPkgPhoto) {
+                photos.push(mainPkgPhoto);
+            }
+            if (this.activeVariant && this.activeVariant.main_photo && !photos.includes(this.activeVariant.main_photo)) {
+                photos.push(this.activeVariant.main_photo);
+            }
+            if (this.activeVariant && this.activeVariant.hotel_makkah_photos) {
+                this.activeVariant.hotel_makkah_photos.forEach(p => {
+                    if (p.url && !photos.includes(p.url)) photos.push(p.url);
+                });
+            }
+            if (this.activeVariant && this.activeVariant.hotel_madinah_photos) {
+                this.activeVariant.hotel_madinah_photos.forEach(p => {
+                    if (p.url && !photos.includes(p.url)) photos.push(p.url);
+                });
+            }
+            return photos.length > 0 ? photos : ['{{ $package['thumbnail'] ?? '' }}'];
+        },
+        get currentPhotoUrl() {
+            const photos = this.galleryPhotos;
+            if (this.currentPhotoIndex >= photos.length) this.currentPhotoIndex = 0;
+            return photos[this.currentPhotoIndex] || '{{ $package['thumbnail'] ?? '' }}';
+        },
+        get activeRoomPrice() {
+            if (!this.activeVariant || !this.activeVariant.prices || this.activeVariant.prices.length === 0) return null;
+            return this.activeVariant.prices.find(p => p.room_type === this.selectedRoomType) || this.activeVariant.prices[0] || null;
+        },
+        get displayPrice() {
+            if (this.activeRoomPrice) {
+                return this.activeRoomPrice.effective_price_formatted;
+            }
+            return this.activeVariant ? this.activeVariant.lowest_price_formatted : '{{ $package['price_formatted'] }}';
+        },
+        get normalPriceFormatted() {
+            if (this.activeRoomPrice && this.activeRoomPrice.promo_price) {
+                return this.activeRoomPrice.normal_price_formatted;
+            }
+            return null;
+        },
+        get registrationUrl() {
+            let base = '{{ url('/paket/' . $package['slug'] . '/daftar') }}';
+            let params = [];
+            if (this.activeVariant) params.push('variant_id=' + this.activeVariant.id);
+            if (this.selectedRoomType) params.push('room_type=' + this.selectedRoomType);
+            return base + (params.length > 0 ? '?' + params.join('&') : '');
         }
     }">
+
+        <style>
+        @media (max-width: 1023px) {
+            aside[aria-label='Layanan Konsultasi WhatsApp'] {
+                display: none !important;
+            }
+        }
+        </style>
+
+        {{-- ═══════════════════════════════════════════════════════════════
+             DESKTOP LAYOUT (LOCKED — PRESERVED 100% UNCHANGED)
+        ═══════════════════════════════════════════════════════════════ --}}
+        <div class="hidden lg:block">
 
         {{-- ═══════════════════════════════════════════════════════════════
              1. HEADER HALAMAN (bg-white)
@@ -667,21 +734,510 @@
                 </div>
             </div>
         </section>
+        </div> {{-- End Desktop Layout (hidden lg:block) --}}
 
-        {{-- Mobile Sticky Bottom Bar (Marketplace Experience) --}}
-        <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] px-4 py-2.5 shadow-[0_-8px_20px_rgba(0,0,0,0.06)]"
+        {{-- ═══════════════════════════════════════════════════════════════
+             MOBILE LAYOUT (SHOPEE MARKETPLACE EXPERIENCE — lg:hidden)
+        ═══════════════════════════════════════════════════════════════ --}}
+        <div class="lg:hidden bg-[#F8FAF7] min-h-screen text-[#12271E] -mt-6">
+
+            {{-- 1. Mobile Sticky Top Header / Navigation --}}
+            <div class="sticky top-[108px] z-30 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-2xs">
+                <div class="flex items-center justify-between px-3.5 py-2.5 gap-2">
+                    <a href="{{ route('paket') }}" 
+                       class="w-8 h-8 rounded-full bg-gray-100/90 flex items-center justify-center text-gray-700 hover:text-black active:scale-95 transition-all shrink-0"
+                       aria-label="Kembali ke Katalog">
+                        <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+                        </svg>
+                    </a>
+
+                    <div class="min-w-0 flex-1 px-1">
+                        <p class="text-xs font-bold text-[#12271E] truncate">{{ $package['name'] }}</p>
+                        <p class="text-[10px] text-gray-400 font-medium">PT. Zein Internasional</p>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <x-share-button 
+                            :url="url()->current()"
+                            :title="$package['name'] . ' — PT. Zein Internasional'"
+                            :text="'Yuk lihat paket ' . $package['name'] . ' mulai dari ' . $package['price_formatted'] . ' bersama PT. Zein Internasional!'"
+                            variant="icon"
+                        />
+                    </div>
+                </div>
+
+                {{-- Anchor Tabs (Shopee Style: Ringkasan | Varian | Tentang | Fasilitas) --}}
+                <div class="flex items-center gap-2 px-3.5 py-1.5 border-t border-gray-100 text-[11px] font-semibold text-gray-500 overflow-x-auto no-scrollbar">
+                    <a href="#sec-galeri" class="px-2.5 py-1 rounded-full bg-[#EFF3EB] text-[#1B3B2B] font-bold shrink-0">Galeri</a>
+                    <a href="#sec-varian" class="px-2.5 py-1 rounded-full hover:bg-gray-100 shrink-0">Pilihan Varian</a>
+                    <a href="#sec-tentang" class="px-2.5 py-1 rounded-full hover:bg-gray-100 shrink-0">Tentang Paket</a>
+                    <a href="#sec-fasilitas" class="px-2.5 py-1 rounded-full hover:bg-gray-100 shrink-0">Fasilitas</a>
+                    <a href="#sec-hotel" class="px-2.5 py-1 rounded-full hover:bg-gray-100 shrink-0">Hotel & Pesawat</a>
+                </div>
+            </div>
+
+            {{-- 2. Galeri Foto Marketplace (Shopee Style - Screenshot 3) --}}
+            <div id="sec-galeri" class="relative bg-zinc-900 w-full overflow-hidden aspect-[4/3]">
+                <img :src="currentPhotoUrl" 
+                     @click="openLightbox(currentPhotoUrl)"
+                     alt="{{ $package['name'] }}" 
+                     class="w-full h-full object-cover cursor-pointer select-none transition-all duration-300"
+                     fetchpriority="high">
+
+                {{-- Badges on Photo --}}
+                <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                    <span class="px-2.5 py-1 rounded-full bg-[#1B3B2B]/90 backdrop-blur-xs text-white text-[10px] font-bold uppercase tracking-wider shadow-xs">
+                        {{ $package['type_label'] }}
+                    </span>
+                    @if(!empty($package['badge']))
+                        <span class="px-2.5 py-1 rounded-full bg-[#C2A264] text-white text-[10px] font-bold uppercase tracking-wider shadow-xs">
+                            {{ $package['badge'] }}
+                        </span>
+                    @endif
+                </div>
+
+                {{-- Photo Index Indicator (1 / 8 style like Shopee) --}}
+                <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-xs text-white text-[11px] font-bold tracking-wider shadow-xs flex items-center gap-1">
+                    <svg class="w-3 h-3 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <span x-text="(currentPhotoIndex + 1) + ' / ' + galleryPhotos.length"></span>
+                </div>
+            </div>
+
+            {{-- Horizontal Thumbnails Strip --}}
+            <div class="flex items-center gap-2 p-2.5 bg-white border-b border-gray-100 overflow-x-auto no-scrollbar">
+                <template x-for="(photo, pIdx) in galleryPhotos" :key="pIdx">
+                    <button type="button" 
+                            @click="currentPhotoIndex = pIdx"
+                            class="relative w-13 h-13 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer"
+                            :class="currentPhotoIndex === pIdx ? 'border-[#1B3B2B] ring-2 ring-[#1B3B2B]/30 scale-102 shadow-xs' : 'border-transparent opacity-60 hover:opacity-100'">
+                        <img :src="photo" class="w-full h-full object-cover">
+                    </button>
+                </template>
+            </div>
+
+            {{-- 3. Promo & Program Highlight Banner (Shopee Style - Screenshot 3) --}}
+            <div class="bg-gradient-to-r from-[#12271E] via-[#1B3B2B] to-[#12271E] text-white px-4 py-2.5 flex items-center justify-between shadow-xs">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-[#C2A264] text-[#12271E] text-[10px] font-black uppercase tracking-wider">
+                        PROGRAM RESMI
+                    </span>
+                    <span class="text-xs font-semibold text-white/90">
+                        {{ $package['duration'] }}
+                    </span>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs text-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Sisa <strong class="text-white">{{ $package['seats_available'] }}</strong> Kursi</span>
+                </div>
+            </div>
+
+            {{-- 4. Harga, Promo & Judul Paket (Shopee Style - Screenshot 3) --}}
+            <div class="bg-white p-4 border-b border-gray-100 space-y-2">
+                {{-- Price Row --}}
+                <div class="flex items-baseline gap-2.5">
+                    <span class="text-2xl font-black text-[#1B3B2B] tracking-tight" x-text="displayPrice"></span>
+                    <template x-if="normalPriceFormatted">
+                        <span class="line-through text-xs text-gray-400 font-medium" x-text="normalPriceFormatted"></span>
+                    </template>
+                    <template x-if="normalPriceFormatted">
+                        <span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-extrabold uppercase">PROMO</span>
+                    </template>
+                </div>
+                <p class="text-[11px] text-gray-500">Harga per jamaah • Sudah termasuk seluruh fasilitas resmi</p>
+
+                {{-- Title --}}
+                <h1 class="font-serif text-lg font-bold text-[#12271E] leading-snug pt-1">
+                    {{ $package['name'] }}
+                </h1>
+
+                {{-- Badges --}}
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#EFF3EB] text-[#1B3B2B] text-[10px] font-bold">
+                        <svg class="w-3 h-3 text-[#1B3B2B]" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                        Izin Kemenag Resmi
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#EFF3EB] text-[#1B3B2B] text-[10px] font-bold">
+                        Pasti Berangkat
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[10px] font-bold">
+                        Direct Flight
+                    </span>
+                </div>
+
+                {{-- Rating & Jamaah Counter (User Request #4) --}}
+                <div class="flex items-center gap-3 pt-3 text-xs text-gray-600 border-t border-gray-100 mt-2">
+                    <div class="flex items-center gap-1 font-bold text-amber-600">
+                        <span>★ 4.9</span>
+                        <span class="text-gray-400 font-normal">(120+ ulasan)</span>
+                    </div>
+                    <span class="text-gray-300">•</span>
+                    <div>
+                        <strong class="text-gray-900">{{ max(0, $package['seats_total'] - $package['seats_available']) }}</strong> Terdaftar
+                    </div>
+                    <span class="text-gray-300">•</span>
+                    <div class="text-emerald-700 font-semibold">PPIU U.255</div>
+                </div>
+            </div>
+
+            {{-- 5. Quick Travel Specs (Akomodasi, Maskapai, Jadwal) --}}
+            <div class="bg-white mt-2 p-4 border-y border-gray-100 space-y-2.5 text-xs text-gray-700">
+                <div class="flex items-center gap-3">
+                    <div class="w-7 h-7 rounded-lg bg-[#EFF3EB] text-[#1B3B2B] flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-gray-400 block text-[10px] uppercase font-semibold">Jadwal Keberangkatan</span>
+                        <span class="font-bold text-[#12271E]">{{ $package['departure_date'] }} ({{ $package['duration'] }})</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="w-7 h-7 rounded-lg bg-[#EFF3EB] text-[#1B3B2B] flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-gray-400 block text-[10px] uppercase font-semibold">Maskapai Penerbangan</span>
+                        <span class="font-bold text-[#12271E]">{{ $package['airline'] }}</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="w-7 h-7 rounded-lg bg-[#EFF3EB] text-[#1B3B2B] flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-gray-400 block text-[10px] uppercase font-semibold">Hotel Makkah & Madinah</span>
+                        <span class="font-bold text-[#12271E]">{{ $package['hotel_makkah'] }} & {{ $package['hotel_madinah'] }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 6. Pilihan Sub-Paket & Tipe Kamar (Marketplace Variant Section - Screenshot 2) --}}
+            <div id="sec-varian" class="bg-white mt-2 p-4 border-y border-gray-100">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-1.5 font-bold text-xs uppercase tracking-wider text-gray-600">
+                        <span>PILIHAN SUB-PAKET & KAMAR</span>
+                    </div>
+                    <button type="button" 
+                            @click="variantSheetOpen = true"
+                            class="text-xs font-bold text-[#1B3B2B] flex items-center gap-0.5">
+                        <span>Lihat Opsi</span>
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                {{-- Sub-Paket Cards (VIP / Bisnis / Ekonomi) --}}
+                <div class="space-y-1.5 mb-3">
+                    <span class="text-[11px] font-semibold text-gray-500 block">Pilih Sub-Paket:</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <template x-for="(variant, vIdx) in variants" :key="variant.id">
+                            <button type="button" 
+                                    @click="activeIndex = vIdx; currentPhotoIndex = 0;"
+                                    class="p-2.5 rounded-xl border text-left transition-all relative flex items-center justify-between cursor-pointer"
+                                    :class="activeIndex === vIdx ? 'border-[#1B3B2B] bg-[#EFF3EB] text-[#1B3B2B] ring-1 ring-[#1B3B2B]' : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-xs flex items-center gap-1.5">
+                                        <span x-text="variant.name"></span>
+                                        <template x-if="activeIndex === vIdx">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-[#1B3B2B]"></span>
+                                        </template>
+                                    </div>
+                                    <div class="text-[10px] text-gray-500 mt-0.5">
+                                        Sisa <span x-text="variant.remaining_quota"></span> Kursi
+                                    </div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <span class="text-xs font-extrabold text-[#1B3B2B] block" x-text="variant.lowest_price_formatted"></span>
+                                </div>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                {{-- Room Type Pills (Quad / Triple / Double) --}}
+                <div class="pt-2 border-t border-gray-100">
+                    <span class="text-[11px] font-semibold text-gray-500 block mb-1.5">Pilih Tipe Kamar:</span>
+                    <div class="grid grid-cols-3 gap-2">
+                        <template x-for="rtype in ['quad', 'triple', 'double']" :key="rtype">
+                            <button type="button" 
+                                    @click="selectedRoomType = rtype"
+                                    class="p-2 rounded-xl border text-center transition-all cursor-pointer"
+                                    :class="selectedRoomType === rtype ? 'border-[#1B3B2B] bg-[#1B3B2B] text-white font-bold shadow-xs' : 'border-gray-200 bg-gray-50/80 text-gray-700 hover:bg-gray-100'">
+                                <span class="text-xs capitalize block" x-text="rtype === 'quad' ? 'Quad (4)' : (rtype === 'triple' ? 'Triple (3)' : 'Double (2)')"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 7. Tentang Paket Ini & Deskripsi (Shopee Style - Screenshot 1) --}}
+            <div id="sec-tentang" class="bg-white mt-2 p-4 border-y border-gray-100 space-y-3">
+                <h2 class="text-sm font-bold text-[#12271E] flex items-center gap-2">
+                    <svg class="w-4 h-4 text-[#1B3B2B]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Tentang Paket Ini
+                </h2>
+
+                {{-- Detail Table (Like Shopee Detail Section) --}}
+                <div class="bg-gray-50 rounded-xl p-3 text-xs space-y-2">
+                    <div class="flex justify-between py-1 border-b border-gray-200/60">
+                        <span class="text-gray-500">Izin Operasional PPIU</span>
+                        <span class="font-semibold text-gray-900">U.255 Tahun 2020 Kemenag RI</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-gray-200/60">
+                        <span class="text-gray-500">Penyelenggara</span>
+                        <span class="font-semibold text-gray-900">PT. Zein Internasional</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-gray-200/60">
+                        <span class="text-gray-500">Jenis Perjalanan</span>
+                        <span class="font-semibold text-gray-900">{{ $package['type_label'] }}</span>
+                    </div>
+                    <div class="flex justify-between py-1">
+                        <span class="text-gray-500">Durasi Perjalanan</span>
+                        <span class="font-semibold text-gray-900">{{ $package['duration'] }}</span>
+                    </div>
+                </div>
+
+                {{-- Deskripsi Program with Expand/Collapse (Screenshot 1) --}}
+                <div class="text-xs text-gray-600 leading-relaxed pt-1">
+                    <div :class="showMoreDesc ? '' : 'line-clamp-4'" class="whitespace-pre-line">
+                        {{ $package['description'] }}
+                    </div>
+
+                    <button type="button" 
+                            @click="showMoreDesc = !showMoreDesc"
+                            class="mt-2 text-xs font-bold text-[#1B3B2B] hover:underline flex items-center gap-1 cursor-pointer">
+                        <span x-text="showMoreDesc ? 'Sembunyikan' : 'Tampilkan Selengkapnya'"></span>
+                        <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="showMoreDesc ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            {{-- 8. Fasilitas Sudah & Belum Termasuk (User Request #8) --}}
+            <div id="sec-fasilitas" class="bg-white mt-2 p-4 border-y border-gray-100 space-y-4">
+                <h2 class="text-sm font-bold text-[#12271E] flex items-center gap-2">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Fasilitas & Layanan
+                </h2>
+
+                {{-- Sudah Termasuk --}}
+                <div class="space-y-2">
+                    <span class="text-xs font-bold text-emerald-800 uppercase tracking-wide block">✓ Biaya Sudah Termasuk:</span>
+                    <div class="space-y-1.5 pl-1">
+                        @foreach($package['includes'] as $inc)
+                            <div class="flex items-start gap-2 text-xs text-gray-700">
+                                <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                <span>{{ $inc }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Belum Termasuk --}}
+                <div class="space-y-2 pt-2 border-t border-gray-100">
+                    <span class="text-xs font-bold text-red-700 uppercase tracking-wide block">✕ Biaya Belum Termasuk:</span>
+                    <div class="space-y-1.5 pl-1">
+                        @foreach($package['excludes'] as $exc)
+                            <div class="flex items-start gap-2 text-xs text-gray-500">
+                                <svg class="w-4 h-4 text-red-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                                <span>{{ $exc }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+
+            {{-- 9. Akomodasi Hotel Bintang (Makkah & Madinah) --}}
+            <div id="sec-hotel" class="bg-white mt-2 p-4 border-y border-gray-100 space-y-3">
+                <h2 class="text-sm font-bold text-[#12271E] flex items-center gap-2">
+                    <svg class="w-4 h-4 text-[#1B3B2B]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                    </svg>
+                    Akomodasi Hotel Pilihan
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {{-- Hotel Makkah Card --}}
+                    <div class="p-3 rounded-xl border border-gray-200 bg-gray-50/50 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded bg-[#1B3B2B] text-white text-[10px] font-bold">Makkah</span>
+                            <span class="text-amber-500 font-bold text-xs">★★★★★</span>
+                        </div>
+                        <p class="font-bold text-xs text-gray-900" x-text="activeVariant && activeVariant.hotel_makkah_name ? activeVariant.hotel_makkah_name : '{{ $package['hotel_makkah'] }}'"></p>
+                        <p class="text-[11px] text-gray-500">Jarak dekat ke Masjidil Haram • Akses nyaman</p>
+                    </div>
+
+                    {{-- Hotel Madinah Card --}}
+                    <div class="p-3 rounded-xl border border-gray-200 bg-gray-50/50 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded bg-[#12271E] text-white text-[10px] font-bold">Madinah</span>
+                            <span class="text-amber-500 font-bold text-xs">★★★★</span>
+                        </div>
+                        <p class="font-bold text-xs text-gray-900" x-text="activeVariant && activeVariant.hotel_madinah_name ? activeVariant.hotel_madinah_name : '{{ $package['hotel_madinah'] }}'"></p>
+                        <p class="text-[11px] text-gray-500">Jarak dekat ke Masjid Nabawi • Akses nyaman</p>
+                    </div>
+                </div>
+            </div>
+
+        </div> {{-- End Mobile Layout (lg:hidden) --}}
+
+        {{-- ═══════════════════════════════════════════════════════════════
+             VARIANT SELECTOR BOTTOM SHEET (Shopee Style - Screenshot 2)
+        ═══════════════════════════════════════════════════════════════ --}}
+        <div x-show="variantSheetOpen" 
+             x-transition:enter="ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             class="lg:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex flex-col justify-end"
+             style="display: none;"
+             @keydown.escape.window="variantSheetOpen = false">
+            
+            <div class="bg-white rounded-t-3xl p-4 max-h-[85vh] overflow-y-auto space-y-4 shadow-2xl"
+                 @click.outside="variantSheetOpen = false">
+                
+                {{-- Handle bar & Close button --}}
+                <div class="flex items-center justify-between pb-1">
+                    <div class="w-10 h-1 bg-gray-300 rounded-full mx-auto"></div>
+                    <button type="button" @click="variantSheetOpen = false" class="text-gray-400 hover:text-gray-700 p-1 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                {{-- Header Product Card Preview (Screenshot 2) --}}
+                <div class="flex items-center gap-3 pb-3 border-b border-gray-100">
+                    <img :src="currentPhotoUrl" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-gray-200">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-lg font-black text-[#1B3B2B]" x-text="displayPrice"></span>
+                            <template x-if="normalPriceFormatted">
+                                <span class="line-through text-xs text-gray-400 font-medium" x-text="normalPriceFormatted"></span>
+                            </template>
+                        </div>
+                        <div class="text-xs font-semibold text-gray-700 truncate mt-0.5">
+                            <span x-text="activeVariant ? activeVariant.name : '{{ $package['name'] }}'"></span>
+                            <span class="text-gray-400"> • </span>
+                            <span x-text="selectedRoomType.toUpperCase()"></span>
+                        </div>
+                        <div class="text-[10px] text-emerald-700 font-medium mt-0.5">
+                            Sisa <span x-text="activeVariant ? activeVariant.remaining_quota : '{{ $package['seats_available'] }}'"></span> kursi tersedia
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Sub-Paket Selector --}}
+                <div class="space-y-1.5">
+                    <span class="text-xs font-bold text-gray-700 uppercase tracking-wider block">PILIH SUB-PAKET:</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <template x-for="(variant, vIdx) in variants" :key="variant.id">
+                            <button type="button" 
+                                    @click="activeIndex = vIdx; currentPhotoIndex = 0;"
+                                    class="p-2.5 rounded-xl border text-left transition-all relative flex flex-col justify-between cursor-pointer"
+                                    :class="activeIndex === vIdx ? 'border-[#1B3B2B] bg-[#EFF3EB] text-[#1B3B2B] ring-1 ring-[#1B3B2B]' : 'border-gray-200 bg-white text-gray-700'">
+                                <span class="font-bold text-xs" x-text="variant.name"></span>
+                                <span class="text-[11px] font-extrabold text-[#1B3B2B] mt-1" x-text="variant.lowest_price_formatted"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                {{-- Room Type Selector --}}
+                <div class="space-y-1.5 pt-2 border-t border-gray-100">
+                    <span class="text-xs font-bold text-gray-700 uppercase tracking-wider block">TIPE KAMAR:</span>
+                    <div class="grid grid-cols-3 gap-2">
+                        <template x-for="rtype in ['quad', 'triple', 'double']" :key="rtype">
+                            <button type="button" 
+                                    @click="selectedRoomType = rtype"
+                                    class="p-2.5 rounded-xl border text-center transition-all cursor-pointer"
+                                    :class="selectedRoomType === rtype ? 'border-[#1B3B2B] bg-[#1B3B2B] text-white font-bold' : 'border-gray-200 bg-gray-50 text-gray-700'">
+                                <span class="text-xs font-bold block" x-text="rtype === 'quad' ? 'Quad (4)' : (rtype === 'triple' ? 'Triple (3)' : 'Double (2)')"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                {{-- Bottom CTA Inside Drawer --}}
+                <div class="pt-3">
+                    @if(!empty($package['is_sold_out']))
+                        <button disabled class="w-full py-3 rounded-xl bg-gray-200 text-gray-500 font-bold text-xs cursor-not-allowed">
+                            Kuota Penuh (Sold Out)
+                        </button>
+                    @else
+                        <a :href="registrationUrl" 
+                           class="w-full py-3.5 rounded-xl bg-[#1B8344] hover:bg-[#166D38] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg active:scale-98 transition-all">
+                            <span>Lanjutkan Pendaftaran</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                            </svg>
+                        </a>
+                    @endif
+                </div>
+
+            </div>
+        </div>
+
+        {{-- ═══════════════════════════════════════════════════════════════
+             STICKY BOTTOM ACTION (Shopee Style - Screenshot 1 & 3)
+        ═══════════════════════════════════════════════════════════════ --}}
+        <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 px-3.5 py-2.5 shadow-[0_-8px_25px_rgba(0,0,0,0.08)]"
              style="padding-bottom: max(0.6rem, env(safe-area-inset-bottom, 0px));">
             <div class="flex items-center justify-between gap-3 max-w-md mx-auto">
-                <div class="min-w-0 flex-1">
-                    <span class="text-[10px] text-gray-500 uppercase font-bold tracking-wider block">Mulai Dari</span>
-                    <span class="text-base font-extrabold text-[#1B3B2B] truncate block"
-                          x-text="activeVariant ? activeVariant.lowest_price_formatted : '{{ $package['price_formatted'] }}'"></span>
+                {{-- WhatsApp Consultation Button --}}
+                <a href="https://wa.me/{{ $whatsapp }}?text=Assalamu%27alaikum%20PT.%20Zein%20Internasional,%20saya%20ingin%20konsultasi%20paket%20{{ urlencode($package['name']) }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="flex flex-col items-center justify-center px-2 py-1 text-emerald-800 hover:text-emerald-950 active:scale-95 transition-all shrink-0"
+                   aria-label="Konsultasi WhatsApp">
+                    <svg class="w-5 h-5 text-emerald-700" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.99.54 1.761.819 2.796.819 3.18 0 5.767-2.587 5.767-5.766.001-3.18-2.585-5.766-5.767-5.766zm3.39 8.175c-.144.405-.837.774-1.17.824-.312.045-.634.072-1.025-.054-.374-.122-.857-.282-1.488-.564-1.391-.621-2.296-2.032-2.366-2.126-.07-.093-.564-.75-.564-1.429 0-.678.354-1.011.48-1.144.126-.134.275-.168.367-.168.092 0 .184.001.265.006.085.005.199-.033.31.235.115.277.392.955.426 1.025.034.07.057.151.011.242-.045.092-.068.149-.136.228-.068.079-.143.176-.205.236-.068.067-.14.14-.06.277.08.138.356.587.764.951.526.468.97.613 1.108.682.138.069.219.058.3-.035.08-.093.344-.402.436-.54.092-.138.184-.115.31-.069.126.046.804.379.942.448.138.069.23.103.264.161.034.057.034.333-.11.738z"/>
+                    </svg>
+                    <span class="text-[9px] font-bold tracking-tight text-gray-600 mt-0.5">Tanya CS</span>
+                </a>
+
+                {{-- Price Display --}}
+                <div class="min-w-0 flex-1 pl-1">
+                    <span class="text-[9px] text-gray-500 uppercase font-bold tracking-wider block">Harga Mulai</span>
+                    <span class="text-sm sm:text-base font-black text-[#1B3B2B] truncate block" x-text="displayPrice"></span>
                 </div>
+
+                {{-- Primary CTA Button (Admin/Agen vs Jamaah) --}}
                 @if(!empty($package['is_sold_out']))
-                    <span class="px-4 py-2 rounded-xl bg-red-100 text-red-700 text-xs font-bold shrink-0">Sold Out</span>
-                @else
-                    <a :href="'{{ url('/paket/' . $package['slug'] . '/daftar') }}' + (activeVariant ? '?variant_id=' + activeVariant.id : '')"
+                    <span class="px-4 py-2.5 rounded-xl bg-red-100 text-red-700 text-xs font-bold shrink-0">Sold Out</span>
+                @elseif(auth()->check() && auth()->user()->isAdminOrAgen())
+                    <a :href="registrationUrl"
                        class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#1B3B2B] hover:bg-[#132E22] active:scale-95 transition-all shadow-md shrink-0">
+                        <span>+ Tambah Jamaah</span>
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                    </a>
+                @else
+                    <a :href="registrationUrl"
+                       class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#1B8344] hover:bg-[#166D38] active:scale-95 transition-all shadow-md shrink-0">
                         <span>Daftar Sekarang</span>
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
                     </a>

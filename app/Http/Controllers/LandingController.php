@@ -866,8 +866,11 @@ class LandingController extends Controller
         // 2. Proteksi Role: Jika Admin / Super Admin / Agen mengakses, arahkan ke pendaftaran manual
         if ($user->isAdminOrAgen()) {
             $package = Package::where('slug', $slug)->first();
-            return redirect()->route('admin.manual-registration.create', array_filter(['package_id' => $package?->id]))
-                ->with('info', 'Anda masuk sebagai Admin/Agen. Silakan daftarkan jamaah melalui formulir pendaftaran manual.');
+            return redirect()->route('admin.manual-registration.create', array_filter([
+                'package_id' => $package?->id,
+                'variant_id' => $request->query('variant_id'),
+                'room_type' => $request->query('room_type'),
+            ]))->with('info', 'Anda masuk sebagai Admin/Agen. Silakan daftarkan jamaah melalui formulir pendaftaran manual.');
         }
 
         // 3. Cari Data Paket

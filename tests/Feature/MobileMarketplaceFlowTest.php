@@ -106,23 +106,23 @@ class MobileMarketplaceFlowTest extends TestCase
         $response->assertSee(route('paket'));
         $response->assertSee($this->package->name);
 
-        // Memastikan tidak ada subtitle PT. Zein Internasional pada header sebelum tab
+        // Memastikan tab navigation telah dihapus seluruhnya dari tampilan
+        $response->assertDontSee('#sec-galeri"');
+        $response->assertDontSee('#sec-jadwal-pesawat"');
+        $response->assertDontSee('#sec-hotel"');
+
+        // Memastikan dari header h1 langsung masuk ke galeri tanpa tab/badge/subtitle
         $content = $response->getContent();
         $h1Pos = strpos($content, '<h1 class="text-sm sm:text-base font-semibold text-[#12271E] truncate">');
-        $tabPos = strpos($content, 'Galeri</a>', $h1Pos);
-        $galeriPos = strpos($content, 'id="sec-galeri"', $tabPos);
+        $galeriPos = strpos($content, 'id="sec-galeri"', $h1Pos);
         $this->assertNotFalse($h1Pos);
-        $this->assertNotFalse($tabPos);
         $this->assertNotFalse($galeriPos);
         
-        $betweenHeaderAndTab = substr($content, $h1Pos, $tabPos - $h1Pos);
-        $this->assertStringNotContainsString('PT. Zein Internasional', $betweenHeaderAndTab);
-        $this->assertStringNotContainsString('PT. Zein International', $betweenHeaderAndTab);
-
-        // Memastikan tidak ada badge VIP EXCLUSIVE di bawah tab / di atas galeri
-        $betweenTabAndGaleri = substr($content, $tabPos, $galeriPos - $tabPos);
-        $this->assertStringNotContainsString('VIP EXCLUSIVE', $betweenTabAndGaleri);
-        $this->assertStringNotContainsString('UMROH REGULER SPESIAL', $betweenTabAndGaleri);
+        $betweenHeaderAndGaleri = substr($content, $h1Pos, $galeriPos - $h1Pos);
+        $this->assertStringNotContainsString('PT. Zein Internasional', $betweenHeaderAndGaleri);
+        $this->assertStringNotContainsString('PT. Zein International', $betweenHeaderAndGaleri);
+        $this->assertStringNotContainsString('VIP EXCLUSIVE', $betweenHeaderAndGaleri);
+        $this->assertStringNotContainsString('UMROH REGULER SPESIAL', $betweenHeaderAndGaleri);
     }
 
     /**

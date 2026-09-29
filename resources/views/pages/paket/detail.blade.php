@@ -117,17 +117,7 @@
                     </h1>
                 </div>
 
-                {{-- Anchor Tabs: Galeri | Jadwal & Pesawat | Pilihan Varian | Hotel & Penginapan | Fasilitas | Tentang Paket --}}
-                <div class="px-3 sm:px-0 flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-gray-500 overflow-x-auto no-scrollbar whitespace-nowrap">
-                    <a href="#sec-galeri" class="px-3 py-1 rounded-full bg-[#EFF3EB] text-[#1B3B2B] font-bold shrink-0">Galeri</a>
-                    <a href="#sec-jadwal-pesawat" class="px-3 py-1 rounded-full hover:bg-gray-200/60 hover:text-gray-900 transition-colors shrink-0">Jadwal & Pesawat</a>
-                    <a href="#sec-varian" class="px-3 py-1 rounded-full hover:bg-gray-200/60 hover:text-gray-900 transition-colors shrink-0">Pilihan Varian</a>
-                    <a href="#sec-hotel" class="px-3 py-1 rounded-full hover:bg-gray-200/60 hover:text-gray-900 transition-colors shrink-0">Hotel & Penginapan</a>
-                    <a href="#sec-fasilitas" class="px-3 py-1 rounded-full hover:bg-gray-200/60 hover:text-gray-900 transition-colors shrink-0">Fasilitas</a>
-                    <a href="#sec-tentang" class="px-3 py-1 rounded-full hover:bg-gray-200/60 hover:text-gray-900 transition-colors shrink-0">Tentang Paket</a>
-                </div>
-
-                {{-- 2. Galeri Foto Marketplace (HANYA FOTO PAKET & VARIAN — TANPA BADGE DI SINI) --}}
+                {{-- 2. Galeri Foto Marketplace (LANGSUNG SETELAH HEADER — HANYA FOTO PAKET & VARIAN) --}}
                 <div id="sec-galeri" class="relative bg-zinc-900 w-full overflow-hidden aspect-[4/3] sm:aspect-[16/9] max-w-full sm:rounded-3xl shadow-sm">
                     <img :src="currentPhotoUrl" 
                          @click="openLightbox(currentPhotoUrl)"

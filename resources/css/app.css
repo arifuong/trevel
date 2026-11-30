@@ -189,7 +189,7 @@ header#navbar nav button:hover {
 
 .fixed-bg-section {
     position: relative;
-    overflow: hidden;
+    overflow: clip;
     background-color: #06140D !important;
     background-repeat: no-repeat !important;
     background-position: center center !important;

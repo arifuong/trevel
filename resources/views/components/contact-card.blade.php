@@ -36,7 +36,7 @@
                         Jl. Cihanjuang Kp. Karangsari No.15<br>
                         Parongpong Bandung Barat 40559
                     </p>
-                    <a href="{{ $mapsUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B3B2B] hover:text-emerald-700 hover:underline pt-0.5">
+                    <a href="{{ $mapsUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B3B2B] hover:text-emerald-700 hover:underline min-h-[32px] py-1">
                         <span>Buka di Google Maps &rarr;</span>
                     </a>
                 </div>
@@ -51,14 +51,14 @@
                 </div>
                 <div class="space-y-2 flex-1">
                     <span class="text-[10px] uppercase font-bold tracking-wider text-[#6B7280] block">HUBUNGI KAMI</span>
-                    <div class="text-xs sm:text-sm text-[#12271E] space-y-1.5">
+                    <div class="text-xs sm:text-sm text-[#12271E] space-y-2">
                         <div class="flex items-center gap-2">
-                            <span class="text-[#6B7280] text-xs w-10">Call :</span>
-                            <a href="tel:{{ $phoneCall }}" class="font-bold text-[#12271E] hover:text-[#1B3B2B] hover:underline">{{ $phone }}</a>
+                            <span class="text-[#6B7280] text-xs w-10 shrink-0">Call :</span>
+                            <a href="tel:{{ $phoneCall }}" class="font-bold text-[#12271E] hover:text-[#1B3B2B] hover:underline inline-flex items-center min-h-[36px] py-1.5 px-1 -mx-1 rounded-sm focus-visible:outline-2 focus-visible:outline-[#1B3B2B]">{{ $phone }}</a>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="text-[#6B7280] text-xs w-10">WA :</span>
-                            <a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#12271E] hover:text-[#1B3B2B] hover:underline">{{ $whatsappFormatted }}</a>
+                            <span class="text-[#6B7280] text-xs w-10 shrink-0">WA :</span>
+                            <a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#12271E] hover:text-[#1B3B2B] hover:underline inline-flex items-center min-h-[36px] py-1.5 px-1 -mx-1 rounded-sm focus-visible:outline-2 focus-visible:outline-[#1B3B2B]">{{ $whatsappFormatted }}</a>
                         </div>
                     </div>
                     
@@ -103,7 +103,7 @@
                     <span class="text-[11px] text-[#6B7280] line-clamp-1">{{ $address }}</span>
                 </div>
             </div>
-            <a href="{{ $mapsUrl }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[#1B3B2B] hover:text-emerald-700 hover:underline shrink-0 ml-2 flex items-center gap-1">
+            <a href="{{ $mapsUrl }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[#1B3B2B] hover:text-emerald-700 hover:underline shrink-0 ml-2 inline-flex items-center gap-1 min-h-[36px] py-1 px-2 rounded">
                 <span>Buka di Google Maps</span>
                 <span>&rarr;</span>
             </a>

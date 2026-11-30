@@ -43,6 +43,14 @@ class PackageVariant extends Model
                 $variant->slug = $slug;
             }
         });
+
+        static::saved(function () {
+            \Illuminate\Support\Facades\Cache::forget('landing_packages_data');
+        });
+
+        static::deleted(function () {
+            \Illuminate\Support\Facades\Cache::forget('landing_packages_data');
+        });
     }
 
     // =============================================
@@ -52,6 +60,19 @@ class PackageVariant extends Model
     public function package() { return $this->belongsTo(Package::class); }
     public function prices() { return $this->hasMany(PackageVariantPrice::class); }
     public function registrations() { return $this->hasMany(Registration::class); }
+    public function hotelPhotos() { return $this->hasMany(PackageVariantHotelPhoto::class); }
+    public function includes() { return $this->hasMany(PackageVariantInclude::class)->orderBy('sort_order'); }
+    public function excludes() { return $this->hasMany(PackageVariantExclude::class)->orderBy('sort_order'); }
+
+    public function makkahPhotos()
+    {
+        return $this->hotelPhotos()->where('hotel_type', 'makkah')->orderBy('sort_order');
+    }
+
+    public function madinahPhotos()
+    {
+        return $this->hotelPhotos()->where('hotel_type', 'madinah')->orderBy('sort_order');
+    }
 
     /**
      * Hotel Makkah dari master data.

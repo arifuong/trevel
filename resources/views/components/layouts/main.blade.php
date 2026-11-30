@@ -75,13 +75,13 @@
     @vite(['resources/css/app.css'])
     @stack('styles')
 </head>
-<body class="font-sans antialiased text-[#526057] bg-white flex flex-col min-h-screen selection:bg-[#1B3B2B] selection:text-white overflow-x-hidden w-full max-w-full" x-data="{ mobileMenuOpen: false }">
+<body class="font-sans antialiased text-[#526057] bg-white flex flex-col min-h-screen selection:bg-[#1B3B2B] selection:text-white overflow-x-clip w-full max-w-full" x-data="{ mobileMenuOpen: false }">
     
     <!-- Navbar Component (Top Utility Bar + Main White Navbar) -->
     <x-navbar :company="$company ?? null" />
 
     <!-- Main Content Slot -->
-    <main class="flex-grow pt-[108px] lg:pt-[118px] overflow-x-hidden w-full max-w-full">
+    <main class="flex-grow pt-[108px] lg:pt-[118px] overflow-x-clip w-full max-w-full">
         {{ $slot }}
     </main>
 
@@ -94,7 +94,7 @@
     <!-- Scroll To Top Button -->
     <button id="scroll-top" 
             aria-label="Kembali ke atas"
-            class="fixed bottom-6 left-6 z-40 p-2.5 rounded-full bg-white text-[#1B3B2B] shadow-md border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-all opacity-0 pointer-events-none translate-y-2 cursor-pointer">
+            class="fixed bottom-6 left-6 z-40 w-11 h-11 rounded-full bg-white text-[#1B3B2B] shadow-md border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-all opacity-0 pointer-events-none translate-y-2 cursor-pointer flex items-center justify-center">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
         </svg>

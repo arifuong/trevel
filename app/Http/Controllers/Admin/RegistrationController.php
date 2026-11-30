@@ -488,10 +488,12 @@ class RegistrationController extends Controller
      * Admin: Hapus berkas dokumen anggota jamaah dari database dan physical storage.
      * GUARD: Tidak boleh menghapus dokumen yang sudah VERIFIED.
      */
-    public function deleteMemberDocument(RegistrationMember $member, string $documentType)
+    public function deleteMemberDocument(Request $request, RegistrationMember $member, string $documentType)
     {
-        // GUARD: Dokumen verified tidak boleh dihapus
-        if ($member->isVerified()) {
+        $isAdmin = $request->user()?->isAdmin();
+
+        // GUARD: Dokumen verified tidak boleh dihapus oleh selain admin
+        if (!$isAdmin && $member->isVerified()) {
             return back()->with('error', 'Dokumen yang sudah diverifikasi tidak dapat dihapus.');
         }
 

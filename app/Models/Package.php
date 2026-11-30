@@ -54,6 +54,14 @@ class Package extends Model
                 $package->slug = $slug;
             }
         });
+
+        static::saved(function () {
+            \Illuminate\Support\Facades\Cache::forget('landing_packages_data');
+        });
+
+        static::deleted(function () {
+            \Illuminate\Support\Facades\Cache::forget('landing_packages_data');
+        });
     }
 
     protected $appends = [

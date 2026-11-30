@@ -82,15 +82,23 @@ class ImageDeliveryController extends Controller
         $acceptHeader = $request->header('Accept', '');
         $supportsWebp = str_contains($acceptHeader, 'image/webp');
 
-        // Jika browser mendukung WebP dan file asli berupa JPG atau PNG -> Layani WebP (dari cache atau buat baru)
-        if ($supportsWebp && in_array($ext, ['jpg', 'jpeg', 'png'], true)) {
-            $cacheRelativePath = 'cache/webp/' . $cleanPath . '.webp';
+        // Parameter ukuran lebar opsional (misal: ?w=600 untuk responsive thumbnail)
+        $w = (int) $request->query('w');
+        $targetWidth = ($w > 0 && $w <= 1920) ? $w : null;
+
+        // Jika browser mendukung WebP dan file asli berupa JPG, PNG, atau WebP -> Layani WebP teroptimasi
+        if ($supportsWebp && in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            $cacheKey = $targetWidth ? $cleanPath . "-w{$targetWidth}.webp" : $cleanPath . '.webp';
+            $cacheRelativePath = 'cache/webp/' . $cacheKey;
 
             if (!$disk->exists($cacheRelativePath)) {
                 try {
                     $manager = new ImageManager(new Driver());
                     $image = $manager->decodePath($fullSourcePath);
-                    $encodedWebp = $image->encode(new WebpEncoder(quality: 82));
+                    if ($targetWidth && $image->width() > $targetWidth) {
+                        $image->scale(width: $targetWidth);
+                    }
+                    $encodedWebp = $image->encode(new WebpEncoder(quality: 80));
                     $disk->put($cacheRelativePath, (string) $encodedWebp);
                 } catch (\Throwable $e) {
                     Log::warning("[ImageDeliveryController] Gagal konversi on-demand WebP untuk {$cleanPath}: " . $e->getMessage());

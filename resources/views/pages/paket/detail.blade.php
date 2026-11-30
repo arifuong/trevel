@@ -117,16 +117,16 @@
                     </h1>
                 </div>
 
-                {{-- 2. Galeri Foto Marketplace (LANGSUNG SETELAH HEADER — HANYA FOTO PAKET & VARIAN) --}}
-                <div id="sec-galeri" class="relative bg-zinc-900 w-full overflow-hidden aspect-[4/3] sm:aspect-[16/9] max-w-full sm:rounded-3xl shadow-sm">
+                {{-- 2. Galeri Foto Paket (Compact & Hemat Tempat — Hanya Foto Utama & Varian) --}}
+                <div id="sec-galeri" class="relative bg-zinc-900 w-full overflow-hidden aspect-[16/10] sm:aspect-[16/9] max-h-[260px] sm:max-h-[360px] max-w-full sm:rounded-3xl shadow-sm">
                     <img :src="currentPhotoUrl" 
                          @click="openLightbox(currentPhotoUrl)"
                          alt="{{ $package['name'] }}" 
                          class="w-full h-full object-cover cursor-pointer select-none transition-all duration-300"
                          fetchpriority="high">
 
-                    {{-- Photo Index Indicator (1 / X style like Shopee) --}}
-                    <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-xs text-white text-[11px] font-bold tracking-wider shadow-xs flex items-center gap-1">
+                    {{-- Photo Index Indicator --}}
+                    <div class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-xs text-white text-[10px] sm:text-[11px] font-bold tracking-wider shadow-xs flex items-center gap-1">
                         <svg class="w-3 h-3 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
@@ -134,13 +134,13 @@
                     </div>
                 </div>
 
-                {{-- Horizontal Thumbnails Strip (Hanya tampil jika foto > 1) --}}
+                {{-- Compact Thumbnails Strip (Hanya tampil jika foto > 1) --}}
                 <template x-if="galleryPhotos.length > 1">
-                    <div class="flex items-center gap-2 p-2.5 bg-white border-b sm:border border-gray-100 sm:rounded-2xl overflow-x-auto no-scrollbar shadow-2xs">
+                    <div class="flex items-center gap-1.5 p-2 bg-white border-b sm:border border-gray-100 sm:rounded-2xl overflow-x-auto no-scrollbar shadow-2xs">
                         <template x-for="(photo, pIdx) in galleryPhotos" :key="pIdx">
                             <button type="button" 
                                     @click="currentPhotoIndex = pIdx"
-                                    class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer"
+                                    class="relative w-11 h-11 sm:w-13 sm:h-13 rounded-lg overflow-hidden shrink-0 border-2 transition-all cursor-pointer"
                                     :class="currentPhotoIndex === pIdx ? 'border-[#1B3B2B] ring-2 ring-[#1B3B2B]/30 scale-102 shadow-xs' : 'border-transparent opacity-60 hover:opacity-100'">
                                 <img :src="photo" class="w-full h-full object-cover">
                             </button>
@@ -197,20 +197,6 @@
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold">
                             Direct Flight
                         </span>
-                    </div>
-
-                    {{-- Rating & Counter --}}
-                    <div class="flex items-center gap-3 pt-3 text-xs sm:text-sm text-gray-600 border-t border-gray-100 mt-2 flex-wrap">
-                        <div class="flex items-center gap-1 font-bold text-amber-600">
-                            <span>★ 4.9</span>
-                            <span class="text-gray-400 font-normal text-xs">(120+ ulasan)</span>
-                        </div>
-                        <span class="text-gray-300">•</span>
-                        <div class="text-xs sm:text-sm">
-                            <strong class="text-gray-900">{{ max(0, $package['seats_total'] - $package['seats_available']) }}</strong> Terdaftar
-                        </div>
-                        <span class="text-gray-300">•</span>
-                        <div class="text-emerald-700 font-semibold text-xs sm:text-sm">PPIU U.255</div>
                     </div>
                 </div>
 

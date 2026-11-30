@@ -1,0 +1,7 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="400" height="533" viewBox="0 0 400 533">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a5a3a"/><stop offset="100%" stop-color="#2d3d25"/></linearGradient></defs>
+  <rect width="400" height="533" fill="url(#bg)"/>
+  <circle cx="200" cy="200" r="80" fill="#c3a47b" opacity=".15"/>
+  <text x="200" y="206" text-anchor="middle" font-family="Georgia,serif" font-size="48" fill="#c3a47b" opacity=".6">DS</text>
+  <text x="200" y="380" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#eee2ca" opacity=".7" font-style="italic">Jamaah Umrah 2024</text>
+</svg>

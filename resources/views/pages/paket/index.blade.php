@@ -75,12 +75,13 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 
                 @if(count($packages) > 0)
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
                         @foreach($packages as $package)
                             <div x-show="filter === 'all' || filter === '{{ $package['type'] }}'"
                                  x-transition:enter="transition ease-out duration-200"
                                  x-transition:enter-start="opacity-0 scale-95"
-                                 x-transition:enter-end="opacity-100 scale-100">
+                                 x-transition:enter-end="opacity-100 scale-100"
+                                 class="h-full">
                                 <x-package-card :package="$package" :company="$company" />
                             </div>
                         @endforeach

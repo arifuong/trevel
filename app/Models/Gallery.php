@@ -25,6 +25,21 @@ class Gallery extends Model
         'is_profile_hero' => 'boolean',
     ];
 
+    protected static function booted(): void
+    {
+        static::saved(function () {
+            \Illuminate\Support\Facades\Cache::forget('landing_company_data');
+            \Illuminate\Support\Facades\Cache::forget('landing_galleries_data');
+            \Illuminate\Support\Facades\Cache::forget('landing_profile_video');
+        });
+
+        static::deleted(function () {
+            \Illuminate\Support\Facades\Cache::forget('landing_company_data');
+            \Illuminate\Support\Facades\Cache::forget('landing_galleries_data');
+            \Illuminate\Support\Facades\Cache::forget('landing_profile_video');
+        });
+    }
+
     /**
      * Scope untuk item yang dijadikan hero profil
      */

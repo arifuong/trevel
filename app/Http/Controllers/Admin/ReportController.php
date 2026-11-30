@@ -8,38 +8,47 @@ use App\Models\Package;
 use App\Models\Payment;
 use App\Models\Registration;
 use App\Models\RegistrationCancellation;
+use App\Models\RegistrationMember;
+use App\Models\User;
+use App\Services\DocumentRequirementService;
 use App\Services\PeriodFilterService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
     public function __construct(
-        protected PeriodFilterService $periodFilterService
+        protected PeriodFilterService $periodFilterService,
+        protected DocumentRequirementService $docRequirementService
     ) {}
 
     /**
-     * Halaman Utama Laporan Terpadu (Multi-Tab: Jamaah / Pembayaran / Piutang / Keberangkatan)
+     * Halaman Utama Laporan Terpadu (7 Tab Laporan: Pendaftaran, Data Jamaah, Pembayaran, Dokumen, Kesiapan, Manifest, Rekapitulasi)
      */
     public function index(Request $request)
     {
-        $tab = $request->input('tab', 'jamaah');
-        if (!in_array($tab, ['jamaah', 'pembayaran', 'piutang', 'keberangkatan'])) {
-            $tab = 'jamaah';
-        }
-
+        $tab = $this->resolveTab($request->input('tab', 'pendaftaran'));
         $periodData = $this->periodFilterService->parse($request);
         $startDate = $periodData['startDate'];
         $endDate = $periodData['endDate'];
 
+        $allPackages = Package::orderBy('departure_date', 'asc')->get();
+
         $viewData = [
             'tab' => $tab,
             'periodData' => $periodData,
+            'allPackages' => $allPackages,
         ];
 
-        if ($tab === 'jamaah') {
+        // ══════════════════════════════════════════════════════════════════════
+        // 1. LAPORAN PENDAFTARAN JAMAAH (Per Booking)
+        // ══════════════════════════════════════════════════════════════════════
+        if ($tab === 'pendaftaran') {
             $query = Registration::with(['user', 'package', 'packageVariant', 'members', 'invoice'])
                 ->whereBetween('created_at', [$startDate, $endDate])
                 ->latest('created_at');
@@ -54,6 +63,14 @@ class ReportController extends Controller
                         $pq->where('name', 'like', "%{$search}%");
                     })->orWhere('registration_number', 'like', "%{$search}%");
                 });
+            }
+
+            if ($packageType = $request->input('package_type')) {
+                $query->whereHas('package', fn($pq) => $pq->where('package_type', $packageType));
+            }
+
+            if ($packageId = $request->input('package_id')) {
+                $query->where('package_id', $packageId);
             }
 
             if ($status = $request->input('status')) {
@@ -89,7 +106,10 @@ class ReportController extends Controller
             $registrations = $query->paginate(15)->withQueryString();
 
             $exportParams = array_merge($periodData['queryParams'], [
+                'tab' => 'pendaftaran',
                 'search' => $request->input('search'),
+                'package_type' => $request->input('package_type'),
+                'package_id' => $request->input('package_id'),
                 'status' => $request->input('status'),
             ]);
 
@@ -100,187 +120,438 @@ class ReportController extends Controller
                 'totalInvoiceValue' => $totalInvoiceValue,
                 'activePaxCount' => $activePaxCount,
             ];
-            $viewData['exportCsvUrl'] = route('admin.reports.jamaah.export', array_merge($exportParams, ['format' => 'csv']));
-            $viewData['exportPdfUrl'] = route('admin.reports.jamaah.export', array_merge($exportParams, ['format' => 'pdf']));
+            $viewData['exportCsvUrl'] = route('admin.reports.pendaftaran.export', array_merge($exportParams, ['format' => 'csv']));
+            $viewData['exportPdfUrl'] = route('admin.reports.pendaftaran.export', array_merge($exportParams, ['format' => 'pdf']));
 
-        } elseif ($tab === 'pembayaran') {
-            $status = $request->input('status', Payment::STATUS_DISETUJUI);
+        // ══════════════════════════════════════════════════════════════════════
+        // 2. LAPORAN DATA JAMAAH (Per Individu Jamaah)
+        // ══════════════════════════════════════════════════════════════════════
+        } elseif ($tab === 'data-jamaah') {
+            $allAgents = User::where('role', 'agen')->orderBy('name')->get();
 
-            $query = Payment::with(['registration.user', 'registration.package'])
-                ->latest('verified_at');
-
-            if ($status === Payment::STATUS_DISETUJUI) {
-                $query->where('status', Payment::STATUS_DISETUJUI)
-                      ->whereBetween('verified_at', [$startDate, $endDate]);
-            } elseif ($status === 'all') {
-                $query->whereBetween('created_at', [$startDate, $endDate]);
-            } else {
-                $query->where('status', $status)
-                      ->whereBetween('created_at', [$startDate, $endDate]);
-            }
+            $query = RegistrationMember::with([
+                'registration.user',
+                'registration.package',
+                'registration.packageVariant',
+                'registration.creator',
+            ])
+            ->whereHas('registration', function ($q) use ($startDate, $endDate, $request) {
+                $q->whereBetween('created_at', [$startDate, $endDate]);
+                if ($packageId = $request->input('package_id')) {
+                    $q->where('package_id', $packageId);
+                }
+                if ($status = $request->input('status')) {
+                    $q->where('status', $status);
+                }
+                if ($source = $request->input('source')) {
+                    if ($source === 'daftar_sendiri' || $source === 'mandiri') {
+                        $q->whereNull('created_by');
+                    } elseif ($source === 'agen') {
+                        $q->whereHas('creator', fn($cq) => $cq->where('role', 'agen'));
+                    } elseif ($source === 'admin') {
+                        $q->whereHas('creator', fn($cq) => $cq->whereIn('role', ['admin', 'super_admin']));
+                    }
+                }
+                if ($agentId = $request->input('agent_id')) {
+                    $q->where('created_by', $agentId);
+                }
+            })
+            ->latest('id');
 
             if ($search = $request->input('search')) {
                 $query->where(function ($q) use ($search) {
-                    $q->where('receipt_number', 'like', "%{$search}%")
-                      ->orWhereHas('registration.user', function ($uq) use ($search) {
-                          $uq->where('name', 'like', "%{$search}%");
-                      })->orWhereHas('registration', function ($rq) use ($search) {
-                          $rq->where('registration_number', 'like', "%{$search}%");
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('nik', 'like', "%{$search}%")
+                      ->orWhere('no_passport', 'like', "%{$search}%")
+                      ->orWhere('birth_place', 'like', "%{$search}%")
+                      ->orWhere('address', 'like', "%{$search}%")
+                      ->orWhereHas('registration', function ($rq) use ($search) {
+                          $rq->where('registration_number', 'like', "%{$search}%")
+                             ->orWhereHas('user', fn($uq) => $uq->where('phone', 'like', "%{$search}%"));
                       });
                 });
             }
 
-            $verifiedPayments = Payment::where('status', Payment::STATUS_DISETUJUI)
-                ->whereBetween('verified_at', [$startDate, $endDate]);
+            if ($gender = $request->input('gender')) {
+                $query->where('gender', $gender);
+            }
 
-            $totalVerifiedAmount = (clone $verifiedPayments)->sum('amount');
-            $totalTransactions = (clone $verifiedPayments)->count();
-            $totalDpAmount = (clone $verifiedPayments)->where('type', Payment::TYPE_DP)->sum('amount');
-            $totalPelunasanAmount = (clone $verifiedPayments)->where('type', Payment::TYPE_PELUNASAN)->sum('amount');
+            $allMembersQuery = RegistrationMember::whereHas('registration', function ($q) use ($startDate, $endDate) {
+                $q->whereBetween('created_at', [$startDate, $endDate]);
+            });
 
-            $payments = $query->paginate(15)->withQueryString();
+            $totalMembers = (clone $allMembersQuery)->count();
+            $totalMale = (clone $allMembersQuery)->where('gender', 'laki-laki')->count();
+            $totalFemale = (clone $allMembersQuery)->where('gender', 'perempuan')->count();
+            $totalBookings = (clone $allMembersQuery)->distinct('registration_id')->count('registration_id');
+
+            $totalSelfRegistered = (clone $allMembersQuery)->whereHas('registration', fn($rq) => $rq->whereNull('created_by'))->count();
+            $totalAgentRegistered = (clone $allMembersQuery)->whereHas('registration', fn($rq) => $rq->whereHas('creator', fn($cq) => $cq->where('role', 'agen')))->count();
+
+            $members = $query->paginate(15)->withQueryString();
 
             $exportParams = array_merge($periodData['queryParams'], [
+                'tab' => 'data-jamaah',
                 'search' => $request->input('search'),
-                'status' => $status,
+                'package_id' => $request->input('package_id'),
+                'gender' => $request->input('gender'),
+                'status' => $request->input('status'),
+                'source' => $request->input('source'),
+                'agent_id' => $request->input('agent_id'),
             ]);
 
-            $viewData['payments'] = $payments;
-            $viewData['currentStatus'] = $status;
+            $viewData['allAgents'] = $allAgents;
+            $viewData['members'] = $members;
             $viewData['summary'] = [
-                'totalVerifiedAmount' => $totalVerifiedAmount,
-                'totalTransactions' => $totalTransactions,
-                'totalDpAmount' => $totalDpAmount,
-                'totalPelunasanAmount' => $totalPelunasanAmount,
+                'totalMembers' => $totalMembers,
+                'totalMale' => $totalMale,
+                'totalFemale' => $totalFemale,
+                'totalBookings' => $totalBookings,
+                'totalSelfRegistered' => $totalSelfRegistered,
+                'totalAgentRegistered' => $totalAgentRegistered,
             ];
-            $viewData['exportCsvUrl'] = route('admin.reports.payments.export', array_merge($exportParams, ['format' => 'csv']));
-            $viewData['exportPdfUrl'] = route('admin.reports.payments.export', array_merge($exportParams, ['format' => 'pdf']));
+            $viewData['exportCsvUrl'] = route('admin.reports.data-jamaah.export', array_merge($exportParams, ['format' => 'csv']));
+            $viewData['exportPdfUrl'] = route('admin.reports.data-jamaah.export', array_merge($exportParams, ['format' => 'pdf']));
 
-        } elseif ($tab === 'piutang') {
-            $query = Registration::with(['user', 'package', 'members', 'invoice'])
-                ->whereHas('package', function ($q) use ($startDate, $endDate) {
-                    $q->whereBetween('departure_date', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')]);
-                })
+        // ══════════════════════════════════════════════════════════════════════
+        // 3. LAPORAN PEMBAYARAN & PIUTANG
+        // ══════════════════════════════════════════════════════════════════════
+        } elseif ($tab === 'pembayaran') {
+            $query = Registration::with(['user', 'package', 'packageVariant', 'invoice', 'payments'])
+                ->whereBetween('created_at', [$startDate, $endDate])
                 ->where('status', '!=', Registration::STATUS_DIBATALKAN)
-                ->where(function ($cq) {
-                    $cq->whereNull('cancellation_status')
-                       ->orWhere('cancellation_status', '!=', RegistrationCancellation::STATUS_APPROVED);
-                })
-                ->orderBy('created_at', 'desc');
+                ->latest('created_at');
 
             if ($search = $request->input('search')) {
                 $query->where(function ($q) use ($search) {
-                    $q->whereHas('user', function ($uq) use ($search) {
-                        $uq->where('name', 'like', "%{$search}%")
-                           ->orWhere('phone', 'like', "%{$search}%");
-                    })->orWhereHas('package', function ($pq) use ($search) {
-                        $pq->where('name', 'like', "%{$search}%");
-                    })->orWhere('registration_number', 'like', "%{$search}%");
+                    $q->where('registration_number', 'like', "%{$search}%")
+                      ->orWhereHas('user', fn($uq) => $uq->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%"))
+                      ->orWhereHas('package', fn($pq) => $pq->where('name', 'like', "%{$search}%"));
                 });
             }
 
-            $allMatchingRegs = (clone $query)->get();
-            $totalContract = $allMatchingRegs->sum(fn ($r) => (float) ($r->invoice->total_price ?? 0));
-            $totalReceived = $allMatchingRegs->sum(fn ($r) => (float) ($r->invoice->total_paid ?? 0));
-            $totalOutstanding = $allMatchingRegs->sum(fn ($r) => (float) ($r->invoice->remaining_balance ?? 0));
-            $unpaidCount = $allMatchingRegs->filter(fn ($r) => ($r->invoice->remaining_balance ?? 0) > 0)->count();
+            if ($packageId = $request->input('package_id')) {
+                $query->where('package_id', $packageId);
+            }
+
+            if ($paymentStatus = $request->input('payment_status')) {
+                if ($paymentStatus === 'lunas') {
+                    $query->whereHas('invoice', fn($iq) => $iq->where('remaining_balance', '<=', 0));
+                } elseif ($paymentStatus === 'belum_lunas') {
+                    $query->whereHas('invoice', fn($iq) => $iq->where('remaining_balance', '>', 0));
+                }
+            }
+
+            $allMatching = (clone $query)->get();
+            $totalTransactions = $allMatching->count();
+            $totalContract = $allMatching->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
+            $totalPaid = $allMatching->sum(fn($r) => (float)($r->invoice->total_paid ?? 0));
+            $totalOutstanding = $allMatching->sum(fn($r) => (float)($r->invoice->remaining_balance ?? 0));
 
             $registrations = $query->paginate(15)->withQueryString();
 
             $exportParams = array_merge($periodData['queryParams'], [
+                'tab' => 'pembayaran',
                 'search' => $request->input('search'),
+                'package_id' => $request->input('package_id'),
+                'payment_status' => $request->input('payment_status'),
             ]);
 
             $viewData['registrations'] = $registrations;
             $viewData['summary'] = [
+                'totalTransactions' => $totalTransactions,
                 'totalContract' => $totalContract,
-                'totalReceived' => $totalReceived,
+                'totalPaid' => $totalPaid,
                 'totalOutstanding' => $totalOutstanding,
-                'unpaidCount' => $unpaidCount,
             ];
-            $viewData['exportCsvUrl'] = route('admin.reports.receivables.export', array_merge($exportParams, ['format' => 'csv']));
-            $viewData['exportPdfUrl'] = route('admin.reports.receivables.export', array_merge($exportParams, ['format' => 'pdf']));
+            $viewData['exportCsvUrl'] = route('admin.reports.pembayaran.export', array_merge($exportParams, ['format' => 'csv']));
+            $viewData['exportPdfUrl'] = route('admin.reports.pembayaran.export', array_merge($exportParams, ['format' => 'pdf']));
 
-        } elseif ($tab === 'keberangkatan') {
-            $query = Package::whereBetween('departure_date', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])
-                ->with(['variants.airlines', 'variants.hotelMakkah', 'variants.hotelMadinah'])
-                ->orderBy('departure_date', 'asc');
+        // ══════════════════════════════════════════════════════════════════════
+        // 4. LAPORAN KELENGKAPAN DOKUMEN (Checklist Dokumen Per Jamaah)
+        // ══════════════════════════════════════════════════════════════════════
+        } elseif ($tab === 'dokumen') {
+            $query = RegistrationMember::with(['registration.package', 'registration.user', 'documents.documentType'])
+                ->whereHas('registration', function ($q) use ($startDate, $endDate, $request) {
+                    $q->whereBetween('created_at', [$startDate, $endDate])
+                      ->where('status', '!=', Registration::STATUS_DIBATALKAN);
+                    if ($packageId = $request->input('package_id')) {
+                        $q->where('package_id', $packageId);
+                    }
+                })
+                ->latest('id');
 
             if ($search = $request->input('search')) {
-                $query->where('name', 'like', "%{$search}%");
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhereHas('registration', fn($rq) => $rq->where('registration_number', 'like', "%{$search}%"));
+                });
             }
 
-            $allPackages = (clone $query)->get()->map(function ($pkg) {
-                $activeRegs = $pkg->registrations()
-                    ->where('status', '!=', Registration::STATUS_DIBATALKAN)
-                    ->where(function ($cq) {
-                        $cq->whereNull('cancellation_status')
-                           ->orWhere('cancellation_status', '!=', RegistrationCancellation::STATUS_APPROVED);
-                    })
-                    ->with('members')
-                    ->get();
-
-                $paxCount = $activeRegs->sum(fn ($r) => $r->members->count());
-                $remainingQuota = max(0, $pkg->quota - $paxCount);
-                $fillPercentage = $pkg->quota > 0 ? min(100, round(($paxCount / $pkg->quota) * 100)) : 0;
-
-                $pkg->filled_pax = $paxCount;
-                $pkg->remaining_quota = $remainingQuota;
-                $pkg->fill_percentage = $fillPercentage;
-
-                return $pkg;
+            $allMembers = (clone $query)->get()->map(function ($member) {
+                $member->doc_eval = $this->evaluateMemberDocuments($member);
+                return $member;
             });
 
-            $totalDepartures = $allPackages->count();
-            $totalCapacity = $allPackages->sum('quota');
-            $totalRegisteredPax = $allPackages->sum('filled_pax');
-            $totalRemainingSeats = $allPackages->sum('remaining_quota');
+            // Filter status dokumen jika diset
+            $docStatusFilter = $request->input('doc_status');
+            if ($docStatusFilter && in_array($docStatusFilter, ['lengkap', 'belum_lengkap', 'ditolak'])) {
+                $targetLabel = match ($docStatusFilter) {
+                    'lengkap' => 'Lengkap',
+                    'ditolak' => 'Ditolak',
+                    default => 'Belum Lengkap',
+                };
+                $allMembers = $allMembers->filter(fn($m) => $m->doc_eval['overall_status'] === $targetLabel)->values();
+            }
 
-            $packages = $query->paginate(15)->withQueryString();
-            $packages->getCollection()->transform(function ($pkg) {
-                $activeRegs = $pkg->registrations()
-                    ->where('status', '!=', Registration::STATUS_DIBATALKAN)
-                    ->where(function ($cq) {
-                        $cq->whereNull('cancellation_status')
-                           ->orWhere('cancellation_status', '!=', RegistrationCancellation::STATUS_APPROVED);
-                    })
-                    ->with('members')
-                    ->get();
+            $totalMembers = $allMembers->count();
+            $totalComplete = $allMembers->where('doc_eval.overall_status', 'Lengkap')->count();
+            $totalPending = $allMembers->where('doc_eval.overall_status', 'Belum Lengkap')->count();
+            $totalRejected = $allMembers->where('doc_eval.overall_status', 'Ditolak')->count();
 
-                $paxCount = $activeRegs->sum(fn ($r) => $r->members->count());
-                $pkg->filled_pax = $paxCount;
-                $pkg->remaining_quota = max(0, $pkg->quota - $paxCount);
-                $pkg->fill_percentage = $pkg->quota > 0 ? min(100, round(($paxCount / $pkg->quota) * 100)) : 0;
-
-                return $pkg;
-            });
+            // Paginate collection
+            $page = LengthAwarePaginator::resolveCurrentPage();
+            $perPage = 15;
+            $pagedData = $allMembers->slice(($page - 1) * $perPage, $perPage)->values();
+            $members = new LengthAwarePaginator($pagedData, $allMembers->count(), $perPage, $page, [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'query' => $request->query(),
+            ]);
 
             $exportParams = array_merge($periodData['queryParams'], [
+                'tab' => 'dokumen',
+                'search' => $request->input('search'),
+                'package_id' => $request->input('package_id'),
+                'doc_status' => $docStatusFilter,
+            ]);
+
+            $viewData['members'] = $members;
+            $viewData['summary'] = [
+                'totalMembers' => $totalMembers,
+                'totalComplete' => $totalComplete,
+                'totalPending' => $totalPending,
+                'totalRejected' => $totalRejected,
+            ];
+            $viewData['exportCsvUrl'] = route('admin.reports.dokumen.export', array_merge($exportParams, ['format' => 'csv']));
+            $viewData['exportPdfUrl'] = route('admin.reports.dokumen.export', array_merge($exportParams, ['format' => 'pdf']));
+
+        // ══════════════════════════════════════════════════════════════════════
+        // 5. LAPORAN KESIAPAN KEBERANGKATAN
+        // ══════════════════════════════════════════════════════════════════════
+        } elseif ($tab === 'kesiapan') {
+            $query = RegistrationMember::with(['registration.package', 'registration.invoice', 'registration.user', 'documents.documentType'])
+                ->whereHas('registration', function ($q) use ($startDate, $endDate, $request) {
+                    $q->where('status', '!=', Registration::STATUS_DIBATALKAN);
+                    if ($packageId = $request->input('package_id')) {
+                        $q->where('package_id', $packageId);
+                    }
+                    $q->whereBetween('created_at', [$startDate, $endDate]);
+                })
+                ->latest('id');
+
+            if ($search = $request->input('search')) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhereHas('registration', fn($rq) => $rq->where('registration_number', 'like', "%{$search}%"));
+                });
+            }
+
+            $allMembers = (clone $query)->get()->map(function ($member) {
+                $docEval = $this->evaluateMemberDocuments($member);
+                $member->readiness = $this->evaluateMemberReadiness($member, $docEval);
+                return $member;
+            });
+
+            // Filter Status Kesiapan
+            $readinessFilter = $request->input('readiness_status');
+            if ($readinessFilter && in_array($readinessFilter, ['siap', 'belum_siap'])) {
+                $isReadyTarget = ($readinessFilter === 'siap');
+                $allMembers = $allMembers->filter(fn($m) => $m->readiness['is_ready'] === $isReadyTarget)->values();
+            }
+
+            $totalMembers = $allMembers->count();
+            $totalReady = $allMembers->where('readiness.is_ready', true)->count();
+            $totalNotReady = $allMembers->where('readiness.is_ready', false)->count();
+
+            // Tanggal keberangkatan terdekat
+            $earliestDeparture = Package::where('departure_date', '>=', now())
+                ->orderBy('departure_date', 'asc')
+                ->value('departure_date');
+
+            $page = LengthAwarePaginator::resolveCurrentPage();
+            $perPage = 15;
+            $pagedData = $allMembers->slice(($page - 1) * $perPage, $perPage)->values();
+            $members = new LengthAwarePaginator($pagedData, $allMembers->count(), $perPage, $page, [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'query' => $request->query(),
+            ]);
+
+            $exportParams = array_merge($periodData['queryParams'], [
+                'tab' => 'kesiapan',
+                'search' => $request->input('search'),
+                'package_id' => $request->input('package_id'),
+                'readiness_status' => $readinessFilter,
+            ]);
+
+            $viewData['members'] = $members;
+            $viewData['summary'] = [
+                'totalMembers' => $totalMembers,
+                'totalReady' => $totalReady,
+                'totalNotReady' => $totalNotReady,
+                'earliestDeparture' => $earliestDeparture ? Carbon::parse($earliestDeparture)->translatedFormat('d M Y') : '-',
+            ];
+            $viewData['exportCsvUrl'] = route('admin.reports.kesiapan.export', array_merge($exportParams, ['format' => 'csv']));
+            $viewData['exportPdfUrl'] = route('admin.reports.kesiapan.export', array_merge($exportParams, ['format' => 'pdf']));
+
+        // ══════════════════════════════════════════════════════════════════════
+        // 6. MANIFEST KEBERANGKATAN JAMAAH
+        // ══════════════════════════════════════════════════════════════════════
+        } elseif ($tab === 'manifest') {
+            $selectedPackageId = $request->input('package_id');
+            if (!$selectedPackageId && $allPackages->isNotEmpty()) {
+                $selectedPackageId = $allPackages->first()->id;
+            }
+
+            $selectedPackage = Package::with(['variants.hotelMakkah', 'variants.hotelMadinah', 'variants.airlines'])
+                ->find($selectedPackageId);
+
+            $members = collect();
+            if ($selectedPackage) {
+                $mQuery = RegistrationMember::with(['registration.user', 'registration.packageVariant'])
+                    ->whereHas('registration', function ($q) use ($selectedPackageId) {
+                        $q->where('package_id', $selectedPackageId)
+                          ->where('status', '!=', Registration::STATUS_DIBATALKAN)
+                          ->where(function ($cq) {
+                              $cq->whereNull('cancellation_status')
+                                 ->orWhere('cancellation_status', '!=', RegistrationCancellation::STATUS_APPROVED);
+                          });
+                    });
+
+                if ($search = $request->input('search')) {
+                    $mQuery->where(function ($q) use ($search) {
+                        $q->where('name', 'like', "%{$search}%")
+                          ->orWhere('no_passport', 'like', "%{$search}%");
+                    });
+                }
+
+                $members = $mQuery->orderBy('registration_id')->get();
+            }
+
+            $totalPax = $members->count();
+            $totalMale = $members->where('gender', 'laki-laki')->count();
+            $totalFemale = $members->where('gender', 'perempuan')->count();
+
+            $exportParams = array_merge($periodData['queryParams'], [
+                'tab' => 'manifest',
+                'package_id' => $selectedPackageId,
                 'search' => $request->input('search'),
             ]);
 
-            $viewData['packages'] = $packages;
+            $viewData['selectedPackage'] = $selectedPackage;
+            $viewData['members'] = $members;
             $viewData['summary'] = [
-                'totalDepartures' => $totalDepartures,
-                'totalCapacity' => $totalCapacity,
-                'totalRegisteredPax' => $totalRegisteredPax,
-                'totalRemainingSeats' => $totalRemainingSeats,
+                'totalPax' => $totalPax,
+                'totalMale' => $totalMale,
+                'totalFemale' => $totalFemale,
             ];
-            $viewData['exportCsvUrl'] = route('admin.reports.departures.export', array_merge($exportParams, ['format' => 'csv']));
-            $viewData['exportPdfUrl'] = route('admin.reports.departures.export', array_merge($exportParams, ['format' => 'pdf']));
+            $viewData['exportCsvUrl'] = route('admin.reports.manifest.export', array_merge($exportParams, ['format' => 'csv']));
+            $viewData['exportPdfUrl'] = route('admin.reports.manifest.export', array_merge($exportParams, ['format' => 'pdf']));
+
+        // ══════════════════════════════════════════════════════════════════════
+        // 7. LAPORAN REKAPITULASI EKSEKUTIF
+        // ══════════════════════════════════════════════════════════════════════
+        } elseif ($tab === 'rekapitulasi') {
+            $baseRegs = Registration::with(['package', 'invoice', 'members'])
+                ->whereBetween('created_at', [$startDate, $endDate])
+                ->get();
+
+            $activeRegs = $baseRegs->where('status', '!=', Registration::STATUS_DIBATALKAN);
+
+            $totalRegistrations = $baseRegs->count();
+            $totalPax = $baseRegs->sum(fn($r) => $r->members->count());
+            $totalContract = $activeRegs->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
+            $totalPaid = $activeRegs->sum(fn($r) => (float)($r->invoice->total_paid ?? 0));
+            $totalOutstanding = $activeRegs->sum(fn($r) => (float)($r->invoice->remaining_balance ?? 0));
+
+            // Breakdown Berdasarkan Paket
+            $packageBreakdown = $allPackages->map(function ($pkg) use ($baseRegs) {
+                $pkgRegs = $baseRegs->where('package_id', $pkg->id);
+                $activePkgRegs = $pkgRegs->where('status', '!=', Registration::STATUS_DIBATALKAN);
+
+                $pax = $pkgRegs->sum(fn($r) => $r->members->count());
+                $contract = $activePkgRegs->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
+                $paid = $activePkgRegs->sum(fn($r) => (float)($r->invoice->total_paid ?? 0));
+                $outstanding = $activePkgRegs->sum(fn($r) => (float)($r->invoice->remaining_balance ?? 0));
+                $fillPct = $pkg->quota > 0 ? min(100, round(($pax / $pkg->quota) * 100)) : 0;
+
+                return [
+                    'package' => $pkg,
+                    'booking_count' => $pkgRegs->count(),
+                    'pax_count' => $pax,
+                    'contract_value' => $contract,
+                    'paid_value' => $paid,
+                    'outstanding_value' => $outstanding,
+                    'fill_percentage' => $fillPct,
+                ];
+            })->filter(fn($item) => $item['booking_count'] > 0 || $item['package']->quota > 0)->values();
+
+            // Breakdown Berdasarkan Status Pendaftaran
+            $allStatuses = [
+                Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN => 'Menunggu Verifikasi Dokumen',
+                Registration::STATUS_MENUNGGU_PEMBAYARAN_DP => 'Menunggu Pembayaran DP',
+                Registration::STATUS_MENUNGGU_VERIFIKASI_PEMBAYARAN_DP => 'Menunggu Verifikasi DP',
+                Registration::STATUS_JAMAAH => 'Sudah Terdaftar Resmi',
+                Registration::STATUS_CICILAN_PELUNASAN => 'Proses Pelunasan',
+                Registration::STATUS_LUNAS => 'Lunas',
+                Registration::STATUS_MENUNGGU_KELENGKAPAN_KEBERANGKATAN => 'Dokumen Keberangkatan',
+                Registration::STATUS_BERANGKAT => 'Siap Berangkat',
+                Registration::STATUS_SELESAI => 'Selesai',
+                Registration::STATUS_DIBATALKAN => 'Dibatalkan',
+            ];
+
+            $statusBreakdown = collect($allStatuses)->map(function ($label, $statusCode) use ($baseRegs, $totalRegistrations) {
+                $statusRegs = $baseRegs->where('status', $statusCode);
+                $bCount = $statusRegs->count();
+                $paxCount = $statusRegs->sum(fn($r) => $r->members->count());
+                $contractValue = $statusRegs->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
+                $percentage = $totalRegistrations > 0 ? round(($bCount / $totalRegistrations) * 100, 1) : 0;
+
+                return [
+                    'code' => $statusCode,
+                    'label' => $label,
+                    'booking_count' => $bCount,
+                    'pax_count' => $paxCount,
+                    'contract_value' => $contractValue,
+                    'percentage' => $percentage,
+                ];
+            })->values();
+
+            $exportParams = array_merge($periodData['queryParams'], ['tab' => 'rekapitulasi']);
+
+            $viewData['summary'] = [
+                'totalRegistrations' => $totalRegistrations,
+                'totalPax' => $totalPax,
+                'totalContract' => $totalContract,
+                'totalPaid' => $totalPaid,
+                'totalOutstanding' => $totalOutstanding,
+            ];
+            $viewData['packageBreakdown'] = $packageBreakdown;
+            $viewData['statusBreakdown'] = $statusBreakdown;
+            $viewData['exportCsvUrl'] = route('admin.reports.rekapitulasi.export', array_merge($exportParams, ['format' => 'csv']));
+            $viewData['exportPdfUrl'] = route('admin.reports.rekapitulasi.export', array_merge($exportParams, ['format' => 'pdf']));
         }
 
         if ($request->ajax()) {
-            return view('admin.reports.partials.' . $tab, $viewData);
+            return view('admin.reports.partials.' . str_replace('-', '_', $tab), $viewData);
         }
 
         return view('admin.reports.index', $viewData);
     }
 
-    /**
-     * Ekspor Laporan Jamaah (CSV / PDF)
-     */
-    public function exportJamaah(Request $request, string $format = 'csv')
+    // ──────────────────────────────────────────────────────────────────────────
+    // EXPORT METHOD 1: Pendaftaran Jamaah (PDF / CSV)
+    // ──────────────────────────────────────────────────────────────────────────
+    public function exportPendaftaran(Request $request, string $format = 'csv')
     {
         $periodData = $this->periodFilterService->parse($request);
         $startDate = $periodData['startDate'];
@@ -292,14 +563,18 @@ class ReportController extends Controller
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
-                $q->whereHas('user', function ($uq) use ($search) {
-                    $uq->where('name', 'like', "%{$search}%")
-                       ->orWhere('email', 'like', "%{$search}%")
-                       ->orWhere('phone', 'like', "%{$search}%");
-                })->orWhereHas('package', function ($pq) use ($search) {
-                    $pq->where('name', 'like', "%{$search}%");
-                })->orWhere('registration_number', 'like', "%{$search}%");
+                $q->whereHas('user', fn($uq) => $uq->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%"))
+                  ->orWhereHas('package', fn($pq) => $pq->where('name', 'like', "%{$search}%"))
+                  ->orWhere('registration_number', 'like', "%{$search}%");
             });
+        }
+
+        if ($packageType = $request->input('package_type')) {
+            $query->whereHas('package', fn($pq) => $pq->where('package_type', $packageType));
+        }
+
+        if ($packageId = $request->input('package_id')) {
+            $query->where('package_id', $packageId);
         }
 
         if ($status = $request->input('status')) {
@@ -310,7 +585,7 @@ class ReportController extends Controller
         $filename = 'Laporan_Pendaftaran_Jamaah_' . $periodData['startDate']->format('Ymd') . '_' . $periodData['endDate']->format('Ymd');
 
         if ($format === 'pdf') {
-            $pdf = Pdf::loadView('admin.reports.pdf_jamaah', [
+            $pdf = Pdf::loadView('admin.reports.pdf_pendaftaran', [
                 'items' => $items,
                 'periodData' => $periodData,
                 'generatedAt' => now(),
@@ -319,15 +594,13 @@ class ReportController extends Controller
             return $pdf->download($filename . '.pdf');
         }
 
-        // CSV Export
         return response()->streamDownload(function () use ($items) {
             $handle = fopen('php://output', 'w');
-            // UTF-8 BOM untuk Microsoft Excel
             fputs($handle, "\xEF\xBB\xBF");
             fputcsv($handle, [
                 'No.', 'No. Pendaftaran', 'Tanggal Daftar', 'Nama Pemesan',
-                'Email', 'No. HP', 'Paket Umrah/Haji', 'Varian', 'Kamar',
-                'Jumlah Jamaah', 'Status', 'Total Biaya (Rp)', 'Sudah Bayar (Rp)', 'Sisa Piutang (Rp)'
+                'Email', 'No. HP', 'Paket Ibadah', 'Varian', 'Kamar',
+                'PAX', 'Status', 'Total Biaya (Rp)'
             ]);
 
             foreach ($items as $idx => $reg) {
@@ -344,8 +617,6 @@ class ReportController extends Controller
                     $reg->members->count(),
                     $reg->status_label,
                     $reg->invoice->total_price ?? 0,
-                    $reg->invoice->total_paid ?? 0,
-                    $reg->invoice->remaining_balance ?? 0,
                 ]);
             }
             fclose($handle);
@@ -355,43 +626,165 @@ class ReportController extends Controller
         ]);
     }
 
-    /**
-     * Ekspor Laporan Pembayaran (CSV / PDF)
-     */
-    public function exportPayments(Request $request, string $format = 'csv')
+    // ──────────────────────────────────────────────────────────────────────────
+    // EXPORT METHOD 2: Data Jamaah (PDF / CSV)
+    // ──────────────────────────────────────────────────────────────────────────
+    public function exportDataJamaah(Request $request, string $format = 'csv')
     {
         $periodData = $this->periodFilterService->parse($request);
         $startDate = $periodData['startDate'];
         $endDate = $periodData['endDate'];
-        $status = $request->input('status', Payment::STATUS_DISETUJUI);
 
-        $query = Payment::with(['registration.user', 'registration.package'])
-            ->latest('verified_at');
-
-        if ($status === Payment::STATUS_DISETUJUI) {
-            $query->where('status', Payment::STATUS_DISETUJUI)
-                  ->whereBetween('verified_at', [$startDate, $endDate]);
-        } elseif ($status === 'all') {
-            $query->whereBetween('created_at', [$startDate, $endDate]);
-        } else {
-            $query->where('status', $status)
-                  ->whereBetween('created_at', [$startDate, $endDate]);
-        }
+        $query = RegistrationMember::with([
+            'registration.user',
+            'registration.package',
+            'registration.packageVariant',
+            'registration.creator',
+        ])
+        ->whereHas('registration', function ($q) use ($startDate, $endDate, $request) {
+            $q->whereBetween('created_at', [$startDate, $endDate]);
+            if ($packageId = $request->input('package_id')) {
+                $q->where('package_id', $packageId);
+            }
+            if ($status = $request->input('status')) {
+                $q->where('status', $status);
+            }
+            if ($source = $request->input('source')) {
+                if ($source === 'daftar_sendiri' || $source === 'mandiri') {
+                    $q->whereNull('created_by');
+                } elseif ($source === 'agen') {
+                    $q->whereHas('creator', fn($cq) => $cq->where('role', 'agen'));
+                } elseif ($source === 'admin') {
+                    $q->whereHas('creator', fn($cq) => $cq->whereIn('role', ['admin', 'super_admin']));
+                }
+            }
+            if ($agentId = $request->input('agent_id')) {
+                $q->where('created_by', $agentId);
+            }
+        })
+        ->latest('id');
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
-                $q->where('receipt_number', 'like', "%{$search}%")
-                  ->orWhereHas('registration.user', function ($uq) use ($search) {
-                      $uq->where('name', 'like', "%{$search}%");
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('nik', 'like', "%{$search}%")
+                  ->orWhere('no_passport', 'like', "%{$search}%")
+                  ->orWhere('birth_place', 'like', "%{$search}%")
+                  ->orWhere('address', 'like', "%{$search}%")
+                  ->orWhereHas('registration', function ($rq) use ($search) {
+                      $rq->where('registration_number', 'like', "%{$search}%")
+                         ->orWhereHas('user', fn($uq) => $uq->where('phone', 'like', "%{$search}%"));
                   });
             });
+        }
+
+        if ($gender = $request->input('gender')) {
+            $query->where('gender', $gender);
+        }
+
+        $items = $query->get();
+        $filename = 'Laporan_Data_Jamaah_' . $periodData['startDate']->format('Ymd') . '_' . $periodData['endDate']->format('Ymd');
+
+        if ($format === 'pdf') {
+            $pdf = Pdf::loadView('admin.reports.pdf_data_jamaah', [
+                'items' => $items,
+                'periodData' => $periodData,
+                'generatedAt' => now(),
+            ])->setPaper('a4', 'landscape');
+
+            return $pdf->download($filename . '.pdf');
+        }
+
+        return response()->streamDownload(function () use ($items) {
+            $handle = fopen('php://output', 'w');
+            fputs($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, [
+                'No.',
+                'No. Registrasi',
+                'Tanggal Registrasi',
+                'Nama Jamaah',
+                'NIK',
+                'No. Paspor',
+                'Jenis Kelamin',
+                'Tempat Lahir',
+                'Tanggal Lahir',
+                'No. HP',
+                'Alamat',
+                'Paket Ibadah',
+                'Varian Paket',
+                'Tipe Kamar',
+                'Sumber Pendaftaran',
+                'Nama Agen',
+                'Status Jamaah',
+            ]);
+
+            foreach ($items as $idx => $m) {
+                fputcsv($handle, [
+                    $idx + 1,
+                    $m->registration->registration_number ?? '-',
+                    $m->registration->created_at ? $m->registration->created_at->format('d/m/Y') : '-',
+                    $m->name,
+                    $m->nik ? '="' . $m->nik . '"' : '-',
+                    $m->no_passport ?? '-',
+                    $m->gender_label,
+                    $m->birth_place ?? '-',
+                    $m->birth_date ? $m->birth_date->format('d/m/Y') : '-',
+                    $m->registration->user->phone ? '="' . $m->registration->user->phone . '"' : '-',
+                    $m->address ?: ($m->registration->user->address ?? '-'),
+                    $m->registration->package->name ?? '-',
+                    $m->registration->packageVariant->name ?? 'Standar',
+                    ucfirst($m->registration->room_type ?? 'Quad'),
+                    $m->registration->registration_source,
+                    $m->registration->agent_name,
+                    $m->registration->status_label ?? '-',
+                ]);
+            }
+            fclose($handle);
+        }, $filename . '.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}.csv\"",
+        ]);
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // EXPORT METHOD 3: Pembayaran & Piutang (PDF / CSV)
+    // ──────────────────────────────────────────────────────────────────────────
+    public function exportPembayaran(Request $request, string $format = 'csv')
+    {
+        $periodData = $this->periodFilterService->parse($request);
+        $startDate = $periodData['startDate'];
+        $endDate = $periodData['endDate'];
+
+        $query = Registration::with(['user', 'package', 'packageVariant', 'invoice', 'payments'])
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->where('status', '!=', Registration::STATUS_DIBATALKAN)
+            ->latest('created_at');
+
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('registration_number', 'like', "%{$search}%")
+                  ->orWhereHas('user', fn($uq) => $uq->where('name', 'like', "%{$search}%")->orWhere('phone', 'like', "%{$search}%"))
+                  ->orWhereHas('package', fn($pq) => $pq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($packageId = $request->input('package_id')) {
+            $query->where('package_id', $packageId);
+        }
+
+        if ($paymentStatus = $request->input('payment_status')) {
+            if ($paymentStatus === 'lunas') {
+                $query->whereHas('invoice', fn($iq) => $iq->where('remaining_balance', '<=', 0));
+            } elseif ($paymentStatus === 'belum_lunas') {
+                $query->whereHas('invoice', fn($iq) => $iq->where('remaining_balance', '>', 0));
+            }
         }
 
         $items = $query->get();
         $filename = 'Laporan_Pembayaran_' . $periodData['startDate']->format('Ymd') . '_' . $periodData['endDate']->format('Ymd');
 
         if ($format === 'pdf') {
-            $pdf = Pdf::loadView('admin.reports.pdf_payments', [
+            $pdf = Pdf::loadView('admin.reports.pdf_pembayaran', [
                 'items' => $items,
                 'periodData' => $periodData,
                 'generatedAt' => now(),
@@ -404,98 +797,23 @@ class ReportController extends Controller
             $handle = fopen('php://output', 'w');
             fputs($handle, "\xEF\xBB\xBF");
             fputcsv($handle, [
-                'No.', 'No. Kwitansi', 'Tanggal Verifikasi', 'Tanggal Upload',
-                'No. Pendaftaran', 'Nama Jamaah', 'Paket Umrah', 'Jenis Pembayaran',
-                'Nominal (Rp)', 'Status Verifikasi'
+                'No.', 'No. Registrasi', 'Nama Pemesan', 'No. HP', 'Paket Ibadah',
+                'Total Biaya (Rp)', 'Total Dibayar (Rp)', 'Sisa Pembayaran (Rp)', 'Status Pembayaran'
             ]);
 
-            foreach ($items as $idx => $p) {
+            foreach ($items as $idx => $r) {
+                $inv = $r->invoice;
+                $isPaid = ($inv && (float)$inv->remaining_balance <= 0);
                 fputcsv($handle, [
                     $idx + 1,
-                    $p->receipt_number ?? '-',
-                    $p->verified_at ? $p->verified_at->format('d/m/Y H:i') : '-',
-                    $p->created_at->format('d/m/Y H:i'),
-                    $p->registration->registration_number ?? '-',
-                    $p->registration->user->name ?? '-',
-                    $p->registration->package->name ?? '-',
-                    $p->type_label,
-                    $p->amount,
-                    $p->status_label,
-                ]);
-            }
-            fclose($handle);
-        }, $filename . '.csv', [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$filename}.csv\"",
-        ]);
-    }
-
-    /**
-     * Ekspor Laporan Piutang (CSV / PDF)
-     */
-    public function exportReceivables(Request $request, string $format = 'csv')
-    {
-        $periodData = $this->periodFilterService->parse($request);
-        $startDate = $periodData['startDate'];
-        $endDate = $periodData['endDate'];
-
-        $query = Registration::with(['user', 'package', 'members', 'invoice'])
-            ->whereHas('package', function ($q) use ($startDate, $endDate) {
-                $q->whereBetween('departure_date', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')]);
-            })
-            ->where('status', '!=', Registration::STATUS_DIBATALKAN)
-            ->where(function ($cq) {
-                $cq->whereNull('cancellation_status')
-                   ->orWhere('cancellation_status', '!=', RegistrationCancellation::STATUS_APPROVED);
-            });
-
-        if ($search = $request->input('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->whereHas('user', function ($uq) use ($search) {
-                    $uq->where('name', 'like', "%{$search}%");
-                })->orWhere('registration_number', 'like', "%{$search}%");
-            });
-        }
-
-        $items = $query->get();
-        $filename = 'Laporan_Piutang_Keberangkatan_' . $periodData['startDate']->format('Ymd') . '_' . $periodData['endDate']->format('Ymd');
-
-        if ($format === 'pdf') {
-            $pdf = Pdf::loadView('admin.reports.pdf_receivables', [
-                'items' => $items,
-                'periodData' => $periodData,
-                'generatedAt' => now(),
-            ])->setPaper('a4', 'landscape');
-
-            return $pdf->download($filename . '.pdf');
-        }
-
-        return response()->streamDownload(function () use ($items) {
-            $handle = fopen('php://output', 'w');
-            fputs($handle, "\xEF\xBB\xBF");
-            fputcsv($handle, [
-                'No.', 'No. Pendaftaran', 'Nama Jamaah', 'No. HP', 'Paket Umrah',
-                'Tgl Keberangkatan', 'Jatuh Tempo', 'Jumlah Jamaah',
-                'Total Tagihan (Rp)', 'Sudah Dibayar (Rp)', 'Sisa Piutang (Rp)', 'Status Pembayaran'
-            ]);
-
-            foreach ($items as $idx => $reg) {
-                $inv = $reg->invoice;
-                $statusPay = ($inv && $inv->remaining_balance <= 0) ? 'Lunas' : 'Belum Lunas';
-
-                fputcsv($handle, [
-                    $idx + 1,
-                    $reg->registration_number,
-                    $reg->user->name ?? '-',
-                    $reg->user->phone ?? '-',
-                    $reg->package->name ?? '-',
-                    $reg->package?->departure_date ? $reg->package->departure_date->format('d/m/Y') : '-',
-                    $inv?->due_date ? $inv->due_date->format('d/m/Y') : '-',
-                    $reg->members->count(),
+                    $r->registration_number,
+                    $r->user->name ?? '-',
+                    $r->user->phone ?? '-',
+                    $r->package->name ?? '-',
                     $inv->total_price ?? 0,
                     $inv->total_paid ?? 0,
                     $inv->remaining_balance ?? 0,
-                    $statusPay,
+                    $isPaid ? 'LUNAS' : 'BELUM LUNAS',
                 ]);
             }
             fclose($handle);
@@ -505,45 +823,50 @@ class ReportController extends Controller
         ]);
     }
 
-    /**
-     * Ekspor Laporan Keberangkatan (CSV / PDF)
-     */
-    public function exportDepartures(Request $request, string $format = 'csv')
+    // ──────────────────────────────────────────────────────────────────────────
+    // EXPORT METHOD 4: Kelengkapan Dokumen (PDF / CSV)
+    // ──────────────────────────────────────────────────────────────────────────
+    public function exportDokumen(Request $request, string $format = 'csv')
     {
         $periodData = $this->periodFilterService->parse($request);
         $startDate = $periodData['startDate'];
         $endDate = $periodData['endDate'];
 
-        $query = Package::whereBetween('departure_date', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])
-            ->with(['variants.airlines', 'variants.hotelMakkah', 'variants.hotelMadinah'])
-            ->orderBy('departure_date', 'asc');
+        $query = RegistrationMember::with(['registration.package', 'registration.user', 'documents.documentType'])
+            ->whereHas('registration', function ($q) use ($startDate, $endDate, $request) {
+                $q->whereBetween('created_at', [$startDate, $endDate])
+                  ->where('status', '!=', Registration::STATUS_DIBATALKAN);
+                if ($packageId = $request->input('package_id')) {
+                    $q->where('package_id', $packageId);
+                }
+            })
+            ->latest('id');
 
         if ($search = $request->input('search')) {
-            $query->where('name', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhereHas('registration', fn($rq) => $rq->where('registration_number', 'like', "%{$search}%"));
+            });
         }
 
-        $items = $query->get()->map(function ($pkg) {
-            $activeRegs = $pkg->registrations()
-                ->where('status', '!=', Registration::STATUS_DIBATALKAN)
-                ->where(function ($cq) {
-                    $cq->whereNull('cancellation_status')
-                       ->orWhere('cancellation_status', '!=', RegistrationCancellation::STATUS_APPROVED);
-                })
-                ->with('members')
-                ->get();
-
-            $paxCount = $activeRegs->sum(fn ($r) => $r->members->count());
-            $pkg->filled_pax = $paxCount;
-            $pkg->remaining_quota = max(0, $pkg->quota - $paxCount);
-            $pkg->fill_percentage = $pkg->quota > 0 ? min(100, round(($paxCount / $pkg->quota) * 100)) : 0;
-
-            return $pkg;
+        $items = $query->get()->map(function ($m) {
+            $m->doc_eval = $this->evaluateMemberDocuments($m);
+            return $m;
         });
 
-        $filename = 'Laporan_Keberangkatan_' . $periodData['startDate']->format('Ymd') . '_' . $periodData['endDate']->format('Ymd');
+        if ($docStatusFilter = $request->input('doc_status')) {
+            $targetLabel = match ($docStatusFilter) {
+                'lengkap' => 'Lengkap',
+                'ditolak' => 'Ditolak',
+                default => 'Belum Lengkap',
+            };
+            $items = $items->filter(fn($m) => $m->doc_eval['overall_status'] === $targetLabel)->values();
+        }
+
+        $filename = 'Laporan_Kelengkapan_Dokumen_' . $periodData['startDate']->format('Ymd') . '_' . $periodData['endDate']->format('Ymd');
 
         if ($format === 'pdf') {
-            $pdf = Pdf::loadView('admin.reports.pdf_departures', [
+            $pdf = Pdf::loadView('admin.reports.pdf_dokumen', [
                 'items' => $items,
                 'periodData' => $periodData,
                 'generatedAt' => now(),
@@ -556,26 +879,22 @@ class ReportController extends Controller
             $handle = fopen('php://output', 'w');
             fputs($handle, "\xEF\xBB\xBF");
             fputcsv($handle, [
-                'No.', 'Nama Paket', 'Tgl Keberangkatan', 'Durasi', 'Maskapai',
-                'Hotel Makkah', 'Hotel Madinah', 'Total Kuota', 'Terisi (Pax)',
-                'Sisa Kuota', 'Keterisian (%)', 'Harga Dasar (Rp)', 'Status Paket'
+                'No.', 'No. Registrasi', 'Nama Jamaah', 'KTP/Identitas', 'KK',
+                'Paspor', 'Pas Foto', 'Buku Nikah', 'Visa & Vaksin', 'Status Dokumen'
             ]);
 
-            foreach ($items as $idx => $pkg) {
+            foreach ($items as $idx => $m) {
                 fputcsv($handle, [
                     $idx + 1,
-                    $pkg->name,
-                    $pkg->departure_date ? $pkg->departure_date->format('d/m/Y') : '-',
-                    ($pkg->duration ?? 9) . ' Hari',
-                    $pkg->airline->name ?? '-',
-                    $pkg->hotelMakkah->name ?? '-',
-                    $pkg->hotelMadinah->name ?? '-',
-                    $pkg->quota,
-                    $pkg->filled_pax,
-                    $pkg->remaining_quota,
-                    $pkg->fill_percentage . '%',
-                    $pkg->price,
-                    ucfirst($pkg->status),
+                    $m->registration->registration_number ?? '-',
+                    $m->name,
+                    $m->doc_eval['identity']['symbol'],
+                    $m->doc_eval['kk']['symbol'],
+                    $m->doc_eval['passport']['symbol'],
+                    $m->doc_eval['foto']['symbol'],
+                    $m->doc_eval['marriage_book']['symbol'],
+                    $m->doc_eval['visa']['symbol'] . ' / ' . $m->doc_eval['vaksin']['symbol'],
+                    strtoupper($m->doc_eval['overall_status']),
                 ]);
             }
             fclose($handle);
@@ -583,5 +902,430 @@ class ReportController extends Controller
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"{$filename}.csv\"",
         ]);
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // EXPORT METHOD 5: Kesiapan Keberangkatan (PDF / CSV)
+    // ──────────────────────────────────────────────────────────────────────────
+    public function exportKesiapan(Request $request, string $format = 'csv')
+    {
+        $periodData = $this->periodFilterService->parse($request);
+        $startDate = $periodData['startDate'];
+        $endDate = $periodData['endDate'];
+
+        $query = RegistrationMember::with(['registration.package', 'registration.invoice', 'registration.user', 'documents.documentType'])
+            ->whereHas('registration', function ($q) use ($startDate, $endDate, $request) {
+                $q->where('status', '!=', Registration::STATUS_DIBATALKAN);
+                if ($packageId = $request->input('package_id')) {
+                    $q->where('package_id', $packageId);
+                }
+                $q->whereBetween('created_at', [$startDate, $endDate]);
+            })
+            ->latest('id');
+
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhereHas('registration', fn($rq) => $rq->where('registration_number', 'like', "%{$search}%"));
+            });
+        }
+
+        $items = $query->get()->map(function ($m) {
+            $docEval = $this->evaluateMemberDocuments($m);
+            $m->readiness = $this->evaluateMemberReadiness($m, $docEval);
+            return $m;
+        });
+
+        if ($readinessFilter = $request->input('readiness_status')) {
+            $isReadyTarget = ($readinessFilter === 'siap');
+            $items = $items->filter(fn($m) => $m->readiness['is_ready'] === $isReadyTarget)->values();
+        }
+
+        $filename = 'Laporan_Kesiapan_Keberangkatan_' . $periodData['startDate']->format('Ymd') . '_' . $periodData['endDate']->format('Ymd');
+
+        if ($format === 'pdf') {
+            $pdf = Pdf::loadView('admin.reports.pdf_kesiapan', [
+                'items' => $items,
+                'periodData' => $periodData,
+                'generatedAt' => now(),
+            ])->setPaper('a4', 'landscape');
+
+            return $pdf->download($filename . '.pdf');
+        }
+
+        return response()->streamDownload(function () use ($items) {
+            $handle = fopen('php://output', 'w');
+            fputs($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, [
+                'No.', 'No. Registrasi', 'Nama Jamaah', 'Paket Ibadah', 'Tgl Berangkat',
+                'Status Dokumen', 'Status Pembayaran', 'Status Persiapan', 'Status Kesiapan'
+            ]);
+
+            foreach ($items as $idx => $m) {
+                fputcsv($handle, [
+                    $idx + 1,
+                    $m->registration->registration_number ?? '-',
+                    $m->name,
+                    $m->registration->package->name ?? '-',
+                    $m->registration->package?->departure_date ? $m->registration->package->departure_date->format('d/m/Y') : '-',
+                    $m->readiness['doc_status_label'],
+                    $m->readiness['payment_status_label'],
+                    $m->readiness['prep_summary'],
+                    $m->readiness['readiness_status'],
+                ]);
+            }
+            fclose($handle);
+        }, $filename . '.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}.csv\"",
+        ]);
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // EXPORT METHOD 6: Manifest Keberangkatan (PDF / CSV)
+    // ──────────────────────────────────────────────────────────────────────────
+    public function exportManifest(Request $request, string $format = 'csv')
+    {
+        $allPackages = Package::orderBy('departure_date', 'asc')->get();
+        $selectedPackageId = $request->input('package_id', $allPackages->first()?->id);
+        $selectedPackage = Package::with(['variants.hotelMakkah', 'variants.hotelMadinah', 'variants.airlines'])->find($selectedPackageId);
+
+        $members = collect();
+        if ($selectedPackage) {
+            $mQuery = RegistrationMember::with(['registration.user', 'registration.packageVariant'])
+                ->whereHas('registration', function ($q) use ($selectedPackageId) {
+                    $q->where('package_id', $selectedPackageId)
+                      ->where('status', '!=', Registration::STATUS_DIBATALKAN)
+                      ->where(function ($cq) {
+                          $cq->whereNull('cancellation_status')
+                             ->orWhere('cancellation_status', '!=', RegistrationCancellation::STATUS_APPROVED);
+                      });
+                });
+
+            if ($search = $request->input('search')) {
+                $mQuery->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('no_passport', 'like', "%{$search}%");
+                });
+            }
+
+            $members = $mQuery->orderBy('registration_id')->get();
+        }
+
+        $filename = 'Manifest_Keberangkatan_' . \Illuminate\Support\Str::slug($selectedPackage->name ?? 'Paket') . '_' . date('Ymd');
+
+        if ($format === 'pdf') {
+            $pdf = Pdf::loadView('admin.reports.pdf_manifest', [
+                'selectedPackage' => $selectedPackage,
+                'members' => $members,
+                'generatedAt' => now(),
+            ])->setPaper('a4', 'landscape');
+
+            return $pdf->download($filename . '.pdf');
+        }
+
+        return response()->streamDownload(function () use ($members, $selectedPackage) {
+            $handle = fopen('php://output', 'w');
+            fputs($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, [
+                'No.', 'Nama Jamaah', 'No. Paspor', 'Jenis Kelamin',
+                'Paket Ibadah', 'Varian Paket', 'Kamar', 'Hubungan / Mahram', 'Status'
+            ]);
+
+            foreach ($members as $idx => $m) {
+                fputcsv($handle, [
+                    $idx + 1,
+                    $m->name,
+                    $m->no_passport ?? '-',
+                    $m->gender === 'laki-laki' ? 'L' : 'P',
+                    $selectedPackage->name ?? '-',
+                    $m->registration->packageVariant->name ?? 'Standar',
+                    ucfirst($m->registration->room_type ?? 'Quad'),
+                    $m->relationship_label,
+                    $m->registration->status_label ?? 'Terdaftar',
+                ]);
+            }
+            fclose($handle);
+        }, $filename . '.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}.csv\"",
+        ]);
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // EXPORT METHOD 7: Rekapitulasi Eksekutif (PDF / CSV)
+    // ──────────────────────────────────────────────────────────────────────────
+    public function exportRekapitulasi(Request $request, string $format = 'csv')
+    {
+        $periodData = $this->periodFilterService->parse($request);
+        $startDate = $periodData['startDate'];
+        $endDate = $periodData['endDate'];
+
+        $allPackages = Package::orderBy('departure_date', 'asc')->get();
+        $baseRegs = Registration::with(['package', 'invoice', 'members'])
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->get();
+
+        $activeRegs = $baseRegs->where('status', '!=', Registration::STATUS_DIBATALKAN);
+
+        $totalRegistrations = $baseRegs->count();
+        $totalPax = $baseRegs->sum(fn($r) => $r->members->count());
+        $totalContract = $activeRegs->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
+        $totalPaid = $activeRegs->sum(fn($r) => (float)($r->invoice->total_paid ?? 0));
+        $totalOutstanding = $activeRegs->sum(fn($r) => (float)($r->invoice->remaining_balance ?? 0));
+
+        $packageBreakdown = $allPackages->map(function ($pkg) use ($baseRegs) {
+            $pkgRegs = $baseRegs->where('package_id', $pkg->id);
+            $activePkgRegs = $pkgRegs->where('status', '!=', Registration::STATUS_DIBATALKAN);
+
+            $pax = $pkgRegs->sum(fn($r) => $r->members->count());
+            $contract = $activePkgRegs->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
+            $paid = $activePkgRegs->sum(fn($r) => (float)($r->invoice->total_paid ?? 0));
+            $outstanding = $activePkgRegs->sum(fn($r) => (float)($r->invoice->remaining_balance ?? 0));
+            $fillPct = $pkg->quota > 0 ? min(100, round(($pax / $pkg->quota) * 100)) : 0;
+
+            return [
+                'package' => $pkg,
+                'booking_count' => $pkgRegs->count(),
+                'pax_count' => $pax,
+                'contract_value' => $contract,
+                'paid_value' => $paid,
+                'outstanding_value' => $outstanding,
+                'fill_percentage' => $fillPct,
+            ];
+        })->filter(fn($item) => $item['booking_count'] > 0 || $item['package']->quota > 0)->values();
+
+        $allStatuses = [
+            Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN => 'Menunggu Verifikasi Dokumen',
+            Registration::STATUS_MENUNGGU_PEMBAYARAN_DP => 'Menunggu Pembayaran DP',
+            Registration::STATUS_MENUNGGU_VERIFIKASI_PEMBAYARAN_DP => 'Menunggu Verifikasi DP',
+            Registration::STATUS_JAMAAH => 'Sudah Terdaftar Resmi',
+            Registration::STATUS_CICILAN_PELUNASAN => 'Proses Pelunasan',
+            Registration::STATUS_LUNAS => 'Lunas',
+            Registration::STATUS_MENUNGGU_KELENGKAPAN_KEBERANGKATAN => 'Dokumen Keberangkatan',
+            Registration::STATUS_BERANGKAT => 'Siap Berangkat',
+            Registration::STATUS_SELESAI => 'Selesai',
+            Registration::STATUS_DIBATALKAN => 'Dibatalkan',
+        ];
+
+        $statusBreakdown = collect($allStatuses)->map(function ($label, $statusCode) use ($baseRegs, $totalRegistrations) {
+            $statusRegs = $baseRegs->where('status', $statusCode);
+            $bCount = $statusRegs->count();
+            $paxCount = $statusRegs->sum(fn($r) => $r->members->count());
+            $contractValue = $statusRegs->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
+            $percentage = $totalRegistrations > 0 ? round(($bCount / $totalRegistrations) * 100, 1) : 0;
+
+            return [
+                'code' => $statusCode,
+                'label' => $label,
+                'booking_count' => $bCount,
+                'pax_count' => $paxCount,
+                'contract_value' => $contractValue,
+                'percentage' => $percentage,
+            ];
+        })->values();
+
+        $filename = 'Laporan_Rekapitulasi_Eksekutif_' . $periodData['startDate']->format('Ymd') . '_' . $periodData['endDate']->format('Ymd');
+
+        if ($format === 'pdf') {
+            $pdf = Pdf::loadView('admin.reports.pdf_rekapitulasi', [
+                'summary' => [
+                    'totalRegistrations' => $totalRegistrations,
+                    'totalPax' => $totalPax,
+                    'totalContract' => $totalContract,
+                    'totalPaid' => $totalPaid,
+                    'totalOutstanding' => $totalOutstanding,
+                ],
+                'packageBreakdown' => $packageBreakdown,
+                'statusBreakdown' => $statusBreakdown,
+                'periodData' => $periodData,
+                'generatedAt' => now(),
+            ])->setPaper('a4', 'landscape');
+
+            return $pdf->download($filename . '.pdf');
+        }
+
+        return response()->streamDownload(function () use ($packageBreakdown, $statusBreakdown, $totalRegistrations, $totalPax, $totalContract, $totalPaid, $totalOutstanding) {
+            $handle = fopen('php://output', 'w');
+            fputs($handle, "\xEF\xBB\xBF");
+
+            fputcsv($handle, ['RINGKASAN EKSEKUTIF']);
+            fputcsv($handle, ['Total Pendaftaran (Booking)', $totalRegistrations]);
+            fputcsv($handle, ['Total Jamaah (Pax)', $totalPax]);
+            fputcsv($handle, ['Total Nilai Kontrak (Rp)', $totalContract]);
+            fputcsv($handle, ['Total Pembayaran Masuk (Rp)', $totalPaid]);
+            fputcsv($handle, ['Total Sisa Piutang (Rp)', $totalOutstanding]);
+            fputcsv($handle, []);
+
+            fputcsv($handle, ['BREAKDOWN BERDASARKAN PAKET']);
+            fputcsv($handle, ['No.', 'Nama Paket', 'Tgl Berangkat', 'Kuota', 'Booking', 'Pax', 'Nilai Kontrak (Rp)', 'Kas Masuk (Rp)', 'Sisa Piutang (Rp)', 'Keterisian (%)']);
+            foreach ($packageBreakdown as $idx => $pb) {
+                fputcsv($handle, [
+                    $idx + 1,
+                    $pb['package']->name,
+                    $pb['package']->departure_date ? $pb['package']->departure_date->format('d/m/Y') : '-',
+                    $pb['package']->quota,
+                    $pb['booking_count'],
+                    $pb['pax_count'],
+                    $pb['contract_value'],
+                    $pb['paid_value'],
+                    $pb['outstanding_value'],
+                    $pb['fill_percentage'] . '%',
+                ]);
+            }
+            fputcsv($handle, []);
+
+            fputcsv($handle, ['BREAKDOWN BERDASARKAN STATUS']);
+            fputcsv($handle, ['No.', 'Status Pendaftaran', 'Jumlah Booking', 'Jumlah Pax', 'Nilai Kontrak (Rp)', 'Persentase (%)']);
+            foreach ($statusBreakdown as $idx => $sb) {
+                fputcsv($handle, [
+                    $idx + 1,
+                    $sb['label'],
+                    $sb['booking_count'],
+                    $sb['pax_count'],
+                    $sb['contract_value'],
+                    $sb['percentage'] . '%',
+                ]);
+            }
+
+            fclose($handle);
+        }, $filename . '.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}.csv\"",
+        ]);
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // HELPER METHODS
+    // ──────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Resolusi nama tab dari request (termasuk backward compatible alias)
+     */
+    protected function resolveTab(?string $tab): string
+    {
+        return match ($tab) {
+            'jamaah' => 'pendaftaran',
+            'piutang' => 'pembayaran',
+            'keberangkatan' => 'manifest',
+            'data-jamaah', 'pembayaran', 'dokumen', 'kesiapan', 'manifest', 'rekapitulasi' => $tab,
+            default => 'pendaftaran',
+        };
+    }
+
+    /**
+     * Masking nomor NIK untuk privasi (e.g. 327312******0001)
+     */
+    public function maskNik(?string $nik): string
+    {
+        if (!$nik) return '-';
+        $digits = preg_replace('/[^0-9]/', '', $nik);
+        $len = strlen($digits);
+        if ($len <= 8) return $digits;
+        return substr($digits, 0, 6) . '******' . substr($digits, -4);
+    }
+
+    /**
+     * Masking nomor Paspor (e.g. B71****6)
+     */
+    public function maskPassport(?string $passport): string
+    {
+        if (!$passport) return '-';
+        $passport = trim($passport);
+        $len = strlen($passport);
+        if ($len <= 4) return $passport;
+        return substr($passport, 0, 2) . '****' . substr($passport, -2);
+    }
+
+    /**
+     * Evaluasi kelengkapan dokumen per jamaah
+     */
+    public function evaluateMemberDocuments(RegistrationMember $member): array
+    {
+        $docs = $this->docRequirementService->getAllRequiredDocuments($member);
+        $docsByCode = $docs->keyBy(fn($item) => $item['doc_type']->code ?? '');
+
+        $getStatus = fn($code) => isset($docsByCode[$code]) ? $docsByCode[$code]['status'] : null;
+
+        $getIndicator = function (?string $st, bool $applicable = true) {
+            if (!$applicable) return ['symbol' => 'N/A', 'class' => 'text-gray-400', 'badge_class' => 'bg-gray-100 text-gray-500'];
+            return match ($st) {
+                'valid' => ['symbol' => '✓', 'class' => 'text-emerald-700 font-bold', 'badge_class' => 'bg-emerald-50 text-emerald-800 border-emerald-200'],
+                'ditolak' => ['symbol' => '✕', 'class' => 'text-rose-600 font-bold', 'badge_class' => 'bg-rose-50 text-rose-700 border-rose-200'],
+                default => ['symbol' => '—', 'class' => 'text-amber-600 font-bold', 'badge_class' => 'bg-amber-50 text-amber-800 border-amber-200'],
+            };
+        };
+
+        $hasKtp = (bool) $member->has_ktp;
+        $isMarried = $member->isMarried();
+
+        $ktpStatus = $getStatus('KTP');
+        $aktaStatus = $getStatus('AKTA_LAHIR');
+        $ijazahStatus = $getStatus('IJAZAH');
+        $identityStatus = $hasKtp 
+            ? $ktpStatus 
+            : ($aktaStatus === 'valid' || $ijazahStatus === 'valid' 
+                ? 'valid' 
+                : ($aktaStatus === 'ditolak' || $ijazahStatus === 'ditolak' ? 'ditolak' : 'belum_unggah'));
+
+        $kkStatus = $getStatus('KK');
+        $passportStatus = $getStatus('PASPOR');
+        $fotoStatus = $getStatus('PAS_FOTO');
+        $bukuNikahStatus = $isMarried ? $getStatus('BUKU_NIKAH') : null;
+        $visaStatus = $getStatus('VISA');
+        $vaksinStatus = $getStatus('VAKSIN_MENINGITIS');
+
+        $hasRejected = $docs->contains(fn($d) => $d['is_required'] && $d['status'] === 'ditolak');
+        $isStageOneOk = $this->docRequirementService->isStageOneComplete($member);
+        $isStageSevenOk = $this->docRequirementService->isStageSevenComplete($member);
+
+        if ($hasRejected) {
+            $overallStatus = 'Ditolak';
+        } elseif ($isStageOneOk && $isStageSevenOk) {
+            $overallStatus = 'Lengkap';
+        } else {
+            $overallStatus = 'Belum Lengkap';
+        }
+
+        return [
+            'identity' => $getIndicator($identityStatus, true),
+            'kk' => $getIndicator($kkStatus, true),
+            'passport' => $getIndicator($passportStatus, true),
+            'foto' => $getIndicator($fotoStatus, true),
+            'marriage_book' => $getIndicator($bukuNikahStatus, $isMarried),
+            'visa' => $getIndicator($visaStatus, true),
+            'vaksin' => $getIndicator($vaksinStatus, true),
+            'overall_status' => $overallStatus,
+            'is_stage_one_complete' => $isStageOneOk,
+            'is_stage_seven_complete' => $isStageSevenOk,
+        ];
+    }
+
+    /**
+     * Evaluasi kesiapan keberangkatan per jamaah
+     */
+    public function evaluateMemberReadiness(RegistrationMember $member, array $docEval): array
+    {
+        $inv = $member->registration->invoice;
+        $isPaid = $inv && (float)$inv->remaining_balance <= 0;
+        $isDocComplete = $docEval['is_stage_one_complete'] && $docEval['is_stage_seven_complete'];
+
+        $prepItems = [];
+        if ($docEval['passport']['symbol'] === '✓') $prepItems[] = 'Paspor Valid';
+        if ($docEval['visa']['symbol'] === '✓') $prepItems[] = 'Visa Valid';
+        if ($docEval['vaksin']['symbol'] === '✓') $prepItems[] = 'Vaksin Valid';
+        $prepSummary = !empty($prepItems) ? implode(', ', $prepItems) : 'Menunggu Berkas';
+
+        $isReady = $isPaid && $isDocComplete;
+        $readinessStatus = $isReady ? 'SIAP BERANGKAT' : 'BELUM SIAP';
+
+        return [
+            'is_paid' => $isPaid,
+            'payment_status_label' => $isPaid ? 'Lunas' : 'Belum Lunas',
+            'doc_status_label' => $isDocComplete ? 'Lengkap' : 'Belum Lengkap',
+            'prep_summary' => $prepSummary,
+            'readiness_status' => $readinessStatus,
+            'is_ready' => $isReady,
+        ];
     }
 }

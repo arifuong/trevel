@@ -173,7 +173,8 @@ class LandingController extends Controller
 
     private function getPackagesData()
     {
-        $dbPackages = \App\Models\Package::where('status', 'aktif')->with([
+        return \Illuminate\Support\Facades\Cache::remember('landing_packages_data', 120, function () {
+            $dbPackages = \App\Models\Package::where('status', 'aktif')->with([
             'includes' => fn($qi) => $qi->orderBy('sort_order'),
             'excludes' => fn($qe) => $qe->orderBy('sort_order'),
             'variants' => function ($q) {
@@ -199,7 +200,7 @@ class LandingController extends Controller
             $isHaji = $resolvedType === 'haji';
 
             // Map variants (only active variants)
-            $variants = $pkg->variants->where('status', 'aktif')->map(function ($var) {
+            $variants = $pkg->variants->where('status', 'aktif')->map(function ($var) use ($pkg) {
                 $activePrices = $var->prices->where('is_active', true);
                 $lowestPrice = $activePrices->min(fn($p) => $p->promo_price ?? $p->normal_price) ?? 0;
                 
@@ -223,20 +224,24 @@ class LandingController extends Controller
                 $makkahFacilities = $hotelMakkah ? $hotelMakkah->facilities->pluck('name')->values()->toArray() : [];
                 $madinahFacilities = $hotelMadinah ? $hotelMadinah->facilities->pluck('name')->values()->toArray() : [];
 
+                $var->setRelation('package', $pkg);
                 $mergedIncludes = $var->merged_includes->pluck('item')->values()->toArray();
                 $mergedExcludes = $var->merged_excludes->pluck('item')->values()->toArray();
+
+                $remQuota = (int) $var->remaining_quota;
+                $isSoldOut = ($remQuota <= 0) || ($var->status === 'penuh');
 
                 return [
                     'id' => $var->id,
                     'name' => $var->name,
                     'slug' => $var->slug,
                     'description' => $var->description,
-                    'quota' => $var->remaining_quota,
+                    'quota' => $remQuota,
                     'total_quota' => $var->quota,
-                    'remaining_quota' => $var->remaining_quota,
+                    'remaining_quota' => $remQuota,
                     'status' => $var->status,
                     'status_label' => $var->status_label,
-                    'is_sold_out' => $var->is_sold_out,
+                    'is_sold_out' => $isSoldOut,
                     'lowest_price' => (float) $lowestPrice,
                     'lowest_price_formatted' => $lowestPrice ? 'Rp ' . number_format((float) $lowestPrice, 0, ',', '.') : '-',
                     'main_photo' => \App\Helpers\ImageHelper::url($var->main_photo),
@@ -344,7 +349,8 @@ class LandingController extends Controller
                 ]),
             ];
         })->toArray();
-    }
+    });
+}
 
     private function getRegistrationSteps()
     {
@@ -737,27 +743,61 @@ class LandingController extends Controller
      */
     public function index()
     {
-        $company = $this->getCompanyData();
+        $company = \Illuminate\Support\Facades\Cache::remember('landing_company_data', 120, fn() => $this->getCompanyData());
         $legalities = $this->getLegalityData();
         $packages = collect($this->getPackagesData())->where('featured', true)->values();
         $registrationSteps = $this->getRegistrationSteps();
         $travelScheme = $this->getTravelScheme();
         $saudiServices = $this->getSaudiServices();
         $pilgrimRights = $this->getPilgrimRights();
-        $dbGalleries = \App\Models\Gallery::where('is_active', true)
-            ->orderBy('sort_order')
-            ->latest()
-            ->take(6)
-            ->get();
-        $galleries = $dbGalleries->isNotEmpty() ? $dbGalleries : array_slice($this->getGalleryData(), 0, 6);
+        $galleries = \Illuminate\Support\Facades\Cache::remember('landing_galleries_data', 120, function () {
+            $dbGalleries = \App\Models\Gallery::where('is_active', true)
+                ->orderBy('sort_order')
+                ->latest()
+                ->take(6)
+                ->get();
+
+            if ($dbGalleries->isNotEmpty()) {
+                return $dbGalleries->map(function ($item) {
+                    return [
+                        'id'            => $item->id,
+                        'title'         => $item->title,
+                        'caption'       => $item->caption,
+                        'type'          => $item->type,
+                        'image_path'    => $item->image_path,
+                        'video_url'     => $item->video_url,
+                        'youtube_id'    => $item->youtube_id,
+                        'thumbnail_url' => $item->thumbnail_url,
+                        'embed_url'     => $item->embed_url,
+                    ];
+                })->toArray();
+            }
+
+            return array_slice($this->getGalleryData(), 0, 6);
+        });
         $partners = $this->getPartners();
         $authorized = $this->getAuthorizedInstitutions();
 
-        $profileVideo = \App\Models\Gallery::where('is_profile_hero', true)
-            ->where('type', 'video')
-            ->where('is_active', true)
-            ->latest()
-            ->first();
+        $profileVideo = \Illuminate\Support\Facades\Cache::remember('landing_profile_video', 120, function () {
+            $pv = \App\Models\Gallery::where('is_profile_hero', true)
+                ->where('type', 'video')
+                ->where('is_active', true)
+                ->latest()
+                ->first();
+
+            if (!$pv) {
+                return null;
+            }
+
+            return [
+                'id'            => $pv->id,
+                'title'         => $pv->title,
+                'video_url'     => $pv->video_url,
+                'youtube_id'    => $pv->youtube_id,
+                'embed_url'     => $pv->embed_url,
+                'thumbnail_url' => $pv->thumbnail_url,
+            ];
+        });
 
         return view('landing', compact(
             'company',

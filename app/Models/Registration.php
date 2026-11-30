@@ -90,6 +90,14 @@ class Registration extends Model
                 $payment->delete();
             }
         });
+
+        static::saved(function () {
+            \Illuminate\Support\Facades\Cache::forget('landing_packages_data');
+        });
+
+        static::deleted(function () {
+            \Illuminate\Support\Facades\Cache::forget('landing_packages_data');
+        });
     }
 
     /**
@@ -363,6 +371,34 @@ class Registration extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Sumber Pendaftaran: Daftar Sendiri / Melalui Agen / Admin
+     */
+    public function getRegistrationSourceAttribute(): string
+    {
+        if (!$this->created_by) {
+            return 'Daftar Sendiri';
+        }
+        if ($this->creator && $this->creator->role === 'agen') {
+            return 'Melalui Agen';
+        }
+        if ($this->creator && in_array($this->creator->role, ['admin', 'super_admin'])) {
+            return 'Admin / Kantor';
+        }
+        return 'Daftar Sendiri';
+    }
+
+    /**
+     * Nama agen jika pendaftaran melalui agen, jika tidak '-'
+     */
+    public function getAgentNameAttribute(): string
+    {
+        if ($this->creator && $this->creator->role === 'agen') {
+            return $this->creator->name;
+        }
+        return '-';
     }
 
     /**

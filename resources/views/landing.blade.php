@@ -1,14 +1,14 @@
-<x-layouts.main :title="'PT. Zein Internasional — Pengalaman Ibadah Umrah yang Khusyuk & Terpercaya'" :company="$company">
+<x-layouts.main :title="'PT. Zein Internasional ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Pengalaman Ibadah Umrah yang Khusyuk & Terpercaya'" :company="$company">
     
-    <!-- ════════════════════════════════════════
+    <!-- ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
          1. HERO SECTION 
-         ════════════════════════════════════════ -->
+         ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â -->
     <x-hero :company="$company" />
 
 
-    <!-- ════════════════════════════════════════
+    <!-- ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
          2. TENTANG KAMI 
-         ════════════════════════════════════════ -->
+         ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â -->
     <section id="profil" class="py-20 sm:py-28 bg-white border-b border-[#E0E7DC]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -167,9 +167,9 @@
     </section>
 
 
-    <!-- ════════════════════════════════════════
-         3. SECTION 1 — PAKET PILIHAN (Jelajahi Paket Pilihan Kami)
-         ════════════════════════════════════════ -->
+    <!-- ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
+         3. SECTION 1 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â PAKET PILIHAN (Jelajahi Paket Pilihan Kami)
+         ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â -->
     <section id="paket" class="py-20 sm:py-28 bg-white border-b border-[#E0E7DC]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -186,8 +186,8 @@
                 </p>
             </div>
 
-            <!-- Grid 3 Kolom Kartu Paket -->
-            <div data-reveal-stagger="100" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            <!-- Grid Kartu Paket Compact (2 Kolom Mobile, 3 Kolom Tablet, 4 Kolom Desktop) -->
+            <div data-reveal-stagger="80" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
                 @foreach($packages as $package)
                     <x-package-card :package="$package" :company="$company" />
                 @endforeach
@@ -205,9 +205,9 @@
     </section>
 
 
-    <!-- ════════════════════════════════════════
-         4. SECTION 2 — LEGALITAS & SERTIFIKASI
-         ════════════════════════════════════════ -->
+    <!-- ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
+         4. SECTION 2 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â LEGALITAS & SERTIFIKASI
+         ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â -->
     <section id="legalitas" class="relative py-20 sm:py-28 fixed-bg-section overflow-hidden" style="background-image: url('{{ asset('images/hero-1920.webp') }}');">
         <!-- Universal Parallax Background Layer (Always visible, hardware-accelerated, no-repeat) -->
         <div class="parallax-bg-layer" aria-hidden="true">
@@ -261,9 +261,9 @@
     </section>
 
 
-    <!-- ════════════════════════════════════════
-         SECTION — AUTHORIZED / SERTIFIKASI & OTORISASI
-         ════════════════════════════════════════ -->
+    <!-- ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
+         SECTION ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â AUTHORIZED / SERTIFIKASI & OTORISASI
+         ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â -->
     <section id="authorized" class="py-20 sm:py-28 bg-white border-b border-[#E0E7DC] scroll-mt-28 lg:scroll-mt-36">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -306,9 +306,9 @@
     </section>
 
 
-    <!-- ════════════════════════════════════════
-         SECTION — PARTNERSHIP (MITRA KERJA SAMA)
-         ════════════════════════════════════════ -->
+    <!-- ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
+         SECTION ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â PARTNERSHIP (MITRA KERJA SAMA)
+         ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â -->
     <section id="partnership" class="py-20 sm:py-28 bg-white border-b border-[#E0E7DC] scroll-mt-28 lg:scroll-mt-36">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -430,25 +430,29 @@
     </section>
 
 
-    <!-- ════════════════════════════════════════
+    <!-- ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
          5. ALUR PENDAFTARAN (Skema Pendaftaran)
-         ════════════════════════════════════════ -->
+         ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â -->
     <section id="skema-pendaftaran" class="py-20 sm:py-28 bg-white border-b border-[#E0E7DC] scroll-mt-28 lg:scroll-mt-36">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
                 
-                <!-- Kiri: Info Sticky -->
-                <div data-reveal class="lg:col-span-4 lg:sticky lg:top-36 space-y-4">
-                    <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.25em] text-[#1B3B2B] block">
-                        ALUR PENDAFTARAN
-                    </span>
-                    <h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#12271E] tracking-tight leading-tight">
-                        7 Tahap Menuju Tanah Suci
-                    </h2>
-                    <p class="text-xs sm:text-sm text-[#526057] leading-relaxed">
-                        Proses registrasi yang transparan dan terstruktur, didampingi konsultan resmi dari awal hingga kepulangan.
-                    </p>
+                <!-- Kiri: Info Sticky (Diam saat scroll pada desktop) -->
+                <div class="lg:col-span-4">
+                    <div class="lg:sticky lg:top-28 space-y-4">
+                        <div data-reveal class="space-y-4">
+                            <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.25em] text-[#1B3B2B] block">
+                                ALUR PENDAFTARAN
+                            </span>
+                            <h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#12271E] tracking-tight leading-tight">
+                                7 Tahap Menuju Tanah Suci
+                            </h2>
+                            <p class="text-xs sm:text-sm text-[#526057] leading-relaxed">
+                                Proses registrasi yang transparan dan terstruktur, didampingi konsultan resmi dari awal hingga kepulangan.
+                            </p>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Kanan: Daftar Tahapan -->
@@ -502,12 +506,12 @@
     </section>
 
 
-    <!-- ═══════════════════════════════════════════════════════════════
+    <!-- ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
          CONTINUOUS FIXED BACKGROUND GROUP:
          6. SKEMA PERJALANAN + 7. LAYANAN SAUDI + 8. PERSYARATAN & HAK
-         Single continuous background & overlay — 100% seamless, zero lines
-         ═══════════════════════════════════════════════════════════════ -->
-    <div class="relative fixed-bg-section overflow-hidden" style="background-image: url('{{ asset('images/hero-1920.webp') }}');">
+         Single continuous background & overlay ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 100% seamless, zero lines
+         ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â -->
+    <div class="relative fixed-bg-section overflow-clip" style="background-image: url('{{ asset('images/hero-1920.webp') }}');">
         <!-- Universal Parallax Background Layer (Always visible, hardware-accelerated, no-repeat) -->
         <div class="parallax-bg-layer" aria-hidden="true">
             <div class="parallax-bg-img" style="background-image: url('{{ asset('images/hero-1920.webp') }}');"></div>
@@ -516,9 +520,9 @@
         <!-- Single Unified Dark Overlay across all 3 sections -->
         <div class="absolute inset-0 bg-[#06140D]/40 pointer-events-none z-1" aria-hidden="true"></div>
 
-        <!-- ════════════════════════════════════════
+        <!-- ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
              6. SKEMA PERJALANAN (Udara & Darat)
-             ════════════════════════════════════════ -->
+             ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â -->
         <section id="skema-perjalanan" class="relative z-10 py-20 sm:py-28 scroll-mt-28 lg:scroll-mt-36">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -618,9 +622,9 @@
     </section>
 
 
-    <!-- ════════════════════════════════════════
-         7. SECTION 3 — PELAYANAN DI ARAB SAUDI
-         ════════════════════════════════════════ -->
+    <!-- ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
+         7. SECTION 3 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â PELAYANAN DI ARAB SAUDI
+         ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â -->
     <section id="layanan-saudi" class="relative z-10 py-20 sm:py-28 scroll-mt-28 lg:scroll-mt-36">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -797,28 +801,32 @@
     </section>
 
 
-    <!-- ════════════════════════════════════════
-         8. SECTION 4 — PERSYARATAN & HAK JAMAAH
-         ════════════════════════════════════════ -->
+    <!-- ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
+         8. SECTION 4 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â PERSYARATAN & HAK JAMAAH
+         ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â -->
     <section id="hak-jamaah" class="relative z-10 py-20 sm:py-28">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
                 
-                <!-- Kiri: Info Sticky -->
-                <div data-reveal class="lg:col-span-4 lg:sticky lg:top-36 space-y-4">
-                    <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.25em] text-[#E8C882] block drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-                        HAK & PERSYARATAN
-                    </span>
-                    <h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-                        Persyaratan & Hak Jamaah
-                    </h2>
-                    <p class="text-xs sm:text-sm text-white font-medium leading-relaxed drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-                        Transparansi penuh: mulai syarat administrasi, kebijakan pembatalan, hak sebelum berangkat, selama di Saudi, hingga kepulangan.
-                    </p>
-                    <div class="inline-flex items-center gap-2 text-xs text-white bg-black/30 px-3.5 py-1.5 rounded-lg border border-white/30 backdrop-blur-xs shadow-md">
-                        <span class="font-bold text-[#E8C882]">{{ count($pilgrimRights) }} topik</span>
-                        <span>wajib diketahui sebelum pendaftaran.</span>
+                <!-- Kiri: Info Sticky (Diam saat scroll pada desktop) -->
+                <div class="lg:col-span-4">
+                    <div class="lg:sticky lg:top-28 space-y-4">
+                        <div data-reveal class="space-y-4">
+                            <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.25em] text-[#E8C882] block drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                                HAK & PERSYARATAN
+                            </span>
+                            <h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                                Persyaratan & Hak Jamaah
+                            </h2>
+                            <p class="text-xs sm:text-sm text-white font-medium leading-relaxed drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                                Transparansi penuh: mulai syarat administrasi, kebijakan pembatalan, hak sebelum berangkat, selama di Saudi, hingga kepulangan.
+                            </p>
+                            <div class="inline-flex items-center gap-2 text-xs text-white bg-black/30 px-3.5 py-1.5 rounded-lg border border-white/30 backdrop-blur-xs shadow-md">
+                                <span class="font-bold text-[#E8C882]">{{ count($pilgrimRights) }} topik</span>
+                                <span>wajib diketahui sebelum pendaftaran.</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -839,9 +847,821 @@
 
 
     <!-- ════════════════════════════════════════
+         TESTIMONI JAMAAH — Precision Match with Screenshot Reference
+         970px Total Width: Left (307px) | Gap (24px) | Right (638px)
+         Heading: Serif 32px (55px margin-bottom)
+         Interaction: Unified Group Horizontal Slide on Arrows (← / →)
+         ════════════════════════════════════════ -->
+    <section id="testimoni-jamaah" class="pt-14 sm:pt-16 pb-0 bg-white">
+        <style>
+            /* ── Scoped Styling for Testimoni Jamaah (Precision Match 970px) ── */
+            .zt-ref-container {
+                --zt-card-bg: #F4F5F7;
+                --zt-card-border: #D9DEE5;
+                --zt-text-dark: #1E293B;
+                --zt-text-muted: #64748B;
+                --zt-serif-font: "Iowan Old Style", "Times New Roman", "Charter", "Georgia", serif;
+                --zt-sans-font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                --zt-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+                max-width: 970px;
+                width: calc(100% - 48px);
+                margin-inline: auto;
+                box-sizing: border-box;
+            }
+
+            .zt-ref-container * {
+                box-sizing: border-box;
+            }
+
+            /* Heading: Serif 32px, margin-bottom ~55px */
+            .zt-ref-heading {
+                text-align: center;
+                margin-bottom: 55px;
+            }
+            .zt-ref-heading h2 {
+                margin: 0;
+                font-family: var(--zt-serif-font) !important;
+                font-size: 32px;
+                font-weight: 500 !important;
+                color: var(--zt-text-dark);
+                line-height: 1.15;
+                letter-spacing: -0.02em;
+                text-align: center;
+            }
+
+            /* Grid Layout: Exactly 307px | 24px | 638px */
+            .zt-ref-grid {
+                display: grid;
+                grid-template-columns: 307px minmax(0, 638px);
+                gap: 24px;
+                align-items: start;
+            }
+
+            /* Left Column: Width ≈ 307px */
+            .zt-ref-left {
+                width: 307px;
+                display: flex;
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            /* Video Card: 307px × 173px (16:9) */
+            .zt-ref-video-card {
+                position: relative;
+                width: 307px;
+                height: 173px;
+                aspect-ratio: 16 / 9;
+                border-radius: 12px;
+                overflow: hidden;
+                background: #0f172a;
+                cursor: pointer;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            }
+
+            .zt-ref-video-thumb {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+                transition: transform 400ms var(--zt-ease);
+            }
+
+            .zt-ref-video-card:hover .zt-ref-video-thumb {
+                transform: scale(1.025);
+            }
+
+            /* Dark pill play button */
+            .zt-ref-play-btn {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 50px;
+                height: 34px;
+                border-radius: 9px;
+                background: rgba(22, 26, 33, 0.85);
+                backdrop-filter: blur(4px);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: transform 200ms var(--zt-ease), background 200ms ease;
+                pointer-events: none;
+                z-index: 2;
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+            }
+
+            .zt-ref-video-card:hover .zt-ref-play-btn {
+                background: rgba(10, 14, 20, 0.95);
+                transform: translate(-50%, -50%) scale(1.06);
+            }
+
+            .zt-ref-play-btn svg {
+                width: 15px;
+                height: 15px;
+                fill: #ffffff;
+                margin-left: 2px;
+            }
+
+            .zt-ref-video-card iframe {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                border: none;
+                z-index: 5;
+            }
+
+            /* Left Quote Card: Width ≈ 307px, Min-Height ≈ 290px */
+            .zt-ref-quote-card {
+                width: 307px;
+                min-height: 290px;
+                background: var(--zt-card-bg);
+                border: 1px solid var(--zt-card-border);
+                border-radius: 16px;
+                padding: 26px 24px 22px;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            }
+
+            .zt-ref-quote-text {
+                margin: 0;
+                font-family: var(--zt-serif-font) !important;
+                font-size: 16px;
+                font-weight: 400 !important;
+                font-style: normal !important;
+                color: var(--zt-text-dark);
+                line-height: 1.45;
+                letter-spacing: normal;
+                -webkit-font-smoothing: antialiased;
+            }
+
+            .zt-ref-quote-mark {
+                font-family: var(--zt-serif-font) !important;
+                font-size: 19px;
+                font-weight: 400 !important;
+                font-style: normal !important;
+                color: var(--zt-text-dark);
+                line-height: 1;
+                display: inline;
+            }
+
+            .zt-ref-yt-info {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin-top: 20px;
+                text-decoration: none;
+            }
+
+            .zt-ref-yt-icon {
+                width: 30px;
+                height: 30px;
+                flex-shrink: 0;
+            }
+
+            .zt-ref-yt-name {
+                font-family: var(--zt-sans-font);
+                font-size: 13.5px;
+                font-weight: 700;
+                color: var(--zt-text-dark);
+                line-height: 1.25;
+            }
+
+            .zt-ref-yt-handle {
+                font-family: var(--zt-sans-font);
+                font-size: 11.5px;
+                color: var(--zt-text-muted);
+                margin-top: 1px;
+            }
+
+            /* Right Column: Width ≈ 638px, Min-Height ≈ 481px */
+            .zt-ref-main-card {
+                width: 100%;
+                max-width: 638px;
+                min-height: 481px;
+                background: var(--zt-card-bg);
+                border: 1px solid var(--zt-card-border);
+                border-radius: 18px;
+                padding: 40px 44px 36px;
+                position: relative;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            }
+
+            /* Slides Viewport */
+            .zt-ref-viewport {
+                position: relative;
+                width: 100%;
+                overflow: hidden;
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+            }
+
+            /* Slide item */
+            .zt-ref-slide {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                justify-content: space-between;
+                min-height: 400px;
+            }
+
+            .zt-ref-slide.is-active {
+                display: flex;
+                position: relative;
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            .zt-ref-slide.is-transitioning {
+                display: flex;
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                width: 100%;
+                transition: transform 420ms var(--zt-ease), opacity 420ms ease;
+                will-change: transform, opacity;
+            }
+
+            /* Header: Logo + Title + Date */
+            .zt-ref-slide-header {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                margin-bottom: 24px;
+            }
+
+            .zt-ref-logo-wrap {
+                width: 38px;
+                height: 38px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+
+            .zt-ref-logo-wrap img {
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+            }
+
+            .zt-ref-source-title {
+                font-family: var(--zt-sans-font);
+                font-size: 15px;
+                font-weight: 700;
+                color: var(--zt-text-dark);
+                line-height: 1.25;
+            }
+
+            .zt-ref-source-date {
+                font-family: var(--zt-sans-font);
+                font-size: 13px;
+                color: var(--zt-text-muted);
+                margin-top: 2px;
+            }
+
+            /* Middle: Quote Body */
+            .zt-ref-quote-body {
+                margin: 0 0 28px 0;
+                flex: 1;
+            }
+
+            .zt-ref-quote-content {
+                font-family: var(--zt-serif-font) !important;
+                font-size: 17px;
+                font-weight: 400 !important;
+                font-style: normal !important;
+                color: var(--zt-text-dark);
+                line-height: 1.44;
+                letter-spacing: normal;
+                margin: 0;
+                -webkit-font-smoothing: antialiased;
+            }
+
+            .zt-ref-quote-mark-large {
+                font-family: var(--zt-serif-font) !important;
+                font-size: 24px;
+                font-weight: 400 !important;
+                font-style: normal !important;
+                color: var(--zt-text-dark);
+                line-height: 0.8;
+                vertical-align: -0.08em;
+                margin-right: 2px;
+            }
+
+            /* Absolute guarantee: No bolding on quote texts */
+            .zt-ref-quote-text,
+            .zt-ref-quote-text *,
+            .zt-ref-quote-content,
+            .zt-ref-quote-content * {
+                font-weight: 400 !important;
+                font-style: normal !important;
+            }
+
+            /* Footer: Author Info */
+            .zt-ref-slide-footer {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding-right: 105px; /* Space for pinned navigation arrows */
+            }
+
+            .zt-ref-author-box {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .zt-ref-author-avatar {
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+                object-fit: cover;
+                background: #E2E8F0;
+                flex-shrink: 0;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            }
+
+            .zt-ref-author-name {
+                font-family: var(--zt-sans-font);
+                font-size: 14.5px;
+                font-weight: 600;
+                color: var(--zt-text-dark);
+                line-height: 1.3;
+            }
+
+            .zt-ref-author-sub {
+                font-family: var(--zt-sans-font);
+                font-size: 13px;
+                color: var(--zt-text-muted);
+                margin-top: 2px;
+            }
+
+            /* Pinned Circular Arrow Buttons */
+            .zt-ref-nav-arrows {
+                position: absolute;
+                bottom: 36px;
+                right: 40px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                z-index: 10;
+            }
+
+            .zt-ref-arrow-btn {
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                background: #FFFFFF;
+                border: 1px solid #E2E8F0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                outline: none;
+                transition: background 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 150ms ease;
+                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .zt-ref-arrow-btn:hover {
+                background: #F8FAFC;
+                border-color: #CBD5E1;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            }
+
+            .zt-ref-arrow-btn:active {
+                transform: scale(0.94);
+            }
+
+            .zt-ref-arrow-btn svg {
+                width: 16px;
+                height: 16px;
+                stroke: #334155;
+                stroke-width: 2.2;
+                fill: none;
+            }
+
+            /* Responsive */
+            @media (max-width: 1024px) {
+                .zt-ref-container {
+                    max-width: 100%;
+                    width: calc(100% - 32px);
+                }
+                .zt-ref-grid {
+                    grid-template-columns: 280px minmax(0, 1fr);
+                    gap: 20px;
+                }
+                .zt-ref-left {
+                    width: 280px;
+                }
+                .zt-ref-video-card {
+                    width: 280px;
+                    height: 158px;
+                }
+                .zt-ref-quote-card {
+                    width: 280px;
+                }
+                .zt-ref-main-card {
+                    padding: 32px 32px 30px;
+                }
+            }
+
+            @media (max-width: 860px) {
+                .zt-ref-heading {
+                    margin-bottom: 36px;
+                }
+                .zt-ref-heading h2 {
+                    font-size: 28px;
+                }
+                .zt-ref-grid {
+                    grid-template-columns: 1fr;
+                    gap: 20px;
+                }
+                .zt-ref-left {
+                    width: 100%;
+                    max-width: 480px;
+                    margin: 0 auto;
+                }
+                .zt-ref-video-card {
+                    width: 100%;
+                    height: auto;
+                    aspect-ratio: 16 / 9;
+                }
+                .zt-ref-quote-card {
+                    width: 100%;
+                    min-height: auto;
+                }
+                .zt-ref-main-card {
+                    width: 100%;
+                    max-width: 100%;
+                    min-height: auto;
+                    padding: 28px 24px 28px;
+                }
+                .zt-ref-slide {
+                    min-height: auto;
+                }
+                .zt-ref-slide-footer {
+                    padding-right: 90px;
+                }
+            }
+
+            @media (max-width: 640px) {
+                .zt-ref-heading h2 {
+                    font-size: 24px;
+                }
+                .zt-ref-slide-footer {
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 16px;
+                    padding-right: 0;
+                    margin-bottom: 44px; /* Space for arrow buttons */
+                }
+                .zt-ref-nav-arrows {
+                    bottom: 20px;
+                    right: 20px;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .zt-ref-slide.is-transitioning {
+                    transition-duration: 0.001ms !important;
+                }
+            }
+
+            /* Explicit breathing room between Testimoni and Galeri */
+            #galeri {
+                padding-top: 180px !important;
+            }
+            @media (max-width: 1024px) {
+                #galeri {
+                    padding-top: 120px !important;
+                }
+            }
+            @media (max-width: 640px) {
+                #galeri {
+                    padding-top: 80px !important;
+                }
+            }
+        </style>
+
+        <div class="zt-ref-container">
+
+            <!-- Title matching screenshot: Serif 32px, margin-bottom 55px -->
+            <div class="zt-ref-heading" data-reveal>
+                <h2>Pengalaman Nyata dari Jamaah Kami</h2>
+            </div>
+
+            @php
+                // Video & Social parameters
+                $videoThumb = 'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fm=webp&fit=crop&w=800&q=80';
+                $videoEmbed = ($company['youtube_embed_url'] ?? 'https://www.youtube.com/embed/QrYcpXEC0RU');
+                $ytChannel  = ($company['social_media']['youtube'] ?? 'https://www.youtube.com/@ZEINTV7');
+
+                // 4 Testimonial Items for PT Zein matching screenshot format
+                $testimoniItems = [
+                    [
+                        'source_title' => 'Jamaah PT Zein',
+                        'source_date'  => 'Umrah 22 Agustus 2024',
+                        'quote'        => 'MasyaAllah, PT Zein sangat bagus dalam mengatur seluruh kegiatan dan proses Ibadah dari awal mendaftar, pelaksanaan ibadah sampai selesai proses ibadah. Semua sangat smooth sehingga kami jamaah benar-benar merasa nyaman, harga dengan fasilitas yang kami dapat sesuai. Satu hal yang ingin kami sampaikan "ibadah bersama PT Zein, sudah pasti BIKIN NAGIH", dan jika ada yang menanyakan bagaimana PT Zein, LUAR BIASAAAAA ...',
+                        'name'         => 'AKBP Tri Suryanti Suratno, S.I.K., M.Si.',
+                        'sub'          => 'Polda Sulsel',
+                        'avatar'       => asset('images/testimonials/jamaah-01.svg'),
+                    ],
+                    [
+                        'source_title' => 'Jamaah PT Zein',
+                        'source_date'  => 'Umrah 14 Februari 2025',
+                        'quote'        => 'Pelayanan yang diberikan sangat baik dan membuat perjalanan ibadah terasa lebih nyaman. Para pembimbing juga sangat perhatian kepada jamaah. Penanganan lansia sangat sabar dan penuh kehangatan, hotel bintang 5 dekat pelataran masjid mempermudah ibadah rawatib setiap waktu.',
+                        'name'         => 'Ibu Siti Aminah',
+                        'sub'          => 'Jamaah Umrah 2025 · Cimahi',
+                        'avatar'       => asset('images/testimonials/jamaah-02.svg'),
+                    ],
+                    [
+                        'source_title' => 'Jamaah PT Zein',
+                        'source_date'  => 'Umrah 18 Oktober 2024',
+                        'quote'        => 'Pengalaman Umrah bersama PT Zein International Travel sangat berkesan. Informasi yang diberikan jelas dan pendampingan selama di Tanah Suci sangat membantu. Manasik terarah sesuai tuntunan sunnah, penerbangan langsung tanpa transit sangat meringankan jamaah.',
+                        'name'         => 'Bapak Dedi Supriatna',
+                        'sub'          => 'Jamaah Umrah 2024 · Bandung Barat',
+                        'avatar'       => asset('images/testimonials/jamaah-03.svg'),
+                    ],
+                    [
+                        'source_title' => 'Jamaah PT Zein',
+                        'source_date'  => 'Umrah 28 Desember 2024',
+                        'quote'        => 'Alhamdulillah mendapatkan pengalaman ibadah yang sangat berkesan. Timnya ramah, responsif, dan selalu membantu kebutuhan jamaah. Tata kelola ziarah di Makkah dan Madinah terjadwal tertib dan teratur. Kami sekeluarga merasa sangat puas dan bersyukur.',
+                        'name'         => 'Ibu Nurhayati',
+                        'sub'          => 'Jamaah Umrah 2024 · Jakarta',
+                        'avatar'       => asset('images/testimonials/jamaah-04.svg'),
+                    ],
+                ];
+            @endphp
+
+            <!-- 2-Column Layout (307px | 24px | 638px) -->
+            <div class="zt-ref-grid" data-reveal>
+
+                <!-- LEFT COLUMN: Video (307x173) + Quote Card (307x290) -->
+                <div class="zt-ref-left">
+
+                    <!-- Video Thumbnail Card -->
+                    <div class="zt-ref-video-card" id="ztRefVideoCard" role="button" aria-label="Putar video testimoni jamaah" tabindex="0">
+                        <img
+                            src="{{ $videoThumb }}"
+                            alt="Dokumentasi Jamaah PT Zein International Travel"
+                            width="307"
+                            height="173"
+                            loading="lazy"
+                            decoding="async"
+                            class="zt-ref-video-thumb"
+                            id="ztRefVideoThumb"
+                        >
+                        <!-- Dark pill play button matching screenshot -->
+                        <div class="zt-ref-play-btn" id="ztRefPlayBtn" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><polygon points="7,4 20,12 7,20"/></svg>
+                        </div>
+                    </div>
+
+                    <!-- Short Quote Card: 307px × min-height 290px -->
+                    <div class="zt-ref-quote-card">
+                        <p class="zt-ref-quote-text">
+                            <span class="zt-ref-quote-mark">“</span> Rasa syukur dan haru melebur menjadi satu menjalani ibadah umrah. Nikmat tiada terukur Allah ﷻ izinkan untuk bisa bertamu ke Tanah Suci. <span class="zt-ref-quote-mark">“</span>
+                        </p>
+
+                        <!-- YouTube Attribution -->
+                        <a href="{{ $ytChannel }}" target="_blank" rel="noopener noreferrer" class="zt-ref-yt-info group">
+                            <!-- YouTube Red Icon -->
+                            <svg class="zt-ref-yt-icon" viewBox="0 0 32 32" fill="none">
+                                <rect width="32" height="32" rx="7" fill="#FF0000"/>
+                                <path d="M22.5 16L12.5 21.5V10.5L22.5 16Z" fill="#FFFFFF"/>
+                            </svg>
+                            <div>
+                                <div class="zt-ref-yt-name group-hover:text-[#1B3B2B] transition-colors">ZEIN TV</div>
+                                <div class="zt-ref-yt-handle">@ZEINTV7</div>
+                            </div>
+                        </a>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN: Main Testimonial Card (638px × 481px) with Slide Animation -->
+                <div class="zt-ref-main-card">
+
+                    <!-- Slides Viewport -->
+                    <div class="zt-ref-viewport" id="ztRefViewport" aria-live="polite">
+                        @foreach($testimoniItems as $index => $item)
+                        <div class="zt-ref-slide{{ $index === 0 ? ' is-active' : '' }}" data-slide="{{ $index }}" aria-hidden="{{ $index === 0 ? 'false' : 'true' }}">
+                            
+                            <!-- Header: Logo + Identitas Sumber -->
+                            <div class="zt-ref-slide-header">
+                                <div class="zt-ref-logo-wrap">
+                                    <img
+                                        src="{{ asset('images/logo-zein.webp') }}"
+                                        alt="Logo PT Zein"
+                                        width="38"
+                                        height="38"
+                                        loading="lazy"
+                                    >
+                                </div>
+                                <div>
+                                    <div class="zt-ref-source-title">{{ $item['source_title'] }}</div>
+                                    <div class="zt-ref-source-date">{{ $item['source_date'] }}</div>
+                                </div>
+                            </div>
+
+                            <!-- Middle: Testimonial Quote -->
+                            <div class="zt-ref-quote-body">
+                                <p class="zt-ref-quote-content">
+                                    <span class="zt-ref-quote-mark-large">“</span>{{ $item['quote'] }}<span class="zt-ref-quote-mark-large">“</span>
+                                </p>
+                            </div>
+
+                            <!-- Footer: Profile Jamaah -->
+                            <div class="zt-ref-slide-footer">
+                                <div class="zt-ref-author-box">
+                                    <img
+                                        src="{{ $item['avatar'] }}"
+                                        alt="{{ $item['name'] }}"
+                                        class="zt-ref-author-avatar"
+                                        width="44"
+                                        height="44"
+                                        loading="lazy"
+                                    >
+                                    <div>
+                                        <div class="zt-ref-author-name">{{ $item['name'] }}</div>
+                                        <div class="zt-ref-author-sub">{{ $item['sub'] }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        @endforeach
+                    </div>
+
+                    <!-- Fixed Navigation Circular Arrows matching screenshot -->
+                    <div class="zt-ref-nav-arrows">
+                        <button class="zt-ref-arrow-btn" type="button" id="ztRefPrev" aria-label="Testimoni sebelumnya">
+                            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                        </button>
+                        <button class="zt-ref-arrow-btn" type="button" id="ztRefNext" aria-label="Testimoni selanjutnya">
+                            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Unified Slide Transition Script -->
+        <script>
+        (() => {
+            const viewport = document.getElementById("ztRefViewport");
+            const slides = [...viewport.querySelectorAll(".zt-ref-slide")];
+            const prevBtn = document.getElementById("ztRefPrev");
+            const nextBtn = document.getElementById("ztRefNext");
+            const total = slides.length;
+            let currentIndex = 0;
+            let isAnimating = false;
+
+            /**
+             * Transitions slides with unified translateX & subtle opacity.
+             * Direction 'next' (right arrow clicked):
+             * Current slide moves to the LEFT (translateX -100%)
+             * Incoming slide enters from the RIGHT (translateX 100% -> 0)
+             *
+             * Direction 'prev' (left arrow clicked):
+             * Current slide moves to the RIGHT (translateX 100%)
+             * Incoming slide enters from the LEFT (translateX -100% -> 0)
+             */
+            function slideTo(targetIndex, direction) {
+                if (isAnimating || targetIndex === currentIndex) return;
+                isAnimating = true;
+
+                const currentSlide = slides[currentIndex];
+                const targetSlide = slides[targetIndex];
+
+                // Calculate exit & entry positions
+                const currentExitX = direction === 'next' ? '-100%' : '100%';
+                const targetEnterX = direction === 'next' ? '100%' : '-100%';
+
+                // Maintain viewport height during slide
+                const currentHeight = currentSlide.offsetHeight;
+                viewport.style.minHeight = currentHeight + 'px';
+
+                // Setup target slide for entry
+                targetSlide.style.display = 'flex';
+                targetSlide.style.position = 'absolute';
+                targetSlide.style.top = '0';
+                targetSlide.style.left = '0';
+                targetSlide.style.width = '100%';
+                targetSlide.style.transform = `translateX(${targetEnterX})`;
+                targetSlide.style.opacity = '0.35';
+                targetSlide.style.transition = 'none';
+
+                // Setup current slide
+                currentSlide.style.position = 'relative';
+                currentSlide.style.width = '100%';
+                currentSlide.style.transition = 'none';
+
+                // Force layout reflow
+                void targetSlide.offsetWidth;
+
+                // Animate both simultaneously
+                const transitionStyle = 'transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 420ms ease';
+                currentSlide.style.transition = transitionStyle;
+                targetSlide.style.transition = transitionStyle;
+
+                currentSlide.style.transform = `translateX(${currentExitX})`;
+                currentSlide.style.opacity = '0.25';
+
+                targetSlide.style.transform = 'translateX(0)';
+                targetSlide.style.opacity = '1';
+
+                // Complete transition
+                const onComplete = () => {
+                    // Reset current slide
+                    currentSlide.classList.remove('is-active');
+                    currentSlide.setAttribute('aria-hidden', 'true');
+                    currentSlide.style.display = 'none';
+                    currentSlide.style.position = '';
+                    currentSlide.style.transform = '';
+                    currentSlide.style.opacity = '';
+                    currentSlide.style.transition = '';
+
+                    // Settle target slide
+                    targetSlide.classList.add('is-active');
+                    targetSlide.setAttribute('aria-hidden', 'false');
+                    targetSlide.style.position = 'relative';
+                    targetSlide.style.transform = '';
+                    targetSlide.style.opacity = '';
+                    targetSlide.style.transition = '';
+
+                    viewport.style.minHeight = '';
+                    currentIndex = targetIndex;
+                    isAnimating = false;
+                };
+
+                setTimeout(onComplete, 430);
+            }
+
+            nextBtn.addEventListener('click', () => {
+                const nextIdx = (currentIndex + 1) % total;
+                slideTo(nextIdx, 'next');
+            });
+
+            prevBtn.addEventListener('click', () => {
+                const prevIdx = (currentIndex - 1 + total) % total;
+                slideTo(prevIdx, 'prev');
+            });
+
+            // Video Playback handling
+            const videoCard = document.getElementById("ztRefVideoCard");
+            const videoThumb = document.getElementById("ztRefVideoThumb");
+            const playBtn = document.getElementById("ztRefPlayBtn");
+            let isVideoActive = false;
+
+            function playVideo() {
+                if (isVideoActive) return;
+                isVideoActive = true;
+                const embedUrl = @json($videoEmbed) + "?autoplay=1&rel=0";
+                const iframe = document.createElement("iframe");
+                iframe.src = embedUrl;
+                iframe.allow = "autoplay; encrypted-media; fullscreen";
+                iframe.allowFullscreen = true;
+                iframe.title = "Video testimoni jamaah PT Zein";
+                videoThumb.style.opacity = "0";
+                playBtn.style.opacity = "0";
+                setTimeout(() => {
+                    videoCard.appendChild(iframe);
+                    videoThumb.style.display = "none";
+                    playBtn.style.display = "none";
+                }, 250);
+            }
+
+            videoCard.addEventListener("click", playVideo);
+            videoCard.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    playVideo();
+                }
+            });
+        })();
+        </script>
+    </section>
+
+
+    <!-- ════════════════════════════════════════
          9. SECTION 5 — DOKUMENTASI PERJALANAN (Galeri)
          ════════════════════════════════════════ -->
-    <section id="galeri" class="py-20 sm:py-28 bg-white border-b border-[#E0E7DC]">
+    <section id="galeri" class="pt-[80px] sm:pt-[120px] lg:pt-[180px] pb-20 sm:pb-28 bg-white border-b border-[#E0E7DC]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             <div data-reveal class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
@@ -861,8 +1681,8 @@
                 </a>
             </div>
 
-            <!-- Grid Foto dengan Tinggi Kartu Seragam (Equal Height) -->
-            <div data-reveal-stagger="100" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 items-stretch mb-12">
+            <!-- Grid Galeri Compact (2 Kolom Mobile, 3-4 Kolom Tablet, 6 Kolom Desktop) -->
+            <div data-reveal-stagger="60" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3 lg:gap-3.5 items-stretch mb-12">
                 @foreach($galleries as $item)
                     <div class="h-full">
                         <x-gallery-item :item="$item" />
@@ -874,9 +1694,9 @@
     </section>
 
 
-    <!-- ════════════════════════════════════════
+    <!-- ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
          10. KONTAK & BANNER RESERVASI
-         ════════════════════════════════════════ -->
+         ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â -->
     <section id="kontak" class="py-20 sm:py-28 bg-white border-t border-[#E5E7EB]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 

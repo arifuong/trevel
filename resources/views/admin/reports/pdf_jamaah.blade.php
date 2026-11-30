@@ -38,7 +38,7 @@
         <tr>
             <td><strong>Total Pendaftaran:</strong> {{ $items->count() }} Booking</td>
             <td><strong>Total Jamaah:</strong> {{ $items->sum(fn($r) => $r->members->count()) }} Orang</td>
-            <td><strong>Total Nilai Kontrak:</strong> Rp {{ number_format($items->sum(fn($r) => (float)($r->invoice->total_price ?? 0)), 0, ',', '.') }}</td>
+            <td><strong>Total Nilai Kontrak:</strong> Rp {{ number_format($items->where('status', '!=', 'dibatalkan')->sum(fn($r) => (float)($r->invoice->total_price ?? 0)), 0, ',', '.') }}</td>
             <td class="text-right">Dicetak: {{ $generatedAt->translatedFormat('d M Y, H:i') }} WIB</td>
         </tr>
     </table>
@@ -61,14 +61,14 @@
                 <tr>
                     <td class="text-center">{{ $idx + 1 }}</td>
                     <td class="font-bold">{{ $reg->registration_number }}</td>
-                    <td>{{ $reg->created_at->format('d/m/Y H:i') }}</td>
+                    <td class="text-center">{{ $reg->created_at->format('d/m/Y H:i') }}</td>
                     <td>
                         <strong>{{ $reg->user->name ?? '-' }}</strong><br>
-                        <small>{{ $reg->user->phone ?? '-' }}</small>
+                        <small style="color: #526057;">{{ $reg->user->phone ?? '-' }}</small>
                     </td>
                     <td>
                         {{ $reg->package->name ?? '-' }}<br>
-                        <small>{{ $reg->packageVariant?->name ? 'Varian ' . $reg->packageVariant->name . ' • ' : '' }}Kamar {{ ucfirst($reg->room_type ?? 'Quad') }}</small>
+                        <small style="color: #526057;">{{ $reg->packageVariant?->name ? 'Varian ' . $reg->packageVariant->name . ' • ' : '' }}Kamar {{ ucfirst($reg->room_type ?? 'Quad') }}</small>
                     </td>
                     <td class="text-center font-bold">{{ $reg->members->count() }}</td>
                     <td class="text-center">{{ $reg->status_label }}</td>

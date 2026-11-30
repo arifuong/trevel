@@ -125,6 +125,8 @@ Route::prefix('admin')->group(function () {
         Route::get('packages/{package}/variants/{variant}/edit', [\App\Http\Controllers\Admin\PackageVariantController::class, 'edit'])->name('admin.packages.variants.edit');
         Route::put('packages/{package}/variants/{variant}', [\App\Http\Controllers\Admin\PackageVariantController::class, 'update'])->name('admin.packages.variants.update');
         Route::delete('packages/{package}/variants/{variant}', [\App\Http\Controllers\Admin\PackageVariantController::class, 'destroy'])->name('admin.packages.variants.destroy');
+        Route::post('packages/{package}/variants/{variant}/upload-photos', [\App\Http\Controllers\Admin\PackageVariantController::class, 'uploadPhotos'])->name('admin.packages.variants.upload-photos');
+        Route::delete('packages/{package}/variants/{variant}/hotel-photos/{photo}', [\App\Http\Controllers\Admin\PackageVariantController::class, 'deleteHotelPhoto'])->name('admin.packages.variants.hotel-photos.destroy');
 
         // ── Master Data: Hotel ──
         Route::resource('hotels', \App\Http\Controllers\Admin\HotelController::class)->names('admin.hotels')->except(['show']);
@@ -177,22 +179,31 @@ Route::prefix('admin')->group(function () {
         // ── Galeri Media (Foto & Video) ──
         Route::resource('galleries', \App\Http\Controllers\Admin\GalleryController::class)->names('admin.galleries');
 
-        // ── Laporan & Rekapitulasi Eksekutif (Terpadu 1 Halaman) ──
+        // ── Laporan & Rekapitulasi Eksekutif (7 Modul Laporan Terpadu) ──
         Route::prefix('reports')->name('admin.reports.')->group(function () {
-            // Halaman Utama Laporan (Multi-Tab: jamaah, pembayaran, piutang, keberangkatan)
+            // Halaman Utama Laporan (Multi-Tab: pendaftaran, data-jamaah, pembayaran, dokumen, kesiapan, manifest, rekapitulasi)
             Route::get('/', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('index');
 
-            // Redirect alias kompatibilitas URL lama
-            Route::get('/jamaah', fn(\Illuminate\Http\Request $r) => redirect()->route('admin.reports.index', array_merge(['tab' => 'jamaah'], $r->all())))->name('jamaah');
-            Route::get('/payments', fn(\Illuminate\Http\Request $r) => redirect()->route('admin.reports.index', array_merge(['tab' => 'pembayaran'], $r->all())))->name('payments');
-            Route::get('/receivables', fn(\Illuminate\Http\Request $r) => redirect()->route('admin.reports.index', array_merge(['tab' => 'piutang'], $r->all())))->name('receivables');
-            Route::get('/departures', fn(\Illuminate\Http\Request $r) => redirect()->route('admin.reports.index', array_merge(['tab' => 'keberangkatan'], $r->all())))->name('departures');
+            // Export endpoints 7 Jenis Laporan (PDF / CSV)
+            Route::get('/pendaftaran/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportPendaftaran'])->name('pendaftaran.export');
+            Route::get('/data-jamaah/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportDataJamaah'])->name('data-jamaah.export');
+            Route::get('/pembayaran/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportPembayaran'])->name('pembayaran.export');
+            Route::get('/dokumen/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportDokumen'])->name('dokumen.export');
+            Route::get('/kesiapan/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportKesiapan'])->name('kesiapan.export');
+            Route::get('/manifest/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportManifest'])->name('manifest.export');
+            Route::get('/rekapitulasi/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportRekapitulasi'])->name('rekapitulasi.export');
 
-            // Export endpoints per jenis laporan
-            Route::get('/jamaah/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportJamaah'])->name('jamaah.export');
-            Route::get('/payments/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportPayments'])->name('payments.export');
-            Route::get('/receivables/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportReceivables'])->name('receivables.export');
-            Route::get('/departures/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportDepartures'])->name('departures.export');
+            // Redirect alias kompatibilitas URL lama
+            Route::get('/jamaah', fn(\Illuminate\Http\Request $r) => redirect()->route('admin.reports.index', array_merge(['tab' => 'pendaftaran'], $r->all())))->name('jamaah');
+            Route::get('/payments', fn(\Illuminate\Http\Request $r) => redirect()->route('admin.reports.index', array_merge(['tab' => 'pembayaran'], $r->all())))->name('payments');
+            Route::get('/receivables', fn(\Illuminate\Http\Request $r) => redirect()->route('admin.reports.index', array_merge(['tab' => 'pembayaran'], $r->all())))->name('receivables');
+            Route::get('/departures', fn(\Illuminate\Http\Request $r) => redirect()->route('admin.reports.index', array_merge(['tab' => 'manifest'], $r->all())))->name('departures');
+
+            // Alias export lama untuk kompatibilitas
+            Route::get('/jamaah/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportPendaftaran'])->name('jamaah.export');
+            Route::get('/payments/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportPembayaran'])->name('payments.export');
+            Route::get('/receivables/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportPembayaran'])->name('receivables.export');
+            Route::get('/departures/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportManifest'])->name('departures.export');
         });
 
         // ── Pengaturan Sistem ──

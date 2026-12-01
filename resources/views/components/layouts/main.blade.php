@@ -14,7 +14,7 @@
     <title>{{ $pageTitle }}</title>
     <meta name="description" content="{{ $pageDesc }}">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#1B3B2B">
+    <meta name="theme-color" content="#08241A">
     <link rel="canonical" href="{{ url()->current() }}">
     
     <!-- Open Graph / Facebook / WhatsApp Preview Meta -->
@@ -38,8 +38,9 @@
     <link rel="preconnect" href="https://img.youtube.com">
     <link rel="dns-prefetch" href="https://img.youtube.com">
 
-    <!-- Preload Critical Typography Font -->
-    <link rel="preload" href="{{ asset('fonts/playfair-display-700.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <!-- Preload Critical Typography Fonts -->
+    <link rel="preload" href="{{ asset('fonts/instrument-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/bricolage-grotesque-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 
     <!-- Preload Critical LCP Hero Image with Responsive Srcset Matching Device DPR -->
     <link rel="preload" as="image" 
@@ -75,13 +76,15 @@
     @vite(['resources/css/app.css'])
     @stack('styles')
 </head>
-<body class="font-sans antialiased text-[#526057] bg-white flex flex-col min-h-screen selection:bg-[#1B3B2B] selection:text-white overflow-x-clip w-full max-w-full" x-data="{ mobileMenuOpen: false }">
+<body class="ui-shell ui-public flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-white font-sans text-text-body antialiased" x-data="{ mobileMenuOpen: false }">
     
-    <!-- Navbar Component (Top Utility Bar + Main White Navbar) -->
+    <a href="#main-content" class="skip-link">Lompat ke konten</a>
+
+    <!-- Main navigation -->
     <x-navbar :company="$company ?? null" />
 
     <!-- Main Content Slot -->
-    <main class="flex-grow pt-[108px] lg:pt-[118px] overflow-x-clip w-full max-w-full">
+    <main id="main-content" class="w-full max-w-full flex-grow overflow-x-clip pt-16 sm:pt-24">
         {{ $slot }}
     </main>
 
@@ -94,7 +97,7 @@
     <!-- Scroll To Top Button -->
     <button id="scroll-top" 
             aria-label="Kembali ke atas"
-            class="fixed bottom-6 left-6 z-40 w-11 h-11 rounded-full bg-white text-[#1B3B2B] shadow-md border border-[#E0E7DC] hover:bg-[#EFF3EB] transition-all opacity-0 pointer-events-none translate-y-2 cursor-pointer flex items-center justify-center">
+            class="pointer-events-none fixed bottom-6 left-6 z-40 flex h-10 w-10 translate-y-2 cursor-pointer items-center justify-center rounded-lg border border-border bg-white text-primary opacity-0 shadow-md transition-all hover:bg-sage">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
         </svg>

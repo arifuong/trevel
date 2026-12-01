@@ -6,49 +6,49 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <a href="{{ route('agen.bookings.show', $registration) }}" 
-                   class="inline-flex items-center gap-2 text-xs font-semibold text-[#526057] hover:text-[#12271E] transition-colors mb-2">
+                   class="inline-flex items-center gap-2 text-xs font-semibold text-text-body hover:text-ink transition-colors mb-2">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
                     </svg>
                     <span>Kembali ke Detail Booking</span>
                 </a>
-                <h1 class="text-2xl font-bold text-[#12271E] tracking-tight">
+                <h1 class="text-2xl font-bold text-ink tracking-tight">
                     Catat Pembayaran Jamaah
                 </h1>
-                <p class="text-xs sm:text-sm text-[#526057] mt-1">
+                <p class="text-xs sm:text-sm text-text-body mt-1">
                     Unggah bukti pembayaran (DP / Pelunasan) atas nama jamaah yang Anda daftarkan.
                 </p>
             </div>
             <div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-xs font-bold bg-[#EFF3EB] text-[#1B3B2B] border border-[#D5DFD1]">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-xs font-bold bg-sage text-primary border border-sage-dark">
                     {{ $registration->registration_number }}
                 </span>
             </div>
         </div>
 
         {{-- Ringkasan Booking & Tagihan --}}
-        <div class="bg-white rounded-2xl border border-[#E0E7DC] p-5 sm:p-6 shadow-xs space-y-4">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#526057]">Informasi Pendaftaran</h3>
+        <div class="bg-white rounded-2xl border border-border p-5 sm:p-6 shadow-xs space-y-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-text-body">Informasi Pendaftaran</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <div class="bg-[#F8FAF7] p-3 rounded-xl border border-[#E0E7DC]">
-                    <span class="text-[10px] text-[#526057] block font-medium uppercase">Penanggung Jawab</span>
-                    <strong class="text-[#12271E] text-xs sm:text-sm block mt-0.5 truncate">{{ $registration->user->name }}</strong>
-                    <span class="text-[11px] text-[#526057] font-mono">{{ $registration->user->phone }}</span>
+                <div class="bg-paper p-3 rounded-xl border border-border">
+                    <span class="text-[10px] text-text-body block font-medium uppercase">Penanggung Jawab</span>
+                    <strong class="text-ink text-xs sm:text-sm block mt-0.5 truncate">{{ $registration->user->name }}</strong>
+                    <span class="text-[11px] text-text-body font-mono">{{ $registration->user->phone }}</span>
                 </div>
-                <div class="bg-[#F8FAF7] p-3 rounded-xl border border-[#E0E7DC]">
-                    <span class="text-[10px] text-[#526057] block font-medium uppercase">Paket</span>
-                    <strong class="text-[#12271E] text-xs sm:text-sm block mt-0.5 truncate">{{ $registration->package->name }}</strong>
-                    <span class="text-[11px] text-[#526057]">{{ $registration->members->count() }} Orang Jamaah</span>
+                <div class="bg-paper p-3 rounded-xl border border-border">
+                    <span class="text-[10px] text-text-body block font-medium uppercase">Paket</span>
+                    <strong class="text-ink text-xs sm:text-sm block mt-0.5 truncate">{{ $registration->package->name }}</strong>
+                    <span class="text-[11px] text-text-body">{{ $registration->members->count() }} Orang Jamaah</span>
                 </div>
-                <div class="bg-[#F8FAF7] p-3 rounded-xl border border-[#E0E7DC]">
-                    <span class="text-[10px] text-[#526057] block font-medium uppercase">Sudah Dibayar</span>
-                    <strong class="text-emerald-700 text-xs sm:text-sm block mt-0.5">Rp {{ number_format($totalPaid, 0, ',', '.') }}</strong>
-                    <span class="text-[11px] text-[#526057]">dari Rp {{ number_format($totalPrice, 0, ',', '.') }}</span>
+                <div class="bg-paper p-3 rounded-xl border border-border">
+                    <span class="text-[10px] text-text-body block font-medium uppercase">Sudah Dibayar</span>
+                    <strong class="text-status-success text-xs sm:text-sm block mt-0.5">Rp {{ number_format($totalPaid, 0, ',', '.') }}</strong>
+                    <span class="text-[11px] text-text-body">dari Rp {{ number_format($totalPrice, 0, ',', '.') }}</span>
                 </div>
-                <div class="bg-red-50/60 p-3 rounded-xl border border-red-200">
-                    <span class="text-[10px] text-red-800 block font-bold uppercase">Sisa Tagihan</span>
-                    <strong class="text-red-700 text-xs sm:text-sm block mt-0.5">Rp {{ number_format($remainingBalance, 0, ',', '.') }}</strong>
-                    <span class="text-[11px] text-red-600">Batas Maksimal</span>
+                <div class="bg-status-danger-bg/60 p-3 rounded-xl border border-status-danger-border">
+                    <span class="text-[10px] text-status-danger block font-bold uppercase">Sisa Tagihan</span>
+                    <strong class="text-status-danger text-xs sm:text-sm block mt-0.5">Rp {{ number_format($remainingBalance, 0, ',', '.') }}</strong>
+                    <span class="text-[11px] text-status-danger">Batas Maksimal</span>
                 </div>
             </div>
         </div>
@@ -60,7 +60,7 @@
         @endphp
 
         {{-- Form Upload Pembayaran --}}
-        <div class="bg-white rounded-2xl border border-[#E0E7DC] p-5 sm:p-6 shadow-xs">
+        <div class="bg-white rounded-2xl border border-border p-5 sm:p-6 shadow-xs">
             <form action="{{ route('agen.bookings.payment.store', $registration) }}" 
                   method="POST" 
                   enctype="multipart/form-data" 
@@ -82,7 +82,7 @@
                 @csrf
 
                 @if ($errors->any())
-                    <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs space-y-1">
+                    <div class="p-4 rounded-xl bg-status-danger-bg border border-status-danger-border text-status-danger text-xs space-y-1">
                         <strong class="font-bold block">Mohon perbaiki kesalahan berikut:</strong>
                         <ul class="list-disc list-inside space-y-0.5">
                             @foreach ($errors->all() as $error)
@@ -94,36 +94,36 @@
 
                 {{-- Pilihan Jenis Pembayaran --}}
                 <div>
-                    <label class="block text-xs font-bold text-[#12271E] uppercase tracking-wider mb-2">
-                        Jenis Pembayaran <span class="text-red-500">*</span>
+                    <label class="block text-xs font-bold text-ink uppercase tracking-wider mb-2">
+                        Jenis Pembayaran <span class="text-status-danger">*</span>
                     </label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label class="relative flex items-start gap-3 p-3.5 rounded-xl border border-[#E0E7DC] cursor-pointer hover:bg-[#F8FAF7] transition-all has-checked:border-[#1B3B2B] has-checked:bg-[#EFF3EB]/40">
+                        <label class="relative flex items-start gap-3 p-3.5 rounded-xl border border-border cursor-pointer hover:bg-paper transition-all has-checked:border-primary has-checked:bg-sage/40">
                             <input type="radio" 
                                    name="type" 
                                    value="dp" 
                                    x-model="paymentType"
                                    @change="setPaymentType('dp')"
                                    {{ $defaultType === 'dp' ? 'checked' : '' }}
-                                   class="mt-0.5 text-[#1B3B2B] focus:ring-[#1B3B2B]">
+                                   class="mt-0.5 text-primary focus:ring-primary">
                             <div>
-                                <span class="font-bold text-xs sm:text-sm text-[#12271E] block">Uang Muka (DP)</span>
-                                <span class="text-[11px] text-[#526057] block mt-0.5">
+                                <span class="font-bold text-xs sm:text-sm text-ink block">Uang Muka (DP)</span>
+                                <span class="text-[11px] text-text-body block mt-0.5">
                                     Tahap awal pendaftaran (Rekomendasi: Rp {{ number_format($recommendedDp, 0, ',', '.') }})
                                 </span>
                             </div>
                         </label>
-                        <label class="relative flex items-start gap-3 p-3.5 rounded-xl border border-[#E0E7DC] cursor-pointer hover:bg-[#F8FAF7] transition-all has-checked:border-[#1B3B2B] has-checked:bg-[#EFF3EB]/40">
+                        <label class="relative flex items-start gap-3 p-3.5 rounded-xl border border-border cursor-pointer hover:bg-paper transition-all has-checked:border-primary has-checked:bg-sage/40">
                             <input type="radio" 
                                    name="type" 
                                    value="pelunasan" 
                                    x-model="paymentType"
                                    @change="setPaymentType('pelunasan')"
                                    {{ $defaultType === 'pelunasan' ? 'checked' : '' }}
-                                   class="mt-0.5 text-[#1B3B2B] focus:ring-[#1B3B2B]">
+                                   class="mt-0.5 text-primary focus:ring-primary">
                             <div>
-                                <span class="font-bold text-xs sm:text-sm text-[#12271E] block">Pelunasan / Cicilan</span>
-                                <span class="text-[11px] text-[#526057] block mt-0.5">
+                                <span class="font-bold text-xs sm:text-sm text-ink block">Pelunasan / Cicilan</span>
+                                <span class="text-[11px] text-text-body block mt-0.5">
                                     Setoran cicilan berkala atau pelunasan sisa tagihan
                                 </span>
                             </div>
@@ -146,10 +146,10 @@
                         inputClass="py-3 text-sm sm:text-base"
                     />
                     <div class="mt-1">
-                        <p x-show="paymentType === 'dp'" class="text-[10px] sm:text-[11px] text-[#526057] leading-relaxed">
+                        <p x-show="paymentType === 'dp'" class="text-[10px] sm:text-[11px] text-text-body leading-relaxed">
                             Estimasi DP {{ $dpPercentage }}% dari total Rp {{ number_format($totalPrice, 0, ',', '.') }}. Anda dapat mengubah nominal ini jika berbeda dengan jumlah yang dibayarkan.
                         </p>
-                        <p x-show="paymentType !== 'dp'" x-cloak class="text-[10px] sm:text-[11px] text-[#526057]">
+                        <p x-show="paymentType !== 'dp'" x-cloak class="text-[10px] sm:text-[11px] text-text-body">
                             Minimal transfer: Rp 1.000 • Maksimal: Rp {{ number_format($remainingBalance, 0, ',', '.') }} (Sisa Tagihan)
                         </p>
                     </div>
@@ -158,26 +158,26 @@
 
                 {{-- Unggah Bukti Transfer --}}
                 <div>
-                    <label for="proof_file" class="block text-xs font-bold text-[#12271E] uppercase tracking-wider mb-2">
-                        Foto / Scan Bukti Transfer / Struk <span class="text-red-500">*</span>
+                    <label for="proof_file" class="block text-xs font-bold text-ink uppercase tracking-wider mb-2">
+                        Foto / Scan Bukti Transfer / Struk <span class="text-status-danger">*</span>
                     </label>
-                    <div class="border border-dashed border-[#CCD8C7] rounded-2xl p-5 bg-[#F8FAF7] text-center hover:bg-[#EFF3EB]/30 transition-all">
+                    <div class="border border-dashed border-border-strong rounded-2xl p-5 bg-paper text-center hover:bg-sage/30 transition-all">
                         <input type="file" 
                                id="proof_file" 
                                name="proof_file" 
                                required 
                                accept="image/jpeg,image/png,image/webp,application/pdf"
-                               class="w-full text-xs text-[#526057] file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#1B3B2B] file:text-white hover:file:bg-[#12271E] file:cursor-pointer cursor-pointer">
-                        <p class="text-[11px] text-[#526057] mt-2">
+                               class="w-full text-xs text-text-body file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-primary file:text-white hover:file:bg-ink file:cursor-pointer cursor-pointer">
+                        <p class="text-[11px] text-text-body mt-2">
                             Pastikan foto struk terlihat jelas (nominal, tanggal, rekening tujuan). Format: JPG, PNG, WEBP, PDF (Maks. 10MB).
                         </p>
                     </div>
                 </div>
 
                 {{-- Info Box Kebijakan Otorisasi --}}
-                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1 leading-relaxed">
-                    <div class="flex items-center gap-2 font-bold text-amber-950">
-                        <svg class="w-4 h-4 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <div class="p-4 rounded-xl bg-status-warning-bg border border-status-warning-border text-status-warning text-xs space-y-1 leading-relaxed">
+                    <div class="flex items-center gap-2 font-bold text-status-warning">
+                        <svg class="w-4 h-4 text-status-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
                         </svg>
                         <span>Informasi Verifikasi Agen</span>
@@ -188,13 +188,13 @@
                 </div>
 
                 {{-- Tombol Submit --}}
-                <div class="flex items-center justify-end gap-3 pt-3 border-t border-[#E0E7DC]">
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-border">
                     <a href="{{ route('agen.bookings.show', $registration) }}" 
-                       class="px-5 py-2.5 rounded-xl border border-[#CCD8C7] text-xs font-semibold text-[#526057] hover:bg-gray-50 transition-colors">
+                       class="px-5 py-2.5 rounded-xl border border-border-strong text-xs font-semibold text-text-body hover:bg-paper transition-colors">
                         Batal
                     </a>
                     <button type="submit" 
-                            class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#1B3B2B] hover:bg-[#12271E] text-white text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer">
+                            class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-ink text-white text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
                         </svg>

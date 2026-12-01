@@ -32,6 +32,12 @@ class User extends Authenticatable
         'password',
         'role',
         'is_active',
+        'agent_code',
+        'agent_status',
+        'agent_rejection_reason',
+        'agent_approved_at',
+        'agent_approved_by',
+        'referred_by_agent_id',
     ];
 
     protected $hidden = [
@@ -52,6 +58,7 @@ class User extends Authenticatable
             'birth_date' => 'date:Y-m-d',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'agent_approved_at' => 'datetime',
         ];
     }
 
@@ -200,6 +207,31 @@ class User extends Authenticatable
     public function createdRegistrations(): HasMany
     {
         return $this->hasMany(Registration::class, 'created_by');
+    }
+
+    public function assignedRegistrations(): HasMany
+    {
+        return $this->hasMany(Registration::class, 'agent_id');
+    }
+
+    public function referredRegistrations(): HasMany
+    {
+        return $this->hasMany(Registration::class, 'created_by');
+    }
+
+    public function referredByAgent()
+    {
+        return $this->belongsTo(self::class, 'referred_by_agent_id');
+    }
+
+    public function approvedAgents(): HasMany
+    {
+        return $this->hasMany(self::class, 'agent_approved_by');
+    }
+
+    public function agentCommissions(): HasMany
+    {
+        return $this->hasMany(AgentCommission::class, 'agent_id');
     }
 
     /**

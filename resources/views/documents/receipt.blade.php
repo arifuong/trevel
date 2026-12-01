@@ -14,7 +14,7 @@
             margin: 8mm 10mm 8mm 10mm;
         }
         body {
-            font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+            font-family: 'Instrument Sans', Arial, sans-serif;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
@@ -35,29 +35,29 @@
         }
     </style>
 </head>
-<body class="bg-zinc-100 text-zinc-900 py-4 sm:py-8 antialiased">
+<body class="bg-sage text-text-main py-4 sm:py-8 antialiased">
 
     {{-- Top Action Bar (Screen Only) --}}
     <div class="no-print max-w-4xl mx-auto px-4 mb-5 flex flex-wrap items-center justify-between gap-3">
         <a href="{{ url()->previous() ?: route('jamaah.my-registration') }}" 
-           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-zinc-700 bg-white hover:bg-zinc-50 border border-zinc-300 shadow-xs transition-all">
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-text-body bg-white hover:bg-paper border border-border-strong shadow-xs transition-all">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
             <span>Kembali</span>
         </a>
 
         <div class="flex items-center gap-2">
             <a href="{{ route('documents.receipt.pdf', $payment) }}" 
-               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#1B3B2B] hover:bg-[#132E22] shadow-xs transition-all">
-                <svg class="w-4 h-4 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary-hover shadow-xs transition-all">
+                <svg class="w-4 h-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                 <span>Unduh PDF</span>
             </a>
             <a href="{{ route('documents.receipt.download', $payment) }}" 
-               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 shadow-xs transition-all">
-                <svg class="w-4 h-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-status-success bg-status-success-bg hover:bg-status-success-bg border border-status-success-border shadow-xs transition-all">
+                <svg class="w-4 h-4 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                 <span>Unduh Excel</span>
             </a>
             <button onclick="window.print()" 
-                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-zinc-700 bg-white hover:bg-zinc-50 border border-zinc-300 active:scale-95 shadow-xs transition-all cursor-pointer">
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-text-body bg-white hover:bg-paper border border-border-strong active:scale-95 shadow-xs transition-all cursor-pointer">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24-1.056.867-1.829 1.89-1.829h7.78c1.023 0 2.13.773 1.89 1.829l-1.004 4.417c-.172.756-.84 1.284-1.616 1.284H8.34c-.776 0-1.444-.528-1.616-1.284l-1.004-4.417zM6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 9V4a1 1 0 011-1h10a1 1 0 011 1v5"/></svg>
                 <span>Cetak Browser</span>
             </button>
@@ -65,7 +65,7 @@
     </div>
 
     {{-- Sheet Canvas (2-Ply Format: Lembar 1 Asli & Lembar 2 Copy) --}}
-    <div class="receipt-page max-w-4xl mx-auto bg-white border border-zinc-200 shadow-xl rounded-2xl p-6 sm:p-8 space-y-6">
+    <div class="receipt-page max-w-4xl mx-auto bg-white border border-border shadow-xl rounded-2xl p-6 sm:p-8 space-y-6">
 
         {{-- ══════════════════════════════════════════════════════════════ --}}
         {{-- LEMBAR 1: ASLI (UNTUK JAMAAH)                                --}}
@@ -93,7 +93,7 @@
                             <div>NOMOR</div>
                             <div>TANGGAL</div>
                         </div>
-                        <div class="w-[1.5px] h-9 bg-[#385623]/80"></div>
+                        <div class="w-[1.5px] h-9 bg-accent-ink/80"></div>
                         <div class="text-center pl-3.5 space-y-1 font-bold font-mono text-black text-[11px] min-w-[130px]">
                             <div>{{ $payment->receipt_number }}</div>
                             <div>{{ $payment->verified_at ? $payment->verified_at->translatedFormat('d F Y') : ($payment->created_at ? $payment->created_at->translatedFormat('d F Y') : date('d F Y')) }}</div>
@@ -149,19 +149,19 @@
                         </span>
                     </div>
 
-                    <div class="border border-[#70AD47] rounded p-2 text-[9.5px] italic text-zinc-900 text-center font-serif leading-snug">
+                    <div class="border border-[#70AD47] rounded p-2 text-[9.5px] italic text-text-main text-center font-serif leading-snug">
                         Untuk menghindari hal-hal yang tidak diinginkan, mohon pastikan semua pembayaran dilakukan sebelum batas waktu yang telah ditentukan (Paling Lambat 35 Hari sebelum keberangkatan)
                     </div>
                 </div>
 
                 {{-- Tanda Tangan Penerima --}}
                 <div class="text-center w-56 space-y-12 pb-1">
-                    <p class="text-[10px] text-zinc-900">
+                    <p class="text-[10px] text-text-main">
                         Bandung, {{ $payment->verified_at ? $payment->verified_at->translatedFormat('d F Y') : date('d F Y') }}
                         <span class="block font-bold uppercase mt-0.5">PENERIMA,</span>
                     </p>
 
-                    <div class="font-normal text-zinc-900 tracking-widest text-[11px]">
+                    <div class="font-normal text-text-main tracking-widest text-[11px]">
                         ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )
                     </div>
                 </div>
@@ -173,8 +173,8 @@
         {{-- ══════════════════════════════════════════════════════════════ --}}
         {{-- PEMBATAS POTONG (DOTTED CUT LINE)                            --}}
         {{-- ══════════════════════════════════════════════════════════════ --}}
-        <div class="relative py-1 border-t-2 border-dashed border-zinc-400">
-            <span class="absolute right-0 -top-3 bg-yellow-300 border border-yellow-500 text-yellow-950 font-black text-[9px] px-3 py-0.5 rounded shadow-2xs">
+        <div class="relative py-1 border-t-2 border-dashed border-border-strong">
+            <span class="absolute right-0 -top-3 bg-status-warning border border-status-warning text-ink font-black text-[9px] px-3 py-0.5 rounded shadow-2xs">
                 Copy
             </span>
         </div>
@@ -205,7 +205,7 @@
                             <div>NOMOR</div>
                             <div>TANGGAL</div>
                         </div>
-                        <div class="w-[1.5px] h-9 bg-[#385623]/80"></div>
+                        <div class="w-[1.5px] h-9 bg-accent-ink/80"></div>
                         <div class="text-center pl-3.5 space-y-1 font-bold font-mono text-black text-[11px] min-w-[130px]">
                             <div>{{ $payment->receipt_number }}</div>
                             <div>{{ $payment->verified_at ? $payment->verified_at->translatedFormat('d F Y') : ($payment->created_at ? $payment->created_at->translatedFormat('d F Y') : date('d F Y')) }}</div>
@@ -261,19 +261,19 @@
                         </span>
                     </div>
 
-                    <div class="border border-[#70AD47] rounded p-2 text-[9.5px] italic text-zinc-900 text-center font-serif leading-snug">
+                    <div class="border border-[#70AD47] rounded p-2 text-[9.5px] italic text-text-main text-center font-serif leading-snug">
                         Untuk menghindari hal-hal yang tidak diinginkan, mohon pastikan semua pembayaran dilakukan sebelum batas waktu yang telah ditentukan (Paling Lambat 35 Hari sebelum keberangkatan)
                     </div>
                 </div>
 
                 {{-- Tanda Tangan Penerima --}}
                 <div class="text-center w-56 space-y-12 pb-1">
-                    <p class="text-[10px] text-zinc-900">
+                    <p class="text-[10px] text-text-main">
                         Bandung, {{ $payment->verified_at ? $payment->verified_at->translatedFormat('d F Y') : date('d F Y') }}
                         <span class="block font-bold uppercase mt-0.5">PENERIMA,</span>
                     </p>
 
-                    <div class="font-normal text-zinc-900 tracking-widest text-[11px]">
+                    <div class="font-normal text-text-main tracking-widest text-[11px]">
                         ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )
                     </div>
                 </div>

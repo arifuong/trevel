@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Models\User;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 
 use Illuminate\Http\Request;
@@ -16,6 +17,20 @@ class RegisterController extends Controller
      */
     public function showForm(Request $request)
     {
+        if ($request->filled('ref')) {
+            $agent = User::where('role', 'agen')
+                ->where('agent_code', strtoupper(trim($request->query('ref'))))
+                ->where('agent_status', 'approved')
+                ->where('is_active', true)
+                ->first();
+            if ($agent) {
+                $request->session()->put('registration_referral_agent_id', $agent->id);
+            } else {
+                $request->session()->forget('registration_referral_agent_id');
+                return redirect()->route('register')->with('error', 'Kode referral agen tidak valid atau sudah tidak aktif.');
+            }
+        }
+
         if ($request->filled('package') && !$request->session()->has('url.intended')) {
             $request->session()->put('url.intended', route('paket.daftar', $request->query('package')));
         }
@@ -42,7 +57,10 @@ class RegisterController extends Controller
             'phone' => $digits,
             'password' => $request->password,
             'role' => 'jamaah',
+            'referred_by_agent_id' => $request->session()->get('registration_referral_agent_id'),
         ]);
+
+        $request->session()->forget('registration_referral_agent_id');
 
         Auth::login($user);
         $request->session()->regenerate();

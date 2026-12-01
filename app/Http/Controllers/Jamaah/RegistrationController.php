@@ -12,6 +12,7 @@ use App\Models\Package;
 use App\Models\PackageVariant;
 use App\Models\Registration;
 use App\Models\RegistrationMember;
+use App\Models\AuditLog;
 use App\Services\BookingStatusService;
 use App\Services\DocumentRequirementService;
 use App\Services\ImageUploadService;
@@ -86,11 +87,12 @@ class RegistrationController extends Controller
      * Simpan pendaftaran paket dan seluruh anggota keluarga + upload & kompresi dokumen.
      * PRD Section 6.3, 6.4, 9, 10, 11
      */
-    public function store(StoreRegistrationRequest $request)
+    public function store(StoreRegistrationRequest $request, \App\Services\RegistrationIdentityGuard $identityGuard)
     {
         $user = $request->user();
         $membersData = $request->input('members', []);
         $memberCount = count($membersData);
+        $identityGuard->assertUniqueForDeparture($membersData, (int) $request->package_id, $request->filled('package_variant_id') ? (int) $request->package_variant_id : null);
         $files = $request->file('members', []);
         $uploadedPaths = [];
 
@@ -106,6 +108,7 @@ class RegistrationController extends Controller
                     ->where('status', 'aktif')
                     ->findOrFail($request->package_variant_id);
             }
+            $identityGuard->assertUniqueForDeparture($membersData, (int) $package->id, $variant?->id);
             $roomType = $request->input('room_type', 'quad');
 
             // Concurrency-safe fresh quota validation
@@ -132,6 +135,9 @@ class RegistrationController extends Controller
             // 1. Buat Pendaftaran Utama
             $registration = Registration::create([
                 'user_id' => $user->id,
+                'created_by' => null,
+                'agent_id' => $user->referred_by_agent_id,
+                'registration_source' => $user->referred_by_agent_id ? 'agen' : 'website',
                 'package_id' => $package->id,
                 'package_variant_id' => $variant?->id,
                 'room_type' => $roomType,
@@ -289,7 +295,11 @@ class RegistrationController extends Controller
                 'status' => Registration::STATUS_MENUNGGU_PEMBAYARAN_DP,
             ]);
 
+            app(\App\Services\AgentCommissionService::class)->createEstimate($registration->fresh());
+
             DB::commit();
+
+            AuditLog::record('registration_created', "Pendaftaran {$registration->registration_number} dibuat melalui " . $registration->registration_source . '.', $registration);
 
             return redirect()->route('jamaah.my-registration')
                 ->with('success', 'Pendaftaran berhasil dikirim! Dokumen Anda sedang menunggu verifikasi oleh tim PT. Zein Internasional.');

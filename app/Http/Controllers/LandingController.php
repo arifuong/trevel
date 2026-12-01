@@ -909,7 +909,11 @@ class LandingController extends Controller
         // 2. Proteksi Role: Jika Admin / Super Admin / Agen mengakses, arahkan ke pendaftaran manual
         if ($user->isAdminOrAgen()) {
             $package = Package::where('slug', $slug)->first();
-            return redirect()->route('admin.manual-registration.create', array_filter([
+            $manualRegistrationRoute = $user->isAgen()
+                ? 'agen.manual-registration.create'
+                : 'admin.manual-registration.create';
+
+            return redirect()->route($manualRegistrationRoute, array_filter([
                 'package_id' => $package?->id,
                 'variant_id' => $request->query('variant_id'),
                 'room_type' => $request->query('room_type'),

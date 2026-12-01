@@ -28,6 +28,7 @@ class Payment extends Model
     protected $fillable = [
         'registration_id',
         'type',
+        'payment_method',
         'amount',
         'proof_file',
         'status',

@@ -1,7 +1,10 @@
 import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './scroll-preservation';
 
+gsap.registerPlugin(ScrollTrigger);
 Alpine.plugin(collapse);
 
 /**
@@ -267,81 +270,113 @@ document.addEventListener('DOMContentLoaded', () => {
     ).matches;
 
     /* =============================================
-       SCROLL REVEAL — Intersection Observer (Deferred)
+       GSAP SCROLL CHOREOGRAPHY (GPU-accelerated, deterministic)
        ============================================= */
-    const initScrollReveal = () => {
-        if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-            // Staggered parent observer
-            const staggerObserver = new IntersectionObserver(
-                (entries) => {
-                    entries.forEach((entry) => {
-                        if (entry.isIntersecting) {
-                            const children = entry.target.querySelectorAll('[data-reveal-child]');
-                            const staggerDelay = parseInt(entry.target.dataset.revealStagger) || 80;
-                            children.forEach((child, i) => {
-                                setTimeout(() => {
-                                    child.classList.add('revealed');
-                                }, i * staggerDelay);
-                            });
-                            staggerObserver.unobserve(entry.target);
-                        }
-                    });
-                },
-                { threshold: 0.05, rootMargin: '50px 0px -20px 0px' }
-            );
-
-            document
-                .querySelectorAll('[data-reveal-stagger]')
-                .forEach((el) => staggerObserver.observe(el));
-
-            // Single element observer
-            const revealObserver = new IntersectionObserver(
-                (entries) => {
-                    entries.forEach((entry) => {
-                        if (entry.isIntersecting) {
-                            const delay = parseInt(entry.target.dataset.revealDelay) || 0;
-                            setTimeout(() => {
-                                entry.target.classList.add('revealed');
-                            }, delay);
-                            revealObserver.unobserve(entry.target);
-                        }
-                    });
-                },
-                { threshold: 0.05, rootMargin: '50px 0px -20px 0px' }
-            );
-
-            document
-                .querySelectorAll('[data-reveal]')
-                .forEach((el) => {
-                    if (!el.closest('[data-reveal-stagger]')) {
-                        revealObserver.observe(el);
-                    }
-                });
-
-            // Safety fallback: reveal any remaining elements during idle time so content is NEVER stuck invisible
-            const runFallback = () => {
-                document
-                    .querySelectorAll('[data-reveal]:not(.revealed), [data-reveal-child]:not(.revealed)')
-                    .forEach((el) => el.classList.add('revealed'));
-            };
-            if ('requestIdleCallback' in window) {
-                requestIdleCallback(runFallback, { timeout: 3000 });
-            } else {
-                setTimeout(runFallback, 3000);
-            }
-        } else {
-            // Reduced motion or no IntersectionObserver: show everything immediately
+    const initMotionEngine = () => {
+        const revealAll = () => {
             document
                 .querySelectorAll('[data-reveal], [data-reveal-child]')
-                .forEach((el) => el.classList.add('revealed'));
+                .forEach((el) => {
+                    el.style.opacity = '1';
+                    el.style.transform = 'none';
+                    el.classList.add('revealed');
+                });
+        };
+
+        if (prefersReducedMotion) {
+            revealAll();
+            return;
+        }
+
+        // Staggered parent groups
+        document.querySelectorAll('[data-reveal-stagger]').forEach((parent) => {
+            const children = parent.querySelectorAll('[data-reveal-child]');
+            if (!children.length) return;
+            const staggerSec = Math.min(0.12, (parseInt(parent.dataset.revealStagger, 10) || 70) / 1000);
+
+            gsap.fromTo(
+                children,
+                { autoAlpha: 0, y: 18 },
+                {
+                    autoAlpha: 1,
+                    y: 0,
+                    duration: 0.65,
+                    stagger: staggerSec,
+                    ease: 'power3.out',
+                    clearProps: 'transform,opacity,visibility',
+                    scrollTrigger: {
+                        trigger: parent,
+                        start: 'top 88%',
+                        once: true,
+                    },
+                    onComplete: () => {
+                        children.forEach((c) => c.classList.add('revealed'));
+                    },
+                }
+            );
+        });
+
+        // Standalone reveal blocks
+        document.querySelectorAll('[data-reveal]').forEach((el) => {
+            if (el.closest('[data-reveal-stagger]')) return;
+            const delaySec = (parseInt(el.dataset.revealDelay, 10) || 0) / 1000;
+
+            gsap.fromTo(
+                el,
+                { autoAlpha: 0, y: 18 },
+                {
+                    autoAlpha: 1,
+                    y: 0,
+                    duration: 0.7,
+                    delay: delaySec,
+                    ease: 'power3.out',
+                    clearProps: 'transform,opacity,visibility',
+                    scrollTrigger: {
+                        trigger: el,
+                        start: 'top 88%',
+                        once: true,
+                    },
+                    onComplete: () => el.classList.add('revealed'),
+                }
+            );
+        });
+
+        // Subtle editorial media zoom on scroll (gpt-taste / bang-motion)
+        document.querySelectorAll('[data-scroll-zoom]').forEach((media) => {
+            gsap.fromTo(
+                media,
+                { scale: 0.96 },
+                {
+                    scale: 1,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: media,
+                        start: 'top 92%',
+                        end: 'top 35%',
+                        scrub: 0.6,
+                    },
+                }
+            );
+        });
+
+        // Hero backdrop subtle depth scrub
+        const heroBackdrop = document.querySelector('[data-hero-backdrop]');
+        if (heroBackdrop) {
+            gsap.to(heroBackdrop, {
+                scale: 1.06,
+                yPercent: 4,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: '#hero',
+                    start: 'top top',
+                    end: 'bottom top',
+                    scrub: true,
+                },
+            });
         }
     };
 
-    if ('requestIdleCallback' in window) {
-        requestIdleCallback(initScrollReveal, { timeout: 400 });
-    } else {
-        setTimeout(initScrollReveal, 60);
-    }
+    initMotionEngine();
 
     /* =============================================
        NAVBAR & SCROLL-TO-TOP (rAF Throttled)
@@ -388,6 +423,67 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* =============================================
+       LANDING PAGE SCROLLSPY
+       Keep the primary navigation aligned with the section in view.
+       ============================================= */
+    const initLandingScrollSpy = () => {
+        if (window.location.pathname !== '/') return;
+
+        const navLinks = Array.from(document.querySelectorAll('#navbar [data-scrollspy-link][data-section]'));
+        if (!navLinks.length) return;
+
+        const serviceSections = new Set([
+            'skema-pendaftaran', 'skema-perjalanan', 'layanan-saudi', 'hak-jamaah',
+        ]);
+        const sectionIds = [...new Set(navLinks
+            .map((link) => link.dataset.section)
+            .filter((id) => id && id !== 'layanan'))];
+        const sections = sectionIds
+            .map((id) => document.getElementById(id))
+            .filter(Boolean);
+
+        if (!sections.length) return;
+
+        const updateActiveSection = () => {
+            const navHeight = navbar ? navbar.getBoundingClientRect().height : 64;
+            const marker = navHeight + 48;
+            let currentId = 'hero';
+            let nearestSectionTop = -Infinity;
+
+            sections.forEach((section) => {
+                const sectionTop = section.getBoundingClientRect().top;
+                if (sectionTop <= marker && sectionTop > nearestSectionTop) {
+                    currentId = section.id;
+                    nearestSectionTop = sectionTop;
+                }
+            });
+
+            const primarySection = serviceSections.has(currentId) ? 'layanan' : currentId;
+            navLinks.forEach((link) => {
+                const isActive = link.dataset.section === primarySection || link.dataset.section === currentId;
+                link.dataset.active = isActive ? 'true' : 'false';
+                link.setAttribute('aria-current', isActive ? 'page' : 'false');
+            });
+        };
+
+        let scrollSpyTicking = false;
+        window.addEventListener('scroll', () => {
+            if (!scrollSpyTicking) {
+                window.requestAnimationFrame(() => {
+                    updateActiveSection();
+                    scrollSpyTicking = false;
+                });
+                scrollSpyTicking = true;
+            }
+        }, { passive: true });
+        window.addEventListener('resize', updateActiveSection, { passive: true });
+
+        updateActiveSection();
+    };
+
+    initLandingScrollSpy();
+
+    /* =============================================
        SMOOTH SCROLL — Event Delegation
        ============================================= */
     document.addEventListener('click', (e) => {
@@ -405,8 +501,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const target = document.getElementById(id);
         if (target) {
             e.preventDefault();
-            const navHeight = 70;
-            const top = target.getBoundingClientRect().top + window.scrollY - navHeight - 10;
+            const navbar = document.getElementById('navbar');
+            const navHeight = navbar ? navbar.getBoundingClientRect().height : 72;
+            const top = target.getBoundingClientRect().top + window.scrollY - navHeight - 12;
             window.scrollTo({
                 top,
                 behavior: prefersReducedMotion ? 'auto' : 'smooth',
@@ -554,11 +651,11 @@ document.addEventListener('DOMContentLoaded', () => {
         overlay.setAttribute('aria-label', title || 'Pratinjau Dokumen PDF');
 
         overlay.innerHTML = `
-            <div class="relative bg-white rounded-2xl w-full max-w-5xl h-[92vh] max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-[#E0E7DC] cursor-default" onclick="event.stopPropagation()">
+            <div class="relative bg-white rounded-2xl w-full max-w-5xl h-[92vh] max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-border cursor-default" onclick="event.stopPropagation()">
                 <!-- Header -->
-                <div class="px-4 sm:px-6 py-3.5 bg-[#1B3B2B] text-white flex items-center justify-between gap-3 shrink-0">
+                <div class="px-4 sm:px-6 py-3.5 bg-ink text-white flex items-center justify-between gap-3 shrink-0">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-emerald-400 shrink-0">
+                        <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-accent shrink-0">
                             <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
                             </svg>
@@ -573,7 +670,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
                             <span class="hidden sm:inline">Tab Baru</span>
                         </a>
-                        <a href="${downloadLink}" download title="Unduh File PDF" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors shadow-xs">
+                        <a href="${downloadLink}" download title="Unduh File PDF" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-primary hover:bg-primary-hover text-white transition-colors shadow-xs">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                             <span>Unduh PDF</span>
                         </a>
@@ -584,15 +681,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
 
                 <!-- PDF Container with Native Browser PDF Viewer & Fallback -->
-                <div class="flex-1 bg-zinc-900 overflow-hidden relative min-h-0 flex flex-col">
+                <div class="flex-1 bg-ink overflow-hidden relative min-h-0 flex flex-col">
                     <object data="${pdfUrl}" type="application/pdf" class="w-full h-full border-0">
                         <iframe src="${pdfUrl}" class="w-full h-full border-0 bg-white">
-                            <div class="p-8 text-center text-zinc-300 space-y-4 my-auto">
+                            <div class="p-8 text-center text-white/70 space-y-4 my-auto">
                                 <div class="w-12 h-12 rounded-full bg-white/10 text-white/40 flex items-center justify-center mx-auto">
                                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
                                 </div>
                                 <p class="text-sm font-medium">Dokumen PDF tidak dapat ditampilkan langsung di browser ini.</p>
-                                <a href="${downloadLink}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs shadow-md">
+                                <a href="${downloadLink}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-xs shadow-md">
                                     Unduh File PDF
                                 </a>
                             </div>
@@ -601,11 +698,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
 
                 <!-- Footer Toolbar -->
-                <div class="px-4 sm:px-6 py-2.5 bg-[#F8FAF7] border-t border-[#E0E7DC] flex items-center justify-between text-xs text-[#526057] shrink-0">
-                    <span class="text-[11px] text-[#526057] truncate mr-2">Gunakan kontrol bawaan browser di dalam layar PDF untuk zoom, scroll, atau navigasi halaman.</span>
+                <div class="px-4 sm:px-6 py-2.5 bg-canvas border-t border-border flex items-center justify-between text-xs text-text-muted shrink-0">
+                    <span class="text-[11px] text-text-muted truncate mr-2">Gunakan kontrol bawaan browser di dalam layar PDF untuk zoom, scroll, atau navigasi halaman.</span>
                     <div class="flex items-center gap-2 shrink-0">
-                        <a href="${downloadLink}" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#1B3B2B] bg-[#EFF3EB] hover:bg-[#E0E7DC] border border-[#CCD8C7] transition-all">
-                            <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                        <a href="${downloadLink}" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-ink bg-sage hover:bg-sage-dark border border-border-strong transition-all">
+                            <svg class="w-3.5 h-3.5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                             <span>Download PDF</span>
                         </a>
                     </div>

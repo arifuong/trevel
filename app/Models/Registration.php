@@ -34,6 +34,8 @@ class Registration extends Model
     protected $fillable = [
         'user_id',
         'created_by',
+        'agent_id',
+        'registration_source',
         'package_id',
         'package_variant_id',
         'room_type',
@@ -373,11 +375,35 @@ class Registration extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function inputBy(): BelongsTo
+    {
+        return $this->creator();
+    }
+
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'agent_id');
+    }
+
     /**
      * Sumber Pendaftaran: Daftar Sendiri / Melalui Agen / Admin
      */
     public function getRegistrationSourceAttribute(): string
     {
+        $source = $this->attributes['registration_source'] ?? null;
+        if ($source) {
+            return match ($source) {
+                'website' => 'Website mandiri',
+                'agen' => 'Melalui Agen',
+                'walk_in' => 'Datang ke kantor',
+                'whatsapp' => 'WhatsApp',
+                'telepon' => 'Telepon',
+                default => ucfirst(str_replace('_', ' ', $source)),
+            };
+        }
+        if ($this->agent_id) {
+            return 'Melalui Agen';
+        }
         if (!$this->created_by) {
             return 'Daftar Sendiri';
         }
@@ -395,8 +421,8 @@ class Registration extends Model
      */
     public function getAgentNameAttribute(): string
     {
-        if ($this->creator && $this->creator->role === 'agen') {
-            return $this->creator->name;
+        if ($this->agent) {
+            return $this->agent->name;
         }
         return '-';
     }
@@ -431,6 +457,11 @@ class Registration extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function commission()
+    {
+        return $this->hasOne(AgentCommission::class);
     }
 
     /**

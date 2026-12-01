@@ -65,36 +65,36 @@
     $sizeClasses = match($size) {
         'xs' => ['pill' => 'px-2 py-0.5 text-[10px] gap-1', 'icon' => 'w-2.5 h-2.5', 'dot' => 'w-1 h-1'],
         'md' => ['pill' => 'px-3.5 py-1.5 text-xs gap-2', 'icon' => 'w-4 h-4', 'dot' => 'w-2 h-2'],
-        'lg' => ['pill' => 'px-4 py-2 text-sm gap-2.5', 'icon' => 'w-4.5 h-4.5', 'dot' => 'w-2.5 h-2.5'],
+        'lg' => ['pill' => 'px-4 py-2 text-sm gap-2.5', 'icon' => 'w-4 h-4', 'dot' => 'w-2.5 h-2.5'],
         default => ['pill' => 'px-2.5 py-1 text-[11px] gap-1.5', 'icon' => 'w-3 h-3', 'dot' => 'w-1.5 h-1.5'],
     };
 
     // Styling Semantik (Light Theme vs Dark Theme)
     if ($theme === 'dark') {
         $colorClasses = match($category) {
-            'success' => 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30',
-            'warning' => 'bg-amber-500/20 text-amber-200 border-amber-400/30',
-            'danger' => 'bg-rose-500/20 text-rose-300 border-rose-400/30',
-            default => 'bg-slate-500/20 text-slate-300 border-slate-400/30',
+            'success' => 'bg-white/10 text-accent border-white/15',
+            'warning' => 'bg-white/10 text-gold-light border-white/15',
+            'danger' => 'bg-white/10 text-status-danger-border border-white/15',
+            default => 'bg-white/10 text-white/70 border-white/15',
         };
         $dotColor = match($category) {
-            'success' => 'bg-emerald-400',
-            'warning' => 'bg-amber-400',
-            'danger' => 'bg-rose-400',
-            default => 'bg-slate-400',
+            'success' => 'bg-accent',
+            'warning' => 'bg-gold-light',
+            'danger' => 'bg-status-danger',
+            default => 'bg-white/50',
         };
     } else {
         $colorClasses = match($category) {
-            'success' => 'bg-emerald-50 text-emerald-800 border-emerald-200 shadow-2xs',
-            'warning' => 'bg-amber-50 text-amber-800 border-amber-200 shadow-2xs',
-            'danger' => 'bg-rose-50 text-rose-800 border-rose-200 shadow-2xs',
-            default => 'bg-slate-100 text-slate-700 border-slate-200 shadow-2xs',
+            'success' => 'bg-status-success-bg text-status-success border-status-success-border',
+            'warning' => 'bg-status-warning-bg text-status-warning border-status-warning-border',
+            'danger' => 'bg-status-danger-bg text-status-danger border-status-danger-border',
+            default => 'bg-status-neutral-bg text-status-neutral border-status-neutral-border',
         };
         $dotColor = match($category) {
-            'success' => 'bg-emerald-500',
-            'warning' => 'bg-amber-500',
-            'danger' => 'bg-rose-500',
-            default => 'bg-slate-400',
+            'success' => 'bg-status-success',
+            'warning' => 'bg-status-warning',
+            'danger' => 'bg-status-danger',
+            default => 'bg-status-neutral',
         };
     }
 @endphp

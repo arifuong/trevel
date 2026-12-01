@@ -7,13 +7,14 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database with official Admin, Jamaah, Master Travel, and Gallery.
+     * Seed baseline access accounts and master travel data without clearing user records.
      */
     public function run(): void
     {
         $this->call([
+            SuperAdminSeeder::class,
             AdminSeeder::class,
-            JamaahResetSeeder::class,
+            JamaahDemoSeeder::class,
             MasterTravelSeeder::class,
             GallerySeeder::class,
         ]);

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Registration;
+use App\Models\AuditLog;
 use App\Contracts\WhatsAppNotificationInterface;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -124,6 +125,10 @@ class PaymentController extends Controller
 
                 $isFullyPaid = $invoice->remaining_balance <= 0;
 
+                if ($isFullyPaid) {
+                    app(\App\Services\AgentCommissionService::class)->approveIfPaidInFull($registration->fresh(), auth()->id());
+                }
+
                 // 4. Update status registrasi sesuai alur 8 Tahap Persiapan Ibadah
                 if ($isFullyPaid) {
                     $registration->update([
@@ -192,6 +197,8 @@ class PaymentController extends Controller
 
                 DB::commit();
 
+                AuditLog::record('payment_verified', "Pembayaran {$payment->receipt_number} sebesar Rp " . number_format((float) $payment->amount, 0, ',', '.') . " diverifikasi.", $payment);
+
                 $successMsg = $isFullyPaid
                     ? "Pembayaran sebesar {$formattedAmount} disetujui. Tagihan telah LUNAS! Status registrasi otomatis berubah menjadi 'Lunas' dan notifikasi WhatsApp ucapan selamat telah dikirim."
                     : "Pembayaran sebesar {$formattedAmount} berhasil disetujui. Sisa tagihan: {$formattedRemaining}. Notifikasi WhatsApp telah dikirim.";
@@ -218,6 +225,8 @@ class PaymentController extends Controller
 
                 DB::commit();
 
+                AuditLog::record('payment_rejected', "Pembayaran {$payment->id} ditolak: " . trim($request->rejection_reason), $payment);
+
                 return back()->with('success', 'Bukti pembayaran ditolak dengan alasan penolakan yang telah dicatat.');
             }
 
@@ -240,8 +249,9 @@ class PaymentController extends Controller
 
         $request->validate([
             'type' => ['required', 'in:dp,pelunasan'],
+            'payment_method' => ['required', 'in:cash,transfer'],
             'amount' => ['required', 'numeric', 'min:1000', 'max:' . max(1000, $maxAmount)],
-            'proof_file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
+            'proof_file' => ['required_if:payment_method,transfer', 'nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
         ], [
             'type.required' => 'Jenis pembayaran (DP / Pelunasan) wajib dipilih.',
             'type.in' => 'Jenis pembayaran tidak valid.',
@@ -249,7 +259,7 @@ class PaymentController extends Controller
             'amount.numeric' => 'Nominal harus berupa angka.',
             'amount.min' => 'Nominal minimal Rp 1.000.',
             'amount.max' => 'Nominal tidak boleh melebihi sisa tagihan (Rp ' . number_format($maxAmount, 0, ',', '.') . ').',
-            'proof_file.required' => 'Bukti pembayaran/kuitansi/struk transfer wajib diunggah.',
+            'proof_file.required_if' => 'Bukti transfer wajib diunggah untuk pembayaran transfer.',
             'proof_file.mimes' => 'Format file bukti harus berupa JPG, JPEG, PNG, WEBP, atau PDF.',
             'proof_file.max' => 'Ukuran file maksimal 10 MB.',
         ]);
@@ -260,20 +270,23 @@ class PaymentController extends Controller
         DB::beginTransaction();
         try {
             // 1. Upload Bukti Fisik / Struk
-            $folder = $request->type === Payment::TYPE_DP ? 'payments/dp' : 'payments/pelunasan';
-            $file = $request->file('proof_file');
-            $extension = strtolower($file->getClientOriginalExtension());
-            if ($extension === 'pdf') {
-                $fileName = time() . '_' . \Illuminate\Support\Str::random(12) . '.' . $extension;
-                $proofPath = $file->storeAs($folder, $fileName, 'public');
-            } else {
-                $proofPath = $imageUploadService->uploadDocument($file, $folder);
+            $proofPath = null;
+            if ($file = $request->file('proof_file')) {
+                $folder = $request->type === Payment::TYPE_DP ? 'payments/dp' : 'payments/pelunasan';
+                $extension = strtolower($file->getClientOriginalExtension());
+                if ($extension === 'pdf') {
+                    $fileName = time() . '_' . \Illuminate\Support\Str::random(12) . '.' . $extension;
+                    $proofPath = $file->storeAs($folder, $fileName, 'public');
+                } else {
+                    $proofPath = $imageUploadService->uploadDocument($file, $folder);
+                }
             }
 
             // 2. Simpan Payment dengan status langsung DISETUJUI
             $payment = Payment::create([
                 'registration_id' => $registration->id,
                 'type' => $request->type,
+                'payment_method' => $request->payment_method,
                 'amount' => $request->amount,
                 'proof_file' => $proofPath,
                 'status' => Payment::STATUS_DISETUJUI,
@@ -306,6 +319,10 @@ class PaymentController extends Controller
             }
 
             $isFullyPaid = $invoice->remaining_balance <= 0;
+
+            if ($isFullyPaid) {
+                app(\App\Services\AgentCommissionService::class)->approveIfPaidInFull($registration->fresh(), auth()->id());
+            }
 
             // 5. Update status registrasi sesuai alur 8 Tahap Persiapan Ibadah
             if ($isFullyPaid) {
@@ -369,6 +386,8 @@ class PaymentController extends Controller
             }
 
             DB::commit();
+
+            AuditLog::record('offline_payment_recorded', "Pembayaran {$payment->receipt_number} sebesar Rp " . number_format((float) $payment->amount, 0, ',', '.') . " dicatat Admin dengan metode " . ($payment->payment_method === 'cash' ? 'tunai' : 'transfer') . '.', $payment);
 
             return back()->with('success', "Pembayaran sebesar {$formattedAmount} berhasil dicatat dan langsung terverifikasi.");
 

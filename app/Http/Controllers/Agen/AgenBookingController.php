@@ -23,7 +23,7 @@ class AgenBookingController extends Controller
         $currentTab = $request->query('tab', 'aktif');
 
         // Hitung statistik untuk badge & stat cards
-        $baseQuery = Registration::where('created_by', $agenId);
+        $baseQuery = Registration::where('agent_id', $agenId);
         $totalCount = (clone $baseQuery)->count();
         $activeCount = (clone $baseQuery)->where('status', '!=', Registration::STATUS_SELESAI)->count();
         $historyCount = (clone $baseQuery)->where('status', Registration::STATUS_SELESAI)->count();
@@ -37,10 +37,10 @@ class AgenBookingController extends Controller
             Registration::STATUS_MENUNGGU_VERIFIKASI_PEMBAYARAN_DP,
             Registration::STATUS_CICILAN_PELUNASAN
         ])->count();
-        $totalMembersCount = \App\Models\RegistrationMember::whereHas('registration', fn($q) => $q->where('created_by', $agenId))->count();
+        $totalMembersCount = \App\Models\RegistrationMember::whereHas('registration', fn($q) => $q->where('agent_id', $agenId))->count();
 
         // Query utama sesuai tab
-        $query = Registration::where('created_by', $agenId)
+        $query = Registration::where('agent_id', $agenId)
             ->with(['user', 'package', 'packageVariant', 'members', 'invoice', 'payments']);
 
         if ($search = $request->input('search')) {
@@ -103,7 +103,7 @@ class AgenBookingController extends Controller
     {
         // 1. Validasi otorisasi kepemilikan booking
         $this->authorize('requestCancellation', $registration);
-        if ((int) $registration->created_by !== (int) auth()->id()) {
+        if ((int) $registration->agent_id !== (int) auth()->id()) {
             abort(403, 'Anda tidak memiliki hak akses untuk mengajukan pembatalan pada booking ini.');
         }
 
@@ -208,7 +208,7 @@ class AgenBookingController extends Controller
 
         // 1. Validasi otorisasi kepemilikan booking
         $this->authorize('uploadDocument', $registration);
-        if ((int) $registration->created_by !== (int) auth()->id()) {
+        if ((int) $registration->agent_id !== (int) auth()->id()) {
             abort(403, 'Anda tidak memiliki hak akses untuk mengunggah dokumen pada booking ini.');
         }
 
@@ -370,7 +370,7 @@ class AgenBookingController extends Controller
     {
         $registration = $member->registration;
         $this->authorize('uploadDocument', $registration);
-        if ((int) $registration->created_by !== (int) auth()->id()) {
+        if ((int) $registration->agent_id !== (int) auth()->id()) {
             abort(403, 'Anda tidak memiliki hak akses untuk mengubah status dokumen anggota ini.');
         }
 

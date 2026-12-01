@@ -262,6 +262,11 @@ class Package extends Model
         return $this->hasMany(PackageVariant::class);
     }
 
+    public function agentCommissionRule()
+    {
+        return $this->hasOne(AgentCommissionRule::class);
+    }
+
     /**
      * Daftar item "Biaya Termasuk" (Include) di level paket induk.
      * Berlaku default untuk semua sub-paket, kecuali ada override.

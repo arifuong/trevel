@@ -59,24 +59,24 @@
              x-transition:enter="transform ease-out duration-300 transition"
              x-transition:enter-start="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-4 scale-95"
              x-transition:enter-end="translate-y-0 opacity-100 sm:translate-x-0 scale-100"
-             x-transition:leave="transition ease-in duration-250"
+             x-transition:leave="transition ease-in duration-200"
              x-transition:leave-start="opacity-100 scale-100"
              x-transition:leave-end="opacity-0 scale-95 translate-x-4"
-             class="pointer-events-auto w-full bg-white rounded-2xl shadow-xl border overflow-hidden p-4 flex items-start gap-3.5 transition-all"
+             class="pointer-events-auto w-full bg-white rounded-xl border border-border shadow-lg overflow-hidden p-4 flex items-start gap-3.5 transition-all"
              :class="{
-                'border-emerald-200 shadow-emerald-950/10': toast.type === 'success',
-                'border-red-200 shadow-red-950/10': toast.type === 'error',
-                'border-amber-200 shadow-amber-950/10': toast.type === 'warning',
-                'border-[#CCD8C7] shadow-black/10': toast.type === 'info'
+                'border-status-success-border': toast.type === 'success',
+                'border-status-danger-border': toast.type === 'error',
+                'border-status-warning-border': toast.type === 'warning',
+                'border-border': toast.type === 'info'
              }">
 
             {{-- Icon by Type --}}
-            <div class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center"
+            <div class="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center"
                  :class="{
-                    'bg-emerald-100 text-emerald-700': toast.type === 'success',
-                    'bg-red-100 text-red-700': toast.type === 'error',
-                    'bg-amber-100 text-amber-700': toast.type === 'warning',
-                    'bg-[#EFF3EB] text-[#1B3B2B]': toast.type === 'info'
+                    'bg-status-success-bg text-status-success': toast.type === 'success',
+                    'bg-status-danger-bg text-status-danger': toast.type === 'error',
+                    'bg-status-warning-bg text-status-warning': toast.type === 'warning',
+                    'bg-sage text-primary': toast.type === 'info'
                  }">
 
                 {{-- Success Icon --}}
@@ -110,22 +110,22 @@
 
             {{-- Message Body --}}
             <div class="flex-1 min-w-0 pt-0.5">
-                <p class="text-xs font-bold capitalize leading-tight mb-0.5"
+                <p class="font-display text-[13px] font-semibold leading-tight mb-0.5"
                    :class="{
-                        'text-emerald-900': toast.type === 'success',
-                        'text-red-900': toast.type === 'error',
-                        'text-amber-900': toast.type === 'warning',
-                        'text-[#12271E]': toast.type === 'info'
+                        'text-status-success': toast.type === 'success',
+                        'text-status-danger': toast.type === 'error',
+                        'text-status-warning': toast.type === 'warning',
+                        'text-text-main': toast.type === 'info'
                    }"
                    x-text="toast.type === 'success' ? 'Berhasil' : (toast.type === 'error' ? 'Pemberitahuan / Kendala' : (toast.type === 'warning' ? 'Peringatan' : 'Informasi'))">
                 </p>
-                <p class="text-xs text-[#526057] leading-relaxed break-words font-medium" x-text="toast.message"></p>
+                <p class="text-xs text-text-body leading-relaxed break-words font-medium" x-text="toast.message"></p>
             </div>
 
             {{-- Close Button --}}
             <button type="button" 
                     @click="remove(toast.id)"
-                    class="p-1 rounded-lg text-[#526057]/60 hover:text-[#12271E] hover:bg-[#EFF3EB] transition-colors cursor-pointer shrink-0"
+                    class="p-1 rounded-lg text-text-body/60 hover:text-ink hover:bg-sage transition-colors cursor-pointer shrink-0"
                     aria-label="Tutup notifikasi">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>

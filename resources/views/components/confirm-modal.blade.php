@@ -10,16 +10,16 @@
 @php
     $typeColors = match($type) {
         'danger' => [
-            'icon_bg' => 'bg-red-100 text-red-600',
-            'button' => 'bg-red-600 hover:bg-red-700 text-white focus:ring-red-500 shadow-xs'
+            'icon_bg' => 'bg-status-danger-bg text-status-danger',
+            'button' => 'bg-status-danger text-white hover:brightness-95 focus:ring-status-danger shadow-xs'
         ],
         'warning' => [
-            'icon_bg' => 'bg-amber-100 text-amber-600',
-            'button' => 'bg-amber-600 hover:bg-amber-700 text-white focus:ring-amber-500 shadow-xs'
+            'icon_bg' => 'bg-status-warning-bg text-status-warning',
+            'button' => 'bg-status-warning text-white hover:brightness-95 focus:ring-status-warning shadow-xs'
         ],
         default => [
-            'icon_bg' => 'bg-[#EFF3EB] text-[#1B3B2B]',
-            'button' => 'bg-[#1B3B2B] hover:bg-[#12271E] text-white focus:ring-[#1B3B2B] shadow-xs'
+            'icon_bg' => 'bg-sage text-primary',
+            'button' => 'bg-primary hover:bg-primary-hover text-white focus:ring-primary shadow-xs'
         ],
     };
 @endphp
@@ -56,7 +56,7 @@
                  x-transition:leave="ease-in duration-200"
                  x-transition:leave-start="opacity-100"
                  x-transition:leave-end="opacity-0"
-                 class="fixed inset-0 bg-[#122B1F]/60 backdrop-blur-xs transition-opacity"
+                 class="fixed inset-0 bg-dark/60 backdrop-blur-sm transition-opacity"
                  @click="closeModal()"></div>
 
             {{-- 2. Modal Window Card --}}
@@ -67,12 +67,12 @@
                  x-transition:leave="ease-in duration-200"
                  x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
                  x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                 class="relative w-full {{ $maxWidth }} bg-white rounded-2xl shadow-2xl border border-[#E0E7DC] overflow-hidden transform transition-all z-10 my-auto"
+                 class="relative w-full {{ $maxWidth }} bg-white rounded-xl shadow-lg border border-border overflow-hidden transform transition-all z-10 my-auto"
                  @click.outside="closeModal()">
 
                 <div class="bg-white p-6">
                     <div class="sm:flex sm:items-start gap-4">
-                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-2xl {{ $typeColors['icon_bg'] }} sm:mx-0">
+                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-lg {{ $typeColors['icon_bg'] }} sm:mx-0">
                             @if(isset($icon))
                                 {{ $icon }}
                             @else
@@ -93,10 +93,10 @@
                         </div>
 
                         <div class="mt-3 text-center sm:mt-0 sm:text-left flex-1 min-w-0">
-                            <h3 class="text-lg font-bold text-[#122B1F]" id="modal-title-{{ md5($name) }}">
+                            <h3 class="font-display text-lg font-semibold text-text-main" id="modal-title-{{ md5($name) }}">
                                 {{ $title }}
                             </h3>
-                            <div class="mt-2 text-xs sm:text-sm text-[#526057] space-y-2">
+                            <div class="mt-2 text-xs sm:text-sm text-text-body space-y-2">
                                 {{ $slot }}
                             </div>
                         </div>
@@ -104,7 +104,7 @@
                 </div>
 
                 @if(isset($footer))
-                    <div class="bg-[#F8FAF7] px-6 py-4 sm:flex sm:flex-row-reverse gap-3 border-t border-[#E0E7DC]">
+                    <div class="bg-paper px-6 py-4 sm:flex sm:flex-row-reverse gap-3 border-t border-border">
                         {{ $footer }}
                     </div>
                 @endif

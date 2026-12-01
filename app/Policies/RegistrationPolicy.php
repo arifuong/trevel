@@ -18,7 +18,7 @@ class RegistrationPolicy
         }
 
         if ($user->isAgen()) {
-            return (int) $registration->created_by === (int) $user->id;
+            return (int) $registration->agent_id === (int) $user->id;
         }
 
         // Jamaah: hanya pemilik pendaftaran
@@ -55,7 +55,7 @@ class RegistrationPolicy
         }
 
         if ($user->isAgen()) {
-            return (int) $registration->created_by === (int) $user->id;
+            return (int) $registration->agent_id === (int) $user->id;
         }
 
         return false;
@@ -74,7 +74,7 @@ class RegistrationPolicy
         }
 
         if ($user->isAgen()) {
-            return (int) $registration->created_by === (int) $user->id;
+            return (int) $registration->agent_id === (int) $user->id;
         }
 
         return (int) $registration->user_id === (int) $user->id;
@@ -93,7 +93,7 @@ class RegistrationPolicy
         }
 
         if ($user->isAgen()) {
-            return (int) $registration->created_by === (int) $user->id;
+            return (int) $registration->agent_id === (int) $user->id;
         }
 
         return (int) $registration->user_id === (int) $user->id;

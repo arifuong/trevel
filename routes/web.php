@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\AdminLoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Jamaah\DashboardController as JamaahDashboardController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ManualRegistrationController;
@@ -42,16 +42,21 @@ Route::get('/img/{path}', [\App\Http\Controllers\ImageDeliveryController::class,
 
 
 // ═══════════════════════════════════════════════════════
-// Auth Jamaah (PRD Section 6.1: Registrasi & Login)
+// Satu portal login (PRD Section 6.1: Registrasi & Login)
 // ═══════════════════════════════════════════════════════
 Route::middleware('guest')->group(function () {
+    Route::get('/lupa-password', [PasswordResetController::class, 'requestForm'])->name('password.request');
+    Route::post('/lupa-password', [PasswordResetController::class, 'emailLink'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
     // Registrasi
     Route::get('/daftar', [RegisterController::class, 'showForm'])->name('register');
     Route::post('/daftar', [RegisterController::class, 'register']);
 
     // Login Jamaah
     Route::get('/login', [LoginController::class, 'showForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login']);
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1');
+
 });
 
 // Logout (accessible when authenticated)
@@ -102,15 +107,15 @@ Route::middleware(['auth', 'jamaah'])->group(function () {
 });
 
 // ═══════════════════════════════════════════════════════
-// Auth Admin (Login terpisah di /admin/login)
+// Alias lama admin tetap tersedia dan mengarah ke portal login tunggal.
 // ═══════════════════════════════════════════════════════
 Route::prefix('admin')->group(function () {
     Route::middleware('guest')->group(function () {
-        Route::get('/login', [AdminLoginController::class, 'showForm'])->name('admin.login');
-        Route::post('/login', [AdminLoginController::class, 'login']);
+        Route::redirect('/login', '/login')->name('admin.login');
+        Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1');
     });
 
-    Route::post('/logout', [AdminLoginController::class, 'logout'])->name('admin.logout')->middleware('auth');
+    Route::post('/logout', [LoginController::class, 'logout'])->name('admin.logout')->middleware('auth');
 
     // Admin area (Protected: role admin)
     Route::middleware(['auth', 'admin'])->group(function () {
@@ -149,6 +154,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/admin-users', [\App\Http\Controllers\Admin\UserController::class, 'adminIndex'])->name('admin.admin-users.index');
         Route::get('/admin-users/create', [\App\Http\Controllers\Admin\UserController::class, 'createAdmin'])->name('admin.admin-users.create');
         Route::post('/admin-users', [\App\Http\Controllers\Admin\UserController::class, 'storeAdmin'])->name('admin.admin-users.store');
+        Route::patch('/agents/{user}/validation', [\App\Http\Controllers\Admin\UserController::class, 'validateAgent'])->name('admin.agents.validate');
         Route::patch('/admin-users/{user}/toggle-active', [\App\Http\Controllers\Admin\UserController::class, 'toggleActiveAdmin'])->name('admin.admin-users.toggle-active');
         Route::delete('/admin-users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'destroyAdmin'])->name('admin.admin-users.destroy');
 
@@ -209,6 +215,10 @@ Route::prefix('admin')->group(function () {
         // ── Pengaturan Sistem ──
         Route::get('/settings', [\App\Http\Controllers\Admin\SystemSettingController::class, 'index'])->name('admin.settings.index');
         Route::post('/settings', [\App\Http\Controllers\Admin\SystemSettingController::class, 'update'])->name('admin.settings.update');
+        Route::post('/settings/commission-rules', [\App\Http\Controllers\Admin\SystemSettingController::class, 'updateCommissionRules'])->name('admin.settings.commission-rules.update');
+        Route::get('/audit-log', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('admin.audit-logs.index');
+        Route::get('/commissions', [\App\Http\Controllers\Admin\AgentCommissionController::class, 'index'])->name('admin.commissions.index');
+        Route::post('/commissions/{commission}/paid', [\App\Http\Controllers\Admin\AgentCommissionController::class, 'markPaid'])->name('admin.commissions.paid');
 
         // ── Pengaturan Akun Admin & Super Admin ──
         Route::get('/pengaturan-akun', [\App\Http\Controllers\AccountSettingController::class, 'index'])->name('admin.account-settings.index');
@@ -220,34 +230,48 @@ Route::prefix('admin')->group(function () {
     });
 
     // ═══════════════════════════════════════════════════════
-    // Pendaftaran Manual (Admin & Agen)
+    // Pendaftaran Manual Admin
     // ═══════════════════════════════════════════════════════
-    Route::middleware(['auth', 'admin_or_agen'])->group(function () {
+    Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('/pendaftaran-manual', [ManualRegistrationController::class, 'create'])->name('admin.manual-registration.create');
         Route::post('/pendaftaran-manual', [ManualRegistrationController::class, 'store'])->name('admin.manual-registration.store');
     });
 
-    // ═══════════════════════════════════════════════════════
-    // Area Agen (Protected: role agen)
-    // ═══════════════════════════════════════════════════════
-    Route::middleware(['auth', 'agen'])->prefix('agen')->name('agen.')->group(function () {
-        Route::get('/bookings', [AgenBookingController::class, 'index'])->name('bookings.index');
-        Route::get('/bookings/{registration}', [AgenBookingController::class, 'show'])->name('bookings.show');
-        Route::post('/bookings/{registration}/cancel', [AgenBookingController::class, 'requestCancellation'])->name('bookings.cancel');
-        Route::get('/bookings/{registration}/pembayaran', [\App\Http\Controllers\Agen\AgenPaymentController::class, 'create'])->name('bookings.payment.create');
-        Route::post('/bookings/{registration}/pembayaran', [\App\Http\Controllers\Agen\AgenPaymentController::class, 'store'])->name('bookings.payment.store');
-        Route::post('/members/{member}/documents/{documentType}', [AgenBookingController::class, 'uploadDocument'])->name('members.documents.upload');
-        Route::post('/members/{member}/update-has-ktp', [AgenBookingController::class, 'updateHasKtp'])->name('members.update-has-ktp');
-
-        // Pengaturan Akun Agen
-        Route::get('/pengaturan-akun', [\App\Http\Controllers\Agen\AccountSettingController::class, 'index'])->name('account-settings.index');
-        Route::put('/pengaturan-akun/profil', [\App\Http\Controllers\Agen\AccountSettingController::class, 'updateProfile'])->name('account-settings.update-profile');
-        Route::put('/pengaturan-akun/email', [\App\Http\Controllers\Agen\AccountSettingController::class, 'updateEmail'])->name('account-settings.update-email');
-        Route::put('/pengaturan-akun/password', [\App\Http\Controllers\Agen\AccountSettingController::class, 'updatePassword'])->name('account-settings.update-password');
-        Route::post('/pengaturan-akun/photo', [\App\Http\Controllers\Agen\AccountSettingController::class, 'updatePhoto'])->name('account-settings.update-photo');
-        Route::delete('/pengaturan-akun/photo', [\App\Http\Controllers\Agen\AccountSettingController::class, 'deletePhoto'])->name('account-settings.delete-photo');
-    });
 });
+
+// ═══════════════════════════════════════════════════════
+// Area Agen (Protected: role agen, separate from /admin)
+// ═══════════════════════════════════════════════════════
+Route::middleware(['auth', 'agen'])->prefix('agen')->name('agen.')->group(function () {
+    Route::get('/bookings', [AgenBookingController::class, 'index'])->name('bookings.index');
+    Route::get('/komisi', [\App\Http\Controllers\Agen\CommissionController::class, 'index'])->name('commissions.index');
+    Route::get('/bookings/{registration}', [AgenBookingController::class, 'show'])->name('bookings.show');
+    Route::post('/bookings/{registration}/cancel', [AgenBookingController::class, 'requestCancellation'])->name('bookings.cancel');
+    Route::get('/bookings/{registration}/pembayaran', [\App\Http\Controllers\Agen\AgenPaymentController::class, 'create'])->name('bookings.payment.create');
+    Route::post('/bookings/{registration}/pembayaran', [\App\Http\Controllers\Agen\AgenPaymentController::class, 'store'])->name('bookings.payment.store');
+    Route::post('/members/{member}/documents/{documentType}', [AgenBookingController::class, 'uploadDocument'])->name('members.documents.upload');
+    Route::post('/members/{member}/update-has-ktp', [AgenBookingController::class, 'updateHasKtp'])->name('members.update-has-ktp');
+
+    // Pendaftaran baru milik Agen memakai alur UI dan URL Agen.
+    Route::get('/pendaftaran-manual', [ManualRegistrationController::class, 'create'])->name('manual-registration.create');
+    Route::post('/pendaftaran-manual', [ManualRegistrationController::class, 'store'])->name('manual-registration.store');
+
+    // Pengaturan Akun Agen
+    Route::get('/pengaturan-akun', [\App\Http\Controllers\Agen\AccountSettingController::class, 'index'])->name('account-settings.index');
+    Route::put('/pengaturan-akun/profil', [\App\Http\Controllers\Agen\AccountSettingController::class, 'updateProfile'])->name('account-settings.update-profile');
+    Route::put('/pengaturan-akun/email', [\App\Http\Controllers\Agen\AccountSettingController::class, 'updateEmail'])->name('account-settings.update-email');
+    Route::put('/pengaturan-akun/password', [\App\Http\Controllers\Agen\AccountSettingController::class, 'updatePassword'])->name('account-settings.update-password');
+    Route::post('/pengaturan-akun/photo', [\App\Http\Controllers\Agen\AccountSettingController::class, 'updatePhoto'])->name('account-settings.update-photo');
+    Route::delete('/pengaturan-akun/photo', [\App\Http\Controllers\Agen\AccountSettingController::class, 'deletePhoto'])->name('account-settings.delete-photo');
+});
+
+// URL Agen versi lama tetap menuju area Agen yang baru.
+Route::get('/admin/agen/{path?}', function (\Illuminate\Http\Request $request, ?string $path = null) {
+    $target = $path ? '/agen/' . ltrim($path, '/') : '/agen/bookings';
+    $query = $request->getQueryString();
+
+    return redirect()->to($target . ($query ? '?' . $query : ''), 301);
+})->middleware(['auth', 'agen'])->where('path', '.*');
 
 // ═══════════════════════════════════════════════════════
 // Dokumen Resmi (Invoice & Kwitansi) — Auth Protected

@@ -15,12 +15,12 @@ class AgenMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!$request->user() || !$request->user()->isAgen()) {
+        if (!$request->user() || !$request->user()->isAgen() || !$request->user()->is_active || $request->user()->agent_status !== 'approved') {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Unauthorized.'], 403);
             }
             
-            return redirect()->route('admin.login');
+            return redirect()->route('login');
         }
 
         return $next($request);

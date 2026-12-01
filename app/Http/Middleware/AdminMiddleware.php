@@ -18,7 +18,7 @@ class AdminMiddleware
                 return response()->json(['message' => 'Unauthorized.'], 403);
             }
 
-            return redirect()->route('admin.login')
+            return redirect()->route('login')
                 ->with('error', 'Anda harus login sebagai admin.');
         }
 

@@ -37,10 +37,6 @@
             animation: pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
-        .pb-safe {
-            padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
-        }
-
         @media (prefers-reduced-motion: reduce) {
             .animate-pageIn {
                 animation: none !important;
@@ -50,7 +46,7 @@
     </style>
     @stack('styles')
 </head>
-<body class="font-sans antialiased bg-[#F7F5F0] text-[#526057] min-h-screen flex flex-col selection:bg-[#1B3B2B] selection:text-white">
+<body x-data="{ showMobileNav: false, mobileSidebarOpen: false }" @keydown.escape.window="mobileSidebarOpen = false" :class="{ 'overflow-hidden': mobileSidebarOpen }" class="ui-shell ui-admin font-sans antialiased bg-canvas text-text-body min-h-screen flex flex-col selection:bg-primary selection:text-white">
 
     @php
         $adminNavItems = [
@@ -64,11 +60,19 @@
                 'tab_label' => 'Beranda',
             ],
             [
-                'name' => 'Manajemen Jamaah',
+                'name' => 'Data Peserta',
                 'route' => 'admin.jamaah.index',
                 'pattern' => 'admin.jamaah.*',
-                'desc' => 'Seluruh data jamaah terdaftar (termasuk tanpa akun login)',
+                'desc' => 'Data seluruh peserta pendaftaran, termasuk yang belum memiliki akun',
                 'icon_svg' => 'M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z',
+                'is_bottom_tab' => false,
+            ],
+            [
+                'name' => 'Akun Jamaah',
+                'route' => 'admin.users.index',
+                'pattern' => 'admin.users.*',
+                'desc' => 'Kelola akun login dan profil jamaah',
+                'icon_svg' => 'M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z',
                 'is_bottom_tab' => false,
             ],
             [
@@ -144,7 +148,7 @@
         // Filter menu berdasarkan role user yang login
         $userRole = auth()->user()->role ?? 'admin';
         
-        // Menu khusus Agen: hanya Daftarkan Jamaah Baru, Booking Saya & Pengaturan Akun
+        // Menu khusus Agen: booking sendiri, pendaftaran baru, dan pengaturan akun.
         if ($userRole === 'agen') {
             $adminNavItems = [
                 [
@@ -158,8 +162,8 @@
                 ],
                 [
                     'name' => 'Daftarkan Jamaah',
-                    'route' => 'admin.manual-registration.create',
-                    'pattern' => 'admin.manual-registration.*',
+                    'route' => 'agen.manual-registration.create',
+                    'pattern' => 'agen.manual-registration.*',
                     'desc' => 'Buat pendaftaran jamaah baru secara manual',
                     'icon_svg' => 'M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z',
                     'is_bottom_tab' => true,
@@ -174,11 +178,19 @@
                     'is_bottom_tab' => true,
                     'tab_label' => 'Akun',
                 ],
+                [
+                    'name' => 'Komisi Saya',
+                    'route' => 'agen.commissions.index',
+                    'pattern' => 'agen.commissions.*',
+                    'desc' => 'Lihat perkiraan, persetujuan, dan pencairan komisi',
+                    'icon_svg' => 'M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+                    'is_bottom_tab' => true,
+                    'tab_label' => 'Komisi',
+                ],
             ];
         } else {
-            // Admin: Tambahkan menu Daftarkan Jamaah & Kelola Akun di posisi yang sesuai
-            // Sisipkan "Daftarkan Jamaah" setelah "Manajemen Jamaah"
-            $insertIndex = 2; // After Manajemen Jamaah (index 1)
+            // Admin: sisipkan pendaftaran manual setelah data peserta dan akun jamaah.
+            $insertIndex = 3;
             array_splice($adminNavItems, $insertIndex, 0, [[
                 'name' => 'Daftarkan Jamaah',
                 'route' => 'admin.manual-registration.create',
@@ -189,6 +201,16 @@
             ]]);
 
             // Tambahkan "Kelola Akun Admin" di akhir
+            $adminNavItems[] = [
+                'name' => 'Komisi Agen',
+                'route' => 'admin.commissions.index',
+                'pattern' => 'admin.commissions.*',
+                'desc' => 'Pantau dan catat pencairan komisi agen',
+                'icon_svg' => 'M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+                'is_bottom_tab' => false,
+                'section' => 'Laporan & Rekap',
+            ];
+
             $adminNavItems[] = [
                 'name' => 'Kelola Akun',
                 'route' => 'admin.admin-users.index',
@@ -220,13 +242,25 @@
                 'is_bottom_tab' => false,
                 'section' => 'Pengaturan',
             ];
+
+            if ($userRole === 'super_admin') {
+                $adminNavItems[] = [
+                    'name' => 'Audit Log',
+                    'route' => 'admin.audit-logs.index',
+                    'pattern' => 'admin.audit-logs.*',
+                    'desc' => 'Lihat riwayat tindakan penting pengguna',
+                    'icon_svg' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+                    'is_bottom_tab' => false,
+                    'section' => 'Pengaturan',
+                ];
+            }
         }
     @endphp
 
     {{-- ═══════════════════════════════════════════════════════════════
          DESKTOP & TABLET SIDEBAR (NAVIGASI KIRI)
          ═══════════════════════════════════════════════════════════════ --}}
-    <aside class="hidden lg:flex flex-col w-64 fixed inset-y-0 left-0 bg-[#12271E] text-white z-30 border-r border-white/10">
+    <aside class="hidden lg:flex flex-col w-64 fixed inset-y-0 left-0 bg-ink text-white z-30 border-r border-white/10">
         
         {{-- Logo & Brand --}}
         <div class="h-16 flex items-center px-6 border-b border-white/10">
@@ -236,15 +270,15 @@
                      class="h-8 w-auto brightness-0 invert object-contain" 
                      width="110" 
                      height="32">
-                <span class="text-[10px] uppercase font-bold tracking-widest text-[#E5C88F] bg-[#1B3B2B] px-2 py-0.5 rounded border border-[#C2A264]/30">
+                <span class="rounded-sm border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
                     {{ auth()->user()->role === 'agen' ? 'Agen' : 'Admin' }}
                 </span>
             </a>
         </div>
 
         {{-- Menu Navigasi (Single Source of Truth) --}}
-        <div class="flex-grow py-5 px-3.5 space-y-1 overflow-y-auto">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-white/40 px-3 pb-1 mb-1">
+        <div class="sidebar-scroll flex-grow space-y-0.5 overflow-y-auto px-4 py-5">
+            <div class="mb-1 px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">
                 Menu Utama
             </div>
 
@@ -257,14 +291,15 @@
 
                 @if($itemSection !== $currentSection)
                     @php $currentSection = $itemSection; @endphp
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-white/40 px-3 pt-3 pb-1 mb-1 border-t border-white/10 mt-2">
+                    <div class="mb-1 mt-3 border-t border-white/10 px-2.5 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">
                         {{ $currentSection }}
                     </div>
                 @endif
 
                 <a href="{{ route($nav['route']) }}" 
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ $isActive ? 'bg-[#1B3B2B] text-white shadow-xs border border-[#C2A264]/40' : 'text-white/70 hover:text-white hover:bg-white/5' }}">
-                    <svg class="w-4 h-4 {{ $isActive ? 'text-[#E5C88F]' : 'text-emerald-300/70' }} shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                   data-active="{{ $isActive ? 'true' : 'false' }}"
+                   class="admin-nav-item">
+                    <svg class="h-4 w-4 shrink-0 {{ $isActive ? 'text-accent' : 'text-white/40' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
                         <path stroke-linecap="round" stroke-linejoin="round" d="{{ $nav['icon_svg'] }}"/>
                     </svg>
                     <span class="truncate">{{ $nav['name'] }}</span>
@@ -287,7 +322,7 @@
                 <a href="{{ auth()->user()->role === 'agen' ? route('agen.account-settings.index') : route('admin.account-settings.index') }}" 
                    class="flex items-center gap-2.5 flex-1 min-w-0 group hover:opacity-90 transition-opacity"
                    title="Buka Pengaturan Akun">
-                    <div class="w-8 h-8 rounded-full overflow-hidden bg-[#1B3B2B] text-[#E5C88F] flex items-center justify-center font-bold text-xs border border-[#C2A264]/40 shrink-0">
+                    <div class="h-8 w-8 shrink-0 overflow-hidden rounded-md border border-white/15 bg-white/10 text-[11px] font-semibold text-accent flex items-center justify-center">
                         @if(auth()->user()->avatar_url)
                             <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-full h-full object-cover">
                         @else
@@ -295,15 +330,15 @@
                         @endif
                     </div>
                     <div class="truncate max-w-[105px]">
-                        <span class="text-xs font-semibold text-white block leading-tight truncate group-hover:text-[#E5C88F] transition-colors">{{ auth()->user()->name ?? 'Admin' }}</span>
-                        <span class="text-[9px] text-[#E5C88F] block leading-tight font-medium">{{ auth()->user()->role === 'agen' ? 'Agen' : (auth()->user()->role === 'super_admin' ? 'Super Admin' : 'Pengelola') }}</span>
+                        <span class="block truncate text-[12px] font-semibold leading-tight text-white transition-colors group-hover:text-accent">{{ auth()->user()->name ?? 'Admin' }}</span>
+                        <span class="block text-[10px] font-medium leading-tight text-white/45">{{ auth()->user()->role === 'agen' ? 'Agen' : (auth()->user()->role === 'super_admin' ? 'Super Admin' : 'Pengelola') }}</span>
                     </div>
                 </a>
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf
                     <button type="submit" 
                             title="Keluar dari Panel Admin"
-                            class="p-1.5 rounded-lg text-white/60 hover:text-red-300 hover:bg-red-500/20 transition-colors cursor-pointer">
+                            class="p-1.5 rounded-lg text-white/60 hover:text-status-danger-border hover:bg-status-danger/20 transition-colors cursor-pointer">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
                     </button>
                 </form>
@@ -317,25 +352,37 @@
          ═══════════════════════════════════════════════════════════════ --}}
     <div class="lg:pl-64 flex flex-col flex-grow min-h-screen">
 
-        {{-- Header Atas Layar Mobile --}}
-        <header class="lg:hidden bg-[#12271E] text-white sticky top-0 z-30 px-3.5 sm:px-4 h-14 flex items-center justify-between shadow-xs border-b border-white/10">
+        {{-- Header drawer mobile --}}
+        <header class="md:hidden sticky top-0 z-30 bg-ink text-white border-b border-white/10">
+            <x-mobile.portal-header
+                :profile-url="auth()->user()->role === 'agen' ? route('agen.account-settings.index') : route('admin.account-settings.index')"
+                :avatar-url="auth()->user()?->avatar_url"
+                :initials="auth()->user()?->initials ?? 'A'" />
+        </header>
+
+        {{-- Header tablet yang sudah ada --}}
+        <header class="hidden md:flex lg:hidden bg-ink text-white sticky top-0 z-30 px-3.5 sm:px-4 h-14 items-center justify-between shadow-xs border-b border-white/10">
             <div class="flex items-center gap-2 min-w-0">
                 <img src="{{ asset('images/logo-zein.webp') }}" 
                      alt="Logo Zein Tour" 
                      class="h-7 w-auto brightness-0 invert object-contain shrink-0" 
                      width="90" 
                      height="28">
-                <span class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider text-[#E5C88F] bg-[#1B3B2B] px-1.5 py-0.5 rounded border border-[#C2A264]/30 shrink-0">
+                <span class="shrink-0 rounded-sm border border-white/10 bg-white/5 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-accent">
                     {{ auth()->user()->role === 'agen' ? 'Agen' : 'Admin' }}
                 </span>
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" @click="showMobileNav = !showMobileNav" class="p-2 text-white/75 hover:text-white rounded-lg transition-colors" :aria-expanded="showMobileNav ? 'true' : 'false'" aria-controls="admin-web-menu" aria-label="Buka menu portal">
+                    <svg x-show="!showMobileNav" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+                    <svg x-show="showMobileNav" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" style="display:none"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
                 {{-- Info User Mobile --}}
                 <a href="{{ auth()->user()->role === 'agen' ? route('agen.account-settings.index') : route('admin.account-settings.index') }}" 
                    class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 rounded-full py-1 pl-1.5 pr-2.5 border border-white/10 transition-colors"
                    title="Buka Pengaturan Akun">
-                    <div class="w-5 h-5 rounded-full overflow-hidden bg-[#1B3B2B] text-[#E5C88F] text-[10px] font-bold flex items-center justify-center shrink-0 border border-[#C2A264]/30">
+                    <div class="h-6 w-6 shrink-0 overflow-hidden rounded-md border border-white/15 bg-white/10 text-[10px] font-semibold text-accent flex items-center justify-center">
                         @if(auth()->user()->avatar_url)
                             <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-full h-full object-cover">
                         @else
@@ -354,23 +401,35 @@
                 </a>
                 <form method="POST" action="{{ route('admin.logout') }}" class="inline">
                     @csrf
-                    <button type="submit" class="p-2 text-white/70 hover:text-red-300 rounded-lg transition-colors cursor-pointer" title="Keluar">
+                    <button type="submit" class="p-2 text-white/70 hover:text-status-danger-border rounded-lg transition-colors cursor-pointer" title="Keluar">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
                     </button>
                 </form>
             </div>
         </header>
 
+        <nav id="admin-web-menu" x-show="showMobileNav" x-transition class="lg:hidden sticky top-14 z-20 border-b border-border bg-white shadow-sm" style="display:none" aria-label="Menu portal">
+            <div class="max-w-3xl mx-auto grid grid-cols-2 gap-x-1 gap-y-0 p-3 sm:grid-cols-3">
+                @foreach($adminNavItems as $nav)
+                    @php $isMobileActive = request()->routeIs($nav['pattern']); @endphp
+                    <a href="{{ route($nav['route']) }}" @click="showMobileNav = false" class="flex items-center gap-2 rounded-md px-3 py-2.5 text-xs font-medium {{ $isMobileActive ? 'bg-primary-light text-primary' : 'text-ink hover:bg-sage' }}">
+                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $nav['icon_svg'] }}"/></svg>
+                        <span class="truncate">{{ $nav['name'] }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </nav>
+
         {{-- Bar Atas Layar Desktop --}}
-        <header class="hidden lg:flex items-center justify-between bg-white border-b border-[#E0E7DC] px-8 h-14 sticky top-0 z-20 shadow-2xs">
+        <header class="hidden lg:flex items-center justify-between bg-white border-b border-border px-8 h-14 sticky top-0 z-20 shadow-2xs">
             <div class="flex items-center gap-2.5 text-xs">
-                <span class="font-bold text-[#12271E] tracking-tight">PT. Zein Internasional</span>
-                <span class="text-[#CCD8C7] font-light">/</span>
-                <span class="text-[#526057] font-medium">Pusat Kendali Pengelolaan Umrah & Haji</span>
+                <span class="font-bold text-ink tracking-tight">PT. Zein Internasional</span>
+                <span class="text-border-strong font-light">/</span>
+                <span class="text-text-body font-medium">Pusat Kendali Pengelolaan Umrah & Haji</span>
             </div>
             <div class="flex items-center gap-3">
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F7F5F0] border border-[#E0E7DC] text-xs font-semibold text-[#1B3B2B]">
-                    <svg class="w-3.5 h-3.5 text-[#1B3B2B]/80 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-canvas border border-border text-xs font-semibold text-primary">
+                    <svg class="w-3.5 h-3.5 text-primary/80 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.253M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 9v7.5" />
                     </svg>
                     <span>{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span>
@@ -379,19 +438,19 @@
         </header>
 
         {{-- Area Konten --}}
-        <main class="flex-grow p-4 sm:p-6 lg:p-8 pb-safe lg:pb-8 animate-pageIn">
+        <main class="flex-grow p-4 sm:p-6 lg:p-8 pb-8 animate-pageIn">
             {{-- Notifikasi Berhasil --}}
             @if(session('success'))
-                <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-800 flex items-start gap-3 shadow-2xs">
-                    <svg class="w-5 h-5 shrink-0 mt-0.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div class="mb-6 flex items-start gap-3 rounded-xl border border-status-success-border bg-status-success-bg p-4 text-[13px] text-status-success shadow-2xs">
+                    <svg class="mt-0.5 h-4.5 w-4.5 shrink-0 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <div class="font-medium leading-relaxed">{{ session('success') }}</div>
                 </div>
             @endif
 
             {{-- Notifikasi Kendala --}}
             @if(session('error'))
-                <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-800 flex items-start gap-3 shadow-2xs">
-                    <svg class="w-5 h-5 shrink-0 mt-0.5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+                <div class="mb-6 flex items-start gap-3 rounded-xl border border-status-danger-border bg-status-danger-bg p-4 text-[13px] text-status-danger shadow-2xs">
+                    <svg class="mt-0.5 h-4.5 w-4.5 shrink-0 text-status-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
                     </svg>
                     <div class="font-medium leading-relaxed">{{ session('error') }}</div>
                 </div>
@@ -401,11 +460,34 @@
         </main>
 
         {{-- Footer Layar Desktop --}}
-        <footer class="hidden lg:block bg-white border-t border-[#E0E7DC] py-4 text-center text-xs text-[#526057]/70">
+        <footer class="hidden lg:block bg-white border-t border-border py-4 text-center text-xs text-text-body/70">
             &copy; {{ date('Y') }} PT. Zein Internasional — Sistem Administrasi Resmi
         </footer>
 
     </div>
+
+    @php
+        $mobileSidebarItems = collect($adminNavItems)->map(fn ($nav) => [
+            'label' => $nav['name'],
+            'url' => route($nav['route']),
+            'active' => request()->routeIs($nav['pattern']),
+            'icon' => $nav['icon_svg'],
+        ])->all();
+        $mobileProfileUrl = $userRole === 'agen'
+            ? route('agen.account-settings.index')
+            : route('admin.account-settings.index');
+        $mobileRoleLabel = $userRole === 'agen'
+            ? 'Agen'
+            : ($userRole === 'super_admin' ? 'Super Admin' : 'Admin');
+    @endphp
+    <x-mobile.sidebar
+        :items="$mobileSidebarItems"
+        :name="auth()->user()?->name ?? 'Admin'"
+        :role="$mobileRoleLabel"
+        :avatar-url="auth()->user()?->avatar_url"
+        :initials="auth()->user()?->initials ?? 'A'"
+        :profile-url="$mobileProfileUrl"
+        :logout-url="route('admin.logout')" />
 
     {{-- ═══════════════════════════════════════════════════════════════
          NAVIGASI BAWAH LAYAR MOBILE (ADMIN)
@@ -420,7 +502,7 @@
         }
     @endphp
 
-    <div x-data="{ showMoreMenu: false }" class="lg:hidden">
+    <div x-data="{ showMoreMenu: false }" class="hidden">
         
         {{-- Backdrop Drawer "Fitur Lainnya" --}}
         <div x-show="showMoreMenu" 
@@ -442,23 +524,23 @@
              x-transition:leave="transition ease-in duration-250"
              x-transition:leave-start="translate-y-0"
              x-transition:leave-end="translate-y-full"
-             class="fixed bottom-0 inset-x-0 z-50 bg-white rounded-t-3xl border-t border-[#E0E7DC] shadow-2xl overflow-hidden max-h-[80vh] flex flex-col"
+             class="fixed inset-x-0 bottom-0 z-50 flex max-h-[80vh] flex-col overflow-hidden rounded-t-2xl border-t border-border bg-white shadow-2xl"
              style="display: none; padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));">
             
             {{-- Handle Bar Drawer --}}
             <div class="pt-3 pb-2 flex justify-center cursor-pointer" @click="showMoreMenu = false">
-                <div class="w-12 h-1.5 rounded-full bg-[#DCD5C5]"></div>
+                <div class="h-1 w-10 rounded-full bg-border-strong"></div>
             </div>
 
             {{-- Header Drawer --}}
-            <div class="px-6 py-3 border-b border-[#E0E7DC] flex items-center justify-between">
+            <div class="px-6 py-3 border-b border-border flex items-center justify-between">
                 <div>
-                    <h3 class="text-base font-bold text-[#12271E]">Fitur Lainnya</h3>
-                    <p class="text-[11px] text-[#526057] mt-0.5">Kelola seluruh modul administrasi & layanan jamaah.</p>
+                    <h3 class="text-base font-bold text-ink">Fitur Lainnya</h3>
+                    <p class="text-[11px] text-text-body mt-0.5">Kelola seluruh modul administrasi & layanan jamaah.</p>
                 </div>
                 <button type="button" 
                         @click="showMoreMenu = false" 
-                        class="p-1.5 rounded-xl text-[#526057] hover:bg-[#EFF3EB] transition-colors"
+                        class="p-1.5 rounded-xl text-text-body hover:bg-sage transition-colors"
                         aria-label="Tutup Menu">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -477,24 +559,24 @@
                         @endphp
                         @if($itemSection !== $currentDrawerSection)
                             @php $currentDrawerSection = $itemSection; @endphp
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-[#526057] px-3 pt-3 pb-1 border-t border-[#E0E7DC] mt-2">
+                            <div class="mt-2 border-t border-border px-1.5 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-text-muted">
                                 {{ $currentDrawerSection }}
                             </div>
                         @endif
                         <a href="{{ route($nav['route']) }}" 
                            @click="showMoreMenu = false" 
-                           class="flex items-center gap-3.5 p-3 rounded-2xl transition-all {{ $isItemActive ? 'bg-[#EFF3EB] text-[#1B3B2B] font-bold border border-[#CCD8C7]' : 'text-[#12271E] hover:bg-[#F7F5F0]' }}">
-                            <div class="w-10 h-10 rounded-xl {{ $isItemActive ? 'bg-[#1B3B2B] text-white' : 'bg-[#EFF3EB] text-[#1B3B2B]' }} flex items-center justify-center shrink-0 shadow-2xs">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                           class="flex items-center gap-3 rounded-lg p-2.5 transition-colors {{ $isItemActive ? 'bg-primary-light text-ink' : 'text-ink hover:bg-canvas' }}">
+                            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md {{ $isItemActive ? 'bg-primary text-white' : 'bg-sage text-primary' }}">
+                                <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $nav['icon_svg'] }}"/>
                                 </svg>
                             </div>
                             <div class="flex-grow">
-                                <div class="text-xs font-bold leading-tight">{{ $nav['name'] }}</div>
-                                <div class="text-[11px] text-[#526057] font-normal mt-0.5">{{ $nav['desc'] }}</div>
+                                <div class="text-[13px] font-semibold leading-tight">{{ $nav['name'] }}</div>
+                                <div class="mt-0.5 text-[11px] font-normal leading-snug text-text-muted">{{ $nav['desc'] }}</div>
                             </div>
                             @if($isItemActive)
-                                <span class="w-2 h-2 rounded-full bg-[#1B3B2B] shrink-0"></span>
+                                <span class="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
                             @endif
                         </a>
                     @endif
@@ -504,7 +586,7 @@
         </div>
 
         {{-- Bar Navigasi Bawah Mobile (4 Tab: 3 Tab Utama + Fitur Lainnya) --}}
-        <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-[#E0E7DC] shadow-[0_-8px_20px_rgba(18,43,31,0.08)]"
+        <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 backdrop-blur-lg lg:hidden"
              style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));">
             
             <div class="grid {{ $userRole === 'agen' ? 'grid-cols-3' : 'grid-cols-4' }} items-center h-16 px-1 max-w-md mx-auto relative">
@@ -514,17 +596,17 @@
                             $isTabActive = request()->routeIs($nav['pattern']);
                         @endphp
                         <a href="{{ route($nav['route']) }}" 
-                           class="flex flex-col items-center justify-center h-full min-h-[44px] py-1 text-center transition-all group {{ $isTabActive ? 'text-[#1B3B2B]' : 'text-[#526057] hover:text-[#1B3B2B]' }}"
+                           class="group relative flex h-full min-h-[44px] flex-col items-center justify-center py-1 text-center transition-colors {{ $isTabActive ? 'text-primary' : 'text-text-body hover:text-ink' }}"
                            aria-label="{{ $nav['tab_label'] ?? $nav['name'] }}">
-                            <div class="relative p-1 rounded-xl transition-transform duration-200 {{ $isTabActive ? 'scale-110' : 'group-active:scale-95' }}">
-                                <svg class="w-5 h-5 {{ $isTabActive ? 'stroke-[2.5]' : 'stroke-2' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <div class="relative p-1">
+                                <svg class="h-5 w-5 {{ $isTabActive ? 'stroke-[2]' : 'stroke-[1.7]' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $nav['icon_svg'] }}"/>
                                 </svg>
                                 @if($isTabActive)
-                                    <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#1B3B2B] rounded-full"></span>
+                                    <span class="absolute -top-1 left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-primary"></span>
                                 @endif
                             </div>
-                            <span class="text-[10px] tracking-tight mt-0.5 {{ $isTabActive ? 'font-bold text-[#1B3B2B]' : 'font-medium text-[#526057]' }}">
+                            <span class="mt-1 text-[10px] tracking-tight {{ $isTabActive ? 'font-semibold text-primary' : 'font-medium text-text-body' }}">
                                 {{ $nav['tab_label'] ?? $nav['name'] }}
                             </span>
                         </a>
@@ -535,17 +617,17 @@
                 {{-- 4. Fitur Lainnya (Drawer Toggle) --}}
                 <button type="button" 
                         @click="showMoreMenu = !showMoreMenu"
-                        class="flex flex-col items-center justify-center h-full min-h-[44px] py-1 text-center transition-all group cursor-pointer {{ $isOtherActive ? 'text-[#1B3B2B]' : 'text-[#526057] hover:text-[#1B3B2B]' }}"
+                        class="group relative flex h-full min-h-[44px] cursor-pointer flex-col items-center justify-center py-1 text-center transition-colors {{ $isOtherActive ? 'text-primary' : 'text-text-body hover:text-ink' }}"
                         aria-label="Buka Menu Fitur Lainnya">
-                    <div class="relative p-1 rounded-xl transition-transform duration-200 {{ $isOtherActive ? 'scale-110' : 'group-active:scale-95' }}">
-                        <svg class="w-5 h-5 {{ $isOtherActive ? 'stroke-[2.5]' : 'stroke-2' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div class="relative p-1">
+                        <svg class="h-5 w-5 {{ $isOtherActive ? 'stroke-[2]' : 'stroke-[1.7]' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
                         </svg>
                         @if($isOtherActive)
-                            <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#1B3B2B] rounded-full"></span>
+                            <span class="absolute -top-1 left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-primary"></span>
                         @endif
                     </div>
-                    <span class="text-[10px] tracking-tight mt-0.5 {{ $isOtherActive ? 'font-bold text-[#1B3B2B]' : 'font-medium text-[#526057]' }}">
+                    <span class="mt-1 text-[10px] tracking-tight {{ $isOtherActive ? 'font-semibold text-primary' : 'font-medium text-text-body' }}">
                         Fitur Lainnya
                     </span>
                 </button>

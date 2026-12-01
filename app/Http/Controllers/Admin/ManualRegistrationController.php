@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\DocumentType;
 use App\Models\DocumentVerificationHistory;
 use App\Models\Invoice;
+use App\Models\AuditLog;
+use App\Contracts\WhatsAppNotificationInterface;
 use App\Models\JamaahDocument;
 use App\Models\Package;
 use App\Models\PackageVariant;
@@ -47,6 +49,7 @@ class ManualRegistrationController extends Controller
         $selectedVariantId = $request->query('variant_id');
         $selectedRoomType = $request->query('room_type', 'quad');
         $documentTypes = DocumentType::all()->keyBy('code');
+        $agents = User::where('role', 'agen')->where('agent_status', 'approved')->where('is_active', true)->orderBy('name')->get();
 
         return view('admin.manual-registration.create', [
             'packages' => $packages,
@@ -54,10 +57,14 @@ class ManualRegistrationController extends Controller
             'selectedVariantId' => $selectedVariantId,
             'selectedRoomType' => $selectedRoomType,
             'documentTypes' => $documentTypes,
+            'agents' => $agents,
+            'manualRegistrationStoreRoute' => $request->user()->isAgen()
+                ? 'agen.manual-registration.store'
+                : 'admin.manual-registration.store',
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, \App\Services\RegistrationIdentityGuard $identityGuard)
     {
         $request->validate([
             'penanggung_jawab.name' => 'required|string|max:255',
@@ -67,6 +74,8 @@ class ManualRegistrationController extends Controller
             'package_id' => 'required|exists:packages,id',
             'package_variant_id' => 'nullable|exists:package_variants,id',
             'room_type' => 'nullable|string|in:quad,triple,double',
+            'registration_source' => 'nullable|in:walk_in,whatsapp,telepon',
+            'agent_id' => 'nullable|exists:users,id',
             
             'members' => 'required|array|min:1',
             'members.*.name' => 'required|string|max:255',
@@ -80,12 +89,22 @@ class ManualRegistrationController extends Controller
         ]);
 
         $membersData = $request->input('members', []);
+        $identityGuard->assertUniqueForDeparture($membersData, (int) $request->package_id, $request->filled('package_variant_id') ? (int) $request->package_variant_id : null);
         $files = $request->file('members', []);
         $uploadedPaths = [];
 
         // Otorisasi: Tentukan apakah pengunggah adalah Admin (auto-valid) atau Agen (menunggu verifikasi)
         $currentUser = auth()->user();
         $isAdmin = $currentUser->isAdmin();
+        $createdAccount = false;
+
+        if ($request->filled('agent_id')) {
+            $assignedAgentExists = User::where('id', $request->agent_id)
+                ->where('role', 'agen')->where('agent_status', 'approved')->where('is_active', true)->exists();
+            if (!$currentUser->isAdmin() || !$assignedAgentExists) {
+                return back()->withInput()->withErrors(['agent_id' => 'Agen tidak valid atau Anda tidak berhak memilih agen.']);
+            }
+        }
 
         DB::beginTransaction();
 
@@ -98,11 +117,19 @@ class ManualRegistrationController extends Controller
                     ->where('status', 'aktif')
                     ->findOrFail($request->package_variant_id);
             }
+            $identityGuard->assertUniqueForDeparture($membersData, (int) $package->id, $variant?->id);
             $roomType = $request->input('room_type', 'quad');
 
             // Cari atau buat akun user penanggung jawab
             $pjData = $request->input('penanggung_jawab');
             $user = User::where('email', $pjData['email'])->first();
+
+            if ($user && !$user->isJamaah()) {
+                DB::rollBack();
+                return back()->withInput()->withErrors([
+                    'penanggung_jawab.email' => 'Email ini sudah digunakan oleh akun non-jamaah.',
+                ]);
+            }
             
             if (!$user) {
                 $user = User::create([
@@ -112,12 +139,15 @@ class ManualRegistrationController extends Controller
                     'password' => Hash::make(Str::random(12)),
                     'role' => 'jamaah',
                 ]);
+                $createdAccount = true;
             }
 
             // Inisialisasi Pendaftaran
             $registration = Registration::create([
                 'user_id' => $user->id,
                 'created_by' => $currentUser->id,
+                'agent_id' => $currentUser->isAgen() ? $currentUser->id : $request->input('agent_id'),
+                'registration_source' => $currentUser->isAgen() || $request->filled('agent_id') ? 'agen' : $request->input('registration_source', 'walk_in'),
                 'package_id' => $package->id,
                 'package_variant_id' => $variant?->id,
                 'room_type' => $roomType,
@@ -257,7 +287,27 @@ class ManualRegistrationController extends Controller
                 'due_date' => $dpDueDate,
             ]);
 
+            app(\App\Services\AgentCommissionService::class)->createEstimate($registration->fresh());
+
             DB::commit();
+
+            AuditLog::record('registration_created', "Pendaftaran {$registration->registration_number} dibuat melalui " . $registration->registration_source . '.', $registration);
+
+            if ($createdAccount && $user->phone) {
+                try {
+                    $token = \Illuminate\Support\Facades\Password::createToken($user);
+                    $passwordUrl = route('password.reset', ['token' => $token, 'email' => $user->email]);
+                    app(WhatsAppNotificationInterface::class)->sendMessage(
+                        $user->phone,
+                        "Assalamu'alaikum {$user->name}, akun jamaah Anda untuk pendaftaran {$registration->registration_number} sudah dibuat. Buat password untuk memantau status pendaftaran melalui tautan aman berikut (berlaku sesuai masa reset password): {$passwordUrl}"
+                    );
+                } catch (\Throwable $notificationError) {
+                    \Illuminate\Support\Facades\Log::warning('Gagal menyiapkan tautan akses jamaah via WhatsApp.', [
+                        'registration_id' => $registration->id,
+                        'error' => $notificationError->getMessage(),
+                    ]);
+                }
+            }
 
             if ($currentUser->isAgen()) {
                 return redirect()->route('agen.bookings.show', $registration)

@@ -13,7 +13,7 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        User::updateOrCreate(
+        User::firstOrCreate(
             ['email' => 'admin@zeintour.com'],
             [
                 'name' => 'Administrator Zein Tour',
@@ -23,13 +23,16 @@ class AdminSeeder extends Seeder
             ]
         );
 
-        User::updateOrCreate(
+        User::firstOrCreate(
             ['email' => 'agen@zeintour.com'],
             [
                 'name' => 'Agen Demo Zein Tour',
                 'phone' => '6281234000001',
                 'password' => Hash::make('agen123'),
                 'role' => 'agen',
+                'agent_code' => 'ZEINDEMO',
+                'agent_status' => 'approved',
+                'agent_approved_at' => now(),
             ]
         );
     }

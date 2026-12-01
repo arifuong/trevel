@@ -8,6 +8,8 @@ use App\Models\RegistrationMember;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use App\Models\AuditLog;
 
 class UserController extends Controller
 {
@@ -175,8 +177,11 @@ class UserController extends Controller
      */
     public function adminIndex(Request $request)
     {
-        $query = User::whereIn('role', ['admin', 'agen'])
-            ->withCount(['createdRegistrations as bookings_count'])
+        $query = User::whereIn('role', auth()->user()->isSuperAdmin() ? ['admin', 'agen'] : ['agen'])
+            ->withCount([
+                'assignedRegistrations as assigned_bookings_count',
+                'createdRegistrations as created_bookings_count',
+            ])
             ->latest();
         
         if ($search = trim($request->input('search', ''))) {
@@ -203,7 +208,9 @@ class UserController extends Controller
      */
     public function createAdmin()
     {
-        return view('admin.admin-users.create');
+        return view('admin.admin-users.create', [
+            'availableRoles' => auth()->user()->isSuperAdmin() ? ['agen', 'admin'] : ['agen'],
+        ]);
     }
 
     /**
@@ -229,13 +236,24 @@ class UserController extends Controller
             'role.in' => 'Role tidak valid.',
         ]);
 
-        User::create([
+        if ($request->role === 'admin' && !auth()->user()->isSuperAdmin()) {
+            abort(403, 'Hanya Super Admin yang dapat membuat akun Admin.');
+        }
+
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'phone' => $request->phone,
             'password' => $request->password,
             'role' => $request->role,
+            'is_active' => true,
+            'agent_status' => $request->role === 'agen' ? 'approved' : null,
+            'agent_approved_at' => $request->role === 'agen' ? now() : null,
+            'agent_approved_by' => $request->role === 'agen' ? auth()->id() : null,
+            'agent_code' => $request->role === 'agen' ? $this->newAgentCode() : null,
         ]);
+
+        AuditLog::record('user_account_created', "Akun {$request->role} {$user->name} dibuat.", $user);
 
         return redirect()->route('admin.admin-users.index')
             ->with('success', 'Akun ' . ($request->role === 'agen' ? 'Agen' : 'Admin') . ' berhasil dibuat.');
@@ -247,6 +265,12 @@ class UserController extends Controller
      */
     public function toggleActiveAdmin(User $user)
     {
+        if ($user->role === 'super_admin') {
+            abort(403, 'Akun Super Admin tidak dapat dikelola dari menu ini.');
+        }
+        if ($user->role === 'admin' && !auth()->user()->isSuperAdmin()) {
+            abort(403, 'Hanya Super Admin yang dapat menonaktifkan akun Admin.');
+        }
         // Guard: Jangan izinkan menonaktifkan diri sendiri
         if ($user->id === auth()->id()) {
             return back()->with('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
@@ -256,8 +280,66 @@ class UserController extends Controller
             'is_active' => !$user->is_active,
         ]);
 
+        AuditLog::record('user_account_' . ($user->is_active ? 'activated' : 'deactivated'), "Akun {$user->name} " . ($user->is_active ? 'diaktifkan' : 'dinonaktifkan') . '.', $user);
+
         $status = $user->is_active ? 'diaktifkan kembali' : 'dinonaktifkan';
         return back()->with('success', "Akun {$user->name} berhasil {$status}.");
+    }
+
+    public function validateAgent(Request $request, User $user)
+    {
+        abort_unless($user->role === 'agen', 404);
+
+        $data = $request->validate([
+            'decision' => ['required', 'in:approved,rejected'],
+            'reason' => ['nullable', 'string', 'max:1000', 'required_if:decision,rejected'],
+        ]);
+
+        if ($data['decision'] === 'approved') {
+            $user->update([
+                'agent_status' => 'approved',
+                'agent_rejection_reason' => null,
+                'agent_approved_at' => now(),
+                'agent_approved_by' => auth()->id(),
+                'agent_code' => $user->agent_code ?: $this->newAgentCode(),
+                'is_active' => true,
+            ]);
+        } else {
+            $user->update([
+                'agent_status' => 'rejected',
+                'agent_rejection_reason' => $data['reason'],
+                'agent_approved_at' => null,
+                'agent_approved_by' => auth()->id(),
+                'is_active' => false,
+            ]);
+        }
+
+        AuditLog::record('agent_validation_' . $data['decision'], "Pendaftaran agen {$user->name} {$data['decision']} oleh " . auth()->user()->name . '.', $user);
+
+        if ($user->phone) {
+            try {
+                $message = $data['decision'] === 'approved'
+                    ? "Assalamu'alaikum {$user->name}, pendaftaran agen Anda telah disetujui. Kode agen: {$user->agent_code}. Login melalui " . route('login') . ' dan bagikan tautan ' . route('register', ['ref' => $user->agent_code])
+                    : "Assalamu'alaikum {$user->name}, pendaftaran agen Anda belum disetujui. Alasan: {$data['reason']} Silakan hubungi PT. Zein Internasional untuk informasi lebih lanjut.";
+                app(\App\Contracts\WhatsAppNotificationInterface::class)->sendMessage($user->phone, $message);
+            } catch (\Throwable $notificationError) {
+                \Illuminate\Support\Facades\Log::warning('Gagal mengirim hasil validasi agen via WhatsApp.', [
+                    'agent_id' => $user->id,
+                    'error' => $notificationError->getMessage(),
+                ]);
+            }
+        }
+
+        return back()->with('success', 'Status pendaftaran agen berhasil diperbarui.');
+    }
+
+    private function newAgentCode(): string
+    {
+        do {
+            $code = 'ZEIN' . strtoupper(Str::random(6));
+        } while (User::where('agent_code', $code)->exists());
+
+        return $code;
     }
 
     /**
@@ -266,6 +348,12 @@ class UserController extends Controller
      */
     public function destroyAdmin(User $user)
     {
+        if ($user->role === 'super_admin') {
+            abort(403, 'Akun Super Admin tidak dapat dihapus dari menu ini.');
+        }
+        if ($user->role === 'admin' && !auth()->user()->isSuperAdmin()) {
+            abort(403, 'Hanya Super Admin yang dapat menghapus akun Admin.');
+        }
         // Guard: Jangan izinkan menghapus diri sendiri
         if ($user->id === auth()->id()) {
             return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');

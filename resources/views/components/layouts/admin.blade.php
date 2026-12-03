@@ -438,7 +438,7 @@
         </header>
 
         {{-- Area Konten --}}
-        <main class="flex-grow p-4 sm:p-6 lg:p-8 pb-8 animate-pageIn">
+        <main class="flex-grow p-4 md:p-6 lg:p-8 pb-8 animate-pageIn">
             {{-- Notifikasi Berhasil --}}
             @if(session('success'))
                 <div class="mb-6 flex items-start gap-3 rounded-xl border border-status-success-border bg-status-success-bg p-4 text-[13px] text-status-success shadow-2xs">

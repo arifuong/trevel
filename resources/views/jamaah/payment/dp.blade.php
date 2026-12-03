@@ -1,13 +1,13 @@
 <x-layouts.jamaah :title="'Pembayaran Uang Muka (DP) — PT. Zein Internasional'">
 
-    <section class="py-6 sm:py-10 min-h-[calc(100vh-140px)]">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+    <section class="py-6 md:py-10 min-h-[calc(100vh-140px)]">
+        <div class="max-w-6xl mx-auto px-4 md:px-6 lg:px-8 space-y-6 md:space-y-8">
 
             {{-- Breadcrumb / Header --}}
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-border/60" style="animation: fadeSlideUp 0.4s ease both">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-2 border-b border-border/60" style="animation: fadeSlideUp 0.4s ease both">
                 <div class="min-w-0">
-                    <h1 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Pembayaran Uang Muka (DP)</h1>
-                    <p class="text-xs sm:text-sm text-text-body mt-1">Lakukan transfer ke rekening resmi PT. Zein Internasional dan unggah bukti transfer Anda.</p>
+                    <h1 class="text-xl md:text-3xl font-bold text-ink tracking-tight">Pembayaran Uang Muka (DP)</h1>
+                    <p class="text-sm md:text-sm text-text-body mt-1">Lakukan transfer ke rekening resmi PT. Zein Internasional dan unggah bukti transfer Anda.</p>
                 </div>
                 <div class="shrink-0">
                     <a href="{{ route('jamaah.my-registration') }}" 
@@ -33,7 +33,7 @@
                 </div>
             @endif
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 items-start">
                 
                 {{-- Kolom Kiri: Form Upload Bukti (7 Kolom) --}}
                 <div class="lg:col-span-7 space-y-6 min-w-0">
@@ -58,8 +58,8 @@
                         </div>
                     @endif
 
-                    <div class="bg-white rounded-2xl border border-border p-6 sm:p-7 shadow-xs" style="animation: fadeSlideUp 0.4s ease 0.1s both">
-                        <h2 class="text-base sm:text-lg font-bold text-ink mb-4 pb-3 border-b border-border">
+                    <div class="bg-white rounded-2xl border border-border p-4 md:p-7 shadow-xs" style="animation: fadeSlideUp 0.4s ease 0.1s both">
+                        <h2 class="text-base md:text-lg font-bold text-ink mb-4 pb-3 border-b border-border">
                             Unggah Bukti Pembayaran DP
                         </h2>
 
@@ -99,7 +99,7 @@
                             {{-- Submit Button --}}
                             <div class="pt-3 border-t border-border">
                                 <button type="submit" 
-                                        class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-primary hover:bg-primary-hover active:scale-[0.98] transition-all shadow-md shadow-md cursor-pointer">
+                                        class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white bg-primary hover:bg-primary-hover active:scale-[0.98] transition-all shadow-md shadow-md cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
                                     <span>Kirim Bukti Pembayaran DP</span>
                                 </button>
@@ -113,7 +113,7 @@
                 <div class="lg:col-span-5 space-y-6 min-w-0">
                     
                     {{-- Rekening Resmi --}}
-                    <div class="bg-white rounded-2xl border border-border p-6 sm:p-7 shadow-xs" style="animation: fadeSlideUp 0.4s ease 0.15s both">
+                    <div class="bg-white rounded-2xl border border-border p-4 md:p-7 shadow-xs" style="animation: fadeSlideUp 0.4s ease 0.15s both">
                         <span class="text-[10px] uppercase font-bold tracking-wider text-text-muted block mb-1">Rekening Resmi Pembayaran</span>
                         <h3 class="text-base font-bold text-ink mb-4 pb-2 border-b border-border">
                             PT. Zein Internasional Travel
@@ -134,7 +134,7 @@
         <div class="flex items-center gap-2">
             <span
                 id="mandiri-account"
-                class="font-mono text-sm sm:text-base font-bold text-ink"
+                class="font-mono text-sm md:text-base font-bold text-ink"
             >
                 1320025416463
             </span>
@@ -142,7 +142,7 @@
             <button
                 type="button"
                 onclick="copyBankAccount('1320025416463', this)"
-                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-status-success-border text-status-success hover:bg-status-success-bg transition text-[10px] sm:text-xs font-semibold"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-status-success-border text-status-success hover:bg-status-success-bg transition text-xs font-semibold"
                 title="Salin nomor rekening"
             >
                 <svg xmlns="http://www.w3.org/2000/svg"
@@ -203,7 +203,7 @@
                     </div>
 
                     {{-- Bantuan WhatsApp --}}
-                    <div class="bg-white rounded-2xl border border-border p-5 sm:p-6 shadow-xs flex items-center justify-between gap-4">
+                    <div class="bg-white rounded-2xl border border-border p-4 md:p-6 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                         <div class="min-w-0">
                             <span class="text-xs font-bold text-ink block">Mengalami Kendala Transfer?</span>
                             <span class="text-[11px] text-text-body">Konsultasikan bersama tim kami</span>

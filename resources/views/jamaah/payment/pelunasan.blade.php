@@ -1,7 +1,7 @@
 <x-layouts.jamaah :title="'Setor Pelunasan / Tabungan Umrah — PT. Zein Internasional'">
 
-    <section class="py-6 sm:py-10 min-h-[calc(100vh-140px)]">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section class="py-6 md:py-10 min-h-[calc(100vh-140px)]">
+        <div class="max-w-4xl mx-auto px-4 md:px-6 lg:px-8">
 
             {{-- Breadcrumb / Header --}}
             <div class="mb-8" style="animation: fadeSlideUp 0.4s ease both">
@@ -9,8 +9,8 @@
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
                     <span>Kembali ke Pendaftaran Saya</span>
                 </a>
-                <h1 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Setor Pelunasan / Tabungan Umrah</h1>
-                <p class="text-xs sm:text-sm text-text-body mt-1">Setor cicilan pelunasan secara bertahap dengan nominal bebas kapan saja sesuai kemampuan Anda.</p>
+                <h1 class="text-xl md:text-3xl font-bold text-ink tracking-tight">Setor Pelunasan / Tabungan Umrah</h1>
+                <p class="text-sm text-text-body mt-1">Setor cicilan pelunasan secara bertahap dengan nominal bebas kapan saja sesuai kemampuan Anda.</p>
             </div>
 
             {{-- Flash Messages --}}
@@ -36,15 +36,15 @@
             @endphp
 
             {{-- Progress Card --}}
-            <div class="bg-white rounded-2xl border border-border p-6 sm:p-7 shadow-xs mb-8" style="animation: fadeSlideUp 0.4s ease 0.05s both">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+            <div class="bg-white rounded-2xl border border-border p-4 md:p-7 shadow-xs mb-6 md:mb-8" style="animation: fadeSlideUp 0.4s ease 0.05s both">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
                     <div>
                         <span class="text-[10px] uppercase font-bold tracking-wider text-text-muted block">Progres Pembayaran Paket</span>
-                        <h2 class="text-lg sm:text-xl font-bold text-ink">{{ $registration->package->name }}</h2>
+                        <h2 class="text-base md:text-xl font-bold text-ink">{{ $registration->package->name }}</h2>
                     </div>
-                    <div class="text-left sm:text-right">
+                    <div class="text-left md:text-right">
                         <span class="text-[10px] uppercase font-bold tracking-wider text-text-muted block">Sisa Pembayaran</span>
-                        <span class="text-xl sm:text-2xl font-bold text-primary">Rp {{ number_format($remainingBalance, 0, ',', '.') }}</span>
+                        <span class="text-xl md:text-2xl font-bold text-primary break-words">Rp {{ number_format($remainingBalance, 0, ',', '.') }}</span>
                     </div>
                 </div>
 
@@ -85,7 +85,7 @@
                         </div>
                     @endif
 
-                    <div class="bg-white rounded-2xl border border-border p-6 sm:p-7 shadow-xs" style="animation: fadeSlideUp 0.4s ease 0.1s both">
+                    <div class="bg-white rounded-2xl border border-border p-4 md:p-7 shadow-xs" style="animation: fadeSlideUp 0.4s ease 0.1s both">
                         <h3 class="text-base sm:text-lg font-bold text-ink mb-4 pb-3 border-b border-border">
                             Unggah Bukti Setoran Pelunasan
                         </h3>
@@ -176,7 +176,7 @@
         <div class="flex items-center gap-2">
             <span
                 id="mandiri-account"
-                class="font-mono text-sm sm:text-base font-bold text-ink"
+                class="font-mono text-sm md:text-base font-bold text-ink"
             >
                 1320025416463
             </span>
@@ -184,7 +184,7 @@
             <button
                 type="button"
                 onclick="copyBankAccount('1320025416463', this)"
-                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-status-success-border text-status-success hover:bg-status-success-bg transition text-[10px] sm:text-xs font-semibold"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-status-success-border text-status-success hover:bg-status-success-bg transition text-xs font-semibold"
                 title="Salin nomor rekening"
             >
                 <svg xmlns="http://www.w3.org/2000/svg"

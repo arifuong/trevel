@@ -1,7 +1,7 @@
 <x-layouts.jamaah :title="'Pengajuan Pembatalan — PT. Zein Internasional'">
 
-    <section class="py-6 sm:py-10 min-h-[calc(100vh-140px)]">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section class="py-6 md:py-10 min-h-[calc(100vh-140px)]">
+        <div class="max-w-3xl mx-auto px-4 md:px-6 lg:px-8">
 
             {{-- Breadcrumb / Header --}}
             <div class="mb-8" style="animation: fadeSlideUp 0.4s ease both">
@@ -9,8 +9,8 @@
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
                     <span>Kembali ke Pendaftaran Saya</span>
                 </a>
-                <h1 class="text-2xl sm:text-3xl font-bold text-status-danger tracking-tight">Pengajuan Pembatalan Pendaftaran</h1>
-                <p class="text-xs sm:text-sm text-text-body mt-1">Perhitungan biaya potongan dan estimasi pengembalian dana sesuai ketentuan resmi Zein Tour.</p>
+                <h1 class="text-xl md:text-3xl font-bold text-status-danger tracking-tight">Pengajuan Pembatalan Pendaftaran</h1>
+                <p class="text-sm text-text-body mt-1">Perhitungan biaya potongan dan estimasi pengembalian dana sesuai ketentuan resmi Zein Tour.</p>
             </div>
 
             {{-- Flash Errors --}}
@@ -26,16 +26,16 @@
             @endif
 
             {{-- Summary Card & Fee Breakdown --}}
-            <div class="bg-white rounded-2xl border border-status-danger-border/80 p-6 sm:p-7 shadow-xs mb-6 space-y-6" style="animation: fadeSlideUp 0.4s ease 0.05s both">
+            <div class="bg-white rounded-2xl border border-status-danger-border/80 p-4 md:p-7 shadow-xs mb-6 space-y-6" style="animation: fadeSlideUp 0.4s ease 0.05s both">
                 
                 {{-- Package Info --}}
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-border gap-2">
+                <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-border gap-2">
                     <div>
                         <span class="text-[10px] uppercase font-bold tracking-wider text-text-muted block">Paket yang Dibatalkan</span>
                         <h2 class="text-lg font-bold text-ink">{{ $registration->package->name }}</h2>
                         <span class="text-xs text-text-body">Nomor Pendaftaran: {{ $registration->registration_number }} &bull; {{ $registration->members->count() }} Jamaah</span>
                     </div>
-                    <div class="text-left sm:text-right">
+                    <div class="text-left md:text-right">
                         <span class="text-[10px] uppercase font-bold tracking-wider text-text-muted block">Jadwal Keberangkatan</span>
                         <span class="text-xs font-semibold text-ink block">
                             {{ $registration->package->departure_date ? \Carbon\Carbon::parse($registration->package->departure_date)->translatedFormat('d F Y') : 'Menyesuaikan' }}
@@ -49,7 +49,7 @@
                 </div>
 
                 {{-- Fee Calculation Box --}}
-                <div class="p-4 sm:p-5 rounded-xl {{ $fee['has_paid'] ? 'bg-status-warning-bg/70 border border-status-warning-border' : 'bg-status-success-bg/70 border border-status-success-border' }}">
+                <div class="p-4 md:p-5 rounded-xl {{ $fee['has_paid'] ? 'bg-status-warning-bg/70 border border-status-warning-border' : 'bg-status-success-bg/70 border border-status-success-border' }}">
                     <h3 class="text-xs font-bold uppercase tracking-wider {{ $fee['has_paid'] ? 'text-status-warning' : 'text-status-success' }} mb-3">
                         Rincian Perhitungan Biaya Pembatalan
                     </h3>
@@ -71,7 +71,7 @@
                             <span>Potongan Biaya Pembatalan:</span>
                             <strong class="font-bold">- {{ $fee['fee_formatted'] }}</strong>
                         </div>
-                        <div class="flex justify-between text-sm sm:text-base font-bold text-primary pt-2 border-t border-border">
+                        <div class="flex flex-col gap-1 md:flex-row md:justify-between text-sm md:text-base font-bold text-primary pt-2 border-t border-border">
                             <span>Estimasi Pengembalian Dana:</span>
                             <span class="text-status-success">{{ $fee['refund_formatted'] }}</span>
                         </div>
@@ -136,7 +136,7 @@
 
             @if(isset($latestCancellation) && $latestCancellation && $latestCancellation->isPending())
                 {{-- State Sedang Menunggu Validasi Admin --}}
-                <div class="bg-white rounded-2xl border border-status-warning-border p-6 sm:p-8 shadow-xs space-y-4 text-center">
+                <div class="bg-white rounded-2xl border border-status-warning-border p-4 md:p-8 shadow-xs space-y-4 text-center">
                     <div class="w-14 h-14 rounded-2xl bg-status-warning-bg text-status-warning flex items-center justify-center mx-auto">
                         <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </div>
@@ -174,7 +174,7 @@
                     $waRefundUrl = "https://wa.me/{$adminWa}?text=" . rawurlencode($waRefundText);
                 @endphp
 
-                <div class="bg-white rounded-2xl border border-status-success-border p-6 sm:p-8 shadow-xs space-y-5 text-center">
+                <div class="bg-white rounded-2xl border border-status-success-border p-4 md:p-8 shadow-xs space-y-5 text-center">
                     <div class="w-14 h-14 rounded-2xl bg-status-success-bg text-status-success flex items-center justify-center mx-auto">
                         <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </div>
@@ -218,7 +218,7 @@
                 </div>
             @else
                 {{-- Form Pembatalan --}}
-                <div class="bg-white rounded-2xl border border-border p-6 sm:p-7 shadow-xs">
+                <div class="bg-white rounded-2xl border border-border p-4 md:p-7 shadow-xs">
                     <form method="POST" action="{{ route('jamaah.registration.cancel.process') }}" class="space-y-5">
                         @csrf
 
@@ -227,7 +227,7 @@
                                 Alasan Pembatalan <span class="text-status-danger">*</span>
                             </label>
                             <textarea id="cancellation_reason" name="cancellation_reason" rows="4" required minlength="5" maxlength="1000"
-                                      class="w-full p-3 rounded-xl border border-border text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-status-danger/30/20 focus:border-status-danger placeholder:text-text-muted/50"
+                                      class="w-full p-3 rounded-xl border border-border text-base text-ink focus:outline-none focus:ring-2 focus:ring-status-danger/30/20 focus:border-status-danger placeholder:text-text-muted/50"
                                       placeholder="Mohon sampaikan alasan pembatalan pendaftaran Anda... (minimal 5 karakter)">{{ old('cancellation_reason') }}</textarea>
                         </div>
 
@@ -243,15 +243,15 @@
                         </div>
 
                         {{-- Action Buttons --}}
-                        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pt-2">
                             <a href="{{ route('jamaah.my-registration') }}" 
-                               class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-semibold text-text-body hover:text-ink text-center">
+                               class="w-full md:w-auto min-h-11 px-6 py-2.5 rounded-xl text-sm font-semibold text-text-body hover:text-ink text-center">
                                 Batal & Kembali
                             </a>
 
                             <button type="submit" 
                                     onclick="return confirm('Apakah Anda yakin ingin mengajukan pembatalan pendaftaran ibadah ini?')"
-                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs font-bold text-white bg-status-danger hover:bg-status-danger active:scale-[0.98] transition-all shadow-sm cursor-pointer">
+                                    class="w-full md:w-auto inline-flex min-h-11 items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-status-danger hover:bg-status-danger active:scale-[0.98] transition-all shadow-sm cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                 <span>Kirim Pengajuan Pembatalan</span>
                             </button>

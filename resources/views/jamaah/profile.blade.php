@@ -3,15 +3,15 @@
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
 
         {{-- 1. Kartu Header Profil & Foto --}}
-        <div class="bg-white rounded-2xl border border-border p-6 sm:p-8 shadow-xs relative overflow-hidden">
+        <div class="bg-white rounded-2xl border border-border p-4 md:p-8 shadow-xs relative overflow-hidden">
             <div class="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-sage/60 rounded-full blur-2xl pointer-events-none"></div>
 
-            <div class="flex flex-row sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 relative z-10">
-                <div class="flex flex-row items-center sm:items-start gap-4 sm:gap-5 text-left min-w-0">
+            <div class="flex flex-row md:flex-row md:items-center justify-between gap-4 md:gap-6 relative z-10">
+                <div class="flex flex-row items-center md:items-start gap-4 md:gap-5 text-left min-w-0">
                     
                     {{-- Avatar / Foto Profil --}}
                     <div class="relative group shrink-0">
-                        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-primary text-white flex items-center justify-center text-3xl font-bold shadow-lg shadow-md ring-4 ring-sage border border-border-strong">
+                        <div class="w-20 h-20 md:w-28 md:h-28 rounded-2xl overflow-hidden bg-primary text-white flex items-center justify-center text-2xl md:text-3xl font-bold shadow-lg shadow-md ring-4 ring-sage border border-border-strong">
                             @if($user->avatar_url)
                                 <img src="{{ $user->avatar_url }}" 
                                      alt="Foto Profil {{ $user->name }}" 
@@ -39,7 +39,7 @@
                                 Akun Jamaah Terverifikasi
                             </span>
                         </div>
-                        <h1 class="text-lg sm:text-3xl font-bold text-ink tracking-tight truncate">
+                        <h1 class="text-lg md:text-3xl font-bold text-ink tracking-tight truncate">
                             {{ $user->name }}
                         </h1>
                         <p class="text-sm text-text-body mt-1 space-y-0.5">
@@ -59,7 +59,7 @@
                 </form>
 
                 {{-- Form Aksi Foto Profil --}}
-                <div class="hidden sm:flex flex-row sm:flex-col items-center sm:items-end justify-center gap-2">
+                <div class="hidden md:flex flex-row md:flex-col items-center md:items-end justify-center gap-2">
 
                     <label for="avatar_input" 
                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-primary bg-sage hover:bg-sage-dark transition-colors border border-border-strong cursor-pointer shadow-2xs">
@@ -112,7 +112,7 @@
         @endif
 
         {{-- 2. Formulir Informasi Pribadi --}}
-        <div class="bg-white rounded-2xl border border-border p-6 sm:p-8 shadow-xs">
+        <div class="bg-white rounded-2xl border border-border p-4 md:p-8 shadow-xs">
             <div class="border-b border-border pb-4 mb-6 flex items-center justify-between">
                 <div>
                     <h2 class="text-lg sm:text-xl font-bold text-ink">
@@ -128,11 +128,11 @@
                 @csrf
                 @method('PUT')
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     
                     {{-- Nama Lengkap --}}
                     <div class="sm:col-span-2">
-                        <label for="name" class="block text-sm font-semibold text-ink mb-1.5 sm:text-xs sm:font-bold sm:uppercase sm:tracking-wider">
+                        <label for="name" class="block text-sm font-semibold text-ink mb-1.5 md:text-xs md:font-bold md:uppercase md:tracking-wider">
                             Nama Lengkap (Sesuai KTP / Paspor) <span class="text-status-danger">*</span>
                         </label>
                         <input type="text" 
@@ -150,7 +150,7 @@
                     {{-- Email (Akun Login) --}}
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label for="email" class="block text-sm font-semibold text-ink sm:text-xs sm:font-bold sm:uppercase sm:tracking-wider">
+                            <label for="email" class="block text-sm font-semibold text-ink md:text-xs md:font-bold md:uppercase md:tracking-wider">
                                 Alamat Email
                             </label>
                             <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-status-success">
@@ -169,7 +169,7 @@
                     {{-- Nomor WhatsApp --}}
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label for="phone" class="block text-sm font-semibold text-ink sm:text-xs sm:font-bold sm:uppercase sm:tracking-wider">
+                            <label for="phone" class="block text-sm font-semibold text-ink md:text-xs md:font-bold md:uppercase md:tracking-wider">
                                 Nomor WhatsApp / HP <span class="text-status-danger">*</span>
                             </label>
                             <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-status-success">
@@ -191,7 +191,7 @@
 
                     {{-- Jenis Kelamin --}}
                     <div>
-                        <label for="gender" class="block text-sm font-semibold text-ink mb-1.5 sm:text-xs sm:font-bold sm:uppercase sm:tracking-wider">
+                        <label for="gender" class="block text-sm font-semibold text-ink mb-1.5 md:text-xs md:font-bold md:uppercase md:tracking-wider">
                             Jenis Kelamin
                         </label>
                         <select id="gender" 
@@ -208,7 +208,7 @@
 
                     {{-- Tempat Lahir --}}
                     <div>
-                        <label for="birth_place" class="block text-sm font-semibold text-ink mb-1.5 sm:text-xs sm:font-bold sm:uppercase sm:tracking-wider">
+                        <label for="birth_place" class="block text-sm font-semibold text-ink mb-1.5 md:text-xs md:font-bold md:uppercase md:tracking-wider">
                             Tempat Lahir
                         </label>
                         <input type="text" 
@@ -224,7 +224,7 @@
 
                     {{-- Tanggal Lahir --}}
                     <div>
-                        <label for="birth_date" class="block text-sm font-semibold text-ink mb-1.5 sm:text-xs sm:font-bold sm:uppercase sm:tracking-wider">
+                        <label for="birth_date" class="block text-sm font-semibold text-ink mb-1.5 md:text-xs md:font-bold md:uppercase md:tracking-wider">
                             Tanggal Lahir
                         </label>
                         <input type="date" 
@@ -239,7 +239,7 @@
 
                     {{-- Alamat Lengkap --}}
                     <div class="sm:col-span-2">
-                        <label for="address" class="block text-sm font-semibold text-ink mb-1.5 sm:text-xs sm:font-bold sm:uppercase sm:tracking-wider">
+                        <label for="address" class="block text-sm font-semibold text-ink mb-1.5 md:text-xs md:font-bold md:uppercase md:tracking-wider">
                             Alamat Tempat Tinggal
                         </label>
                         <textarea id="address" 
@@ -267,7 +267,7 @@
         </div>
 
         {{-- 3. Formulir Keamanan Akun & Ubah Kata Sandi --}}
-        <div class="bg-white rounded-2xl border border-border p-6 sm:p-8 shadow-xs">
+        <div class="bg-white rounded-2xl border border-border p-4 md:p-8 shadow-xs">
             <div class="border-b border-border pb-4 mb-6">
                 <h2 class="text-lg sm:text-xl font-bold text-ink">
                     Keamanan Akun
@@ -281,11 +281,11 @@
                 @csrf
                 @method('PUT')
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                     
                     {{-- Kata Sandi Saat Ini --}}
                     <div>
-                        <label for="current_password" class="block text-sm font-semibold text-ink mb-1.5 sm:text-xs sm:font-bold sm:uppercase sm:tracking-wider">
+                        <label for="current_password" class="block text-sm font-semibold text-ink mb-1.5 md:text-xs md:font-bold md:uppercase md:tracking-wider">
                             Kata Sandi Saat Ini <span class="text-status-danger">*</span>
                         </label>
                         <input type="password" 
@@ -301,7 +301,7 @@
 
                     {{-- Kata Sandi Baru --}}
                     <div>
-                        <label for="password" class="block text-sm font-semibold text-ink mb-1.5 sm:text-xs sm:font-bold sm:uppercase sm:tracking-wider">
+                        <label for="password" class="block text-sm font-semibold text-ink mb-1.5 md:text-xs md:font-bold md:uppercase md:tracking-wider">
                             Kata Sandi Baru <span class="text-status-danger">*</span>
                         </label>
                         <input type="password" 
@@ -317,7 +317,7 @@
 
                     {{-- Konfirmasi Kata Sandi Baru --}}
                     <div>
-                        <label for="password_confirmation" class="block text-sm font-semibold text-ink mb-1.5 sm:text-xs sm:font-bold sm:uppercase sm:tracking-wider">
+                        <label for="password_confirmation" class="block text-sm font-semibold text-ink mb-1.5 md:text-xs md:font-bold md:uppercase md:tracking-wider">
                             Konfirmasi Kata Sandi <span class="text-status-danger">*</span>
                         </label>
                         <input type="password" 

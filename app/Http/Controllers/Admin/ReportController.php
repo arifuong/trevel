@@ -417,7 +417,7 @@ class ReportController extends Controller
 
             $members = collect();
             if ($selectedPackage) {
-                $mQuery = RegistrationMember::with(['registration.user', 'registration.packageVariant'])
+                $mQuery = RegistrationMember::with(['registration.user', 'registration.package', 'registration.packageVariant'])
                     ->whereHas('registration', function ($q) use ($selectedPackageId) {
                         $q->where('package_id', $selectedPackageId)
                           ->where('status', '!=', Registration::STATUS_DIBATALKAN)

@@ -387,6 +387,11 @@ class RegistrationMember extends Model
      */
     public function hasPendingCancellation(): bool
     {
+        if ($this->relationLoaded('cancellations')) {
+            return $this->cancellations
+                ->contains(fn ($c) => $c->status === RegistrationCancellation::STATUS_PENDING);
+        }
+
         return $this->cancellations()
             ->where('status', RegistrationCancellation::STATUS_PENDING)
             ->exists();
@@ -397,6 +402,11 @@ class RegistrationMember extends Model
      */
     public function isCancelled(): bool
     {
+        if ($this->relationLoaded('cancellations')) {
+            return $this->cancellations
+                ->contains(fn ($c) => $c->status === RegistrationCancellation::STATUS_APPROVED);
+        }
+
         return $this->cancellations()
             ->where('status', RegistrationCancellation::STATUS_APPROVED)
             ->exists();

@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Services\BookingStatusService;
 use App\Services\DocumentRequirementService;
 use App\Services\ImageUploadService;
+use App\Services\PackageQuotaService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,8 @@ use Illuminate\Support\Str;
 class ManualRegistrationController extends Controller
 {
     public function __construct(
-        protected ImageUploadService $imageUploadService
+        protected ImageUploadService $imageUploadService,
+        protected PackageQuotaService $packageQuotaService
     ) {}
 
     public function create(Request $request)
@@ -35,9 +37,36 @@ class ManualRegistrationController extends Controller
             $q->where('status', 'aktif')->orderBy('sort_order')->with(['prices' => function($qp) {
                 $qp->where('is_active', true)->orderBy('sort_order');
             }]);
-        }])->where('status', 'aktif')->get()->filter(function ($pkg) {
+        }])->where('status', 'aktif')->get();
+
+        // Hitung kuota semua varian dalam satu query agregat, lalu pakai hasilnya untuk filter & tampilan.
+        $this->packageQuotaService->applyToPackages($packages);
+
+        $packages = $packages->filter(function ($pkg) {
             return $pkg->remaining_quota > 0;
         })->values();
+
+        $packageOptions = $packages->map(function (Package $pkg) {
+            return [
+                'id' => $pkg->id,
+                'name' => $pkg->name,
+                'price' => (float) $pkg->price,
+                'variants' => $pkg->variants->map(function (PackageVariant $variant) {
+                    return [
+                        'id' => $variant->id,
+                        'name' => $variant->name,
+                        'lowest_price' => $variant->lowest_price,
+                        'prices' => $variant->prices->map(function ($price) {
+                            return [
+                                'room_type' => $price->room_type,
+                                'normal_price' => (float) $price->normal_price,
+                                'promo_price' => $price->promo_price !== null ? (float) $price->promo_price : null,
+                            ];
+                        })->values()->all(),
+                    ];
+                })->values()->all(),
+            ];
+        })->values()->all();
 
         $selectedPackage = null;
         if ($pkgId = $request->query('package_id')) {
@@ -53,6 +82,7 @@ class ManualRegistrationController extends Controller
 
         return view('admin.manual-registration.create', [
             'packages' => $packages,
+            'packageOptions' => $packageOptions,
             'selectedPackage' => $selectedPackage,
             'selectedVariantId' => $selectedVariantId,
             'selectedRoomType' => $selectedRoomType,
@@ -89,6 +119,7 @@ class ManualRegistrationController extends Controller
         ]);
 
         $membersData = $request->input('members', []);
+        $memberCount = count($membersData);
         $identityGuard->assertUniqueForDeparture($membersData, (int) $request->package_id, $request->filled('package_variant_id') ? (int) $request->package_variant_id : null);
         $files = $request->file('members', []);
         $uploadedPaths = [];
@@ -119,6 +150,28 @@ class ManualRegistrationController extends Controller
             }
             $identityGuard->assertUniqueForDeparture($membersData, (int) $package->id, $variant?->id);
             $roomType = $request->input('room_type', 'quad');
+
+            // Validasi kuota memakai data terbaru dari DB di dalam transaksi/lock.
+            // Jangan memakai nilai hasil precompute halaman create (bisa basi).
+            if ($variant) {
+                $variantRemaining = $variant->getRemainingQuota();
+                if ($variant->status !== 'aktif' || $variantRemaining < $memberCount) {
+                    DB::rollBack();
+                    if ($variantRemaining <= 0) {
+                        return back()->withInput()->with('error', 'Sub-paket yang dipilih sedang tidak aktif atau kuota kursi telah habis.');
+                    }
+                    return back()->withInput()->with('error', "Sisa kuota sub-paket ({$variantRemaining} kursi) tidak mencukupi untuk mendaftarkan {$memberCount} jamaah.");
+                }
+            }
+
+            $packageRemaining = $package->getRemainingQuota();
+            if ($package->status !== 'aktif' || $packageRemaining < $memberCount) {
+                DB::rollBack();
+                if ($packageRemaining <= 0) {
+                    return back()->withInput()->with('error', 'Paket yang dipilih sudah Sold Out / kuota kursi telah habis.');
+                }
+                return back()->withInput()->with('error', "Sisa kuota paket ({$packageRemaining} kursi) tidak mencukupi untuk mendaftarkan {$memberCount} jamaah.");
+            }
 
             // Cari atau buat akun user penanggung jawab
             $pjData = $request->input('penanggung_jawab');

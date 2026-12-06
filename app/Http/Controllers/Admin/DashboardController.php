@@ -76,21 +76,18 @@ class DashboardController extends Controller
         $pendingCancellationsCount = RegistrationCancellation::where('status', RegistrationCancellation::STATUS_PENDING)->count();
 
         // 2. Ringkasan Pendaftar per Paket (Tabel 1)
-        $packagesSummary = Package::withCount(['registrations as active_registrations_count' => function ($q) {
+        // Muat seluruh paket beserta pendaftaran aktifnya dalam satu kali eager load
+        // (bukan query per paket). Paket tanpa pendaftaran tetap muncul dengan nilai 0.
+        $packagesSummary = Package::with(['registrations' => function ($q) {
             $q->where('status', '!=', Registration::STATUS_DIBATALKAN)
               ->where(function ($cq) {
                   $cq->whereNull('cancellation_status')
                      ->orWhere('cancellation_status', '!=', RegistrationCancellation::STATUS_APPROVED);
-              });
+              })
+              ->with(['members:id,registration_id', 'invoice:id,registration_id,total_paid,total_price']);
         }])->get()->map(function ($pkg) {
-            $registrations = $pkg->registrations()
-                ->where('status', '!=', Registration::STATUS_DIBATALKAN)
-                ->where(function ($cq) {
-                    $cq->whereNull('cancellation_status')
-                       ->orWhere('cancellation_status', '!=', RegistrationCancellation::STATUS_APPROVED);
-                })
-                ->with('members', 'invoice')
-                ->get();
+            $registrations = $pkg->registrations;
+
             $totalPax = $registrations->sum(fn ($r) => $r->members->count());
             $totalPaid = $registrations->sum(fn ($r) => (float) ($r->invoice->total_paid ?? 0));
             $totalPrice = $registrations->sum(fn ($r) => (float) ($r->invoice->total_price ?? 0));

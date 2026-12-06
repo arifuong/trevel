@@ -11,6 +11,13 @@ use Illuminate\Support\Collection;
 class DocumentRequirementService
 {
     /**
+     * Cache tipe dokumen hanya untuk instance/service dalam satu request.
+     * Tidak memakai cache global agar perubahan konfigurasi tetap terbaca
+     * pada request berikutnya.
+     */
+    private ?Collection $cachedDocumentTypes = null;
+
+    /**
      * Mengembalikan SELURUH dokumen yang relevan untuk jamaah ini
      * (KELOMPOK A + KELOMPOK B digabung), termasuk info grup "pilih salah satu"
      * untuk KTP/Akta/Ijazah, untuk ditampilkan SEMUA di halaman "Dokumen Saya"
@@ -27,10 +34,13 @@ class DocumentRequirementService
      *   'priority'       => int,
      * ]
      */
-    public function getAllRequiredDocuments(RegistrationMember $member): Collection
-    {
-        $allDocTypes = DocumentType::orderBy('id')->get();
-        $memberDocs = $member->documents()->with('documentType')->get();
+    public function getAllRequiredDocuments(
+        RegistrationMember $member,
+        ?Collection $documentTypes = null,
+        ?Collection $memberDocs = null
+    ): Collection {
+        $allDocTypes = $documentTypes ?? $this->getDocumentTypes();
+        $memberDocs ??= $this->getMemberDocuments($member);
         $hasKtp = (bool) $member->has_ktp;
         $isMarried = $member->isMarried();
 
@@ -73,16 +83,48 @@ class DocumentRequirementService
     }
 
     /**
+     * Tipe dokumen diambil sekali per instance (per request).
+     * Public agar view dapat memakai koleksi yang sama tanpa query ulang.
+     */
+    public function getDocumentTypes(): Collection
+    {
+        if ($this->cachedDocumentTypes === null) {
+            $this->cachedDocumentTypes = DocumentType::orderBy('id')->get();
+        }
+
+        return $this->cachedDocumentTypes;
+    }
+
+    private function findDocumentType(string $code): ?DocumentType
+    {
+        return $this->getDocumentTypes()->firstWhere('code', $code);
+    }
+
+    /**
+     * Gunakan koleksi dokumen yang sudah di-eager-load bila tersedia.
+     * Untuk jalur simpan/verifikasi, pemanggil dapat memaksa query baru
+     * dengan $useLoadedRelation = false agar tidak memakai relasi lama.
+     */
+    private function getMemberDocuments(RegistrationMember $member, bool $useLoadedRelation = true): Collection
+    {
+        if ($useLoadedRelation && $member->relationLoaded('documents')) {
+            return $member->documents;
+        }
+
+        return $member->documents()->with('documentType')->get();
+    }
+
+    /**
      * Cek HANYA dokumen KELOMPOK A (blocking_stage = tahap_1):
      * KK + KTP-atau-Akta-atau-Ijazah sudah valid.
      */
-    public function isStageOneComplete(RegistrationMember $member): bool
+    public function isStageOneComplete(RegistrationMember $member, bool $useLoadedRelation = true): bool
     {
         $hasKtp = (bool) $member->has_ktp;
-        $memberDocs = $member->documents()->with('documentType')->get();
+        $memberDocs = $this->getMemberDocuments($member, $useLoadedRelation);
 
         // 1. Cek KK wajib valid
-        $kkDocType = DocumentType::where('code', DocumentType::CODE_KK)->first();
+        $kkDocType = $this->findDocumentType(DocumentType::CODE_KK);
         if ($kkDocType) {
             $kkDoc = $this->getOrSyncMemberDocument($member, $kkDocType, $memberDocs);
             if (!$kkDoc || !$kkDoc->isValid()) {
@@ -93,7 +135,7 @@ class DocumentRequirementService
         // 2. Cek dokumen identitas: KTP jika has_ktp=true, ATAU Akta/Ijazah jika has_ktp=false
         if ($hasKtp) {
             // Wajib KTP valid
-            $ktpDocType = DocumentType::where('code', DocumentType::CODE_KTP)->first();
+            $ktpDocType = $this->findDocumentType(DocumentType::CODE_KTP);
             if ($ktpDocType) {
                 $ktpDoc = $this->getOrSyncMemberDocument($member, $ktpDocType, $memberDocs);
                 if (!$ktpDoc || !$ktpDoc->isValid()) {
@@ -102,8 +144,8 @@ class DocumentRequirementService
             }
         } else {
             // Wajib salah satu: Akta Kelahiran (prioritas) ATAU Ijazah (cadangan)
-            $aktaDocType = DocumentType::where('code', DocumentType::CODE_AKTA_LAHIR)->first();
-            $ijazahDocType = DocumentType::where('code', DocumentType::CODE_IJAZAH)->first();
+            $aktaDocType = $this->findDocumentType(DocumentType::CODE_AKTA_LAHIR);
+            $ijazahDocType = $this->findDocumentType(DocumentType::CODE_IJAZAH);
 
             $aktaValid = false;
             $ijazahValid = false;
@@ -130,10 +172,10 @@ class DocumentRequirementService
      * Cek HANYA dokumen KELOMPOK B (blocking_stage = tahap_7):
      * Paspor, Buku Nikah (jika relevan), Visa, Vaksin, Foto Visa sudah valid.
      */
-    public function isStageSevenComplete(RegistrationMember $member): bool
+    public function isStageSevenComplete(RegistrationMember $member, bool $useLoadedRelation = true): bool
     {
         $isMarried = $member->isMarried();
-        $memberDocs = $member->documents()->with('documentType')->get();
+        $memberDocs = $this->getMemberDocuments($member, $useLoadedRelation);
 
         // Daftar kode dokumen Kelompok B yang wajib
         $requiredCodes = [
@@ -148,7 +190,7 @@ class DocumentRequirementService
             $requiredCodes[] = DocumentType::CODE_BUKU_NIKAH;
         }
 
-        $requiredDocTypes = DocumentType::whereIn('code', $requiredCodes)->get();
+        $requiredDocTypes = $this->getDocumentTypes()->whereIn('code', $requiredCodes)->values();
 
         foreach ($requiredDocTypes as $docType) {
             $doc = $this->getOrSyncMemberDocument($member, $docType, $memberDocs);
@@ -167,7 +209,17 @@ class DocumentRequirementService
      */
     public function getDocumentsSummary(Registration $registration): array
     {
-        $members = $registration->members()->with(['documents.documentType'])->get();
+        $members = $registration->relationLoaded('members')
+            ? $registration->members
+            : $registration->members()->with(['documents.documentType'])->get();
+
+        // Pastikan relasi dokumen ikut ter-eager-load bila member sudah dimuat
+        // tetapi dokumennya belum (menghindari query per anggota).
+        if ($members->isNotEmpty() && !$members->first()->relationLoaded('documents')) {
+            $members->load('documents.documentType');
+        }
+
+        $documentTypes = $this->getDocumentTypes();
 
         $groupA = ['total_required' => 0, 'total_valid' => 0, 'total_pending' => 0, 'total_missing' => 0, 'total_rejected' => 0];
         $groupB = ['total_required' => 0, 'total_valid' => 0, 'total_pending' => 0, 'total_missing' => 0, 'total_rejected' => 0];
@@ -175,7 +227,7 @@ class DocumentRequirementService
         $membersData = [];
 
         foreach ($members as $member) {
-            $allDocs = $this->getAllRequiredDocuments($member);
+            $allDocs = $this->getAllRequiredDocuments($member, $documentTypes);
 
             $docsGroupA = $allDocs->where('blocking_stage', DocumentType::BLOCKING_STAGE_TAHAP_1)->values();
             $docsGroupB = $allDocs->where('blocking_stage', DocumentType::BLOCKING_STAGE_TAHAP_7)->values();
@@ -215,7 +267,9 @@ class DocumentRequirementService
             'is_all_valid' => $groupB['total_required'] > 0 && $groupB['total_valid'] === $groupB['total_required'],
         ]);
 
-        $departureDocTypes = DocumentType::where('blocking_stage', DocumentType::BLOCKING_STAGE_TAHAP_7)->get();
+        $departureDocTypes = $documentTypes
+            ->where('blocking_stage', DocumentType::BLOCKING_STAGE_TAHAP_7)
+            ->values();
 
         return [
             // Backward compatibility root keys (Kelompok B / Keberangkatan)
@@ -315,17 +369,17 @@ class DocumentRequirementService
         $memberDocs = $member->documents()->with('documentType')->get();
 
         // 1. Ambil dokumen KK
-        $kkType = DocumentType::where('code', DocumentType::CODE_KK)->first();
+        $kkType = $this->findDocumentType(DocumentType::CODE_KK);
         $kkDoc = $kkType ? $this->getOrSyncMemberDocument($member, $kkType, $memberDocs) : null;
 
         // 2. Ambil dokumen identitas (KTP jika has_ktp, atau Akta/Ijazah jika !has_ktp)
         $identityDoc = null;
         if ($hasKtp) {
-            $ktpType = DocumentType::where('code', DocumentType::CODE_KTP)->first();
+            $ktpType = $this->findDocumentType(DocumentType::CODE_KTP);
             $identityDoc = $ktpType ? $this->getOrSyncMemberDocument($member, $ktpType, $memberDocs) : null;
         } else {
-            $aktaType = DocumentType::where('code', DocumentType::CODE_AKTA_LAHIR)->first();
-            $ijazahType = DocumentType::where('code', DocumentType::CODE_IJAZAH)->first();
+            $aktaType = $this->findDocumentType(DocumentType::CODE_AKTA_LAHIR);
+            $ijazahType = $this->findDocumentType(DocumentType::CODE_IJAZAH);
             $aktaDoc = $aktaType ? $this->getOrSyncMemberDocument($member, $aktaType, $memberDocs) : null;
             $ijazahDoc = $ijazahType ? $this->getOrSyncMemberDocument($member, $ijazahType, $memberDocs) : null;
 
@@ -357,8 +411,9 @@ class DocumentRequirementService
             return RegistrationMember::DOC_STATUS_DITOLAK;
         }
 
-        // Cek apakah SEMUA dokumen Stage 1 sudah VALID
-        $isAllValid = $this->isStageOneComplete($member);
+        // Cek apakah SEMUA dokumen Stage 1 sudah VALID.
+        // Paksa baca ulang dari database karena dokumen baru saja ditulis/diverifikasi.
+        $isAllValid = $this->isStageOneComplete($member, false);
 
         if ($isAllValid) {
             $member->update([

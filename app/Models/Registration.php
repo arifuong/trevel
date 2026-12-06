@@ -254,16 +254,22 @@ class Registration extends Model
      */
     public function calculateOfficialTotalPrice(): float
     {
-        $memberCount = max(1, $this->members()->count());
+        $memberCount = max(1, $this->relationLoaded('members') ? $this->members->count() : $this->members()->count());
         return $this->getOfficialPricePerPerson() * $memberCount;
     }
+
+    /**
+     * Cache sementara pada instance (satu request) agar pengaturan DP
+     * tidak di-query berulang kali saat merender halaman detail.
+     */
+    protected ?int $dpPercentageMemo = null;
 
     /**
      * Ambil persentase DP minimum yang dikonfigurasi pada pengaturan sistem (default: 30%).
      */
     public function getDpPercentage(): int
     {
-        return (int) SystemSetting::get('dp_percentage', 30);
+        return $this->dpPercentageMemo ??= (int) SystemSetting::get('dp_percentage', 30);
     }
 
     /**
@@ -511,6 +517,13 @@ class Registration extends Model
             return true;
         }
 
+        if ($this->relationLoaded('cancellations')) {
+            return $this->cancellations->contains(
+                fn ($c) => $c->registration_member_id === null
+                    && $c->status === RegistrationCancellation::STATUS_PENDING
+            );
+        }
+
         return $this->cancellations()
             ->whereNull('registration_member_id')
             ->where('status', RegistrationCancellation::STATUS_PENDING)
@@ -522,6 +535,13 @@ class Registration extends Model
      */
     public function hasPendingCancellationForMember(int $memberId): bool
     {
+        if ($this->relationLoaded('cancellations')) {
+            return $this->cancellations->contains(
+                fn ($c) => (int) $c->registration_member_id === $memberId
+                    && $c->status === RegistrationCancellation::STATUS_PENDING
+            );
+        }
+
         return $this->cancellations()
             ->where('registration_member_id', $memberId)
             ->where('status', RegistrationCancellation::STATUS_PENDING)
@@ -535,6 +555,11 @@ class Registration extends Model
     {
         if ($this->cancellation_status === RegistrationCancellation::STATUS_PENDING) {
             return true;
+        }
+
+        if ($this->relationLoaded('cancellations')) {
+            return $this->cancellations
+                ->contains(fn ($c) => $c->status === RegistrationCancellation::STATUS_PENDING);
         }
 
         return $this->cancellations()

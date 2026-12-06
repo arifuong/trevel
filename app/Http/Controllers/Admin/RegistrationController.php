@@ -156,6 +156,8 @@ class RegistrationController extends Controller
             'package',
             'packageVariant',
             'members.documents.documentType',
+            'members.verifiedByAdmin',
+            'members.cancellations',
             'invoice',
             'payments',
             'creator',
@@ -166,11 +168,15 @@ class RegistrationController extends Controller
         $rejectedMembers = $registration->members->where('document_status', RegistrationMember::DOC_STATUS_DITOLAK)->count();
         $pendingMembers = $registration->members->where('document_status', RegistrationMember::DOC_STATUS_MENUNGGU_VERIFIKASI)->count();
 
-        $departureSummary = $bookingStatusService->getDepartureDocumentsSummary($registration);
+        // getDepartureDocumentsSummary() hanya mendelegasikan ke getDocumentsSummary(),
+        // jadi cukup hitung sekali untuk menghindari pemrosesan ganda.
         $documentsSummary = $docRequirementService->getDocumentsSummary($registration);
+        $departureSummary = $documentsSummary;
 
-        // Reload relasi documents agar sinkronisasi getDocumentsSummary terbaca
-        $registration->load('members.documents.documentType');
+        // Reload relasi dokumen agar hasil sinkronisasi legacy terbaca di view.
+        $registration->load([
+            'members.documents.documentType',
+        ]);
 
         return view('admin.registrations.show', [
             'registration' => $registration,

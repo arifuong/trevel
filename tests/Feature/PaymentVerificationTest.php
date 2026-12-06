@@ -415,4 +415,86 @@ class PaymentVerificationTest extends TestCase
         $resStore->assertRedirect(route('jamaah.my-registration'));
         $this->assertEquals(2, $this->registration1->payments()->where('type', Payment::TYPE_PELUNASAN)->count());
     }
+
+    public function test_approving_full_payment_for_berangkat_registration_keeps_registration_status()
+    {
+        $this->registration1->update(['status' => Registration::STATUS_BERANGKAT]);
+
+        $payment = Payment::create([
+            'registration_id' => $this->registration1->id,
+            'type' => Payment::TYPE_PELUNASAN,
+            'amount' => 30000000,
+            'proof_file' => 'payments/pelunasan/proof_berangkat.jpg',
+            'status' => Payment::STATUS_MENUNGGU_VERIFIKASI,
+        ]);
+
+        $response = $this->actingAs($this->admin)->post(route('admin.payments.verify', $payment), [
+            'action' => 'approve',
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        // Pembayaran & invoice tetap diproses.
+        $payment->refresh();
+        $this->assertEquals(Payment::STATUS_DISETUJUI, $payment->status);
+
+        $invoice = $this->registration1->fresh()->invoice;
+        $this->assertEquals(0, (float) $invoice->remaining_balance);
+        $this->assertEquals(30000000, (float) $invoice->total_paid);
+
+        // Status pendaftaran tidak boleh mundur dari berangkat.
+        $this->assertEquals(Registration::STATUS_BERANGKAT, $this->registration1->fresh()->status);
+    }
+
+    public function test_recording_manual_payment_for_berangkat_registration_keeps_registration_status()
+    {
+        $this->registration1->update(['status' => Registration::STATUS_BERANGKAT]);
+
+        $response = $this->actingAs($this->admin)->post(
+            route('admin.registrations.payments.store', $this->registration1),
+            [
+                'type' => Payment::TYPE_PELUNASAN,
+                'payment_method' => 'transfer',
+                'amount' => 30000000,
+                'proof_file' => UploadedFile::fake()->image('bukti_berangkat.jpg', 600, 800),
+            ]
+        );
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        $payment = $this->registration1->payments()->latest('id')->first();
+        $this->assertNotNull($payment);
+        $this->assertEquals(Payment::STATUS_DISETUJUI, $payment->status);
+
+        $invoice = $this->registration1->fresh()->invoice;
+        $this->assertEquals(0, (float) $invoice->remaining_balance);
+
+        $this->assertEquals(Registration::STATUS_BERANGKAT, $this->registration1->fresh()->status);
+    }
+
+    public function test_rejecting_dp_for_berangkat_registration_keeps_registration_status()
+    {
+        $this->registration1->update(['status' => Registration::STATUS_BERANGKAT]);
+
+        $payment = Payment::create([
+            'registration_id' => $this->registration1->id,
+            'type' => Payment::TYPE_DP,
+            'amount' => 5000000,
+            'proof_file' => 'payments/dp/proof_berangkat.jpg',
+            'status' => Payment::STATUS_MENUNGGU_VERIFIKASI,
+        ]);
+
+        $response = $this->actingAs($this->admin)->post(route('admin.payments.verify', $payment), [
+            'action' => 'reject',
+            'rejection_reason' => 'DP tidak valid.',
+        ]);
+
+        $response->assertRedirect();
+        $payment->refresh();
+        $this->assertEquals(Payment::STATUS_DITOLAK, $payment->status);
+
+        $this->assertEquals(Registration::STATUS_BERANGKAT, $this->registration1->fresh()->status);
+    }
 }

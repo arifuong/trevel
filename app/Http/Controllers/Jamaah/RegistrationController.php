@@ -383,6 +383,13 @@ class RegistrationController extends Controller
             abort(403, 'Akses tidak sah.');
         }
 
+        // Guard status (fast path): pendaftaran yang sudah dibatalkan/selesai tidak boleh direvisi.
+        // Pengecekan ini diulang di dalam transaksi + row lock di bawah agar aman terhadap
+        // perubahan status bersamaan (mis. CancelExpiredDpRegistrations).
+        if (in_array($member->registration->status, [Registration::STATUS_SELESAI, Registration::STATUS_DIBATALKAN], true)) {
+            return back()->with('error', 'Pendaftaran telah berstatus ' . $member->registration->status_label . ' dan data atau dokumen tidak dapat diubah lagi.');
+        }
+
         // CRITICAL GUARD: Dokumen yang sudah VERIFIED tidak boleh diubah
         if ($member->isVerified()) {
             return back()->with('error', 'Dokumen yang sudah diverifikasi tidak dapat diubah. Status verifikasi bersifat final.');
@@ -448,10 +455,42 @@ class RegistrationController extends Controller
 
         $request->validate($rules, $messages);
 
-        DB::transaction(function () use ($member, $request, $user) {
+        try {
+            DB::beginTransaction();
+
+            // Lock baris registrasi agar status tidak berubah bersamaan (mis. CancelExpiredDpRegistrations)
+            // selama berkas/data sedang ditulis. Status dibaca ulang setelah lock didapat.
+            $registration = Registration::whereKey($member->registration_id)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$registration || (int) $registration->user_id !== (int) $user->id) {
+                abort(403, 'Akses tidak sah.');
+            }
+
+            // Guard status otoritatif (setelah lock).
+            if (in_array($registration->status, [Registration::STATUS_SELESAI, Registration::STATUS_DIBATALKAN], true)) {
+                DB::rollBack();
+                return back()->with('error', 'Pendaftaran telah berstatus ' . $registration->status_label . ' dan data atau dokumen tidak dapat diubah lagi.');
+            }
+
+            // Lock & baca ulang anggota agar status verifikasi tidak berubah bersamaan.
+            $lockedMember = RegistrationMember::whereKey($member->id)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$lockedMember || (int) $lockedMember->registration_id !== (int) $registration->id) {
+                abort(404);
+            }
+
+            if ($lockedMember->isVerified()) {
+                DB::rollBack();
+                return back()->with('error', 'Dokumen yang sudah diverifikasi tidak dapat diubah. Status verifikasi bersifat final.');
+            }
+
             // Upload & ganti file KTP
             $newKtpPath = $this->imageUploadService->replaceFile(
-                oldPath: $member->ktp_file,
+                oldPath: $lockedMember->ktp_file,
                 newFile: $request->file('ktp_file'),
                 directory: 'documents/ktp',
                 type: 'document'
@@ -459,17 +498,17 @@ class RegistrationController extends Controller
 
             // Upload & ganti file KK
             $newKkPath = $this->imageUploadService->replaceFile(
-                oldPath: $member->kk_file,
+                oldPath: $lockedMember->kk_file,
                 newFile: $request->file('kk_file'),
                 directory: 'documents/kk',
                 type: 'document'
             );
 
             // Upload & ganti file Paspor (opsional)
-            $newPassportPath = $member->passport_file;
+            $newPassportPath = $lockedMember->passport_file;
             if ($request->hasFile('passport_file')) {
                 $newPassportPath = $this->imageUploadService->replaceFile(
-                    oldPath: $member->passport_file,
+                    oldPath: $lockedMember->passport_file,
                     newFile: $request->file('passport_file'),
                     directory: 'documents/passport',
                     type: 'document'
@@ -486,7 +525,7 @@ class RegistrationController extends Controller
                 'no_kk' => trim($request->no_kk),
                 'no_passport' => $request->no_passport ? trim($request->no_passport) : null,
                 'relationship' => $request->relationship,
-                'marital_status' => $request->marital_status ?? (in_array($request->relationship, ['suami', 'istri']) ? 'menikah' : ($member->marital_status ?? 'belum_menikah')),
+                'marital_status' => $request->marital_status ?? (in_array($request->relationship, ['suami', 'istri']) ? 'menikah' : ($lockedMember->marital_status ?? 'belum_menikah')),
                 'ktp_file' => $newKtpPath,
                 'kk_file' => $newKkPath,
                 'passport_file' => $newPassportPath,
@@ -499,7 +538,7 @@ class RegistrationController extends Controller
             // Upload & ganti Buku Nikah jika ada
             if ($request->hasFile('marriage_book_file')) {
                 $updateData['marriage_book_file'] = $this->imageUploadService->replaceFile(
-                    oldPath: $member->marriage_book_file,
+                    oldPath: $lockedMember->marriage_book_file,
                     newFile: $request->file('marriage_book_file'),
                     directory: 'documents/marriage',
                     type: 'document'
@@ -509,17 +548,17 @@ class RegistrationController extends Controller
             // Upload & ganti Akta Lahir jika ada
             if ($request->hasFile('birth_certificate_file')) {
                 $updateData['birth_certificate_file'] = $this->imageUploadService->replaceFile(
-                    oldPath: $member->birth_certificate_file,
+                    oldPath: $lockedMember->birth_certificate_file,
                     newFile: $request->file('birth_certificate_file'),
                     directory: 'documents/birth',
                     type: 'document'
                 );
             }
 
-            $member->update($updateData);
+            $lockedMember->update($updateData);
 
             // Sinkronisasi data akun pemesan utama jika diri sendiri
-            if ($member->relationship === 'diri_sendiri') {
+            if ($lockedMember->relationship === 'diri_sendiri') {
                 $userUpdates = ['name' => trim($request->name)];
                 if ($request->filled('birth_place')) $userUpdates['birth_place'] = trim($request->birth_place);
                 if ($request->filled('birth_date')) $userUpdates['birth_date'] = $request->birth_date;
@@ -531,7 +570,7 @@ class RegistrationController extends Controller
 
             // Simpan audit history
             DocumentVerificationHistory::create([
-                'registration_member_id' => $member->id,
+                'registration_member_id' => $lockedMember->id,
                 'status' => RegistrationMember::DOC_STATUS_MENUNGGU_VERIFIKASI,
                 'reason' => 'Jamaah mengajukan ulang seluruh data identitas dan dokumen persyaratan (Revisi Total)',
                 'action_by' => $user->id,
@@ -539,13 +578,17 @@ class RegistrationController extends Controller
             ]);
 
             // Pastikan status registrasi utama kembali ke MENUNGGU_VERIFIKASI_DOKUMEN
-            $registration = $member->registration;
             if ($registration->status !== Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN) {
                 $registration->update([
                     'status' => Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN,
                 ]);
             }
-        });
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
+        }
 
         return back()->with('success', 'Seluruh data identitas dan dokumen persyaratan berhasil diajukan ulang! Pengajuan dokumen ' . $member->name . ' kini kembali berstatus Menunggu Verifikasi.');
     }

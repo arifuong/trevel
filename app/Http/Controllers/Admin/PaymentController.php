@@ -82,6 +82,7 @@ class PaymentController extends Controller
         ]);
 
         $registration = $payment->registration;
+        $wasBerangkat = $registration->status === Registration::STATUS_BERANGKAT;
         $user = $registration->user;
         $package = $registration->package;
 
@@ -129,8 +130,12 @@ class PaymentController extends Controller
                     app(\App\Services\AgentCommissionService::class)->approveIfPaidInFull($registration->fresh(), auth()->id());
                 }
 
-                // 4. Update status registrasi sesuai alur 8 Tahap Persiapan Ibadah
-                if ($isFullyPaid) {
+                // 4. Update status registrasi sesuai alur 8 Tahap Persiapan Ibadah.
+                // Status BERANGKAT bersifat final: pembayaran & invoice tetap diproses,
+                // tetapi status pendaftaran tidak boleh berubah.
+                if ($wasBerangkat) {
+                    // Status pendaftaran dipertahankan.
+                } elseif ($isFullyPaid) {
                     $registration->update([
                         'status' => Registration::STATUS_LUNAS,
                     ]);
@@ -199,9 +204,11 @@ class PaymentController extends Controller
 
                 AuditLog::record('payment_verified', "Pembayaran {$payment->receipt_number} sebesar Rp " . number_format((float) $payment->amount, 0, ',', '.') . " diverifikasi.", $payment);
 
-                $successMsg = $isFullyPaid
-                    ? "Pembayaran sebesar {$formattedAmount} disetujui. Tagihan telah LUNAS! Status registrasi otomatis berubah menjadi 'Lunas' dan notifikasi WhatsApp ucapan selamat telah dikirim."
-                    : "Pembayaran sebesar {$formattedAmount} berhasil disetujui. Sisa tagihan: {$formattedRemaining}. Notifikasi WhatsApp telah dikirim.";
+                $successMsg = $wasBerangkat
+                    ? "Pembayaran sebesar {$formattedAmount} disetujui. Status pendaftaran tetap 'Siap Berangkat' dan notifikasi WhatsApp telah dikirim."
+                    : ($isFullyPaid
+                        ? "Pembayaran sebesar {$formattedAmount} disetujui. Tagihan telah LUNAS! Status registrasi otomatis berubah menjadi 'Lunas' dan notifikasi WhatsApp ucapan selamat telah dikirim."
+                        : "Pembayaran sebesar {$formattedAmount} berhasil disetujui. Sisa tagihan: {$formattedRemaining}. Notifikasi WhatsApp telah dikirim.");
 
                 return back()->with('success', $successMsg);
 
@@ -216,8 +223,9 @@ class PaymentController extends Controller
                     'verified_at' => null,
                 ]);
 
-                // Jika DP ditolak, kembalikan status pendaftaran ke menunggu_pembayaran_dp agar jamaah bisa upload ulang
-                if ($payment->type === Payment::TYPE_DP) {
+                // Jika DP ditolak, kembalikan status pendaftaran ke menunggu_pembayaran_dp
+                // agar jamaah bisa upload ulang. Status BERANGKAT tidak boleh mundur.
+                if ($payment->type === Payment::TYPE_DP && !$wasBerangkat) {
                     $registration->update([
                         'status' => Registration::STATUS_MENUNGGU_PEMBAYARAN_DP,
                     ]);
@@ -266,6 +274,7 @@ class PaymentController extends Controller
 
         $user = $registration->user;
         $package = $registration->package;
+        $wasBerangkat = $registration->status === Registration::STATUS_BERANGKAT;
 
         DB::beginTransaction();
         try {
@@ -324,8 +333,12 @@ class PaymentController extends Controller
                 app(\App\Services\AgentCommissionService::class)->approveIfPaidInFull($registration->fresh(), auth()->id());
             }
 
-            // 5. Update status registrasi sesuai alur 8 Tahap Persiapan Ibadah
-            if ($isFullyPaid) {
+            // 5. Update status registrasi sesuai alur 8 Tahap Persiapan Ibadah.
+            // Status BERANGKAT bersifat final: pembayaran & invoice tetap diproses,
+            // tetapi status pendaftaran tidak boleh berubah.
+            if ($wasBerangkat) {
+                // Status pendaftaran dipertahankan.
+            } elseif ($isFullyPaid) {
                 $registration->update([
                     'status' => Registration::STATUS_LUNAS,
                 ]);

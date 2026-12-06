@@ -73,7 +73,7 @@
                 class="h-full w-full border-0"
                 width="600"
                 height="380"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3961.464674681664!2d107.5670732!3d-6.8347714!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68e3f462bb1e29%3A0xe9ea0c354784a0ec!2sJl.%20Cihanjuang%20No.15%2C%20Cihanjuang%20Rahayu%2C%20Kec.%20Parongpong%2C%20Kabupaten%20Bandung%20Barat%2C%20Jawa%20Barat%2040559!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid"
+                data-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3961.464674681664!2d107.5670732!3d-6.8347714!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68e3f462bb1e29%3A0xe9ea0c354784a0ec!2sJl.%20Cihanjuang%20No.15%2C%20Cihanjuang%20Rahayu%2C%20Kec.%20Parongpong%2C%20Kabupaten%20Bandung%20Barat%2C%20Jawa%20Barat%2040559!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid"
                 allowfullscreen=""
                 loading="lazy"
                 referrerpolicy="no-referrer-when-downgrade"

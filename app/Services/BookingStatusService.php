@@ -21,6 +21,8 @@ class BookingStatusService
      *
      * Rules:
      * 1. Jika pendaftaran dibatalkan/selesai, jangan ubah status.
+     * 1a. Jika pendaftaran sudah 'berangkat', status tidak pernah diturunkan otomatis.
+     *     Dokumen yang belum lengkap tetap tampil sebagai belum lengkap.
      * 2. TAHAP 1 (Verifikasi Dokumen Awal):
      *    - Booking baru bisa melewati Tahap 1 (menuju Menunggu Pembayaran DP)
      *      jika isStageOneComplete() TRUE untuk SETIAP jamaah aktif.
@@ -34,6 +36,24 @@ class BookingStatusService
     {
         if (in_array($registration->status, [Registration::STATUS_DIBATALKAN, Registration::STATUS_SELESAI])) {
             return $registration->status;
+        }
+
+        // Status BERANGKAT bersifat final pada alur otomatis.
+        // Dokumen keberangkatan yang belum lengkap hanya ditampilkan sebagai belum lengkap
+        // (lihat getDepartureDocumentsSummary), tanpa menurunkan status pendaftaran.
+        // Pembacaan status terbaru dari database mencegah model yang sudah usang
+        // menurunkan status yang baru saja menjadi BERANGKAT (race condition).
+        if ($registration->exists) {
+            $currentStatus = Registration::whereKey($registration->getKey())->value('status');
+            if ($currentStatus === Registration::STATUS_BERANGKAT) {
+                $registration->setAttribute('status', Registration::STATUS_BERANGKAT);
+
+                return Registration::STATUS_BERANGKAT;
+            }
+        }
+
+        if ($registration->status === Registration::STATUS_BERANGKAT) {
+            return Registration::STATUS_BERANGKAT;
         }
 
         // ══════════════════════════════════════════════════════════════════════

@@ -74,8 +74,9 @@
 
         @php
             $isAdminUser = auth()->check() && auth()->user()->isAdmin();
-            $canDirectUpload = (!$doc || $status === 'ditolak') && $registration->status !== \App\Models\Registration::STATUS_SELESAI;
-            $canAdminReplace = $isAdminUser && $doc && $status !== 'ditolak' && $registration->status !== \App\Models\Registration::STATUS_SELESAI;
+            $isRegistrationLocked = in_array($registration->status, [\App\Models\Registration::STATUS_SELESAI, \App\Models\Registration::STATUS_DIBATALKAN], true);
+            $canDirectUpload = (!$doc || $status === 'ditolak') && !$isRegistrationLocked;
+            $canAdminReplace = $isAdminUser && $doc && $status !== 'ditolak' && !$isRegistrationLocked;
             $isDepartureDoc = ($docType->blocking_stage === \App\Models\DocumentType::BLOCKING_STAGE_TAHAP_7 || $docType->phase === \App\Models\DocumentType::PHASE_KEBERANGKATAN);
             $uploadRoute = ($isAdminUser || !$isDepartureDoc)
                 ? route('members.documents.upload', [$mem, $docType])

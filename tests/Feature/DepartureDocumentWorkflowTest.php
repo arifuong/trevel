@@ -110,6 +110,48 @@ class DepartureDocumentWorkflowTest extends TestCase
         $this->assertEquals(8, $registration->fresh()->step_number);
     }
 
+    public function test_berangkat_status_never_regresses_automatically_when_documents_are_incomplete(): void
+    {
+        $user = User::factory()->create(['role' => 'jamaah']);
+        $package = Package::create([
+            'name' => 'Paket Berangkat Final ' . uniqid(),
+            'price' => 35000000,
+            'departure_date' => now()->addDays(60),
+            'duration' => 12,
+            'quota' => 45,
+            'facilities' => 'Full Board Hotel Bintang 5',
+            'status' => Package::STATUS_AKTIF,
+        ]);
+
+        $registration = Registration::create([
+            'user_id' => $user->id,
+            'package_id' => $package->id,
+            'status' => Registration::STATUS_BERANGKAT,
+        ]);
+
+        RegistrationMember::create([
+            'registration_id' => $registration->id,
+            'name' => 'Jamaah Berangkat Tanpa Dokumen',
+            'nik' => '3201010101900001',
+            'no_kk' => '3201010101900001',
+            'relationship' => 'diri_sendiri',
+            'document_status' => RegistrationMember::DOC_STATUS_DISETUJUI,
+        ]);
+
+        $service = app(BookingStatusService::class);
+
+        // Dokumen keberangkatan memang belum lengkap, tetapi status tidak boleh mundur.
+        $this->assertFalse($service->hasCompletedRequiredDepartureDocuments($registration->fresh()));
+        $this->assertEquals(Registration::STATUS_BERANGKAT, $service->evaluateStatus($registration));
+        $this->assertEquals(Registration::STATUS_BERANGKAT, $registration->fresh()->status);
+
+        // Model usang (mis. dibaca sebelum transaksi pembayaran lain) juga tidak boleh
+        // menurunkan status yang sudah BERANGKAT di database.
+        $registration->status = Registration::STATUS_LUNAS;
+        $this->assertEquals(Registration::STATUS_BERANGKAT, $service->evaluateStatus($registration));
+        $this->assertEquals(Registration::STATUS_BERANGKAT, $registration->fresh()->status);
+    }
+
     public function test_rejection_shows_reupload_form_and_resubmission_resets_status(): void
     {
         Storage::fake('public');

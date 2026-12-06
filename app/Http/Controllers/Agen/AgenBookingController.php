@@ -84,7 +84,6 @@ class AgenBookingController extends Controller
             'invoice',
             'payments',
             'cancellations.member',
-            'latestCancellation'
         ]);
 
         $bookingStatusService->evaluateStatus($registration);
@@ -212,56 +211,12 @@ class AgenBookingController extends Controller
             abort(403, 'Anda tidak memiliki hak akses untuk mengunggah dokumen pada booking ini.');
         }
 
-        // 2. Guard status booking
+        // 2. Guard status booking (fast path; dicek ulang di dalam lock)
         if (in_array($registration->status, [Registration::STATUS_SELESAI, Registration::STATUS_DIBATALKAN], true)) {
             return back()->with('error', 'Pendaftaran telah berstatus ' . $registration->status_label . ' dan dokumen tidak dapat diubah lagi.');
         }
 
-        // 3. Cek dokumen existing
-        $existingDoc = JamaahDocument::where('registration_member_id', $member->id)
-            ->where('document_type_id', $documentType->id)
-            ->first();
-
-        if ($existingDoc && $existingDoc->isValid()) {
-            return back()->with('warning', "Dokumen {$documentType->name} untuk {$member->name} sudah diverifikasi dan valid, tidak perlu diunggah ulang.");
-        }
-
-        if ($existingDoc && $existingDoc->isPending()) {
-            return back()->with('warning', "Dokumen {$documentType->name} untuk {$member->name} sedang dalam proses verifikasi oleh admin.");
-        }
-
-        // 4. Guard penguncian pilihan dokumen identitas
-        $isIdentityDoc = in_array($documentType->code, [
-            DocumentType::CODE_KTP,
-            DocumentType::CODE_AKTA_LAHIR,
-            DocumentType::CODE_IJAZAH,
-        ]);
-
-        if ($isIdentityDoc) {
-            $hasKtpSubmitted = $member->documents()->whereHas('documentType', fn($q) => $q->where('code', DocumentType::CODE_KTP))->whereNotNull('file_path')->exists() || !empty($member->ktp_file);
-            $hasAktaSubmitted = $member->documents()->whereHas('documentType', fn($q) => $q->where('code', DocumentType::CODE_AKTA_LAHIR))->whereNotNull('file_path')->exists() || !empty($member->birth_certificate_file);
-            $hasIjazahSubmitted = $member->documents()->whereHas('documentType', fn($q) => $q->where('code', DocumentType::CODE_IJAZAH))->whereNotNull('file_path')->exists();
-
-            if ($member->has_ktp && $hasKtpSubmitted && $documentType->code !== DocumentType::CODE_KTP) {
-                if (!($member->relationship === 'anak' && $documentType->code === DocumentType::CODE_AKTA_LAHIR)) {
-                    return back()->with('warning', 'Pilihan dokumen identitas jamaah ini sudah terkunci pada KTP.');
-                }
-            }
-
-            if (!$member->has_ktp) {
-                if ($documentType->code === DocumentType::CODE_KTP) {
-                    return back()->with('warning', 'Pilihan dokumen identitas jamaah ini telah ditetapkan tanpa KTP.');
-                }
-                if ($hasAktaSubmitted && $documentType->code === DocumentType::CODE_IJAZAH) {
-                    return back()->with('warning', 'Pilihan dokumen pengganti sudah terkunci pada Akta Kelahiran.');
-                }
-                if ($hasIjazahSubmitted && $documentType->code === DocumentType::CODE_AKTA_LAHIR) {
-                    return back()->with('warning', 'Pilihan dokumen pengganti sudah terkunci pada Ijazah.');
-                }
-            }
-        }
-
-        // 5. Aturan validasi file
+        // 3. Aturan validasi file (sebelum transaksi, tidak menyentuh database)
         $isPhoto = in_array($documentType->code, [DocumentType::CODE_PAS_FOTO, 'FOTO_VISA', 'PAS_FOTO']);
         $allowsPdf = str_contains($documentType->allowed_mimes ?? '', 'pdf');
         $mimesRule = $isPhoto ? 'mimes:jpg,jpeg,png,webp' : ($allowsPdf ? 'mimes:jpg,jpeg,png,webp,pdf' : 'mimes:jpg,jpeg,png,webp');
@@ -280,30 +235,104 @@ class AgenBookingController extends Controller
         $directory = 'documents/' . strtolower($documentType->code);
         $user = auth()->user();
 
+        $uploadedPath = null;
+        $oldPath = null;
+
         DB::beginTransaction();
         try {
-            $uploadedPath = null;
+            // Urutan lock konsisten: registrasi -> anggota -> dokumen.
+            $lockedRegistration = Registration::whereKey($registration->getKey())->lockForUpdate()->first();
+            if (!$lockedRegistration) {
+                DB::rollBack();
+                abort(404, 'Pendaftaran tidak ditemukan.');
+            }
+
+            if ((int) $lockedRegistration->agent_id !== (int) auth()->id()) {
+                DB::rollBack();
+                return back()->with('error', 'Anda tidak memiliki hak akses untuk mengunggah dokumen pada booking ini.');
+            }
+
+            // Cek ulang status otoritatif setelah lock.
+            if (in_array($lockedRegistration->status, [Registration::STATUS_SELESAI, Registration::STATUS_DIBATALKAN], true)) {
+                DB::rollBack();
+                return back()->with('error', 'Pendaftaran telah berstatus ' . $lockedRegistration->status_label . ' dan dokumen tidak dapat diubah lagi.');
+            }
+
+            $lockedMember = RegistrationMember::whereKey($member->getKey())->lockForUpdate()->first();
+            if (!$lockedMember || (int) $lockedMember->registration_id !== (int) $lockedRegistration->id) {
+                DB::rollBack();
+                abort(403, 'Akses tidak sah.');
+            }
+
+            // 4. Cek dokumen existing setelah lock
+            $existingDoc = JamaahDocument::where('registration_member_id', $lockedMember->id)
+                ->where('document_type_id', $documentType->id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($existingDoc && $existingDoc->isValid()) {
+                DB::rollBack();
+                return back()->with('warning', "Dokumen {$documentType->name} untuk {$lockedMember->name} sudah diverifikasi dan valid, tidak perlu diunggah ulang.");
+            }
+
+            if ($existingDoc && $existingDoc->isPending()) {
+                DB::rollBack();
+                return back()->with('warning', "Dokumen {$documentType->name} untuk {$lockedMember->name} sedang dalam proses verifikasi oleh admin.");
+            }
+
+            // 5. Guard penguncian pilihan dokumen identitas
+            $isIdentityDoc = in_array($documentType->code, [
+                DocumentType::CODE_KTP,
+                DocumentType::CODE_AKTA_LAHIR,
+                DocumentType::CODE_IJAZAH,
+            ]);
+
+            if ($isIdentityDoc) {
+                $hasKtpSubmitted = $lockedMember->documents()->whereHas('documentType', fn($q) => $q->where('code', DocumentType::CODE_KTP))->whereNotNull('file_path')->exists() || !empty($lockedMember->ktp_file);
+                $hasAktaSubmitted = $lockedMember->documents()->whereHas('documentType', fn($q) => $q->where('code', DocumentType::CODE_AKTA_LAHIR))->whereNotNull('file_path')->exists() || !empty($lockedMember->birth_certificate_file);
+                $hasIjazahSubmitted = $lockedMember->documents()->whereHas('documentType', fn($q) => $q->where('code', DocumentType::CODE_IJAZAH))->whereNotNull('file_path')->exists();
+
+                if ($lockedMember->has_ktp && $hasKtpSubmitted && $documentType->code !== DocumentType::CODE_KTP) {
+                    if (!($lockedMember->relationship === 'anak' && $documentType->code === DocumentType::CODE_AKTA_LAHIR)) {
+                        DB::rollBack();
+                        return back()->with('warning', 'Pilihan dokumen identitas jamaah ini sudah terkunci pada KTP.');
+                    }
+                }
+
+                if (!$lockedMember->has_ktp) {
+                    if ($documentType->code === DocumentType::CODE_KTP) {
+                        DB::rollBack();
+                        return back()->with('warning', 'Pilihan dokumen identitas jamaah ini telah ditetapkan tanpa KTP.');
+                    }
+                    if ($hasAktaSubmitted && $documentType->code === DocumentType::CODE_IJAZAH) {
+                        DB::rollBack();
+                        return back()->with('warning', 'Pilihan dokumen pengganti sudah terkunci pada Akta Kelahiran.');
+                    }
+                    if ($hasIjazahSubmitted && $documentType->code === DocumentType::CODE_AKTA_LAHIR) {
+                        DB::rollBack();
+                        return back()->with('warning', 'Pilihan dokumen pengganti sudah terkunci pada Ijazah.');
+                    }
+                }
+            }
+
+            // 6. Simpan file baru. File lama baru dihapus setelah commit berhasil.
+            $oldPath = $existingDoc?->file_path;
             $extension = strtolower($file->getClientOriginalExtension());
 
             if ($extension === 'pdf') {
                 $fileName = time() . '_' . \Illuminate\Support\Str::random(12) . '.' . $extension;
                 $uploadedPath = $file->storeAs($directory, $fileName, 'public');
-
-                if ($existingDoc && $existingDoc->file_path) {
-                    $imageUploadService->deleteFile($existingDoc->file_path);
-                }
             } else {
-                $uploadedPath = $imageUploadService->replaceFile(
-                    oldPath: $existingDoc?->file_path,
-                    newFile: $file,
-                    directory: $directory,
-                    type: 'document'
-                );
+                $uploadedPath = $imageUploadService->uploadDocument($file, $directory);
+            }
+
+            if (!$uploadedPath) {
+                throw new \RuntimeException('Berkas gagal disimpan ke storage.');
             }
 
             JamaahDocument::updateOrCreate(
                 [
-                    'registration_member_id' => $member->id,
+                    'registration_member_id' => $lockedMember->id,
                     'document_type_id' => $documentType->id,
                 ],
                 [
@@ -317,7 +346,7 @@ class AgenBookingController extends Controller
 
             // Audit history
             DocumentVerificationHistory::create([
-                'registration_member_id' => $member->id,
+                'registration_member_id' => $lockedMember->id,
                 'status' => RegistrationMember::DOC_STATUS_MENUNGGU_VERIFIKASI,
                 'reason' => ($existingDoc && $existingDoc->isRejected())
                     ? "Agen {$user->name} mengunggah ulang berkas perbaikan: {$documentType->name}"
@@ -328,9 +357,9 @@ class AgenBookingController extends Controller
 
             // Sinkronisasi status has_ktp jika mengunggah dokumen identitas
             if ($documentType->code === DocumentType::CODE_KTP) {
-                $member->update(['has_ktp' => true]);
+                $lockedMember->update(['has_ktp' => true]);
             } elseif (in_array($documentType->code, [DocumentType::CODE_AKTA_LAHIR, DocumentType::CODE_IJAZAH])) {
-                $member->update(['has_ktp' => false]);
+                $lockedMember->update(['has_ktp' => false]);
             }
 
             // Sinkronisasi kolom legacy pada tabel registration_members untuk kompatibilitas
@@ -343,24 +372,35 @@ class AgenBookingController extends Controller
                 default => null,
             };
             if ($legacyField) {
-                $member->update([$legacyField => $uploadedPath]);
+                $lockedMember->update([$legacyField => $uploadedPath]);
             }
 
             // Jika mengunggah dokumen Tahap 1, sinkronkan status Tahap 1 anggota
             if ($documentType->blocking_stage === DocumentType::BLOCKING_STAGE_TAHAP_1 || $documentType->phase === DocumentType::PHASE_AWAL) {
-                $documentRequirementService->syncMemberStageOneStatus($member);
+                $documentRequirementService->syncMemberStageOneStatus($lockedMember);
             }
 
             DB::commit();
-
-            // Evaluasi status booking
-            $bookingStatusService->evaluateStatus($registration);
-
-            return back()->with('success', "Dokumen {$documentType->name} untuk {$member->name} berhasil diunggah ulang dan sedang menunggu verifikasi admin.");
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
+
+            // Bersihkan file baru yang sudah terlanjur tersimpan.
+            if ($uploadedPath) {
+                $imageUploadService->deleteFile($uploadedPath);
+            }
+
             return back()->with('error', 'Terjadi kesalahan saat mengunggah dokumen: ' . $e->getMessage());
         }
+
+        // Hapus file lama hanya setelah transaksi sukses.
+        if ($oldPath && $oldPath !== $uploadedPath) {
+            $imageUploadService->deleteFile($oldPath);
+        }
+
+        // Evaluasi status memakai registration hasil lock.
+        $bookingStatusService->evaluateStatus($lockedRegistration);
+
+        return back()->with('success', "Dokumen {$documentType->name} untuk {$lockedMember->name} berhasil diunggah ulang dan sedang menunggu verifikasi admin.");
     }
 
     /**

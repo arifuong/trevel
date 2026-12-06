@@ -64,6 +64,11 @@ class Package extends Model
         });
     }
 
+    /**
+     * Jumlah jamaah aktif hasil precompute untuk tampilan (null = hitung langsung dari DB).
+     */
+    private ?int $activePaxCountOverride = null;
+
     protected $appends = [
         'price_formatted',
         'is_sold_out',
@@ -168,10 +173,24 @@ class Package extends Model
     }
 
     /**
+     * Set hasil precompute kuota untuk instance ini (khusus tampilan).
+     * Tidak dipakai saat getRemainingQuota() diminta mengabaikan registrasi tertentu.
+     */
+    public function setActivePaxCountOverride(?int $count): static
+    {
+        $this->activePaxCountOverride = $count;
+        return $this;
+    }
+
+    /**
      * Hitung jumlah jamaah aktif (yang tidak dibatalkan / cancelled).
      */
     public function getActivePaxCount(?int $ignoreRegistrationId = null): int
     {
+        if ($ignoreRegistrationId === null && $this->activePaxCountOverride !== null) {
+            return $this->activePaxCountOverride;
+        }
+
         return (int) RegistrationMember::whereHas('registration', function ($q) use ($ignoreRegistrationId) {
             $q->where('package_id', $this->id)
               ->where('status', '!=', Registration::STATUS_DIBATALKAN)

@@ -6,6 +6,7 @@ use App\Models\Package;
 use App\Models\Registration;
 use App\Http\Controllers\Controller;
 use App\Services\ImageUploadService;
+use App\Services\PackageQuotaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -15,7 +16,8 @@ use Illuminate\Support\Facades\Storage;
 class PackageController extends Controller
 {
     public function __construct(
-        protected ImageUploadService $imageUploadService
+        protected ImageUploadService $imageUploadService,
+        protected PackageQuotaService $packageQuotaService
     ) {}
 
     public function index(Request $request)
@@ -135,6 +137,9 @@ class PackageController extends Controller
                 $q->with(['user', 'members'])->latest();
             }
         ]);
+
+        // Hitung sisa kuota seluruh varian dalam satu query agregat untuk tampilan kartu varian.
+        $this->packageQuotaService->applyToPackages(collect([$package]));
 
         $readyToDepartCount = $package->registrations->where('status', Registration::STATUS_BERANGKAT)->count();
         $completedCount = $package->registrations->where('status', Registration::STATUS_SELESAI)->count();

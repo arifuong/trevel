@@ -159,20 +159,20 @@
                             </span>
                         </td>
                         <td class="py-3.5 px-4">
-                            <div class="font-semibold text-ink">{{ $m->registration->package->name ?? '-' }}</div>
-                            <div class="text-[11px] text-text-body">{{ $m->registration->packageVariant->name ?? 'Standar' }}</div>
+                            <div class="font-semibold text-ink">{{ $m->registration?->package?->name ?? '-' }}</div>
+                            <div class="text-[11px] text-text-body">{{ $m->registration?->packageVariant?->name ?? 'Standar' }}</div>
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-sage text-ink">
-                                Kamar {{ ucfirst($m->registration->room_type ?? 'Quad') }}
+                                Kamar {{ ucfirst($m->registration?->room_type ?? 'Quad') }}
                             </span>
                         </td>
                         <td class="py-3.5 px-4 text-xs text-text-body">
                             {{ $m->relationship_label }}
                         </td>
                         <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold {{ $m->registration->status === 'berangkat' ? 'bg-accent text-white shadow-xs' : 'bg-status-success-bg text-status-success border border-status-success-border' }}">
-                                {{ $m->registration->status === 'berangkat' ? 'SIAP BERANGKAT' : strtoupper($m->registration->status_label) }}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold {{ $m->registration?->status === 'berangkat' ? 'bg-accent text-white shadow-xs' : 'bg-status-success-bg text-status-success border border-status-success-border' }}">
+                                {{ $m->registration?->status === 'berangkat' ? 'SIAP BERANGKAT' : strtoupper($m->registration?->status_label) }}
                             </span>
                         </td>
                         <td class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">

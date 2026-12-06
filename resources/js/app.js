@@ -270,9 +270,50 @@ document.addEventListener('DOMContentLoaded', () => {
     ).matches;
 
     /* =============================================
+       LAZY EMBEDS
+       Load heavy third-party embeds (e.g. Google Maps) only when the
+       section is about to enter the viewport. The iframe keeps its
+       exact size, so the layout and final appearance are unchanged.
+       ============================================= */
+    const initLazyEmbeds = () => {
+        const embeds = document.querySelectorAll('iframe[data-src]');
+        if (!embeds.length) return;
+
+        const loadEmbed = (embed) => {
+            if (embed.dataset.loaded === 'true') return;
+            embed.dataset.loaded = 'true';
+            embed.src = embed.dataset.src;
+        };
+
+        if (!('IntersectionObserver' in window)) {
+            embeds.forEach(loadEmbed);
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    observer.unobserve(entry.target);
+                    loadEmbed(entry.target);
+                });
+            },
+            { rootMargin: '300px 0px', threshold: 0.01 }
+        );
+
+        embeds.forEach((embed) => observer.observe(embed));
+    };
+
+    initLazyEmbeds();
+
+    /* =============================================
        GSAP SCROLL CHOREOGRAPHY (GPU-accelerated, deterministic)
        ============================================= */
     const initMotionEngine = () => {
+        const isMobile =
+            window.matchMedia('(max-width: 767px)').matches ||
+            (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1024);
+
         const revealAll = () => {
             document
                 .querySelectorAll('[data-reveal], [data-reveal-child]')
@@ -283,111 +324,191 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
         };
 
+        // Respect the OS setting: no scroll choreography at all.
         if (prefersReducedMotion) {
             revealAll();
             return;
         }
 
+        // Group animated units by their owning section so a whole section
+        // shares ONE ScrollTrigger instead of one per element/group.
+        const groups = new Map();
+        const getGroup = (el) => {
+            const host = el.closest('section, header, footer') || document.body;
+            if (!groups.has(host)) groups.set(host, []);
+            return groups.get(host);
+        };
+
         // Staggered parent groups
         document.querySelectorAll('[data-reveal-stagger]').forEach((parent) => {
-            const children = parent.querySelectorAll('[data-reveal-child]');
-            if (!children.length) return;
-            const staggerSec = Math.min(0.12, (parseInt(parent.dataset.revealStagger, 10) || 70) / 1000);
-
-            gsap.fromTo(
-                children,
-                { autoAlpha: 0, y: 18 },
-                {
-                    autoAlpha: 1,
-                    y: 0,
-                    duration: 0.65,
-                    stagger: staggerSec,
-                    ease: 'power3.out',
-                    clearProps: 'transform,opacity,visibility',
-                    scrollTrigger: {
-                        trigger: parent,
-                        start: 'top 88%',
-                        once: true,
-                    },
-                    onComplete: () => {
-                        children.forEach((c) => c.classList.add('revealed'));
-                    },
-                }
+            const children = Array.from(
+                parent.querySelectorAll('[data-reveal-child]')
             );
+            if (!children.length) return;
+            const step = Math.min(
+                0.09,
+                (parseInt(parent.dataset.revealStagger, 10) || 70) / 1000
+            );
+            getGroup(parent).push({
+                targets: children,
+                stagger: isMobile ? Math.min(step, 0.05) : step,
+                delay: 0,
+                y: isMobile ? 8 : 18,
+            });
         });
 
         // Standalone reveal blocks
         document.querySelectorAll('[data-reveal]').forEach((el) => {
             if (el.closest('[data-reveal-stagger]')) return;
-            const delaySec = (parseInt(el.dataset.revealDelay, 10) || 0) / 1000;
-
-            gsap.fromTo(
-                el,
-                { autoAlpha: 0, y: 18 },
-                {
-                    autoAlpha: 1,
-                    y: 0,
-                    duration: 0.7,
-                    delay: delaySec,
-                    ease: 'power3.out',
-                    clearProps: 'transform,opacity,visibility',
-                    scrollTrigger: {
-                        trigger: el,
-                        start: 'top 88%',
-                        once: true,
-                    },
-                    onComplete: () => el.classList.add('revealed'),
-                }
-            );
+            getGroup(el).push({
+                targets: [el],
+                stagger: 0,
+                delay: (parseInt(el.dataset.revealDelay, 10) || 0) / 1000,
+                y: isMobile ? 8 : 18,
+            });
         });
 
-        // Subtle editorial media zoom on scroll (gpt-taste / bang-motion)
-        document.querySelectorAll('[data-scroll-zoom]').forEach((media) => {
-            gsap.fromTo(
-                media,
-                { scale: 0.96 },
-                {
-                    scale: 1,
-                    ease: 'none',
-                    scrollTrigger: {
-                        trigger: media,
-                        start: 'top 92%',
-                        end: 'top 35%',
-                        scrub: 0.6,
-                    },
-                }
-            );
-        });
+        const viewportHeight = window.innerHeight;
 
-        // Hero backdrop subtle depth scrub
-        const heroBackdrop = document.querySelector('[data-hero-backdrop]');
-        if (heroBackdrop) {
-            gsap.to(heroBackdrop, {
-                scale: 1.06,
-                yPercent: 4,
-                ease: 'none',
+        groups.forEach((units, host) => {
+            const hostTop = host.getBoundingClientRect().top;
+
+            // Already on screen: never hide it (prevents flicker/hidden content).
+            // It simply stays visible, exactly as it was before motion init.
+            if (hostTop <= viewportHeight * 0.82) {
+                units.forEach((unit) => {
+                    unit.targets.forEach((el) => el.classList.add('revealed'));
+                });
+                return;
+            }
+
+            const allTargets = [];
+            units.forEach((unit) => {
+                gsap.set(unit.targets, { autoAlpha: 0, y: unit.y });
+                allTargets.push(...unit.targets);
+            });
+
+            const tl = gsap.timeline({
                 scrollTrigger: {
-                    trigger: '#hero',
-                    start: 'top top',
-                    end: 'bottom top',
-                    scrub: true,
+                    trigger: host,
+                    start: 'top 88%',
+                    once: true,
+                },
+                onComplete: () => {
+                    allTargets.forEach((el) => el.classList.add('revealed'));
                 },
             });
+
+            let position = 0;
+            units.forEach((unit) => {
+                tl.to(
+                    unit.targets,
+                    {
+                        autoAlpha: 1,
+                        y: 0,
+                        duration: isMobile ? 0.4 : 0.6,
+                        stagger: unit.stagger,
+                        ease: 'power3.out',
+                        clearProps: 'transform,opacity,visibility',
+                    },
+                    position
+                );
+                position += (unit.delay || 0) + 0.08;
+            });
+        });
+
+        // Scrub effects are desktop-only: on mobile they add per-frame work
+        // without improving the (smaller) visual payoff.
+        if (!isMobile) {
+            // Subtle editorial media zoom on scroll
+            document.querySelectorAll('[data-scroll-zoom]').forEach((media) => {
+                gsap.fromTo(
+                    media,
+                    { scale: 0.96 },
+                    {
+                        scale: 1,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: media,
+                            start: 'top 92%',
+                            end: 'top 35%',
+                            scrub: 0.6,
+                        },
+                    }
+                );
+            });
+
+            // Hero backdrop subtle depth scrub
+            const heroBackdrop = document.querySelector('[data-hero-backdrop]');
+            if (heroBackdrop) {
+                gsap.to(heroBackdrop, {
+                    scale: 1.06,
+                    yPercent: 4,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: '#hero',
+                        start: 'top top',
+                        end: 'bottom top',
+                        scrub: true,
+                    },
+                });
+            }
         }
     };
 
-    initMotionEngine();
+    // Initialize motion only after the page has painted (window load), so
+    // GSAP/ScrollTrigger setup never blocks first contentful paint.
+    let motionStarted = false;
+    const startMotionEngine = () => {
+        if (motionStarted) return;
+        motionStarted = true;
+        try {
+            initMotionEngine();
+        } catch (error) {
+            // Safety net: never leave content stranded in a hidden state.
+            document
+                .querySelectorAll('[data-reveal], [data-reveal-child]')
+                .forEach((el) => {
+                    el.style.opacity = '1';
+                    el.style.transform = 'none';
+                    el.classList.add('revealed');
+                });
+        }
+        window.dispatchEvent(new CustomEvent('zein:layoutchange'));
+    };
+    window.addEventListener('load', startMotionEngine, { once: true });
+    // Fallback in case `load` is held up by a slow third-party asset.
+    window.setTimeout(startMotionEngine, 1500);
 
     /* =============================================
-       NAVBAR & SCROLL-TO-TOP (rAF Throttled)
+       SHARED SCROLL SCHEDULER (one rAF per frame)
        ============================================= */
     const navbar = document.getElementById('navbar');
     const scrollTopBtn = document.getElementById('scroll-top');
     let isScrolled = false;
-    let ticking = false;
 
-    const onScroll = () => {
+    const scrollTasks = [];
+    const registerScrollTask = (fn) => {
+        scrollTasks.push(fn);
+        return fn;
+    };
+
+    let scrollTicking = false;
+    const runScrollTasks = () => {
+        scrollTicking = false;
         const scrollY = window.scrollY;
+        for (let i = 0; i < scrollTasks.length; i++) {
+            scrollTasks[i](scrollY);
+        }
+    };
+
+    window.addEventListener('scroll', () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        window.requestAnimationFrame(runScrollTasks);
+    }, { passive: true });
+
+    const updateNavbar = (scrollY) => {
         if (navbar) {
             const shouldBeScrolled = scrollY > 30;
             if (shouldBeScrolled !== isScrolled) {
@@ -401,17 +522,10 @@ document.addEventListener('DOMContentLoaded', () => {
             scrollTopBtn.classList.toggle('pointer-events-none', !show);
             scrollTopBtn.classList.toggle('translate-y-2', !show);
         }
-        ticking = false;
     };
 
-    window.addEventListener('scroll', () => {
-        if (!ticking) {
-            window.requestAnimationFrame(onScroll);
-            ticking = true;
-        }
-    }, { passive: true });
-
-    onScroll();
+    registerScrollTask(updateNavbar);
+    updateNavbar(window.scrollY);
 
     if (scrollTopBtn) {
         scrollTopBtn.addEventListener('click', () => {
@@ -444,19 +558,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!sections.length) return;
 
-        const updateActiveSection = () => {
-            const navHeight = navbar ? navbar.getBoundingClientRect().height : 64;
-            const marker = navHeight + 48;
+        // Cache document-space offsets so scroll only does arithmetic — no
+        // getBoundingClientRect() calls per section per frame.
+        let marker = 112;
+        let sectionOffsets = [];
+
+        const measure = () => {
+            const scrollY = window.scrollY;
+            marker = (navbar ? navbar.offsetHeight : 64) + 48;
+            sectionOffsets = sections.map((section) => ({
+                id: section.id,
+                top: section.getBoundingClientRect().top + scrollY,
+            }));
+        };
+
+        const updateActiveSection = (scrollY) => {
+            const y = typeof scrollY === 'number' ? scrollY : window.scrollY;
             let currentId = 'hero';
             let nearestSectionTop = -Infinity;
 
-            sections.forEach((section) => {
-                const sectionTop = section.getBoundingClientRect().top;
-                if (sectionTop <= marker && sectionTop > nearestSectionTop) {
-                    currentId = section.id;
-                    nearestSectionTop = sectionTop;
+            for (let i = 0; i < sectionOffsets.length; i++) {
+                const relativeTop = sectionOffsets[i].top - y;
+                if (relativeTop <= marker && relativeTop > nearestSectionTop) {
+                    currentId = sectionOffsets[i].id;
+                    nearestSectionTop = relativeTop;
                 }
-            });
+            }
 
             const primarySection = serviceSections.has(currentId) ? 'layanan' : currentId;
             navLinks.forEach((link) => {
@@ -466,18 +593,30 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         };
 
-        let scrollSpyTicking = false;
-        window.addEventListener('scroll', () => {
-            if (!scrollSpyTicking) {
-                window.requestAnimationFrame(() => {
-                    updateActiveSection();
-                    scrollSpyTicking = false;
-                });
-                scrollSpyTicking = true;
-            }
-        }, { passive: true });
-        window.addEventListener('resize', updateActiveSection, { passive: true });
+        registerScrollTask(updateActiveSection);
 
+        const remeasure = () => {
+            measure();
+            updateActiveSection();
+        };
+
+        let resizeTicking = false;
+        window.addEventListener('resize', () => {
+            if (resizeTicking) return;
+            resizeTicking = true;
+            window.requestAnimationFrame(() => {
+                resizeTicking = false;
+                remeasure();
+            });
+        }, { passive: true });
+
+        window.addEventListener('load', remeasure, { once: true });
+        window.addEventListener('zein:layoutchange', remeasure);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(remeasure).catch(() => {});
+        }
+
+        measure();
         updateActiveSection();
     };
 
@@ -753,7 +892,7 @@ document.addEventListener('DOMContentLoaded', () => {
        Supports Desktop, Tablets (iPad, Surface, Nest Hub) & Mobile
        ============================================= */
     const initParallax = () => {
-        const sections = document.querySelectorAll('.fixed-bg-section');
+        const sections = Array.from(document.querySelectorAll('.fixed-bg-section'));
         if (!sections.length) return;
 
         // Desktop with mouse/pointer and screen >= 1025px uses native CSS background-attachment: fixed
@@ -765,52 +904,66 @@ document.addEventListener('DOMContentLoaded', () => {
             );
         };
 
-        let ticking = false;
+        // Cache offsets once; scroll then only derives the translate value.
+        let viewportHeight = window.innerHeight;
+        let metrics = [];
 
-        const updateParallax = () => {
+        const measure = () => {
+            viewportHeight = window.innerHeight;
+            metrics = sections.map((section) => ({
+                top: section.getBoundingClientRect().top + window.scrollY,
+                height: section.offsetHeight,
+                img: section.querySelector('.parallax-bg-img, .mobile-parallax-img'),
+            }));
+        };
+
+        const updateParallax = (scrollY) => {
+            if (prefersReducedMotion) return;
+
             // If desktop is using native CSS fixed background, let CSS handle it with 0 JS overhead
             if (isDesktopFixed()) {
-                sections.forEach((section) => {
-                    const img = section.querySelector('.parallax-bg-img, .mobile-parallax-img');
-                    if (img && img.style.transform) {
-                        img.style.transform = '';
-                    }
-                });
+                for (let i = 0; i < metrics.length; i++) {
+                    const img = metrics[i].img;
+                    if (img && img.style.transform) img.style.transform = '';
+                }
                 return;
             }
 
-            // On touch devices, tablets (iPad, Surface, Nest Hub) and mobile:
-            // smoothly lock the background image to viewport coordinates
-            const viewportHeight = window.innerHeight;
+            const y = typeof scrollY === 'number' ? scrollY : window.scrollY;
+            const min = y - 50;
+            const max = y + viewportHeight + 50;
 
-            sections.forEach((section) => {
-                const rect = section.getBoundingClientRect();
-
-                // Only calculate if section is in or near viewport bounds
-                if (rect.bottom >= -50 && rect.top <= viewportHeight + 50) {
-                    const img = section.querySelector('.parallax-bg-img, .mobile-parallax-img');
-                    if (img) {
-                        const translateY = -rect.top;
-                        img.style.transform = `translate3d(0, ${translateY}px, 0)`;
-                    }
+            for (let i = 0; i < metrics.length; i++) {
+                const m = metrics[i];
+                if (!m.img) continue;
+                // Only touch sections in or near the viewport.
+                if (m.top + m.height >= min && m.top <= max) {
+                    m.img.style.transform = `translate3d(0, ${y - m.top}px, 0)`;
                 }
-            });
-
-            ticking = false;
+            }
         };
 
-        window.addEventListener('scroll', () => {
-            if (!ticking) {
-                requestAnimationFrame(updateParallax);
-                ticking = true;
-            }
-        }, { passive: true });
+        registerScrollTask(updateParallax);
 
-        window.addEventListener('resize', () => {
+        let resizeTicking = false;
+        const onResize = () => {
+            if (resizeTicking) return;
+            resizeTicking = true;
+            window.requestAnimationFrame(() => {
+                resizeTicking = false;
+                measure();
+                updateParallax();
+            });
+        };
+        window.addEventListener('resize', onResize, { passive: true });
+        window.addEventListener('load', measure, { once: true });
+        window.addEventListener('zein:layoutchange', () => {
+            measure();
             updateParallax();
-        }, { passive: true });
+        });
 
         // Initial alignment
+        measure();
         updateParallax();
     };
 

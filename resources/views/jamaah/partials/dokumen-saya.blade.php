@@ -21,6 +21,8 @@
     $groupA = $documentsSummary['group_a'];
     $groupB = $documentsSummary['group_b'];
     $membersData = $documentsSummary['members_data'];
+    // Pendaftaran yang sudah dibatalkan/selesai tidak boleh menampilkan tombol upload dokumen.
+    $isRegistrationLocked = in_array($registration->status, [\App\Models\Registration::STATUS_SELESAI, \App\Models\Registration::STATUS_DIBATALKAN], true);
 @endphp
 
 <div class="bg-white rounded-2xl border border-border p-6 sm:p-8 shadow-xs space-y-6" id="dokumen-saya-section">
@@ -155,15 +157,20 @@
                         // Filter dokumen reguler Kelompok A (seperti KK)
                         $regularDocs = $docsA->where(fn($d) => empty($d['group']) || $d['group'] !== 'identity');
 
-                        // Ambil tipe dokumen identitas untuk slot terpadu
-                        $allIdentityTypes = \App\Models\DocumentType::whereIn('code', [
-                            \App\Models\DocumentType::CODE_KTP,
-                            \App\Models\DocumentType::CODE_AKTA_LAHIR,
-                            \App\Models\DocumentType::CODE_IJAZAH,
-                        ])->get()->keyBy('code');
-
                         $docReqService = app(\App\Services\DocumentRequirementService::class);
-                        $memberAllDocs = $mem->documents()->with('documentType')->get();
+
+                        // Ambil tipe dokumen identitas untuk slot terpadu dari cache per-request
+                        $allIdentityTypes = $docReqService->getDocumentTypes()
+                            ->whereIn('code', [
+                                \App\Models\DocumentType::CODE_KTP,
+                                \App\Models\DocumentType::CODE_AKTA_LAHIR,
+                                \App\Models\DocumentType::CODE_IJAZAH,
+                            ])
+                            ->keyBy('code');
+
+                        $memberAllDocs = $mem->relationLoaded('documents')
+                            ? $mem->documents
+                            : $mem->documents()->with('documentType')->get();
 
                         $ktpType = $allIdentityTypes[\App\Models\DocumentType::CODE_KTP] ?? null;
                         $aktaType = $allIdentityTypes[\App\Models\DocumentType::CODE_AKTA_LAHIR] ?? null;
@@ -294,7 +301,7 @@
                                             </div>
                                         @endif
 
-                                        @if((!$ktpDoc || $ktpStatus === 'ditolak') && $registration->status !== \App\Models\Registration::STATUS_SELESAI)
+                                        @if((!$ktpDoc || $ktpStatus === 'ditolak') && !$isRegistrationLocked)
                                             <form method="POST" action="{{ route('members.documents.upload', [$mem, $ktpType]) }}" enctype="multipart/form-data" class="space-y-2 pt-1" data-scroll-anchor="jamaah-doc-{{ $mem->id }}-ktp">
                                                 @csrf
                                                 <input type="file" name="file" required accept=".jpg,.jpeg,.png,.webp"
@@ -377,7 +384,7 @@
                                                     </div>
                                                 @endif
 
-                                                @if((!$aktaDoc || $aktaStatus === 'ditolak') && $registration->status !== \App\Models\Registration::STATUS_SELESAI)
+                                                @if((!$aktaDoc || $aktaStatus === 'ditolak') && !$isRegistrationLocked)
                                                     <form method="POST" action="{{ route('members.documents.upload', [$mem, $aktaType]) }}" enctype="multipart/form-data" class="space-y-2 pt-1" data-scroll-anchor="jamaah-doc-{{ $mem->id }}-akta">
                                                         @csrf
                                                         <input type="file" name="file" required accept=".jpg,.jpeg,.png,.webp,.pdf"
@@ -436,7 +443,7 @@
                                                     </div>
                                                 @endif
 
-                                                @if((!$ijazahDoc || $ijazahStatus === 'ditolak') && $registration->status !== \App\Models\Registration::STATUS_SELESAI)
+                                                @if((!$ijazahDoc || $ijazahStatus === 'ditolak') && !$isRegistrationLocked)
                                                     <form method="POST" action="{{ route('members.documents.upload', [$mem, $ijazahType]) }}" enctype="multipart/form-data" class="space-y-2 pt-1" data-scroll-anchor="jamaah-doc-{{ $mem->id }}-ijazah">
                                                         @csrf
                                                         <input type="file" name="file" required accept=".jpg,.jpeg,.png,.webp,.pdf"

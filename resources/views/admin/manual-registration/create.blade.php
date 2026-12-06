@@ -81,7 +81,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-text-body uppercase mb-1">Tipe Kamar *</label>
-                            <select name="room_type" required class="w-full px-4 py-2.5 rounded-xl border border-border focus:border-primary focus:ring focus:ring-primary/20">
+                            <select name="room_type" x-model="selectedRoomType" required class="w-full px-4 py-2.5 rounded-xl border border-border focus:border-primary focus:ring focus:ring-primary/20">
                                 <option value="quad">Quad (4 Orang)</option>
                                 <option value="triple">Triple (3 Orang)</option>
                                 <option value="double">Double (2 Orang)</option>
@@ -103,7 +103,7 @@
                 <div class="bg-white rounded-2xl border border-border p-6">
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-lg font-bold text-ink">3. Data Jamaah</h3>
-                        <button type="button" @click="members.push(members.length + 1)" class="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-lg">+ Tambah Jamaah</button>
+                        <button type="button" @click="addDesktopMember()" class="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-lg">+ Tambah Jamaah</button>
                     </div>
                     
                     <template x-for="(m, idx) in members" :key="idx">
@@ -115,38 +115,38 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-xs font-semibold text-text-body uppercase mb-1">Nama Lengkap *</label>
-                                    <input type="text" :name="'members['+idx+'][name]'" required class="w-full px-3 py-2 rounded-lg border border-border">
+                                    <input type="text" :name="'members['+idx+'][name]'" x-model="m.name" required class="w-full px-3 py-2 rounded-lg border border-border">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-text-body uppercase mb-1">NIK (16 Digit) *</label>
-                                    <input type="text" :name="'members['+idx+'][nik]'" maxlength="16" pattern="[0-9]{16}" required class="w-full px-3 py-2 rounded-lg border border-border">
+                                    <input type="text" :name="'members['+idx+'][nik]'" x-model="m.nik" maxlength="16" pattern="[0-9]{16}" required class="w-full px-3 py-2 rounded-lg border border-border">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-text-body uppercase mb-1">No. KK (16 Digit) *</label>
-                                    <input type="text" :name="'members['+idx+'][no_kk]'" maxlength="16" pattern="[0-9]{16}" required class="w-full px-3 py-2 rounded-lg border border-border">
+                                    <input type="text" :name="'members['+idx+'][no_kk]'" x-model="m.no_kk" maxlength="16" pattern="[0-9]{16}" required class="w-full px-3 py-2 rounded-lg border border-border">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-text-body uppercase mb-1">No. Paspor (Opsional)</label>
-                                    <input type="text" :name="'members['+idx+'][no_passport]'" class="w-full px-3 py-2 rounded-lg border border-border">
+                                    <input type="text" :name="'members['+idx+'][no_passport]'" x-model="m.no_passport" class="w-full px-3 py-2 rounded-lg border border-border">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-text-body uppercase mb-1">Tempat Lahir *</label>
-                                    <input type="text" :name="'members['+idx+'][birth_place]'" required class="w-full px-3 py-2 rounded-lg border border-border">
+                                    <input type="text" :name="'members['+idx+'][birth_place]'" x-model="m.birth_place" required class="w-full px-3 py-2 rounded-lg border border-border">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-text-body uppercase mb-1">Tanggal Lahir *</label>
-                                    <input type="date" :name="'members['+idx+'][birth_date]'" required class="w-full px-3 py-2 rounded-lg border border-border">
+                                    <input type="date" :name="'members['+idx+'][birth_date]'" x-model="m.birth_date" required class="w-full px-3 py-2 rounded-lg border border-border">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-text-body uppercase mb-1">Jenis Kelamin *</label>
-                                    <select :name="'members['+idx+'][gender]'" required class="w-full px-3 py-2 rounded-lg border border-border">
+                                    <select :name="'members['+idx+'][gender]'" x-model="m.gender" required class="w-full px-3 py-2 rounded-lg border border-border">
                                         <option value="laki-laki">Laki-laki</option>
                                         <option value="perempuan">Perempuan</option>
                                     </select>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-text-body uppercase mb-1">Hubungan Keluarga *</label>
-                                    <select :name="'members['+idx+'][relationship]'" required class="w-full px-3 py-2 rounded-lg border border-border">
+                                    <select :name="'members['+idx+'][relationship]'" x-model="m.relationship" required class="w-full px-3 py-2 rounded-lg border border-border">
                                         <option value="diri_sendiri">Diri Sendiri</option>
                                         <option value="suami">Suami</option>
                                         <option value="istri">Istri</option>
@@ -157,7 +157,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-text-body uppercase mb-1">Status Pernikahan *</label>
-                                    <select :name="'members['+idx+'][marital_status]'" required class="w-full px-3 py-2 rounded-lg border border-border">
+                                    <select :name="'members['+idx+'][marital_status]'" x-model="m.marital_status" required class="w-full px-3 py-2 rounded-lg border border-border">
                                         <option value="belum_menikah">Belum Menikah</option>
                                         <option value="menikah">Menikah</option>
                                         <option value="cerai_hidup">Cerai Hidup</option>
@@ -166,7 +166,7 @@
                                 </div>
                                 <div class="col-span-1 md:col-span-2">
                                     <label class="block text-xs font-semibold text-text-body uppercase mb-1">Alamat *</label>
-                                    <textarea :name="'members['+idx+'][address]'" required rows="2" class="w-full px-3 py-2 rounded-lg border border-border"></textarea>
+                                    <textarea :name="'members['+idx+'][address]'" x-model="m.address" required rows="2" class="w-full px-3 py-2 rounded-lg border border-border"></textarea>
                                 </div>
                                 
                                 {{-- Document Uploads --}}
@@ -728,27 +728,30 @@
     @push('scripts')
     <script>
         function manualRegistrationForm() {
+            const oldMemberInput = @js(old('members', []));
+            const oldMembers = Array.isArray(oldMemberInput) ? oldMemberInput : [];
+            const makeMember = (data = {}) => ({
+                name: data.name || '',
+                nik: data.nik || '',
+                no_kk: data.no_kk || '',
+                no_passport: data.no_passport || '',
+                birth_place: data.birth_place || '',
+                birth_date: data.birth_date || '',
+                gender: data.gender || 'laki-laki',
+                relationship: data.relationship || 'diri_sendiri',
+                marital_status: data.marital_status || 'belum_menikah',
+                address: data.address || '',
+                has_ktp: !(data.has_ktp === '0' || data.has_ktp === false),
+                expanded: true,
+            });
+            const initialMembers = oldMembers.length ? oldMembers.map(makeMember) : [makeMember()];
+
             return {
                 // Desktop repeater state
-                members: [1],
+                members: initialMembers.map(m => ({ ...m })),
 
                 // Mobile repeater state
-                mobileMembers: [
-                    {
-                        name: '',
-                        nik: '',
-                        no_kk: '',
-                        no_passport: '',
-                        birth_place: '',
-                        birth_date: '',
-                        gender: 'laki-laki',
-                        relationship: 'diri_sendiri',
-                        marital_status: 'belum_menikah',
-                        address: '',
-                        has_ktp: true,
-                        expanded: true
-                    }
-                ],
+                mobileMembers: initialMembers.map(m => ({ ...m })),
                 pjName: '{{ old("penanggung_jawab.name") }}',
                 pjEmail: '{{ old("penanggung_jawab.email") }}',
                 pjPhone: '{{ old("penanggung_jawab.phone") }}',
@@ -759,7 +762,7 @@
                 selectedPackageId: '{{ old("package_id", $selectedPackage?->id ?? "") }}',
                 selectedVariantId: '{{ old("package_variant_id", $selectedVariantId ?? "") }}',
                 selectedRoomType: '{{ old("room_type", $selectedRoomType ?? "quad") }}',
-                packages: @js($packages),
+                packages: @js($packageOptions),
                 availableVariants: [],
                 selectedPackageName: '',
                 selectedVariantName: '',
@@ -821,22 +824,16 @@
                     return 'Rp ' + new Intl.NumberFormat('id-ID').format(this.totalEstimatedPrice);
                 },
 
+                addDesktopMember() {
+                    this.members.push(makeMember());
+                },
+
                 addMobileMember() {
                     this.mobileMembers.forEach(m => m.expanded = false);
-                    this.mobileMembers.push({
-                        name: '',
-                        nik: '',
-                        no_kk: '',
-                        no_passport: '',
-                        birth_place: '',
-                        birth_date: '',
-                        gender: 'laki-laki',
+                    this.mobileMembers.push(makeMember({
                         relationship: 'anak',
-                        marital_status: 'belum_menikah',
                         address: this.mobileMembers[0]?.address || '',
-                        has_ktp: true,
-                        expanded: true
-                    });
+                    }));
                 },
 
                 removeMobileMember(idx) {

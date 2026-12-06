@@ -28,6 +28,11 @@ class PackageVariant extends Model
 
     protected $appends = ['lowest_price', 'lowest_price_formatted', 'is_sold_out', 'remaining_quota', 'status_label'];
 
+    /**
+     * Jumlah jamaah aktif hasil precompute untuk tampilan (null = hitung langsung dari DB).
+     */
+    private ?int $activePaxCountOverride = null;
+
     // Boot: auto-generate slug
     protected static function booted(): void
     {
@@ -203,10 +208,24 @@ class PackageVariant extends Model
     // =============================================
 
     /**
+     * Set hasil precompute kuota untuk instance ini (khusus tampilan).
+     * Tidak dipakai saat getRemainingQuota() diminta mengabaikan registrasi tertentu.
+     */
+    public function setActivePaxCountOverride(?int $count): static
+    {
+        $this->activePaxCountOverride = $count;
+        return $this;
+    }
+
+    /**
      * Hitung jumlah jamaah aktif pada sub-paket ini (tidak termasuk yang dibatalkan / approved cancellation).
      */
     public function getActivePaxCount(?int $ignoreRegistrationId = null): int
     {
+        if ($ignoreRegistrationId === null && $this->activePaxCountOverride !== null) {
+            return $this->activePaxCountOverride;
+        }
+
         return (int) RegistrationMember::whereHas('registration', function ($q) use ($ignoreRegistrationId) {
             $q->where('package_variant_id', $this->id)
               ->where('status', '!=', Registration::STATUS_DIBATALKAN)

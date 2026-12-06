@@ -143,7 +143,7 @@
                                     <div class="flex items-center gap-3">
                                         <div class="w-10 h-10 rounded-2xl bg-primary text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden shadow-xs ring-2 ring-sage">
                                             @if($userItem->avatar_url)
-                                                <img src="{{ $userItem->avatar_url }}" alt="{{ $userItem->name }}" class="w-full h-full object-cover">
+                                                <img src="{{ $userItem->avatar_url }}" alt="{{ $userItem->name }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                             @else
                                                 {{ $userItem->initials }}
                                             @endif
@@ -323,7 +323,7 @@
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-2xl bg-primary text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden shadow-xs ring-2 ring-sage">
                                 @if($userItem->avatar_url)
-                                    <img src="{{ $userItem->avatar_url }}" alt="{{ $userItem->name }}" class="w-full h-full object-cover">
+                                    <img src="{{ $userItem->avatar_url }}" alt="{{ $userItem->name }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                 @else
                                     {{ $userItem->initials }}
                                 @endif

@@ -61,6 +61,22 @@ RUN install-php-extensions \
     opcache \
     pcntl
 
+# OPcache production tuning. validate_timestamps=0 means code changes require
+# a container restart (which always happens on deploy).
+RUN printf '%s\n' \
+    'opcache.enable=1' \
+    'opcache.enable_cli=1' \
+    'opcache.memory_consumption=256' \
+    'opcache.interned_strings_buffer=32' \
+    'opcache.max_accelerated_files=20000' \
+    'opcache.validate_timestamps=0' \
+    'opcache.revalidate_freq=0' \
+    'opcache.save_comments=1' \
+    'opcache.jit=off' \
+    'realpath_cache_size=4096K' \
+    'realpath_cache_ttl=600' \
+    > /usr/local/etc/php/conf.d/opcache.ini
+
 # Set production environment variables
 ENV APP_ENV=production \
     APP_DEBUG=false \
@@ -68,6 +84,7 @@ ENV APP_ENV=production \
     PORT=80 \
     CACHE_STORE=database \
     SESSION_DRIVER=database \
+    SESSION_SECURE_COOKIE=true \
     QUEUE_CONNECTION=sync \
     DB_CONNECTION=mysql
 
@@ -99,6 +116,10 @@ RUN mkdir -p \
 # Run Laravel package discovery
 RUN php artisan package:discover --ansi
 
+# Cache config/routes/views/events at container start so runtime env is used
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
 # Expose default HTTP port (overridden dynamically by $PORT at runtime)
 EXPOSE 80
 
@@ -107,4 +128,5 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD curl -f http://localhost:${PORT:-80}/up || exit 1
 
 # Start FrankenPHP with Caddy listening on $PORT
+ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]

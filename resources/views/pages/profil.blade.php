@@ -8,9 +8,9 @@
             <x-breadcrumb :items="[['title' => 'Profil Perusahaan']]" />
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center mt-6">
-                <div data-reveal class="lg:col-span-7 space-y-5">
+                <div data-reveal class="lg:col-span-7 space-y-5 min-w-0">
                     <p class="eyebrow">Profil Perusahaan</p>
-                    <h1 class="display-1 text-ink">
+                    <h1 class="display-1 text-ink max-sm:text-[1.75rem]">
                         PT. ZEIN INTERNASIONAL
                     </h1>
                     
@@ -23,14 +23,30 @@
                     </p>
 
                     <!-- Legalitas Izin Resmi -->
-                    <div class="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                        <div class="bg-sage rounded-2xl p-4 border border-border">
-                            <span class="text-[10px] uppercase font-semibold tracking-[0.12em] text-text-muted block">Penyelenggara Perjalanan Ibadah Umrah (PPIU)</span>
-                            <span class="text-primary font-mono font-semibold num text-xs mt-1 block">{{ $company['ppiu_number'] ?? $company['ppiu'] ?? 'IZIN KEMENAG RI NOMOR U.255 TAHUN 2020' }}</span>
+                    <div class="pt-2 grid grid-cols-1 gap-3">
+                        <div class="group relative overflow-hidden bg-white rounded-2xl p-4 border border-border transition-all duration-300 hover:border-border-strong hover:shadow-md">
+                            <svg aria-hidden="true" class="absolute -right-4 -bottom-4 w-20 h-20 text-primary/[0.06] transition-transform duration-500 group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24"><path d="M12 1.75 4.5 4.9v5.6c0 4.9 3.2 9.5 7.5 11.75 4.3-2.25 7.5-6.85 7.5-11.75V4.9L12 1.75Zm0 2.06 5.5 2.3v4.39c0 3.82-2.4 7.55-5.5 9.5-3.1-1.95-5.5-5.68-5.5-9.5V6.11l5.5-2.3Z"/></svg>
+                            <div class="relative flex items-start gap-3">
+                                <span class="w-9 h-9 shrink-0 rounded-xl bg-primary text-white grid place-items-center shadow-sm">
+                                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <span class="text-[10px] uppercase font-semibold tracking-[0.12em] text-text-muted block">Penyelenggara Perjalanan Ibadah Umrah (PPIU)</span>
+                                    <span class="text-primary font-mono font-semibold num text-xs mt-1.5 block leading-relaxed">{{ $company['ppiu_number'] ?? $company['ppiu'] ?? 'IZIN KEMENAG RI NOMOR U.255 TAHUN 2020' }}</span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="bg-sage rounded-2xl p-4 border border-border">
-                            <span class="text-[10px] uppercase font-semibold tracking-[0.12em] text-text-muted block">Penyelenggara Ibadah Haji Khusus (PIHK)</span>
-                            <span class="text-primary font-mono font-semibold num text-xs mt-1 block">{{ $company['pihk_number'] ?? $company['pihk'] ?? 'IZIN KEMENAG RI NOMOR 599 TAHUN 2021' }}</span>
+                        <div class="group relative overflow-hidden bg-white rounded-2xl p-4 border border-border transition-all duration-300 hover:border-border-strong hover:shadow-md">
+                            <svg aria-hidden="true" class="absolute -right-4 -bottom-4 w-20 h-20 text-primary/[0.06] transition-transform duration-500 group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2c-3.6 0-6.5 2.9-6.5 6.5V21h13V8.5C18.5 4.9 15.6 2 12 2Zm-1.5 17v-2.25a1.5 1.5 0 0 1 3 0V19h-3Zm6.5 0h-1.75v-2.25a3 3 0 0 0-6 0V19H6V8.5C6 5.14 8.3 3.5 12 3.5s6 1.64 6 5V19Z"/></svg>
+                            <div class="relative flex items-start gap-3">
+                                <span class="w-9 h-9 shrink-0 rounded-xl bg-primary text-white grid place-items-center shadow-sm">
+                                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.5M4.5 21V10.5M3 21h18"/></svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <span class="text-[10px] uppercase font-semibold tracking-[0.12em] text-text-muted block">Penyelenggara Ibadah Haji Khusus (PIHK)</span>
+                                    <span class="text-primary font-mono font-semibold num text-xs mt-1.5 block leading-relaxed">{{ $company['pihk_number'] ?? $company['pihk'] ?? 'IZIN KEMENAG RI NOMOR 599 TAHUN 2021' }}</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -42,14 +58,37 @@
                             : ($company['hero_image_url'] ?? 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format,webp&fit=crop&w=800&q=75');
                         $heroTitle = $profileHero?->title ?? 'Gedung Kantor Pusat PT. Zein Internasional';
                     @endphp
-                    <div data-scroll-zoom class="rounded-2xl overflow-hidden border border-border shadow-md bg-sage aspect-[4/3] sm:aspect-[16/11]">
-                        <img src="{{ $heroImg }}" 
-                             alt="{{ $heroTitle }}" 
-                             width="800"
-                             height="600"
-                             loading="lazy"
-                             decoding="async"
-                             class="w-full h-full object-cover">
+                    <div class="relative">
+                        {{-- Bingkai sage bergeser untuk memberi kedalaman editorial --}}
+                        <div aria-hidden="true" class="absolute -inset-2.5 sm:-inset-3 rounded-3xl border border-border bg-sage/70 rotate-[-1.5deg]"></div>
+
+                        <div data-scroll-zoom class="relative rounded-3xl overflow-hidden border border-border shadow-lg bg-sage aspect-[4/3] sm:aspect-[16/11]">
+                            <img src="{{ $heroImg }}"
+                                 alt="{{ $heroTitle }}"
+                                 width="800"
+                                 height="600"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="w-full h-full object-cover">
+                            <div class="absolute inset-0" style="background: linear-gradient(to top, rgba(8,36,26,.9) 0%, rgba(8,36,26,.45) 32%, rgba(8,36,26,0) 62%);"></div>
+
+                            {{-- Chip legalitas di atas foto --}}
+                            <div class="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur">
+                                <svg class="w-3.5 h-3.5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                                <span class="text-[10px] font-semibold uppercase tracking-[0.1em] text-primary">Izin Resmi Kemenag RI</span>
+                            </div>
+
+                            {{-- Caption foto --}}
+                            <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end gap-3">
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">Kantor Pusat</span>
+                                    <p class="mt-1 font-display text-sm sm:text-base font-semibold text-white leading-snug">{{ $heroTitle }}</p>
+                                </div>
+                                <span class="ml-auto shrink-0 w-9 h-9 rounded-full border border-white/30 bg-white/10 backdrop-blur grid place-items-center text-white">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -58,7 +97,7 @@
             <div data-reveal class="mt-14 pt-8 border-t border-border">
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
                     @foreach($company['stats'] ?? [] as $stat)
-                        <div class="flex items-baseline gap-2">
+                        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
                             <span class="font-display text-3xl sm:text-4xl font-semibold num text-ink tracking-tight">
                                 {{ $stat['number'] }}{{ $stat['suffix'] ?? '' }}
                             </span>
@@ -81,7 +120,7 @@
                 {{-- Visi --}}
                 <div data-reveal class="lg:col-span-5 panel p-7 sm:p-9 space-y-4">
                     <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary block">
-                        Visi Zeintour
+                        VISI ZEINTOUR
                     </span>
                     <blockquote class="font-display text-xl sm:text-2xl font-semibold text-ink leading-snug italic">
                         "{{ $company['visi'] ?? 'Menjadi penyelenggara Haji dan Umrah dengan pelayanan terbaik berbasis Al Qur\'an di Indonesia.' }}"
@@ -238,7 +277,7 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            <div data-reveal-stagger="90" class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
                 @php
                     $tujuanList = $company['tujuan'] ?? [
                         [
@@ -257,19 +296,40 @@
                             'desc' => 'Menjadi pintu masuk untuk mengembangkan berbagai usaha lain yang berkaitan.'
                         ],
                     ];
+
+                    // Judul ringkas pendukung; data utama tetap berasal dari $company['tujuan'].
+                    $tujuanTitles = ['Dua Kebaikan', 'Pendapatan Barokah', 'Pengembangan Usaha'];
+                    $tujuanIcons = ['heart', 'coins', 'growth'];
                 @endphp
 
                 @foreach($tujuanList as $idx => $tujuan)
                     @php
                         $tNum = is_array($tujuan) && isset($tujuan['num']) ? $tujuan['num'] : sprintf('%02d', $idx + 1);
                         $tDesc = is_array($tujuan) ? ($tujuan['desc'] ?? '') : $tujuan;
+                        $tTitle = is_array($tujuan) && !empty($tujuan['title'])
+                            ? $tujuan['title']
+                            : ($tujuanTitles[$idx] ?? 'Tujuan ' . ($idx + 1));
+                        $tIcon = $tujuanIcons[$idx] ?? 'growth';
                     @endphp
-                    <div data-reveal-child class="bg-sage rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_25px_rgba(0,0,0,0.06)] transition-all duration-300 flex flex-col justify-between">
-                        <div>
-                            <span class="font-serif text-4xl sm:text-5xl font-extrabold text-primary/30 tracking-tighter leading-none block mb-4" aria-hidden="true">
-                                {{ $tNum }}
+                    <div data-reveal-child class="group relative overflow-hidden bg-white rounded-3xl p-6 sm:p-8 border border-border shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-border-strong hover:shadow-lg">
+                        {{-- Angka besar sebagai penanda urutan --}}
+                        <span aria-hidden="true" class="pointer-events-none absolute -right-2 -top-5 font-display text-[5.5rem] font-bold leading-none text-sage select-none transition-colors duration-300 group-hover:text-primary-light">
+                            {{ $tNum }}
+                        </span>
+
+                        <div class="relative flex flex-col h-full">
+                            <span class="w-11 h-11 rounded-2xl bg-sage text-primary grid place-items-center mb-5 transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
+                                @if($tIcon === 'heart')
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>
+                                @elseif($tIcon === 'coins')
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.75A.75.75 0 0 1 3 4.5h.75m-.75 0h-.75m3 0h.75m-.75 0h-.75m0 0v2.25m0-2.25h3.75m0 0h.75m-.75 0h-.75m0 0v2.25m0-2.25h3.75m0 0h.75m-.75 0h.75m0 0v2.25m0-2.25h3.75m0 0h.75m-.75 0h-.75m0 0v2.25m0-2.25h3.75m0 0h.75m-.75 0h-.75"/></svg>
+                                @else
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941"/></svg>
+                                @endif
                             </span>
-                            <p class="text-xs sm:text-sm text-ink font-medium leading-relaxed">{{ $tDesc }}</p>
+
+                            <h3 class="font-display text-base sm:text-lg font-semibold text-ink tracking-tight">{{ $tTitle }}</h3>
+                            <p class="mt-2 text-xs sm:text-sm text-text-body leading-relaxed">{{ $tDesc }}</p>
                         </div>
                     </div>
                 @endforeach
@@ -358,26 +418,23 @@
     </section>
 
     {{-- ═══════════════════════════════════════════════════════════════
-         6. BANNER AJAKAN KONSULTASI (bg-primary)
+         6. BANNER AJAKAN KONSULTASI (bg-ink)
     ═══════════════════════════════════════════════════════════════ --}}
-    <section class="py-20 bg-primary text-white">
+    <section class="py-20 bg-ink text-white">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
-            <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.25em] text-accent block">
-                KONSULTASI GRATIS
-            </span>
-            <h2 class="font-serif text-2xl sm:text-4xl font-bold tracking-tight text-white">
+            <h2 class="display-2 text-white">
                 Siap Melangkah Menuju Baitullah Bersama Zeintour?
             </h2>
-            <p class="text-xs sm:text-sm text-text-muted leading-relaxed max-w-2xl mx-auto">
+            <p class="text-sm text-white/75 leading-relaxed max-w-2xl mx-auto">
                 Hubungi konsultan ibadah kami untuk informasi jadwal manasik, ketersediaan seat, atau konsultasi paket Umrah dan Haji Khusus.
             </p>
             <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-                <a href="{{ route('paket') }}" class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-full text-xs sm:text-sm font-semibold text-primary bg-white hover:bg-sage transition-colors shadow-sm">
+                <a href="{{ route('paket') }}" class="btn btn-lg bg-white text-ink hover:bg-sage w-full sm:w-auto">
                     Lihat Pilihan Paket
                 </a>
-                <a href="https://wa.me/{{ $company['whatsapp'] ?? '6281222222562' }}?text=Assalamu%27alaikum,%20saya%20ingin%20konsultasi%20paket%20Umrah%20Zeintour" 
-                   target="_blank" 
-                   rel="noopener noreferrer" 
+                <a href="https://wa.me/{{ $company['whatsapp'] ?? '6281222222562' }}?text=Assalamu%27alaikum,%20saya%20ingin%20konsultasi%20paket%20Umrah%20Zeintour"
+                   target="_blank"
+                   rel="noopener noreferrer"
                    class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-full text-xs sm:text-sm font-medium text-white bg-white/10 hover:bg-white/20 border border-white/30 transition-colors">
                     Konsultasi via WhatsApp
                 </a>

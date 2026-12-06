@@ -295,8 +295,6 @@ class RegistrationController extends Controller
                 'status' => Registration::STATUS_MENUNGGU_PEMBAYARAN_DP,
             ]);
 
-            app(\App\Services\AgentCommissionService::class)->createEstimate($registration->fresh());
-
             DB::commit();
 
             AuditLog::record('registration_created', "Pendaftaran {$registration->registration_number} dibuat melalui " . $registration->registration_source . '.', $registration);

@@ -126,10 +126,6 @@ class PaymentController extends Controller
 
                 $isFullyPaid = $invoice->remaining_balance <= 0;
 
-                if ($isFullyPaid) {
-                    app(\App\Services\AgentCommissionService::class)->approveIfPaidInFull($registration->fresh(), auth()->id());
-                }
-
                 // 4. Update status registrasi sesuai alur 8 Tahap Persiapan Ibadah.
                 // Status BERANGKAT bersifat final: pembayaran & invoice tetap diproses,
                 // tetapi status pendaftaran tidak boleh berubah.
@@ -328,10 +324,6 @@ class PaymentController extends Controller
             }
 
             $isFullyPaid = $invoice->remaining_balance <= 0;
-
-            if ($isFullyPaid) {
-                app(\App\Services\AgentCommissionService::class)->approveIfPaidInFull($registration->fresh(), auth()->id());
-            }
 
             // 5. Update status registrasi sesuai alur 8 Tahap Persiapan Ibadah.
             // Status BERANGKAT bersifat final: pembayaran & invoice tetap diproses,

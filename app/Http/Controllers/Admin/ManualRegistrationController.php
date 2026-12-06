@@ -340,8 +340,6 @@ class ManualRegistrationController extends Controller
                 'due_date' => $dpDueDate,
             ]);
 
-            app(\App\Services\AgentCommissionService::class)->createEstimate($registration->fresh());
-
             DB::commit();
 
             AuditLog::record('registration_created', "Pendaftaran {$registration->registration_number} dibuat melalui " . $registration->registration_source . '.', $registration);

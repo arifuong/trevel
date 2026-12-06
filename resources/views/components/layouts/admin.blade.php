@@ -9,23 +9,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#12271E">
 
-    @php
-        $manifestPath = public_path('build/manifest.json');
-        $compiledCssContent = '';
-        if (file_exists($manifestPath)) {
-            $manifest = json_decode(file_get_contents($manifestPath), true) ?: [];
-            $cssEntry = $manifest['resources/css/app.css']['file'] ?? null;
-            if ($cssEntry && file_exists(public_path('build/' . $cssEntry))) {
-                $compiledCssContent = file_get_contents(public_path('build/' . $cssEntry));
-            }
-        }
-    @endphp
-
-    @if(!empty($compiledCssContent) && !app()->runningUnitTests())
-        <style>{!! $compiledCssContent !!}</style>
-    @else
-        @vite(['resources/css/app.css'])
-    @endif
+    @vite(['resources/css/app.css'])
 
     <style>
         @keyframes pageFadeIn {
@@ -178,15 +162,6 @@
                     'is_bottom_tab' => true,
                     'tab_label' => 'Akun',
                 ],
-                [
-                    'name' => 'Komisi Saya',
-                    'route' => 'agen.commissions.index',
-                    'pattern' => 'agen.commissions.*',
-                    'desc' => 'Lihat perkiraan, persetujuan, dan pencairan komisi',
-                    'icon_svg' => 'M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
-                    'is_bottom_tab' => true,
-                    'tab_label' => 'Komisi',
-                ],
             ];
         } else {
             // Admin: sisipkan pendaftaran manual setelah data peserta dan akun jamaah.
@@ -201,16 +176,6 @@
             ]]);
 
             // Tambahkan "Kelola Akun Admin" di akhir
-            $adminNavItems[] = [
-                'name' => 'Komisi Agen',
-                'route' => 'admin.commissions.index',
-                'pattern' => 'admin.commissions.*',
-                'desc' => 'Pantau dan catat pencairan komisi agen',
-                'icon_svg' => 'M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
-                'is_bottom_tab' => false,
-                'section' => 'Laporan & Rekap',
-            ];
-
             $adminNavItems[] = [
                 'name' => 'Kelola Akun',
                 'route' => 'admin.admin-users.index',

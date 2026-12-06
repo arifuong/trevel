@@ -12,23 +12,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#08241A">
 
-    @php
-        $manifestPath = public_path('build/manifest.json');
-        $compiledCssContent = '';
-        if (file_exists($manifestPath)) {
-            $manifest = json_decode(file_get_contents($manifestPath), true) ?: [];
-            $cssEntry = $manifest['resources/css/app.css']['file'] ?? null;
-            if ($cssEntry && file_exists(public_path('build/' . $cssEntry))) {
-                $compiledCssContent = file_get_contents(public_path('build/' . $cssEntry));
-            }
-        }
-    @endphp
-
-    @if(!empty($compiledCssContent) && !app()->runningUnitTests())
-        <style>{!! $compiledCssContent !!}</style>
-    @else
-        @vite(['resources/css/app.css'])
-    @endif
+    @vite(['resources/css/app.css'])
 
     <style>
         @keyframes pageFadeIn {

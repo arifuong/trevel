@@ -197,7 +197,7 @@
                                 </div>
                             @else
                                 <div class="h-32 rounded-xl overflow-hidden bg-sage-dark border border-border-strong relative group">
-                                    <img src="{{ $primaryMember->ktp_url }}" alt="KTP {{ $primaryMember->name }}" class="w-full h-full object-cover">
+                                    <img src="{{ $primaryMember->ktp_url }}" alt="KTP {{ $primaryMember->name }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                     <a href="{{ $primaryMember->ktp_url }}" 
                                        target="_blank"
                                        class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5">
@@ -237,7 +237,7 @@
                                 </div>
                             @else
                                 <div class="h-32 rounded-xl overflow-hidden bg-sage-dark border border-border-strong relative group">
-                                    <img src="{{ $primaryMember->kk_url }}" alt="KK {{ $primaryMember->name }}" class="w-full h-full object-cover">
+                                    <img src="{{ $primaryMember->kk_url }}" alt="KK {{ $primaryMember->name }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                     <a href="{{ $primaryMember->kk_url }}" 
                                        target="_blank"
                                        class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5">
@@ -277,7 +277,7 @@
                                 </div>
                             @else
                                 <div class="h-32 rounded-xl overflow-hidden bg-sage-dark border border-border-strong relative group">
-                                    <img src="{{ $primaryMember->passport_url }}" alt="Paspor {{ $primaryMember->name }}" class="w-full h-full object-cover">
+                                    <img src="{{ $primaryMember->passport_url }}" alt="Paspor {{ $primaryMember->name }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                     <a href="{{ $primaryMember->passport_url }}" 
                                        target="_blank"
                                        class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5">

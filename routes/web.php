@@ -215,10 +215,7 @@ Route::prefix('admin')->group(function () {
         // ── Pengaturan Sistem ──
         Route::get('/settings', [\App\Http\Controllers\Admin\SystemSettingController::class, 'index'])->name('admin.settings.index');
         Route::post('/settings', [\App\Http\Controllers\Admin\SystemSettingController::class, 'update'])->name('admin.settings.update');
-        Route::post('/settings/commission-rules', [\App\Http\Controllers\Admin\SystemSettingController::class, 'updateCommissionRules'])->name('admin.settings.commission-rules.update');
         Route::get('/audit-log', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('admin.audit-logs.index');
-        Route::get('/commissions', [\App\Http\Controllers\Admin\AgentCommissionController::class, 'index'])->name('admin.commissions.index');
-        Route::post('/commissions/{commission}/paid', [\App\Http\Controllers\Admin\AgentCommissionController::class, 'markPaid'])->name('admin.commissions.paid');
 
         // ── Pengaturan Akun Admin & Super Admin ──
         Route::get('/pengaturan-akun', [\App\Http\Controllers\AccountSettingController::class, 'index'])->name('admin.account-settings.index');
@@ -244,7 +241,6 @@ Route::prefix('admin')->group(function () {
 // ═══════════════════════════════════════════════════════
 Route::middleware(['auth', 'agen'])->prefix('agen')->name('agen.')->group(function () {
     Route::get('/bookings', [AgenBookingController::class, 'index'])->name('bookings.index');
-    Route::get('/komisi', [\App\Http\Controllers\Agen\CommissionController::class, 'index'])->name('commissions.index');
     Route::get('/bookings/{registration}', [AgenBookingController::class, 'show'])->name('bookings.show');
     Route::post('/bookings/{registration}/cancel', [AgenBookingController::class, 'requestCancellation'])->name('bookings.cancel');
     Route::get('/bookings/{registration}/pembayaran', [\App\Http\Controllers\Agen\AgenPaymentController::class, 'create'])->name('bookings.payment.create');
@@ -290,4 +286,3 @@ Route::middleware('auth')->group(function () {
     Route::get('/documents/file/{document}', [\App\Http\Controllers\DocumentController::class, 'viewJamaahDocument'])->name('documents.file.show');
     Route::get('/documents/member-file/{member}/{type}', [\App\Http\Controllers\DocumentController::class, 'viewMemberDocument'])->name('documents.member-file.show');
 });
-

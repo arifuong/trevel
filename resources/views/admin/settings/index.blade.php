@@ -115,35 +115,5 @@
                 </button>
             </div>
         </form>
-
-        @if(auth()->user()->isSuperAdmin())
-        <form action="{{ route('admin.settings.commission-rules.update') }}" method="POST" class="space-y-4 rounded-2xl border border-border bg-white p-5 sm:p-6">
-            @csrf
-            <div>
-                <h2 class="text-lg font-bold text-ink">Aturan Komisi Agen per Paket</h2>
-                <p class="mt-1 text-xs leading-5 text-text-body">Komisi tetap berupa perkiraan sampai pendaftaran lunas. Nominal tetap dihitung per pendaftaran; persentase dihitung dari total harga booking. Isi aturan sesuai kebijakan yang telah disetujui.</p>
-            </div>
-            <div class="overflow-x-auto rounded-xl border border-border">
-                <table class="w-full min-w-[700px] text-left text-xs">
-                    <thead class="bg-paper text-text-body"><tr><th class="p-3">Paket</th><th class="p-3">Jenis</th><th class="p-3">Nilai</th><th class="p-3">Aktif</th></tr></thead>
-                    <tbody class="divide-y divide-border">
-                        @forelse($packages as $package)
-                            @php($rule = $package->agentCommissionRule)
-                            <tr>
-                                <td class="p-3 font-semibold text-ink">{{ $package->name }}</td>
-                                <td class="p-3"><select name="rules[{{ $package->id }}][type]" class="rounded-lg border border-border-strong px-3 py-2"><option value="fixed" @selected(old('rules.'.$package->id.'.type', $rule?->type ?? 'fixed') === 'fixed')>Nominal per pendaftaran</option><option value="percentage" @selected(old('rules.'.$package->id.'.type', $rule?->type ?? 'fixed') === 'percentage')>Persentase total booking</option></select></td>
-                                <td class="p-3"><input type="number" min="0" step="0.01" name="rules[{{ $package->id }}][value]" value="{{ old('rules.'.$package->id.'.value', $rule?->value ?? 0) }}" class="w-40 rounded-lg border border-border-strong px-3 py-2"><span class="ml-1 text-text-body">Rp / %</span></td>
-                                <td class="p-3"><label class="inline-flex items-center gap-2"><input type="checkbox" name="rules[{{ $package->id }}][is_active]" value="1" @checked(old('rules.'.$package->id.'.is_active', $rule?->is_active ?? false))> Aktif</label></td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="4" class="p-5 text-center text-text-body">Belum ada paket untuk diatur.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-            @error('rules.*.value')<p class="text-xs text-status-danger">{{ $message }}</p>@enderror
-            <div class="flex justify-end"><button class="rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white">Simpan Aturan Komisi</button></div>
-        </form>
-        @endif
     </div>
 </x-layouts.admin>

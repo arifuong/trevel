@@ -1,7 +1,38 @@
 <x-layouts.main :title="'Masuk Portal Zein Tour — PT. Zein Internasional'">
 
-    <section class="section bg-canvas">
+    <section class="login-page section bg-canvas lg:bg-white pt-3 pb-12 sm:pt-5 lg:pt-[6.5rem] lg:pb-[6.5rem]">
         <div class="container-page">
+
+            {{-- Hero ringkas khusus mobile: memberi konteks brand tanpa menambah fitur --}}
+            <div class="login-hero relative mx-auto max-w-[26rem] overflow-hidden rounded-[1.75rem] bg-dark text-white shadow-[0_30px_60px_-40px_rgba(8,36,26,0.55)] lg:hidden">
+                <img src="{{ asset('images/hero-640.webp') }}"
+                     alt=""
+                     class="login-hero-media absolute inset-0 h-full w-full object-cover object-center opacity-50"
+                     width="640" height="800" loading="lazy" decoding="async">
+                <div class="absolute inset-0 bg-gradient-to-t from-dark via-dark/80 to-dark/20"></div>
+                <div class="relative flex min-h-[19rem] flex-col justify-between p-6 pb-14">
+                    <div class="flex items-center justify-between gap-4">
+                        <img src="{{ asset('images/logo-zein-white.webp') }}"
+                             alt="Zein Tour"
+                             class="h-7 w-auto object-contain"
+                             width="120" height="32">
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
+                            <span class="h-1 w-1 rounded-full bg-accent"></span>
+                            Portal Resmi
+                        </span>
+                    </div>
+
+                    <div class="login-hero-copy mt-12">
+                        <p class="max-w-[15ch] font-display text-[1.9rem] font-semibold leading-[1.05] tracking-[-0.035em] text-white">
+                            Satu portal untuk seluruh perjalanan <span class="text-accent">ibadah Anda</span>.
+                        </p>
+                        <p class="mt-3 max-w-[30ch] text-[13px] leading-relaxed text-white/70">
+                            Akses jamaah, agen, dan admin dari satu halaman.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
             <div class="grid items-center gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16">
 
                 {{-- Panel brand: foto + izin, bukan kartu dekoratif --}}
@@ -26,23 +57,8 @@
                             Satu tempat untuk seluruh perjalanan ibadah Anda.
                         </p>
                         <p class="mt-4 text-sm leading-relaxed text-white/60">
-                            Akses jamaah, agen, admin, dan super admin dari satu halaman. Sistem akan mengarahkan Anda ke portal sesuai peran akun.
+                            Masuk dengan akun Anda untuk melanjutkan perjalanan ibadah — dari pendaftaran, dokumen, hingga keberangkatan, semua dalam satu tempat.
                         </p>
-
-                        <ul class="mt-8 space-y-3 border-t border-white/10 pt-6 text-[13px] text-white/70">
-                            <li class="flex items-center gap-3">
-                                <span class="h-1 w-1 rounded-full bg-accent"></span>
-                                Jamaah: pendaftaran, dokumen, dan pembayaran
-                            </li>
-                            <li class="flex items-center gap-3">
-                                <span class="h-1 w-1 rounded-full bg-accent"></span>
-                                Agen: pendaftaran dan pemantauan booking
-                            </li>
-                            <li class="flex items-center gap-3">
-                                <span class="h-1 w-1 rounded-full bg-accent"></span>
-                                Admin: pengelolaan operasional perjalanan
-                            </li>
-                        </ul>
                     </div>
 
                     <p class="relative text-[11px] font-medium tracking-wide text-white/40">
@@ -51,13 +67,13 @@
                 </aside>
 
                 {{-- Form --}}
-                <div class="w-full max-w-[26rem] justify-self-center lg:justify-self-end"
+                <div class="login-card relative z-10 mx-auto -mt-9 w-full max-w-[26rem] rounded-[1.5rem] border border-border bg-white p-5 shadow-[0_24px_50px_-30px_rgba(8,36,26,0.35)] sm:p-6 lg:mt-0 lg:justify-self-end lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
                      x-data="{ showPassword: false, isSubmitting: false }">
 
-                    <div class="mb-8">
-                        <p class="eyebrow">Portal Zein Tour</p>
-                        <h1 class="display-2 mt-3">Masuk ke akun Anda</h1>
-                        <p class="mt-3 text-sm leading-relaxed text-text-body">
+                    <div class="mb-7 lg:mb-8">
+                        <p class="eyebrow hidden lg:block">Portal Zein Tour</p>
+                        <h1 class="display-2">Masuk ke akun Anda</h1>
+                        <p class="mt-3 text-[13px] leading-relaxed text-text-body lg:text-sm">
                             Gunakan email atau nomor WhatsApp yang terdaftar. Anda akan masuk ke portal sesuai peran akun.
                         </p>
                     </div>
@@ -91,16 +107,21 @@
 
                         <div class="field">
                             <label for="email" class="field-label">Email atau nomor WhatsApp</label>
-                            <input type="text"
-                                   id="email"
-                                   name="email"
-                                   value="{{ old('email') }}"
-                                   required
-                                   autocomplete="username"
-                                   inputmode="email"
-                                   class="w-full px-3.5 py-2.5 text-sm @error('email') !border-status-danger !bg-status-danger-bg/40 @enderror"
-                                   placeholder="nama@email.com"
-                                   aria-describedby="{{ $errors->has('email') ? 'email-error' : '' }}">
+                            <div class="relative">
+                                <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted lg:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/>
+                                </svg>
+                                <input type="text"
+                                       id="email"
+                                       name="email"
+                                       value="{{ old('email') }}"
+                                       required
+                                       autocomplete="username"
+                                       inputmode="email"
+                                       class="min-h-12 w-full rounded-lg border border-border-strong bg-white py-2.5 pl-11 pr-3.5 text-sm lg:min-h-0 lg:pl-3.5 @error('email') !border-status-danger !bg-status-danger-bg/40 @enderror"
+                                       placeholder="nama@email.com"
+                                       aria-describedby="{{ $errors->has('email') ? 'email-error' : '' }}">
+                            </div>
                             @error('email')
                                 <p id="email-error" class="field-error flex items-center gap-1.5">
                                     <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.007v.008H12v-.008z"/></svg>
@@ -115,18 +136,21 @@
                                 <a href="{{ route('password.request') }}" class="text-[11px] font-medium text-primary hover:underline">Lupa password?</a>
                             </div>
                             <div class="relative">
+                                <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted lg:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+                                </svg>
                                 <input :type="showPassword ? 'text' : 'password'"
                                        id="password"
                                        name="password"
                                        required
                                        autocomplete="current-password"
-                                       class="w-full px-3.5 py-2.5 pr-11 text-sm @error('password') !border-status-danger !bg-status-danger-bg/40 @enderror"
+                                       class="min-h-12 w-full rounded-lg border border-border-strong bg-white py-2.5 pl-11 pr-11 text-sm lg:min-h-0 lg:pl-3.5 @error('password') !border-status-danger !bg-status-danger-bg/40 @enderror"
                                        placeholder="Masukkan password Anda"
                                        aria-describedby="{{ $errors->has('password') ? 'password-error' : '' }}">
 
                                 <button type="button"
                                         @click="showPassword = !showPassword"
-                                        class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-text-muted transition-colors hover:text-primary"
+                                        class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-2 text-text-muted transition-colors hover:text-primary lg:p-1.5"
                                         :aria-label="showPassword ? 'Sembunyikan password' : 'Lihat password'"
                                         tabindex="-1">
                                     <svg x-show="!showPassword" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -146,7 +170,7 @@
                             @enderror
                         </div>
 
-                        <label class="inline-flex cursor-pointer select-none items-center gap-2 text-xs text-text-body">
+                        <label class="-mx-1 flex w-fit cursor-pointer select-none items-center gap-2.5 rounded-lg px-1 py-2 text-xs text-text-body lg:mx-0 lg:gap-2 lg:py-0">
                             <input type="checkbox" name="remember" id="remember"
                                    class="h-4 w-4 cursor-pointer accent-primary">
                             <span>Ingat saya di perangkat ini</span>
@@ -154,7 +178,7 @@
 
                         <button type="submit"
                                 :class="isSubmitting ? 'pointer-events-none opacity-70' : ''"
-                                class="btn btn-primary btn-lg w-full">
+                                class="btn btn-primary btn-lg min-h-12 w-full rounded-xl shadow-[0_14px_28px_-16px_rgba(20,82,60,0.65)] lg:min-h-0 lg:rounded-lg lg:shadow-none">
                             <svg x-show="isSubmitting" class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" style="display:none" aria-hidden="true">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -166,16 +190,26 @@
                         </button>
                     </form>
 
-                    <div class="mt-8 border-t border-border pt-6 text-sm text-text-body">
-                        Belum punya akun jamaah?
-                        <a href="{{ route('register') }}" class="link-arrow mt-2">Daftar sekarang</a>
+                    <div class="mt-7 border-t border-border pt-6 text-sm text-text-body lg:mt-8">
+                        <p class="text-center text-xs font-medium text-text-body lg:inline lg:text-left lg:text-sm">Belum punya akun jamaah?</p>
+                        <a href="{{ route('register') }}"
+                           class="group mt-2.5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary/15 bg-primary-light px-4 text-sm font-semibold leading-none text-primary transition-colors duration-200 hover:border-primary/30 hover:bg-sage-dark hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 lg:mt-0 lg:ml-1 lg:min-h-0 lg:w-auto lg:justify-start lg:gap-1.5 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:text-[13px] lg:leading-normal lg:hover:bg-transparent">
+                            Daftar sekarang
+                            <svg class="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 lg:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                            </svg>
+                        </a>
                     </div>
 
-                    <p class="mt-8 flex items-start gap-2 text-[11px] leading-relaxed text-text-muted">
+                    <p class="mt-7 flex items-start gap-2 text-[11px] leading-relaxed text-text-muted lg:mt-8">
                         <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
                         </svg>
                         <span>Data Anda hanya digunakan untuk keperluan layanan perjalanan dan tidak dibagikan ke pihak lain.</span>
+                    </p>
+
+                    <p class="mt-4 text-center text-[10px] font-medium tracking-wide text-text-muted lg:hidden">
+                        PPIU Kemenag RI No. U.255/2020 &middot; PIHK No. 0721/2021
                     </p>
                 </div>
             </div>

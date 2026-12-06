@@ -235,7 +235,7 @@
                 <div class="bg-white rounded-2xl border border-border shadow-xs overflow-hidden flex flex-col hover:border-primary transition-colors group">
                     @if($variant->main_photo)
                     <div class="aspect-[16/10] w-full overflow-hidden bg-paper border-b border-border flex items-center justify-center p-1">
-                        <img src="{{ Storage::url($variant->main_photo) }}" alt="{{ $variant->name }}" class="w-full h-full object-contain">
+                        <img src="{{ Storage::url($variant->main_photo) }}" alt="{{ $variant->name }}" loading="lazy" decoding="async" class="w-full h-full object-contain">
                     </div>
                     @endif
 

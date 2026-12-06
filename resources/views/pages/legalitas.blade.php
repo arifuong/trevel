@@ -18,7 +18,7 @@
             </div>
 
             <!-- Ringkasan Identitas Perusahaan -->
-            <div data-reveal class="mt-8 bg-sage rounded-2xl border border-border p-6 sm:p-8 shadow-xs">
+            <div data-reveal class="mt-8 bg-white rounded-2xl border border-border p-6 sm:p-8 shadow-xs">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 text-xs">
                     <div>
                         <span class="text-[10px] uppercase font-semibold tracking-[0.12em] text-text-muted block mb-0.5">Nama Perusahaan</span>
@@ -130,7 +130,7 @@
                 @endphp
 
                 @foreach($pastiList as $pasti)
-                    <div data-reveal-child class="bg-sage rounded-2xl border border-border p-6 shadow-xs hover:shadow-sm transition-all duration-300 flex items-start gap-5">
+                    <div data-reveal-child class="bg-white rounded-2xl border border-border p-6 shadow-xs hover:shadow-sm transition-all duration-300 flex items-start gap-5">
                         <span class="font-display text-3xl sm:text-4xl font-semibold num text-primary/30 tracking-tight leading-none shrink-0 pt-0.5" aria-hidden="true">
                             {{ $pasti['num'] }}
                         </span>

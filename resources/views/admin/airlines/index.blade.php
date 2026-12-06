@@ -62,7 +62,7 @@
                         <tr class="hover:bg-paper transition-colors">
                             <td class="px-5 py-4">
                                 @if($airline->logo)
-                                    <img src="{{ Storage::url($airline->logo) }}" alt="{{ $airline->name }}" class="w-10 h-10 object-contain rounded bg-white border border-border">
+                                    <img src="{{ Storage::url($airline->logo) }}" alt="{{ $airline->name }}" loading="lazy" decoding="async" class="w-10 h-10 object-contain rounded bg-white border border-border">
                                 @else
                                     <div class="w-10 h-10 rounded bg-sage border border-border flex items-center justify-center text-text-body">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>

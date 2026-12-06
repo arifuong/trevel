@@ -242,11 +242,21 @@ class ReportController extends Controller
                 }
             }
 
-            $allMatching = (clone $query)->get();
-            $totalTransactions = $allMatching->count();
-            $totalContract = $allMatching->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
-            $totalPaid = $allMatching->sum(fn($r) => (float)($r->invoice->total_paid ?? 0));
-            $totalOutstanding = $allMatching->sum(fn($r) => (float)($r->invoice->remaining_balance ?? 0));
+            // Ringkasan dihitung lewat agregasi SQL, tanpa memuat seluruh model
+            // beserta relasinya ke memori.
+            $totalTransactions = (clone $query)->count();
+
+            $matchingIds = (clone $query)->toBase()->select('registrations.id');
+            $invoiceTotals = DB::table('invoices')
+                ->whereIn('registration_id', $matchingIds)
+                ->selectRaw('coalesce(sum(total_price), 0) as total_contract')
+                ->selectRaw('coalesce(sum(total_paid), 0) as total_paid')
+                ->selectRaw('coalesce(sum(remaining_balance), 0) as total_outstanding')
+                ->first();
+
+            $totalContract = (float) ($invoiceTotals->total_contract ?? 0);
+            $totalPaid = (float) ($invoiceTotals->total_paid ?? 0);
+            $totalOutstanding = (float) ($invoiceTotals->total_outstanding ?? 0);
 
             $registrations = $query->paginate(15)->withQueryString();
 
@@ -461,14 +471,18 @@ class ReportController extends Controller
         // 7. LAPORAN REKAPITULASI EKSEKUTIF
         // ══════════════════════════════════════════════════════════════════════
         } elseif ($tab === 'rekapitulasi') {
-            $baseRegs = Registration::with(['package', 'invoice', 'members'])
+            // Hanya ambil kolom yang dibutuhkan + hitung anggota lewat subquery
+            // agregat (withCount), bukan memuat semua baris anggota ke memori.
+            $baseRegs = Registration::query()
                 ->whereBetween('created_at', [$startDate, $endDate])
-                ->get();
+                ->withCount('members')
+                ->with(['invoice:id,registration_id,total_price,total_paid,remaining_balance'])
+                ->get(['id', 'package_id', 'status']);
 
             $activeRegs = $baseRegs->where('status', '!=', Registration::STATUS_DIBATALKAN);
 
             $totalRegistrations = $baseRegs->count();
-            $totalPax = $baseRegs->sum(fn($r) => $r->members->count());
+            $totalPax = $baseRegs->sum('members_count');
             $totalContract = $activeRegs->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
             $totalPaid = $activeRegs->sum(fn($r) => (float)($r->invoice->total_paid ?? 0));
             $totalOutstanding = $activeRegs->sum(fn($r) => (float)($r->invoice->remaining_balance ?? 0));
@@ -478,7 +492,7 @@ class ReportController extends Controller
                 $pkgRegs = $baseRegs->where('package_id', $pkg->id);
                 $activePkgRegs = $pkgRegs->where('status', '!=', Registration::STATUS_DIBATALKAN);
 
-                $pax = $pkgRegs->sum(fn($r) => $r->members->count());
+                $pax = $pkgRegs->sum('members_count');
                 $contract = $activePkgRegs->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
                 $paid = $activePkgRegs->sum(fn($r) => (float)($r->invoice->total_paid ?? 0));
                 $outstanding = $activePkgRegs->sum(fn($r) => (float)($r->invoice->remaining_balance ?? 0));
@@ -512,7 +526,7 @@ class ReportController extends Controller
             $statusBreakdown = collect($allStatuses)->map(function ($label, $statusCode) use ($baseRegs, $totalRegistrations) {
                 $statusRegs = $baseRegs->where('status', $statusCode);
                 $bCount = $statusRegs->count();
-                $paxCount = $statusRegs->sum(fn($r) => $r->members->count());
+                $paxCount = $statusRegs->sum('members_count');
                 $contractValue = $statusRegs->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
                 $percentage = $totalRegistrations > 0 ? round(($bCount / $totalRegistrations) * 100, 1) : 0;
 
@@ -1062,14 +1076,16 @@ class ReportController extends Controller
         $endDate = $periodData['endDate'];
 
         $allPackages = Package::orderBy('departure_date', 'asc')->get();
-        $baseRegs = Registration::with(['package', 'invoice', 'members'])
+        $baseRegs = Registration::query()
             ->whereBetween('created_at', [$startDate, $endDate])
-            ->get();
+            ->withCount('members')
+            ->with(['invoice:id,registration_id,total_price,total_paid,remaining_balance'])
+            ->get(['id', 'package_id', 'status']);
 
         $activeRegs = $baseRegs->where('status', '!=', Registration::STATUS_DIBATALKAN);
 
         $totalRegistrations = $baseRegs->count();
-        $totalPax = $baseRegs->sum(fn($r) => $r->members->count());
+        $totalPax = $baseRegs->sum('members_count');
         $totalContract = $activeRegs->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
         $totalPaid = $activeRegs->sum(fn($r) => (float)($r->invoice->total_paid ?? 0));
         $totalOutstanding = $activeRegs->sum(fn($r) => (float)($r->invoice->remaining_balance ?? 0));
@@ -1078,7 +1094,7 @@ class ReportController extends Controller
             $pkgRegs = $baseRegs->where('package_id', $pkg->id);
             $activePkgRegs = $pkgRegs->where('status', '!=', Registration::STATUS_DIBATALKAN);
 
-            $pax = $pkgRegs->sum(fn($r) => $r->members->count());
+            $pax = $pkgRegs->sum('members_count');
             $contract = $activePkgRegs->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
             $paid = $activePkgRegs->sum(fn($r) => (float)($r->invoice->total_paid ?? 0));
             $outstanding = $activePkgRegs->sum(fn($r) => (float)($r->invoice->remaining_balance ?? 0));
@@ -1111,7 +1127,7 @@ class ReportController extends Controller
         $statusBreakdown = collect($allStatuses)->map(function ($label, $statusCode) use ($baseRegs, $totalRegistrations) {
             $statusRegs = $baseRegs->where('status', $statusCode);
             $bCount = $statusRegs->count();
-            $paxCount = $statusRegs->sum(fn($r) => $r->members->count());
+            $paxCount = $statusRegs->sum('members_count');
             $contractValue = $statusRegs->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
             $percentage = $totalRegistrations > 0 ? round(($bCount / $totalRegistrations) * 100, 1) : 0;
 

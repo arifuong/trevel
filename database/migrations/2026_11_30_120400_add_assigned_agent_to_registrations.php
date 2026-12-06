@@ -19,11 +19,20 @@ return new class extends Migration
             ->where('users.role', 'agen')
             ->update(['registrations.agent_id' => DB::raw('registrations.created_by')]);
 
-        DB::table('registrations')
-            ->join('users as jamaah', 'jamaah.id', '=', 'registrations.user_id')
-            ->whereNotNull('jamaah.referred_by_agent_id')
-            ->whereNull('registrations.agent_id')
-            ->update(['registrations.agent_id' => DB::raw('jamaah.referred_by_agent_id')]);
+        // Alias dari subquery tidak bisa dirujuk langsung di klausa SET pada
+        // MySQL/SQLite, jadi salin per jamaah lewat query builder portabel.
+        DB::table('users')
+            ->whereNotNull('referred_by_agent_id')
+            ->select('id', 'referred_by_agent_id')
+            ->orderBy('id')
+            ->chunkById(500, function ($jamaah) {
+                foreach ($jamaah as $row) {
+                    DB::table('registrations')
+                        ->where('user_id', $row->id)
+                        ->whereNull('agent_id')
+                        ->update(['agent_id' => $row->referred_by_agent_id]);
+                }
+            }, 'id');
 
         DB::table('registrations')->whereNotNull('agent_id')->update(['registration_source' => 'agen']);
     }

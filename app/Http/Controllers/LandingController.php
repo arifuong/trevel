@@ -195,6 +195,10 @@ class LandingController extends Controller
             return [];
         }
 
+        // Precompute kuota semua varian dalam 1-2 query agregat agar accessor
+        // remaining_quota / status_label / is_sold_out tidak memicu N+1.
+        app(\App\Services\PackageQuotaService::class)->applyToPackages($dbPackages);
+
         return $dbPackages->map(function ($pkg) {
             $resolvedType = $pkg->package_type ?? (str_contains(strtolower($pkg->name), 'haji') ? 'haji' : 'umrah');
             $isHaji = $resolvedType === 'haji';

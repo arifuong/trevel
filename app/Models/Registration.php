@@ -259,17 +259,13 @@ class Registration extends Model
     }
 
     /**
-     * Cache sementara pada instance (satu request) agar pengaturan DP
-     * tidak di-query berulang kali saat merender halaman detail.
-     */
-    protected ?int $dpPercentageMemo = null;
-
-    /**
      * Ambil persentase DP minimum yang dikonfigurasi pada pengaturan sistem (default: 30%).
+     * SystemSetting::get() sudah di-cache, jadi tidak ada query berulang; nilai
+     * selalu mengikuti perubahan setting terbaru dalam request yang sama.
      */
     public function getDpPercentage(): int
     {
-        return $this->dpPercentageMemo ??= (int) SystemSetting::get('dp_percentage', 30);
+        return (int) SystemSetting::get('dp_percentage', 30);
     }
 
     /**

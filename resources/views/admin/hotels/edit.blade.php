@@ -166,7 +166,7 @@
                                 <div class="flex flex-wrap gap-4 mb-4">
                                     @foreach($hotel->photos as $photo)
                                     <div class="relative w-24 h-24 rounded-lg overflow-hidden border border-border" x-show="!deletedPhotos.includes({{ $photo->id }})">
-                                        <img src="{{ Storage::url($photo->photo_path) }}" class="w-full h-full object-cover">
+                                        <img src="{{ Storage::url($photo->photo_path) }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                         <button type="button" @click="markPhotoDeleted({{ $photo->id }})" class="absolute top-1 right-1 bg-white/90 text-status-danger p-1 rounded-md hover:bg-white transition-colors" title="Hapus Foto">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                         </button>

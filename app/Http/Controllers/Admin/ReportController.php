@@ -32,7 +32,7 @@ class ReportController extends Controller
      */
     public function index(Request $request)
     {
-        $tab = $this->resolveTab($request->input('tab', 'pendaftaran'));
+        $tab = $this->resolveTab($request->input('tab', 'rekapitulasi'));
         $periodData = $this->periodFilterService->parse($request);
         $startDate = $periodData['startDate'];
         $endDate = $periodData['endDate'];
@@ -153,7 +153,14 @@ class ReportController extends Controller
                     }
                 }
                 if ($agentId = $request->input('agent_id')) {
-                    $q->where('created_by', $agentId);
+                    // Atribusi utama: registrations.agent_id. Fallback untuk data lama
+                    // yang belum punya agent_id tetapi dicatat oleh user agen.
+                    $q->where(function ($aq) use ($agentId) {
+                        $aq->where('agent_id', $agentId)
+                           ->orWhere(function ($legacy) use ($agentId) {
+                               $legacy->whereNull('agent_id')->where('created_by', $agentId);
+                           });
+                    });
                 }
             })
             ->latest('id');
@@ -477,15 +484,63 @@ class ReportController extends Controller
                 ->whereBetween('created_at', [$startDate, $endDate])
                 ->withCount('members')
                 ->with(['invoice:id,registration_id,total_price,total_paid,remaining_balance'])
-                ->get(['id', 'package_id', 'status']);
+                ->get(['id', 'package_id', 'status', 'agent_id']);
 
             $activeRegs = $baseRegs->where('status', '!=', Registration::STATUS_DIBATALKAN);
+            $confirmedStatuses = $this->confirmedStatuses();
 
             $totalRegistrations = $baseRegs->count();
             $totalPax = $baseRegs->sum('members_count');
             $totalContract = $activeRegs->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
             $totalPaid = $activeRegs->sum(fn($r) => (float)($r->invoice->total_paid ?? 0));
             $totalOutstanding = $activeRegs->sum(fn($r) => (float)($r->invoice->remaining_balance ?? 0));
+
+            // Ringkasan tambahan untuk kartu eksekutif.
+            $totalConfirmedPax = $baseRegs->whereIn('status', $confirmedStatuses)->sum('members_count');
+            $totalReadyPax = $baseRegs->where('status', Registration::STATUS_BERANGKAT)->sum('members_count');
+
+            // Grafik tren pendaftaran & pemasukan mengikuti periode aktif.
+            $period = $periodData['period'];
+            $buckets = $this->periodFilterService->getBuckets($startDate, $endDate, $period);
+
+            $registrationsInPeriod = Registration::whereBetween('created_at', [$startDate, $endDate])
+                ->where('status', '!=', Registration::STATUS_DIBATALKAN)
+                ->where(function ($cq) {
+                    $cq->whereNull('cancellation_status')
+                       ->orWhere('cancellation_status', '!=', RegistrationCancellation::STATUS_APPROVED);
+                })
+                ->select('id', 'created_at')
+                ->get();
+
+            $paymentsInPeriod = Payment::where('status', Payment::STATUS_DISETUJUI)
+                ->whereBetween('verified_at', [$startDate, $endDate])
+                ->select('id', 'amount', 'verified_at')
+                ->get();
+
+            $chartLabels = [];
+            $registrationChartData = [];
+            $paymentChartData = [];
+            $bucketRegistrations = [];
+            $bucketPayments = [];
+
+            foreach ($buckets as $bucket) {
+                $chartLabels[] = $bucket['label'];
+                $bStart = $bucket['start'];
+                $bEnd = $bucket['end'];
+
+                $regCount = $registrationsInPeriod->filter(
+                    fn($reg) => $reg->created_at >= $bStart && $reg->created_at <= $bEnd
+                )->count();
+
+                $paySum = (float) $paymentsInPeriod->filter(
+                    fn($pay) => $pay->verified_at >= $bStart && $pay->verified_at <= $bEnd
+                )->sum('amount');
+
+                $bucketRegistrations[] = $regCount;
+                $bucketPayments[] = $paySum;
+                $registrationChartData[] = $regCount;
+                $paymentChartData[] = $paySum;
+            }
 
             // Breakdown Berdasarkan Paket
             $packageBreakdown = $allPackages->map(function ($pkg) use ($baseRegs) {
@@ -506,6 +561,7 @@ class ReportController extends Controller
                     'paid_value' => $paid,
                     'outstanding_value' => $outstanding,
                     'fill_percentage' => $fillPct,
+                    'remaining_quota' => max(0, (int) $pkg->quota - (int) $pax),
                 ];
             })->filter(fn($item) => $item['booking_count'] > 0 || $item['package']->quota > 0)->values();
 
@@ -542,15 +598,25 @@ class ReportController extends Controller
 
             $exportParams = array_merge($periodData['queryParams'], ['tab' => 'rekapitulasi']);
 
+            // Rekap per agen: atribusi memakai registrations.agent_id.
+            $agentRecap = $this->buildAgentRecap($baseRegs);
+
             $viewData['summary'] = [
                 'totalRegistrations' => $totalRegistrations,
                 'totalPax' => $totalPax,
                 'totalContract' => $totalContract,
                 'totalPaid' => $totalPaid,
                 'totalOutstanding' => $totalOutstanding,
+                'totalConfirmedPax' => $totalConfirmedPax,
+                'totalReadyPax' => $totalReadyPax,
             ];
             $viewData['packageBreakdown'] = $packageBreakdown;
             $viewData['statusBreakdown'] = $statusBreakdown;
+            $viewData['chartLabels'] = $chartLabels;
+            $viewData['registrationChartData'] = $registrationChartData;
+            $viewData['paymentChartData'] = $paymentChartData;
+            $viewData['agentRecap'] = $agentRecap;
+            $viewData['filterParams'] = $periodData['queryParams'];
             $viewData['exportCsvUrl'] = route('admin.reports.rekapitulasi.export', array_merge($exportParams, ['format' => 'csv']));
             $viewData['exportPdfUrl'] = route('admin.reports.rekapitulasi.export', array_merge($exportParams, ['format' => 'pdf']));
         }
@@ -1080,15 +1146,20 @@ class ReportController extends Controller
             ->whereBetween('created_at', [$startDate, $endDate])
             ->withCount('members')
             ->with(['invoice:id,registration_id,total_price,total_paid,remaining_balance'])
-            ->get(['id', 'package_id', 'status']);
+            ->get(['id', 'package_id', 'status', 'agent_id']);
 
         $activeRegs = $baseRegs->where('status', '!=', Registration::STATUS_DIBATALKAN);
+        $confirmedStatuses = $this->confirmedStatuses();
 
         $totalRegistrations = $baseRegs->count();
         $totalPax = $baseRegs->sum('members_count');
         $totalContract = $activeRegs->sum(fn($r) => (float)($r->invoice->total_price ?? 0));
         $totalPaid = $activeRegs->sum(fn($r) => (float)($r->invoice->total_paid ?? 0));
         $totalOutstanding = $activeRegs->sum(fn($r) => (float)($r->invoice->remaining_balance ?? 0));
+        $totalConfirmedPax = $baseRegs->whereIn('status', $confirmedStatuses)->sum('members_count');
+        $totalReadyPax = $baseRegs->where('status', Registration::STATUS_BERANGKAT)->sum('members_count');
+
+        $agentRecap = $this->buildAgentRecap($baseRegs);
 
         $packageBreakdown = $allPackages->map(function ($pkg) use ($baseRegs) {
             $pkgRegs = $baseRegs->where('package_id', $pkg->id);
@@ -1108,6 +1179,7 @@ class ReportController extends Controller
                 'paid_value' => $paid,
                 'outstanding_value' => $outstanding,
                 'fill_percentage' => $fillPct,
+                'remaining_quota' => max(0, (int) $pkg->quota - (int) $pax),
             ];
         })->filter(fn($item) => $item['booking_count'] > 0 || $item['package']->quota > 0)->values();
 
@@ -1151,9 +1223,12 @@ class ReportController extends Controller
                     'totalContract' => $totalContract,
                     'totalPaid' => $totalPaid,
                     'totalOutstanding' => $totalOutstanding,
+                    'totalConfirmedPax' => $totalConfirmedPax,
+                    'totalReadyPax' => $totalReadyPax,
                 ],
                 'packageBreakdown' => $packageBreakdown,
                 'statusBreakdown' => $statusBreakdown,
+                'agentRecap' => $agentRecap,
                 'periodData' => $periodData,
                 'generatedAt' => now(),
             ])->setPaper('a4', 'landscape');
@@ -1161,20 +1236,22 @@ class ReportController extends Controller
             return $pdf->download($filename . '.pdf');
         }
 
-        return response()->streamDownload(function () use ($packageBreakdown, $statusBreakdown, $totalRegistrations, $totalPax, $totalContract, $totalPaid, $totalOutstanding) {
+        return response()->streamDownload(function () use ($packageBreakdown, $statusBreakdown, $agentRecap, $totalRegistrations, $totalPax, $totalContract, $totalPaid, $totalOutstanding, $totalConfirmedPax, $totalReadyPax) {
             $handle = fopen('php://output', 'w');
             fputs($handle, "\xEF\xBB\xBF");
 
             fputcsv($handle, ['RINGKASAN EKSEKUTIF']);
-            fputcsv($handle, ['Total Pendaftaran (Booking)', $totalRegistrations]);
+            fputcsv($handle, ['Total Pendaftar (Booking)', $totalRegistrations]);
             fputcsv($handle, ['Total Jamaah (Pax)', $totalPax]);
+            fputcsv($handle, ['Jamaah Terkonfirmasi', $totalConfirmedPax]);
+            fputcsv($handle, ['Jamaah Siap Berangkat', $totalReadyPax]);
             fputcsv($handle, ['Total Nilai Kontrak (Rp)', $totalContract]);
             fputcsv($handle, ['Total Pembayaran Masuk (Rp)', $totalPaid]);
             fputcsv($handle, ['Total Sisa Piutang (Rp)', $totalOutstanding]);
             fputcsv($handle, []);
 
             fputcsv($handle, ['BREAKDOWN BERDASARKAN PAKET']);
-            fputcsv($handle, ['No.', 'Nama Paket', 'Tgl Berangkat', 'Kuota', 'Booking', 'Pax', 'Nilai Kontrak (Rp)', 'Kas Masuk (Rp)', 'Sisa Piutang (Rp)', 'Keterisian (%)']);
+            fputcsv($handle, ['No.', 'Nama Paket', 'Tgl Berangkat', 'Kuota', 'Booking', 'Pax', 'Nilai Kontrak (Rp)', 'Kas Masuk (Rp)', 'Sisa Piutang (Rp)', 'Sisa Kuota', 'Keterisian (%)']);
             foreach ($packageBreakdown as $idx => $pb) {
                 fputcsv($handle, [
                     $idx + 1,
@@ -1186,6 +1263,7 @@ class ReportController extends Controller
                     $pb['contract_value'],
                     $pb['paid_value'],
                     $pb['outstanding_value'],
+                    $pb['remaining_quota'],
                     $pb['fill_percentage'] . '%',
                 ]);
             }
@@ -1201,6 +1279,20 @@ class ReportController extends Controller
                     $sb['pax_count'],
                     $sb['contract_value'],
                     $sb['percentage'] . '%',
+                ]);
+            }
+            fputcsv($handle, []);
+
+            fputcsv($handle, ['REKAP PER AGEN']);
+            fputcsv($handle, ['No.', 'Nama Agen', 'Kode Agen', 'Jumlah Pendaftar', 'Jamaah Terkonfirmasi', 'Total Pembayaran Masuk (Rp)']);
+            foreach ($agentRecap as $idx => $ar) {
+                fputcsv($handle, [
+                    $idx + 1,
+                    $ar['label'],
+                    $ar['agent']->agent_code ?? '-',
+                    $ar['registration_count'],
+                    $ar['confirmed_pax'],
+                    $ar['paid_value'],
                 ]);
             }
 
@@ -1224,9 +1316,80 @@ class ReportController extends Controller
             'jamaah' => 'pendaftaran',
             'piutang' => 'pembayaran',
             'keberangkatan' => 'manifest',
-            'data-jamaah', 'pembayaran', 'dokumen', 'kesiapan', 'manifest', 'rekapitulasi' => $tab,
-            default => 'pendaftaran',
+            'data-jamaah', 'pembayaran', 'dokumen', 'kesiapan', 'manifest', 'rekapitulasi', 'pendaftaran' => $tab,
+            default => 'rekapitulasi',
         };
+    }
+
+    /**
+     * Status pendaftaran yang dianggap sudah terkonfirmasi sebagai jamaah.
+     */
+    protected function confirmedStatuses(): array
+    {
+        return [
+            Registration::STATUS_JAMAAH,
+            Registration::STATUS_CICILAN_PELUNASAN,
+            Registration::STATUS_LUNAS,
+            Registration::STATUS_MENUNGGU_KELENGKAPAN_KEBERANGKATAN,
+            Registration::STATUS_BERANGKAT,
+            Registration::STATUS_SELESAI,
+        ];
+    }
+
+    /**
+     * Bangun rekap performa per agen dari koleksi registrasi periode aktif.
+     *
+     * @param  Collection  $baseRegs  Registrasi dengan kolom id, package_id, status, agent_id,
+     *                                members_count, dan relasi invoice.
+     */
+    protected function buildAgentRecap(Collection $baseRegs): array
+    {
+        $confirmedStatuses = $this->confirmedStatuses();
+
+        $agentIds = $baseRegs->pluck('agent_id')->filter()->unique()->values();
+
+        $agents = User::query()
+            ->where('role', 'agen')
+            ->orWhereIn('id', $agentIds)
+            ->orderBy('name')
+            ->get(['id', 'name', 'agent_code']);
+
+        $rows = [];
+
+        foreach ($agents as $agent) {
+            $regs = $baseRegs->where('agent_id', $agent->id);
+            $activeRegs = $regs->where('status', '!=', Registration::STATUS_DIBATALKAN);
+            $paid = $activeRegs->sum(fn($r) => (float) ($r->invoice->total_paid ?? 0));
+
+            $rows[] = [
+                'agent' => $agent,
+                'agent_id' => $agent->id,
+                'is_direct' => false,
+                'label' => $agent->name,
+                'registration_count' => $regs->count(),
+                'confirmed_pax' => $regs->whereIn('status', $confirmedStatuses)->sum('members_count'),
+                'paid_value' => $paid,
+            ];
+        }
+
+        // Pendaftaran tanpa agen.
+        $directRegs = $baseRegs->whereNull('agent_id');
+        $directActive = $directRegs->where('status', '!=', Registration::STATUS_DIBATALKAN);
+        $directPaid = $directActive->sum(fn($r) => (float) ($r->invoice->total_paid ?? 0));
+
+        $rows[] = [
+            'agent' => null,
+            'agent_id' => null,
+            'is_direct' => true,
+            'label' => 'Langsung / Tanpa Agen',
+            'registration_count' => $directRegs->count(),
+            'confirmed_pax' => $directRegs->whereIn('status', $confirmedStatuses)->sum('members_count'),
+            'paid_value' => $directPaid,
+        ];
+
+        usort($rows, fn($a, $b) => $b['paid_value'] <=> $a['paid_value']);
+
+        return $rows;
     }
 
     /**

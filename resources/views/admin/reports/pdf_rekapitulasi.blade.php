@@ -39,6 +39,8 @@
         <tr>
             <td><strong>Total Pendaftaran:</strong> {{ $summary['totalRegistrations'] }} Booking</td>
             <td><strong>Total Jamaah:</strong> {{ $summary['totalPax'] }} Pax</td>
+            <td><strong>Terkonfirmasi:</strong> {{ $summary['totalConfirmedPax'] }} Pax</td>
+            <td><strong>Siap Berangkat:</strong> {{ $summary['totalReadyPax'] }} Pax</td>
             <td><strong>Nilai Kontrak:</strong> Rp {{ number_format($summary['totalContract'], 0, ',', '.') }}</td>
             <td><strong>Kas Masuk:</strong> Rp {{ number_format($summary['totalPaid'], 0, ',', '.') }}</td>
             <td><strong>Sisa Piutang:</strong> Rp {{ number_format($summary['totalOutstanding'], 0, ',', '.') }}</td>
@@ -83,8 +85,39 @@
         </tbody>
     </table>
 
-    {{-- Tabel 2: Rekapitulasi Berdasarkan Status Pendaftaran --}}
-    <div class="section-heading">2. Rekapitulasi Berdasarkan Status Alur Pendaftaran</div>
+    {{-- Tabel 2: Rekap per Agen --}}
+    <div class="section-heading">2. Rekap per Agen</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th width="4%">No</th>
+                <th width="30%">Nama Agen</th>
+                <th width="12%" class="text-center">Kode Agen</th>
+                <th width="14%" class="text-center">Jumlah Pendaftar</th>
+                <th width="16%" class="text-center">Jamaah Terkonfirmasi</th>
+                <th width="24%" class="text-right">Total Pembayaran Masuk</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($agentRecap as $idx => $ar)
+                <tr>
+                    <td class="text-center">{{ $idx + 1 }}</td>
+                    <td><strong>{{ $ar['label'] }}</strong>{{ $ar['is_direct'] ? ' (tanpa agen)' : '' }}</td>
+                    <td class="text-center">{{ $ar['agent']->agent_code ?? '-' }}</td>
+                    <td class="text-center">{{ $ar['registration_count'] }}</td>
+                    <td class="text-center font-bold">{{ $ar['confirmed_pax'] }}</td>
+                    <td class="text-right" style="color: #047857;">Rp {{ number_format($ar['paid_value'], 0, ',', '.') }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="6" class="text-center" style="padding: 10px;">Tidak ada data agen pada periode ini.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    {{-- Tabel 3: Rekapitulasi Berdasarkan Status Pendaftaran --}}
+    <div class="section-heading">3. Rekapitulasi Berdasarkan Status Alur Pendaftaran</div>
     <table class="data-table">
         <thead>
             <tr>

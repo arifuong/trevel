@@ -191,6 +191,7 @@ Route::prefix('admin')->group(function () {
             Route::get('/', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('index');
 
             // Export endpoints 7 Jenis Laporan (PDF / CSV)
+            Route::get('/pendaftaran-jamaah/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportPendaftaranJamaah'])->name('pendaftaran-jamaah.export');
             Route::get('/pendaftaran/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportPendaftaran'])->name('pendaftaran.export');
             Route::get('/data-jamaah/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportDataJamaah'])->name('data-jamaah.export');
             Route::get('/pembayaran/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportPembayaran'])->name('pembayaran.export');

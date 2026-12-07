@@ -197,7 +197,7 @@
                                     {{ $ar['label'] }}
                                 </span>
                             @else
-                                <a href="{{ route('admin.reports.index', array_merge($filterParams, ['tab' => 'pendaftaran', 'agent_id' => $ar['agent_id']])) }}"
+                                <a href="{{ route('admin.reports.index', array_merge($filterParams, ['tab' => 'pendaftaran-jamaah', 'agent_id' => $ar['agent_id']])) }}"
                                    class="inline-flex items-center gap-1.5 font-bold text-primary hover:underline">
                                     <span class="w-6 h-6 rounded-full bg-sage text-primary flex items-center justify-center text-[10px] font-extrabold shrink-0">
                                         {{ strtoupper(mb_substr($ar['label'], 0, 1)) }}

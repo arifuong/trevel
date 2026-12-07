@@ -221,6 +221,90 @@ class ReportController extends Controller
             $viewData['exportPdfUrl'] = route('admin.reports.data-jamaah.export', array_merge($exportParams, ['format' => 'pdf']));
 
         // ══════════════════════════════════════════════════════════════════════
+        // 2b. LAPORAN PENDAFTARAN & JAMAAH (Satu Tabel per Jamaah)
+        // ══════════════════════════════════════════════════════════════════════
+        } elseif ($tab === 'pendaftaran-jamaah') {
+            $allAgents = User::where('role', 'agen')->orderBy('name')->get();
+            $statusGroups = $this->registrationStatusGroups();
+            $statusGroupByCode = $this->registrationStatusGroupByCode();
+
+            $query = RegistrationMember::with([
+                'registration.user',
+                'registration.package',
+                'registration.packageVariant',
+                'registration.agent',
+                'registration.creator',
+            ])
+            ->whereHas('registration', function ($q) use ($startDate, $endDate, $request, $statusGroups) {
+                $q->whereBetween('created_at', [$startDate, $endDate]);
+
+                if ($packageId = $request->input('package_id')) {
+                    $q->where('package_id', $packageId);
+                }
+
+                if (($statusGroup = $request->input('status_group')) && isset($statusGroups[$statusGroup])) {
+                    $q->whereIn('status', $statusGroups[$statusGroup]);
+                }
+
+                if ($agentId = $request->input('agent_id')) {
+                    // Atribusi utama: registrations.agent_id. Fallback untuk data lama
+                    // yang belum punya agent_id tetapi dicatat oleh user agen.
+                    $q->where(function ($aq) use ($agentId) {
+                        $aq->where('agent_id', $agentId)
+                           ->orWhere(function ($legacy) use ($agentId) {
+                               $legacy->whereNull('agent_id')->where('created_by', $agentId);
+                           });
+                    });
+                }
+            })
+            ->latest('id');
+
+            if ($search = $request->input('search')) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('no_passport', 'like', "%{$search}%")
+                      ->orWhereHas('registration.agent', fn($aq) => $aq->where('name', 'like', "%{$search}%"))
+                      ->orWhereHas('registration', function ($rq) use ($search) {
+                          $rq->whereHas('creator', function ($cq) use ($search) {
+                              $cq->where('role', 'agen')->where('name', 'like', "%{$search}%");
+                          });
+                      });
+                });
+            }
+
+            $baseMembersQuery = RegistrationMember::whereHas('registration', function ($q) use ($startDate, $endDate) {
+                $q->whereBetween('created_at', [$startDate, $endDate]);
+            });
+
+            $summary = [
+                'totalMembers' => (clone $baseMembersQuery)->count(),
+            ];
+            foreach ($statusGroups as $key => $codes) {
+                $summary[$key] = (clone $baseMembersQuery)
+                    ->whereHas('registration', fn($rq) => $rq->whereIn('status', $codes))
+                    ->count();
+            }
+
+            $members = $query->paginate(15)->withQueryString();
+
+            $exportParams = array_merge($periodData['queryParams'], [
+                'tab' => 'pendaftaran-jamaah',
+                'search' => $request->input('search'),
+                'package_id' => $request->input('package_id'),
+                'status_group' => $request->input('status_group'),
+                'agent_id' => $request->input('agent_id'),
+            ]);
+
+            $viewData['allAgents'] = $allAgents;
+            $viewData['members'] = $members;
+            $viewData['summary'] = $summary;
+            $viewData['statusGroups'] = $statusGroups;
+            $viewData['statusGroupByCode'] = $statusGroupByCode;
+            $viewData['maskPassport'] = fn($passport) => $this->maskPassport($passport);
+            $viewData['exportCsvUrl'] = route('admin.reports.pendaftaran-jamaah.export', array_merge($exportParams, ['format' => 'csv']));
+            $viewData['exportPdfUrl'] = route('admin.reports.pendaftaran-jamaah.export', array_merge($exportParams, ['format' => 'pdf']));
+
+        // ══════════════════════════════════════════════════════════════════════
         // 3. LAPORAN PEMBAYARAN & PIUTANG
         // ══════════════════════════════════════════════════════════════════════
         } elseif ($tab === 'pembayaran') {
@@ -827,6 +911,138 @@ class ReportController extends Controller
     }
 
     // ──────────────────────────────────────────────────────────────────────────
+    // EXPORT METHOD 2b: Pendaftaran & Jamaah (PDF / CSV)
+    // ──────────────────────────────────────────────────────────────────────────
+    public function exportPendaftaranJamaah(Request $request, string $format = 'csv')
+    {
+        $periodData = $this->periodFilterService->parse($request);
+        $startDate = $periodData['startDate'];
+        $endDate = $periodData['endDate'];
+
+        $statusGroups = $this->registrationStatusGroups();
+        $statusGroupByCode = $this->registrationStatusGroupByCode();
+        $statusGroupLabels = [
+            'calon' => 'Calon',
+            'terkonfirmasi' => 'Terkonfirmasi',
+            'batal' => 'Batal',
+            'sudah_berangkat' => 'Sudah Berangkat',
+        ];
+
+        $query = RegistrationMember::with([
+            'registration.user',
+            'registration.package',
+            'registration.packageVariant',
+            'registration.agent',
+            'registration.creator',
+        ])
+        ->whereHas('registration', function ($q) use ($startDate, $endDate, $request, $statusGroups) {
+            $q->whereBetween('created_at', [$startDate, $endDate]);
+
+            if ($packageId = $request->input('package_id')) {
+                $q->where('package_id', $packageId);
+            }
+
+            if (($statusGroup = $request->input('status_group')) && isset($statusGroups[$statusGroup])) {
+                $q->whereIn('status', $statusGroups[$statusGroup]);
+            }
+
+            if ($agentId = $request->input('agent_id')) {
+                $q->where(function ($aq) use ($agentId) {
+                    $aq->where('agent_id', $agentId)
+                       ->orWhere(function ($legacy) use ($agentId) {
+                           $legacy->whereNull('agent_id')->where('created_by', $agentId);
+                       });
+                });
+            }
+        })
+        ->latest('id');
+
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('no_passport', 'like', "%{$search}%")
+                  ->orWhereHas('registration.agent', fn($aq) => $aq->where('name', 'like', "%{$search}%"))
+                  ->orWhereHas('registration', function ($rq) use ($search) {
+                      $rq->whereHas('creator', function ($cq) use ($search) {
+                          $cq->where('role', 'agen')->where('name', 'like', "%{$search}%");
+                      });
+                  });
+            });
+        }
+
+        $items = $query->get();
+        $filename = 'Laporan_Pendaftaran_Jamaah_' . $startDate->format('Ymd') . '_' . $endDate->format('Ymd');
+
+        $agentNameFor = function ($m) {
+            $reg = $m->registration;
+            if (!$reg) {
+                return 'Langsung / Tanpa Agen';
+            }
+            if ($reg->agent) {
+                return $reg->agent->name;
+            }
+            if ($reg->creator && $reg->creator->role === 'agen') {
+                return $reg->creator->name;
+            }
+
+            return 'Langsung / Tanpa Agen';
+        };
+
+        $statusLabelFor = function ($m) use ($statusGroupByCode, $statusGroupLabels) {
+            $status = $m->registration->status ?? null;
+            $group = $statusGroupByCode[$status] ?? null;
+
+            return $group ? $statusGroupLabels[$group] : ($m->registration->status_label ?? '-');
+        };
+
+        if ($format === 'pdf') {
+            // DomPDF membangun frame untuk setiap sel; beri ruang memori agar
+            // ekspor periode panjang (mis. satu tahun) tidak kehabisan memori.
+            @ini_set('memory_limit', '512M');
+
+            $pdf = Pdf::loadView('admin.reports.pdf_pendaftaran_jamaah', [
+                'items' => $items,
+                'agentNameFor' => $agentNameFor,
+                'statusLabelFor' => $statusLabelFor,
+                'maskPassport' => fn($passport) => $this->maskPassport($passport),
+                'periodData' => $periodData,
+                'generatedAt' => now(),
+            ])->setPaper('a4', 'landscape');
+
+            return $pdf->download($filename . '.pdf');
+        }
+
+        return response()->streamDownload(function () use ($items, $agentNameFor, $statusLabelFor) {
+            $handle = fopen('php://output', 'w');
+            fputs($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, [
+                'No.', 'No. Registrasi', 'Tanggal Daftar', 'Nama Jamaah', 'No. Paspor',
+                'Kontak', 'Paket Ibadah', 'Varian Paket', 'Tipe Kamar', 'Status', 'Agen',
+            ]);
+
+            foreach ($items as $idx => $m) {
+                fputcsv($handle, [
+                    $idx + 1,
+                    $m->registration->registration_number ?? '-',
+                    $m->registration->created_at ? $m->registration->created_at->format('d/m/Y') : '-',
+                    $m->name,
+                    $m->no_passport ? $this->maskPassport($m->no_passport) : '-',
+                    $m->registration->user->phone ?? '-',
+                    $m->registration->package->name ?? '-',
+                    $m->registration->packageVariant->name ?? 'Standar',
+                    ucfirst($m->registration->room_type ?? 'Quad'),
+                    $statusLabelFor($m),
+                    $agentNameFor($m),
+                ]);
+            }
+            fclose($handle);
+        }, $filename . '.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}.csv\"",
+        ]);
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
     // EXPORT METHOD 3: Pembayaran & Piutang (PDF / CSV)
     // ──────────────────────────────────────────────────────────────────────────
     public function exportPembayaran(Request $request, string $format = 'csv')
@@ -1313,12 +1529,54 @@ class ReportController extends Controller
     protected function resolveTab(?string $tab): string
     {
         return match ($tab) {
-            'jamaah' => 'pendaftaran',
+            'jamaah', 'pendaftaran', 'data-jamaah' => 'pendaftaran-jamaah',
             'piutang' => 'pembayaran',
             'keberangkatan' => 'manifest',
-            'data-jamaah', 'pembayaran', 'dokumen', 'kesiapan', 'manifest', 'rekapitulasi', 'pendaftaran' => $tab,
+            'pendaftaran-jamaah', 'pembayaran', 'dokumen', 'kesiapan', 'manifest', 'rekapitulasi' => $tab,
             default => 'rekapitulasi',
         };
+    }
+
+    /**
+     * Kelompok status pendaftaran untuk tab Pendaftaran & Jamaah.
+     */
+    protected function registrationStatusGroups(): array
+    {
+        return [
+            'calon' => [
+                Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN,
+                Registration::STATUS_MENUNGGU_PEMBAYARAN_DP,
+                Registration::STATUS_MENUNGGU_VERIFIKASI_PEMBAYARAN_DP,
+            ],
+            'terkonfirmasi' => [
+                Registration::STATUS_JAMAAH,
+                Registration::STATUS_CICILAN_PELUNASAN,
+                Registration::STATUS_LUNAS,
+                Registration::STATUS_MENUNGGU_KELENGKAPAN_KEBERANGKATAN,
+            ],
+            'batal' => [
+                Registration::STATUS_DIBATALKAN,
+            ],
+            'sudah_berangkat' => [
+                Registration::STATUS_BERANGKAT,
+                Registration::STATUS_SELESAI,
+            ],
+        ];
+    }
+
+    /**
+     * Peta kode status => key kelompok (calon/terkonfirmasi/batal/sudah_berangkat).
+     */
+    protected function registrationStatusGroupByCode(): array
+    {
+        $map = [];
+        foreach ($this->registrationStatusGroups() as $key => $codes) {
+            foreach ($codes as $code) {
+                $map[$code] = $key;
+            }
+        }
+
+        return $map;
     }
 
     /**

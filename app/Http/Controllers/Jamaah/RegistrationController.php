@@ -49,12 +49,27 @@ class RegistrationController extends Controller
         }
 
         // Ambil paket yang aktif & masih ada kuota beserta varian-variannya
-        $packages = Package::with(['variants' => function($q) {
-            $q->where('status', 'aktif')->orderBy('sort_order')->with(['prices' => function($qp) {
-                $qp->where('is_active', true)->orderBy('sort_order');
-            }]);
-        }])->where('status', 'aktif')->get()->filter(function ($pkg) {
+        $packages = Package::with([
+            'includes',
+            'excludes',
+            'variants' => function($q) {
+                $q->where('status', 'aktif')->orderBy('sort_order')->with([
+                    'prices' => fn($qp) => $qp->where('is_active', true)->orderBy('sort_order'),
+                    'airlines',
+                    'hotelMakkah',
+                    'hotelMadinah',
+                ]);
+            }
+        ])->where('status', 'aktif')->get()->filter(function ($pkg) {
             return $pkg->remaining_quota > 0;
+        })->values();
+
+        // Data paket untuk Alpine (termasuk fasilitas & pengecualian untuk modal detail).
+        $packagesData = $packages->map(function ($pkg) {
+            $data = $pkg->toArray();
+            $data['includes_list'] = $pkg->includes->pluck('item')->values()->all();
+            $data['excludes_list'] = $pkg->excludes->pluck('item')->values()->all();
+            return $data;
         })->values();
 
         // Cari paket yang dipilih dari parameter (opsional)
@@ -76,6 +91,7 @@ class RegistrationController extends Controller
         return view('jamaah.registration.create', [
             'user' => $user,
             'packages' => $packages,
+            'packagesData' => $packagesData,
             'selectedPackage' => $selectedPackage,
             'selectedVariantId' => $selectedVariantId,
             'selectedRoomType' => $selectedRoomType,

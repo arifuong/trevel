@@ -137,7 +137,7 @@
                         {{ $latestCompleted->package->name ?? 'Paket Ibadah' }} &bull; Tahap 9 dari 9 &bull; 100% &bull; LUNAS ✓
                     </p>
                     <div class="flex items-center gap-2 pt-1">
-                        <a href="{{ route('paket') }}" class="flex-1 py-2 px-3 rounded-xl bg-gold text-ink font-bold text-xs text-center shadow-xs hover:brightness-110 transition-all">
+                        <a href="{{ route('jamaah.registration.create') }}" class="flex-1 py-2 px-3 rounded-xl bg-gold text-ink font-bold text-xs text-center shadow-xs hover:brightness-110 transition-all">
                             Pilih Paket Umrah/Haji Berikutnya
                         </a>
                         <a href="{{ route('jamaah.history') }}" class="py-2 px-3 rounded-xl bg-white/15 text-white font-bold text-xs border border-white/20 hover:bg-white/25 transition-all">
@@ -166,7 +166,7 @@
                         Pilih paket ibadah Umrah & Haji Khusus terbaik dengan bimbingan resmi sesuai Sunnah.
                     </p>
                     <div class="pt-1 flex flex-col gap-2">
-                        <a href="{{ route('paket') }}" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gold text-ink font-bold text-xs shadow-xs hover:brightness-110 transition-all">
+                        <a href="{{ route('jamaah.registration.create') }}" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gold text-ink font-bold text-xs shadow-xs hover:brightness-110 transition-all">
                             <span>Pilih Paket Umrah/Haji Pertama Anda</span>
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
                         </a>
@@ -442,19 +442,19 @@
                         </div>
 
                         <div class="grid grid-cols-2 gap-2 text-xs">
-                            <div class="p-2.5 rounded-xl bg-paper border border-sand">
+                            <div class="p-2.5 rounded-xl bg-white border border-sand">
                                 <span class="text-[10px] text-text-muted font-medium uppercase tracking-wider block">Tahap Ibadah</span>
                                 <span class="font-bold text-text-main block mt-0.5">Tahap {{ $step }} dari {{ $totalSteps }}</span>
                             </div>
-                            <div class="p-2.5 rounded-xl bg-paper border border-sand">
+                            <div class="p-2.5 rounded-xl bg-white border border-sand">
                                 <span class="text-[10px] text-text-muted font-medium uppercase tracking-wider block">Keberangkatan</span>
                                 <span class="font-bold text-text-main block mt-0.5">{{ $activeReg->package?->departure_date ? \Carbon\Carbon::parse($activeReg->package->departure_date)->translatedFormat('d M Y') : 'Reguler' }}</span>
                             </div>
-                            <div class="p-2.5 rounded-xl bg-paper border border-sand">
+                            <div class="p-2.5 rounded-xl bg-white border border-sand">
                                 <span class="text-[10px] text-text-muted font-medium uppercase tracking-wider block">Sudah Dibayar</span>
                                 <span class="font-bold text-status-success block mt-0.5">Rp {{ number_format($tPaid, 0, ',', '.') }}</span>
                             </div>
-                            <div class="p-2.5 rounded-xl bg-paper border border-sand">
+                            <div class="p-2.5 rounded-xl bg-white border border-sand">
                                 <span class="text-[10px] text-text-muted font-medium uppercase tracking-wider block">Sisa Pelunasan</span>
                                 <span class="font-bold {{ ($inv->remaining_balance ?? 0) <= 0 ? 'text-status-success' : 'text-status-warning' }} block mt-0.5">
                                     @if(($inv->remaining_balance ?? 0) <= 0)
@@ -474,7 +474,7 @@
                                 </a>
                             @endif
                             <a href="{{ route('jamaah.my-registration', ['id' => $activeReg->id]) }}" 
-                               class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-sage text-jade hover:bg-border font-bold text-xs transition-all">
+                               class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white text-jade hover:bg-border font-bold text-xs transition-all">
                                 <span>Detail Pendaftaran</span>
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
                             </a>
@@ -486,7 +486,7 @@
                         <div class="bg-white rounded-2xl border border-sand p-4 shadow-xs space-y-3">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold text-text-main">Anggota Jamaah Terdaftar</span>
-                                <span class="text-[10px] font-bold text-jade bg-sage px-2.5 py-0.5 rounded-full border border-sage-dark">
+                                <span class="text-[10px] font-bold text-jade bg-white px-2.5 py-0.5 rounded-full border border-sage-dark">
                                     {{ $activeReg->members->count() }} Orang
                                 </span>
                             </div>
@@ -494,7 +494,7 @@
                                 @foreach($activeReg->members as $idx => $member)
                                     <div class="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2 text-xs">
                                         <div class="flex items-center gap-2.5 min-w-0">
-                                            <span class="w-6 h-6 rounded-full bg-sage text-jade flex items-center justify-center font-bold text-[10.5px] shrink-0">
+                                            <span class="w-6 h-6 rounded-full bg-white text-jade flex items-center justify-center font-bold text-[10.5px] shrink-0">
                                                 {{ $idx + 1 }}
                                             </span>
                                             <div class="min-w-0">
@@ -524,15 +524,15 @@
                 <div class="grid grid-cols-4 gap-2">
                     <a href="{{ route('jamaah.my-registration') }}" 
                        class="flex flex-col items-center justify-center p-2 rounded-2xl bg-white border border-sand hover:border-jade text-center shadow-xs active:scale-95 transition-all">
-                        <div class="w-10 h-10 rounded-xl bg-sage text-jade flex items-center justify-center mb-1">
+                        <div class="w-10 h-10 rounded-xl bg-white text-jade flex items-center justify-center mb-1">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/></svg>
                         </div>
                         <span class="text-[10px] font-bold text-text-main leading-tight">Dokumen</span>
                     </a>
 
-                    <a href="{{ route('paket') }}" 
+                    <a href="{{ route('jamaah.registration.create') }}" 
                        class="flex flex-col items-center justify-center p-2 rounded-2xl bg-white border border-sand hover:border-jade text-center shadow-xs active:scale-95 transition-all">
-                        <div class="w-10 h-10 rounded-xl bg-sage text-jade flex items-center justify-center mb-1">
+                        <div class="w-10 h-10 rounded-xl bg-white text-jade flex items-center justify-center mb-1">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
                         </div>
                         <span class="text-[10px] font-bold text-text-main leading-tight">Paket &amp; Manasik</span>
@@ -546,7 +546,7 @@
                     @endphp
                     <a href="{{ $quickPayUrl }}" 
                        class="flex flex-col items-center justify-center p-2 rounded-2xl bg-white border border-sand hover:border-jade text-center shadow-xs active:scale-95 transition-all">
-                        <div class="w-10 h-10 rounded-xl bg-sage text-jade flex items-center justify-center mb-1">
+                        <div class="w-10 h-10 rounded-xl bg-white text-jade flex items-center justify-center mb-1">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6H2.25m0 0v8.25m0 0a60.07 60.07 0 0015.797 2.101c.727.198 1.453-.342 1.453-1.096V6a.75.75 0 00-.75-.75h-.75m-15.75 0H21"/></svg>
                         </div>
                         <span class="text-[10px] font-bold text-text-main leading-tight">Pembayaran</span>
@@ -556,7 +556,7 @@
                        target="_blank" 
                        rel="noopener noreferrer" 
                        class="flex flex-col items-center justify-center p-2 rounded-2xl bg-white border border-sand hover:border-jade text-center shadow-xs active:scale-95 transition-all">
-                        <div class="w-10 h-10 rounded-xl bg-sage text-jade flex items-center justify-center mb-1">
+                        <div class="w-10 h-10 rounded-xl bg-white text-jade flex items-center justify-center mb-1">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a.75.75 0 01-.84-.84 5.97 5.97 0 001.057-3.035C4.606 15.688 4 13.928 4 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg>
                         </div>
                         <span class="text-[10px] font-bold text-text-main leading-tight">Bantuan CS</span>
@@ -572,7 +572,7 @@
 
                 <div class="bg-white rounded-2xl border border-sand p-3.5 shadow-xs flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-9 h-9 rounded-xl bg-sage text-jade flex items-center justify-center shrink-0">
+                        <div class="w-9 h-9 rounded-xl bg-white text-jade flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
                             </svg>
@@ -582,7 +582,7 @@
                             <p class="text-[11px] text-text-body truncate">Materi persiapan doa & tata cara umrah</p>
                         </div>
                     </div>
-                    <a href="{{ route('paket') }}" class="px-3 py-1.5 rounded-xl bg-sage text-jade font-bold text-xs hover:bg-border transition-all shrink-0">
+                    <a href="{{ route('jamaah.registration.create') }}" class="px-3 py-1.5 rounded-xl bg-white text-jade font-bold text-xs hover:bg-border transition-all shrink-0">
                         Lihat
                     </a>
                 </div>
@@ -602,7 +602,7 @@
 
         {{-- 1. Kartu Sambutan & Profil Jamaah --}}
         <div class="bg-white rounded-2xl border border-border p-6 sm:p-8 shadow-xs relative overflow-hidden">
-            <div class="absolute top-0 right-0 -mt-10 -mr-10 w-52 h-52 bg-sage/70 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute top-0 right-0 -mt-10 -mr-10 w-52 h-52 bg-white rounded-full blur-2xl pointer-events-none"></div>
 
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
                 
@@ -644,12 +644,26 @@
                 {{-- Tautan Cepat / Action Buttons --}}
                 <div class="hidden md:flex items-center gap-3 self-stretch sm:self-start lg:self-center shrink-0 flex-wrap sm:flex-nowrap">
                     <a href="{{ route('jamaah.profile') }}" 
-                       class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-primary bg-sage hover:bg-sage-dark transition-colors border border-border-strong shadow-2xs">
+                       class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-primary bg-white hover:border-primary transition-colors border border-border-strong shadow-2xs">
                         <svg class="w-4 h-4 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
                         <span>Lihat Profil</span>
                     </a>
-                    <a href="{{ route('paket') }}" 
+                    <a href="{{ route('jamaah.registration.create') }}" 
                        class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-primary hover:bg-primary-hover active:scale-[0.98] transition-all shadow-2xs">
+                        <svg class="w-4 h-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+                        <span>Pilihan Paket</span>
+                    </a>
+                </div>
+
+                {{-- Tautan Cepat versi Mobile (desktop buttons disembunyikan, jadi ini yang tampil) --}}
+                <div class="flex md:hidden items-center gap-2.5 w-full pt-1">
+                    <a href="{{ route('jamaah.profile') }}"
+                       class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-primary bg-white hover:border-primary transition-colors border border-border-strong shadow-2xs">
+                        <svg class="w-4 h-4 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                        <span>Lihat Profil</span>
+                    </a>
+                    <a href="{{ route('jamaah.registration.create') }}"
+                       class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary-hover active:scale-[0.98] transition-all shadow-2xs">
                         <svg class="w-4 h-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
                         <span>Pilihan Paket</span>
                     </a>
@@ -726,7 +740,7 @@
                     \App\Models\Registration::STATUS_MENUNGGU_VERIFIKASI_PEMBAYARAN_DP => [
                         'theme' => 'sky',
                         'badge_bg' => 'bg-accent/15 text-accent border-accent/30',
-                        'badge_bg_desktop' => 'bg-sage text-primary border-border',
+                        'badge_bg_desktop' => 'bg-white text-primary border-border',
                         'dot_color' => 'bg-accent',
                         'pulse' => true,
                         'icon' => 'refresh',
@@ -735,7 +749,7 @@
                     \App\Models\Registration::STATUS_JAMAAH => [
                         'theme' => 'teal',
                         'badge_bg' => 'bg-gold/20 text-gold-light border-gold/30',
-                        'badge_bg_desktop' => 'bg-sage text-primary border-border',
+                        'badge_bg_desktop' => 'bg-white text-primary border-border',
                         'dot_color' => 'bg-gold-light',
                         'pulse' => false,
                         'icon' => 'badge_check',
@@ -744,7 +758,7 @@
                     \App\Models\Registration::STATUS_CICILAN_PELUNASAN => [
                         'theme' => 'indigo',
                         'badge_bg' => 'bg-white/10 text-white/70 border-white/15',
-                        'badge_bg_desktop' => 'bg-sage text-text-body border-border',
+                        'badge_bg_desktop' => 'bg-white text-text-body border-border',
                         'dot_color' => 'bg-accent',
                         'pulse' => true,
                         'icon' => 'trending_up',
@@ -780,7 +794,7 @@
                     \App\Models\Registration::STATUS_SELESAI => [
                         'theme' => 'purple_gold',
                         'badge_bg' => 'bg-status-success-bg text-status-success border-status-success-border shadow-sm shadow-accent/10',
-                        'badge_bg_desktop' => 'bg-sage text-ink border-border',
+                        'badge_bg_desktop' => 'bg-white text-ink border-border',
                         'dot_color' => 'bg-accent',
                         'pulse' => false,
                         'icon' => 'sparkles',
@@ -800,7 +814,7 @@
                 $statusMeta = $statusConfig[$statusKey] ?? [
                     'theme' => 'emerald',
                     'badge_bg' => 'bg-white/10 text-accent border-white/15',
-                    'badge_bg_desktop' => 'bg-sage text-primary border-border-strong',
+                    'badge_bg_desktop' => 'bg-white text-primary border-border-strong',
                     'dot_color' => 'bg-accent',
                     'pulse' => false,
                     'icon' => 'badge_check',
@@ -811,7 +825,7 @@
             <div class="bg-white rounded-2xl border border-border shadow-xs overflow-hidden">
                 
                 {{-- Header Kartu & Informasi Paket --}}
-                <div class="p-6 sm:p-8 border-b border-border bg-sage/40">
+                <div class="p-6 sm:p-8 border-b border-border bg-white">
                     <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
                         
                         {{-- Detail Paket --}}
@@ -840,26 +854,26 @@
                                 @endif
 
                                 @if($registration->room_type)
-                                    <span class="inline-flex items-center gap-1.5 bg-sage px-3 py-1 rounded-xl font-semibold text-ink border border-border-strong">
+                                    <span class="inline-flex items-center gap-1.5 bg-white px-3 py-1 rounded-xl font-semibold text-ink border border-border-strong">
                                         <span>Kamar: {{ ucfirst($registration->room_type) }}</span>
                                     </span>
                                 @endif
 
                                 @if($registration->package->departure_date)
-                                    <span class="inline-flex items-center gap-1.5 bg-sage px-3 py-1 rounded-xl font-semibold text-ink border border-border-strong">
+                                    <span class="inline-flex items-center gap-1.5 bg-white px-3 py-1 rounded-xl font-semibold text-ink border border-border-strong">
                                         <svg class="w-4 h-4 text-status-success shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 9v7.5"/></svg>
                                         <span>{{ $registration->package->departure_date->translatedFormat('d F Y') }}</span>
                                     </span>
                                 @endif
 
                                 @if($registration->package->duration)
-                                    <span class="inline-flex items-center gap-1.5 bg-sage px-3 py-1 rounded-xl font-semibold text-ink border border-border-strong">
+                                    <span class="inline-flex items-center gap-1.5 bg-white px-3 py-1 rounded-xl font-semibold text-ink border border-border-strong">
                                         <svg class="w-4 h-4 text-status-success shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                         <span>{{ $registration->package->duration }} Hari</span>
                                     </span>
                                 @endif
 
-                                <span class="inline-flex items-center gap-1.5 bg-sage px-3 py-1 rounded-xl font-semibold text-ink border border-border-strong">
+                                <span class="inline-flex items-center gap-1.5 bg-white px-3 py-1 rounded-xl font-semibold text-ink border border-border-strong">
                                     <svg class="w-4 h-4 text-status-success shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg>
                                     <span>Terdaftar untuk {{ $registration->members->count() }} Jamaah</span>
                                 </span>
@@ -868,7 +882,7 @@
 
                         {{-- Status Badge & Reference Number Chip --}}
                         <div class="shrink-0 flex flex-col items-end gap-2.5 self-start">
-                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-sage text-primary border border-border-strong shadow-2xs font-mono text-xs font-bold">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white text-primary border border-border-strong shadow-2xs font-mono text-xs font-bold">
                                 <svg class="w-3.5 h-3.5 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z" />
                                 </svg>
@@ -889,8 +903,8 @@
                     
                     {{-- Progres Tahapan --}}
                     @if(!$isCancelled)
-                        <div class="space-y-3 bg-sage/50 p-5 rounded-2xl border border-border-strong">
-                            <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-ink">
+                        <div class="space-y-3 bg-white p-5 rounded-2xl border border-border-strong">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-ink">
                                 <span class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
@@ -934,7 +948,7 @@
                     {{-- Ringkasan Biaya (3 Kolom Proporsional) --}}
                     @if($registration->invoice)
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            <div class="min-w-0 bg-sage/60 p-5 rounded-2xl border border-border-strong flex flex-col justify-between">
+                            <div class="min-w-0 bg-white p-5 rounded-2xl border border-border-strong flex flex-col justify-between">
                                 <div class="flex items-center justify-between mb-2">
                                     <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-text-muted">
                                         Total Biaya
@@ -957,10 +971,10 @@
                                 <span class="text-lg sm:text-xl font-extrabold text-status-success block truncate">
                                     Rp {{ number_format($registration->invoice->total_paid, 0, ',', '.') }}
                                 </span>
-                                <span class="text-[10px] text-white/75 block mt-1">Telah diverifikasi keuangan</span>
+                                <span class="text-[10px] text-status-success/80 block mt-1">Telah diverifikasi keuangan</span>
                             </div>
 
-                            <div class="min-w-0 bg-sage/60 p-5 rounded-2xl border border-border-strong flex flex-col justify-between">
+                            <div class="min-w-0 bg-white p-5 rounded-2xl border border-border-strong flex flex-col justify-between">
                                 <div class="flex items-center justify-between mb-2">
                                     <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-text-muted">
                                         Sisa Pembayaran
@@ -992,7 +1006,7 @@
                                 <span>Bayar DP Sekarang</span>
                             </a>
                         @elseif($registration->status === 'menunggu_verifikasi_pembayaran_dp')
-                            <span class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold text-primary bg-sage border border-border">
+                            <span class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold text-primary bg-white border border-border">
                                 <svg class="w-4 h-4 text-primary animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                                 <span>Verifikasi Pembayaran DP</span>
                             </span>
@@ -1039,7 +1053,7 @@
                         </div>
 
                         <div class="shrink-0 flex items-center gap-3">
-                            <a href="{{ route('paket') }}" 
+                            <a href="{{ route('jamaah.registration.create') }}" 
                                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-xs sm:text-sm font-bold text-ink bg-gold hover:brightness-110 active:scale-[0.98] transition-all shadow-md shadow-[#C2A264]/30">
                                 <span>Pilih Paket Umrah/Haji Berikutnya</span>
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
@@ -1114,28 +1128,28 @@
              KONDISI C (DESKTOP): BELUM PERNAH BOOKING SAMA SEKALI (AKUN BARU)
              ═══════════════════════════════════════════════════════════════ --}}
         @else
-            <div class="bg-white rounded-2xl border border-border p-5 md:p-12 text-center shadow-xs">
-                <div class="w-12 h-12 md:w-20 md:h-20 rounded-xl md:rounded-2xl bg-sage text-primary flex items-center justify-center mx-auto mb-3 md:mb-5 shadow-xs border border-border-strong">
-                    <svg class="w-6 h-6 md:w-10 md:h-10" fill="none" viewBox="0 0 24 24" stroke-width="1.5">
+            <div class="bg-white rounded-2xl border border-border p-6 sm:p-8 md:p-10 text-center shadow-xs">
+                <div class="w-14 h-14 md:w-20 md:h-20 rounded-xl md:rounded-2xl bg-white text-primary flex items-center justify-center mx-auto mb-4 md:mb-5 shadow-xs border border-border-strong">
+                    <svg class="w-7 h-7 md:w-10 md:h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
                     </svg>
                 </div>
                 <h2 class="text-lg md:text-2xl font-bold text-ink mb-2">
                     Belum Ada Pendaftaran
                 </h2>
-                <p class="text-sm md:text-sm text-text-body max-w-md mx-auto mb-5 md:mb-8 leading-relaxed">
+                <p class="text-sm text-text-body max-w-md mx-auto mb-6 md:mb-8 leading-relaxed">
                     Anda belum memiliki paket perjalanan ibadah. Yuk, lihat pilihan paket umrah dan haji khusus yang tersedia bersama PT. Zein Internasional.
                 </p>
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <a href="{{ route('paket') }}" 
+                    <a href="{{ route('jamaah.registration.create') }}" 
                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary-hover active:scale-[0.98] transition-all shadow-md shadow-md">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
-                        <span class="md:hidden">Lihat Paket</span>
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+                        <span class="md:hidden">Lihat Pilihan Paket</span>
                         <span class="hidden md:inline">Pilih Paket Umrah/Haji Pertama Anda</span>
                     </a>
                     <a href="{{ route('jamaah.registration.create') }}" 
-                       class="hidden md:inline-flex w-full sm:w-auto items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-xs font-bold text-ink bg-sage hover:bg-border transition-colors border border-border-strong">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                       class="inline-flex w-full sm:w-auto items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-xs font-bold text-ink bg-white hover:bg-border transition-colors border border-border-strong">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                         <span>Daftar Sekarang</span>
                     </a>
                 </div>
@@ -1147,7 +1161,7 @@
             
             <div class="bg-white rounded-2xl border border-border p-6 sm:p-7 shadow-xs flex flex-col justify-between">
                 <div>
-                    <div class="w-12 h-12 rounded-2xl bg-sage text-primary flex items-center justify-center mb-4 border border-border-strong">
+                    <div class="w-12 h-12 rounded-2xl bg-white text-primary flex items-center justify-center mb-4 border border-border-strong">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
                     </div>
                     <h3 class="text-base font-bold text-ink mb-2">Persyaratan Dokumen</h3>
@@ -1159,7 +1173,7 @@
 
             <div class="bg-white rounded-2xl border border-border p-6 sm:p-7 shadow-xs flex flex-col justify-between">
                 <div>
-                    <div class="w-12 h-12 rounded-2xl bg-sage text-primary flex items-center justify-center mb-4 border border-border-strong">
+                    <div class="w-12 h-12 rounded-2xl bg-white text-primary flex items-center justify-center mb-4 border border-border-strong">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
                     </div>
                     <h3 class="text-base font-bold text-ink mb-2">Bimbingan & Manasik</h3>
@@ -1171,7 +1185,7 @@
 
             <div class="bg-white rounded-2xl border border-border p-6 sm:p-7 shadow-xs flex flex-col justify-between">
                 <div>
-                    <div class="w-12 h-12 rounded-2xl bg-sage text-primary flex items-center justify-center mb-4 border border-border-strong">
+                    <div class="w-12 h-12 rounded-2xl bg-white text-primary flex items-center justify-center mb-4 border border-border-strong">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
                     </div>
                     <h3 class="text-base font-bold text-ink mb-2">Izin PPIU Resmi</h3>

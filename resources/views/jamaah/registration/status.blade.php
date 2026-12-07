@@ -11,7 +11,7 @@
                 </div>
                 <div class="shrink-0">
                     <a href="{{ route('jamaah.dashboard') }}" 
-                       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-ink bg-white border border-border hover:border-primary hover:bg-sage/50 transition-all shadow-2xs">
+                       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-ink bg-white border border-border hover:border-primary hover:bg-white transition-all shadow-2xs">
                         <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
                         <span>Kembali ke Beranda</span>
                     </a>
@@ -63,7 +63,7 @@
                 <div class="bg-white rounded-2xl border border-border p-4 md:p-7 shadow-xs overflow-hidden relative" style="animation: fadeSlideUp 0.4s ease 0.1s both">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
                         <div class="flex items-center gap-4 min-w-0">
-                            <div class="w-13 h-13 md:w-14 md:h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-sm {{ $isCancelled ? 'bg-status-danger-bg text-status-danger' : 'bg-sage text-primary border border-border-strong' }}">
+                            <div class="w-13 h-13 md:w-14 md:h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-sm {{ $isCancelled ? 'bg-status-danger-bg text-status-danger' : 'bg-white text-primary border border-border-strong' }}">
                                 @if($isCancelled)
                                     <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                 @else
@@ -80,7 +80,7 @@
 
                         <div class="flex items-center gap-2 self-start md:self-center shrink-0">
                             <span class="text-xs text-text-body font-medium hidden md:inline">No. Registrasi:</span>
-                            <span class="font-mono font-bold text-xs bg-sage text-primary px-3 py-1.5 rounded-xl border border-border-strong">
+                            <span class="font-mono font-bold text-xs bg-white text-primary px-3 py-1.5 rounded-xl border border-border-strong">
                                 {{ $registration->registration_number }}
                             </span>
                         </div>
@@ -152,7 +152,7 @@
                                 </div>
 
                                 @if($latestCancel && ($latestCancel->fee_amount > 0 || $latestCancel->refund_amount > 0))
-                                    <div class="p-3 rounded-xl bg-sage/60 border border-border-strong space-y-1 text-[11px]">
+                                    <div class="p-3 rounded-xl bg-white border border-border-strong space-y-1 text-[11px]">
                                         <div class="flex justify-between">
                                             <span>Kategori:</span>
                                             <strong class="text-ink">{{ $latestCancel->category }}</strong>
@@ -269,7 +269,7 @@
                                 <div class="flex flex-col items-center text-center relative z-10 min-w-0">
                                     {{-- Lingkaran Angka / Checkmark --}}
                                     <div class="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold transition-all mb-2.5 shrink-0
-                                                {{ $isDone ? 'bg-status-success text-white shadow-sm ring-4 ring-white' : ($isCurrent ? 'bg-primary text-white ring-4 ring-sage shadow-md' : 'bg-sage text-text-body border border-border-strong ring-4 ring-white') }}">
+                                                {{ $isDone ? 'bg-status-success text-white shadow-sm ring-4 ring-white' : ($isCurrent ? 'bg-primary text-white ring-4 ring-sage shadow-md' : 'bg-white text-text-body border border-border-strong ring-4 ring-white') }}">
                                         @if($isDone)
                                             <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                                         @else
@@ -292,9 +292,9 @@
                                     $isUpcoming = $currentStep < $stepIdx;
                                     $isDone = $isPassed || ($stepIdx === 9 && $currentStep === 9);
                                 @endphp
-                                <div class="flex items-start gap-3.5 p-2 rounded-xl {{ $isCurrent && !$isDone ? 'bg-sage/50 border border-border-strong' : ($isDone && $stepIdx === 9 ? 'bg-status-success-bg/70 border border-status-success-border' : '') }}">
+                                <div class="flex items-start gap-3.5 p-2 rounded-xl {{ $isCurrent && !$isDone ? 'bg-white border border-border-strong' : ($isDone && $stepIdx === 9 ? 'bg-status-success-bg/70 border border-status-success-border' : '') }}">
                                     <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5
-                                                {{ $isDone ? 'bg-status-success text-white' : ($isCurrent ? 'bg-primary text-white ring-2 ring-primary/20' : 'bg-sage text-text-body') }}">
+                                                {{ $isDone ? 'bg-status-success text-white' : ($isCurrent ? 'bg-primary text-white ring-2 ring-primary/20' : 'bg-white text-text-body') }}">
                                         @if($isDone)
                                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                                         @else
@@ -318,21 +318,21 @@
                     <div class="bg-white rounded-2xl border border-border p-4 md:p-7 shadow-xs" style="animation: fadeSlideUp 0.4s ease 0.15s both">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5 pb-4 border-b border-border">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-sage text-primary flex items-center justify-center border border-border-strong">
+                            <div class="w-8 h-8 rounded-xl bg-white text-primary flex items-center justify-center border border-border-strong">
                                 <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v1.069m7.5 0c1.26.115 2.502.274 3.722.476 1.069.176 1.84 1.11 1.84 2.19v2.5m-15 0v-2.5c0-1.08.771-2.014 1.84-2.19 1.22-.202 2.462-.361 3.722-.476"/></svg>
                             </div>
                             <h3 class="text-base sm:text-lg font-bold text-ink">Paket yang Didaftarkan</h3>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             @if($registration->packageVariant)
-                                <span class="text-xs font-bold text-primary bg-sage px-3 py-1 rounded-full border border-border-strong">
+                                <span class="text-xs font-bold text-primary bg-white px-3 py-1 rounded-full border border-border-strong">
                                     Varian: {{ $registration->packageVariant->name }}
                                 </span>
                             @endif
                             <span class="text-xs font-semibold text-status-success bg-status-success-bg/80 px-3 py-1 rounded-full border border-status-success-border">
                                 {{ $registration->package->status === 'aktif' ? 'Program Aktif' : 'Terjadwal' }}
                             </span>
-                            <span class="text-xs font-bold text-primary bg-sage px-3 py-1 rounded-full border border-border-strong">
+                            <span class="text-xs font-bold text-primary bg-white px-3 py-1 rounded-full border border-border-strong">
                                 {{ $registration->members->count() }} Orang Jamaah
                             </span>
                         </div>
@@ -346,23 +346,23 @@
                                 @endif
                             </h4>
                             <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-text-body">
-                                <span class="inline-flex items-center gap-1.5 bg-sage px-3 py-1.5 rounded-xl font-semibold text-ink border border-border-strong">
+                                <span class="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl font-semibold text-ink border border-border-strong">
                                     <svg class="w-4 h-4 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     <span>Durasi: {{ $registration->package->duration }} Hari</span>
                                 </span>
-                                <span class="inline-flex items-center gap-1.5 bg-sage px-3 py-1.5 rounded-xl font-semibold text-ink border border-border-strong">
+                                <span class="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl font-semibold text-ink border border-border-strong">
                                     <svg class="w-4 h-4 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 9v7.5"/></svg>
                                     <span>Keberangkatan: {{ $registration->package->departure_date ? $registration->package->departure_date->translatedFormat('d F Y') : 'Jadwal Menyesuaikan' }}</span>
                                 </span>
                                 @if($registration->room_type)
-                                    <span class="inline-flex items-center gap-1.5 bg-sage px-3 py-1.5 rounded-xl font-semibold text-ink border border-border-strong">
+                                    <span class="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl font-semibold text-ink border border-border-strong">
                                         <svg class="w-4 h-4 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
                                         <span>Tipe Kamar: {{ ucfirst($registration->room_type) }}</span>
                                     </span>
                                 @endif
                             </div>
                         </div>
-                        <div class="text-left lg:text-right shrink-0 bg-sage/60 lg:bg-transparent p-4 lg:p-0 rounded-2xl border lg:border-0 border-border-strong">
+                        <div class="text-left lg:text-right shrink-0 bg-white lg:bg-transparent p-4 lg:p-0 rounded-2xl border lg:border-0 border-border-strong">
                             <span class="text-[11px] font-bold uppercase tracking-wider text-text-muted block">Harga per Orang</span>
                             <span class="text-2xl font-semibold text-primary block mt-0.5">
                                 @if($registration->invoice && $registration->members->count() > 0)
@@ -419,7 +419,7 @@
                                             <span class="text-text-muted">Progres Pelunasan Paket</span>
                                             <span class="text-primary font-bold">{{ $percentPaid }}%</span>
                                         </div>
-                                        <div class="w-full bg-sage h-2.5 rounded-full overflow-hidden border border-border-strong">
+                                        <div class="w-full bg-white h-2.5 rounded-full overflow-hidden border border-border-strong">
                                             <div class="bg-primary h-full rounded-full transition-all duration-300" style="width: {{ $percentPaid }}%"></div>
                                         </div>
                                     </div>
@@ -431,7 +431,7 @@
 
                                 {{-- 3 Stat Cards --}}
                                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-                                    <div class="p-3.5 rounded-2xl bg-sage/60 border border-border-strong">
+                                    <div class="p-3.5 rounded-2xl bg-white border border-border-strong">
                                         <span class="text-[11px] font-semibold text-text-body block">Total Biaya ({{ $registration->members->count() }} Jamaah)</span>
                                         <strong class="text-base font-bold text-ink block mt-1">Rp {{ number_format($totalPrice, 0, ',', '.') }}</strong>
                                     </div>
@@ -449,10 +449,10 @@
                             </div>
 
                             {{-- Kolom Kanan: Aksi Pembayaran & Tombol Invoice (5 Kolom) --}}
-                            <div class="lg:col-span-5 bg-paper p-5 rounded-2xl border border-border space-y-4">
+                            <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-border space-y-4">
                                 {{-- Aksi Pembayaran Sesuai Status --}}
                                 @if($isCancelled)
-                                    <div class="p-3.5 rounded-xl bg-sage border border-border text-xs text-text-body space-y-1">
+                                    <div class="p-3.5 rounded-xl bg-white border border-border text-xs text-text-body space-y-1">
                                         <div class="flex items-center gap-2 font-bold text-ink">
                                             <svg class="w-4 h-4 text-text-body shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
                                             <span>Pendaftaran Dibatalkan</span>
@@ -477,7 +477,7 @@
                                             </a>
                                         </div>
                                     @else
-                                        <div class="p-4 rounded-xl bg-sage/90 border border-border text-xs text-ink space-y-2.5">
+                                        <div class="p-4 rounded-xl bg-white border border-border text-xs text-ink space-y-2.5">
                                             <div class="flex items-center gap-2 font-bold text-ink">
                                                 <span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
                                                 <span>Dokumen Terverifikasi!</span>
@@ -550,7 +550,7 @@
                                         <p class="text-[11px] text-status-success leading-relaxed">Alhamdulillah, seluruh administrasi pembayaran paket Anda telah selesai dan LUNAS.</p>
                                     </div>
                                 @elseif($registration->status === 'menunggu_verifikasi_dokumen')
-                                    <div class="p-4 rounded-xl bg-sage border border-border-strong text-xs text-ink space-y-1">
+                                    <div class="p-4 rounded-xl bg-white border border-border-strong text-xs text-ink space-y-1">
                                         <span class="font-bold block">📋 Dokumen Sedang Diperiksa</span>
                                         <p class="text-text-body text-[11px] leading-relaxed">Setelah dokumen diverifikasi oleh tim admin, tombol pembayaran DP akan aktif secara otomatis.</p>
                                     </div>
@@ -565,7 +565,7 @@
                                     </a>
                                     <a href="{{ route('documents.invoice', $registration) }}" 
                                        target="_blank"
-                                       class="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold text-primary bg-white hover:bg-sage active:scale-[0.98] transition-all border border-border-strong shadow-2xs">
+                                       class="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold text-primary bg-white hover:bg-white active:scale-[0.98] transition-all border border-border-strong shadow-2xs">
                                         <svg class="w-3.5 h-3.5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
                                         <span>Lihat</span>
                                     </a>
@@ -597,14 +597,14 @@
                                     </h3>
                                     <p class="text-xs text-text-body mt-0.5">Verifikasi berkas persyaratan untuk setiap calon jamaah</p>
                                 </div>
-                                <span class="text-xs font-bold text-primary bg-sage px-3 py-1 rounded-full border border-border-strong shrink-0">
+                                <span class="text-xs font-bold text-primary bg-white px-3 py-1 rounded-full border border-border-strong shrink-0">
                                     {{ $registration->members->count() }} Orang
                                 </span>
                             </div>
 
                             <div class="space-y-5">
                                 @foreach($registration->members as $idx => $member)
-                                    <div class="p-5 rounded-2xl border border-border bg-paper space-y-4 shadow-2xs">
+                                    <div class="p-5 rounded-2xl border border-border bg-white space-y-4 shadow-2xs">
                                         
                                         {{-- Header Member --}}
                                         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-border">
@@ -818,7 +818,7 @@
 
                                 <div class="space-y-3">
                                     @foreach($registration->payments->sortByDesc('id') as $p)
-                                        <div class="p-3.5 rounded-2xl border {{ $p->status === 'disetujui' ? 'border-status-success-border bg-status-success-bg/40' : ($p->status === 'ditolak' ? 'border-status-danger-border bg-status-danger-bg/40' : 'border-border bg-paper') }} text-xs space-y-2">
+                                        <div class="p-3.5 rounded-2xl border {{ $p->status === 'disetujui' ? 'border-status-success-border bg-status-success-bg/40' : ($p->status === 'ditolak' ? 'border-status-danger-border bg-status-danger-bg/40' : 'border-border bg-white') }} text-xs space-y-2">
                                             <div class="flex items-center justify-between gap-2">
                                                 <div>
                                                     <span class="font-bold text-ink">{{ $p->type_label }}</span>
@@ -850,7 +850,7 @@
                                                     @if($p->status === 'disetujui')
                                                         <a href="{{ route('documents.receipt', $p) }}" 
                                                            target="_blank" 
-                                                           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-bold text-primary bg-sage hover:bg-border border border-border-strong transition-all shadow-2xs">
+                                                           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-bold text-primary bg-white hover:bg-border border border-border-strong transition-all shadow-2xs">
                                                             <svg class="w-3.5 h-3.5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                                             <span>Lihat Kwitansi</span>
                                                         </a>
@@ -896,7 +896,7 @@
                             <a href="https://wa.me/6281222222562?text=Assalamu%27alaikum,%20saya%20ingin%20konsultasi%20status%20pendaftaran%20{{ $registration->registration_number }}" 
                                target="_blank" 
                                rel="noopener noreferrer"
-                               class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-primary bg-white hover:bg-sage active:scale-[0.98] transition-all shadow-sm">
+                               class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-primary bg-white hover:bg-white active:scale-[0.98] transition-all shadow-sm">
                                 <svg class="w-4 h-4 text-status-success" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824z"/></svg>
                                 <span>Hubungi CS via WhatsApp</span>
                             </a>
@@ -917,7 +917,7 @@
             @else
                 {{-- Empty State --}}
                 <div class="bg-white rounded-2xl border border-border p-4 md:p-12 text-center shadow-xs max-w-2xl mx-auto" style="animation: fadeSlideUp 0.4s ease 0.1s both">
-                    <div class="w-18 h-18 rounded-2xl bg-sage text-primary flex items-center justify-center mx-auto mb-5 shadow-xs border border-border-strong">
+                    <div class="w-18 h-18 rounded-2xl bg-white text-primary flex items-center justify-center mx-auto mb-5 shadow-xs border border-border-strong">
                         <svg class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
                     </div>
                     <h2 class="text-xl sm:text-2xl font-bold text-ink mb-2">Belum Ada Pendaftaran</h2>

@@ -3,6 +3,17 @@
     'activeTab' => 'home'
 ])
 
+@php
+    // Beranda, Pendaftaran, dan Riwayat memakai latar putih; halaman lain tetap canvas.
+    $useWhiteBackground = request()->routeIs(
+        'jamaah.dashboard',
+        'jamaah.my-registration',
+        'jamaah.registration.*',
+        'jamaah.history',
+        'jamaah.profile*'
+    );
+@endphp
+
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
@@ -17,11 +28,11 @@
     <style>
         @keyframes pageFadeIn {
             0% { opacity: 0; transform: translateY(8px); }
-            100% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 1; transform: none; }
         }
 
         .animate-pageIn {
-            animation: pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation: pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
         }
 
         /* Portal navigation on the ink header: underline, never a pill. */
@@ -68,7 +79,7 @@
     </style>
     @stack('styles')
 </head>
-<body x-data="{ mobileSidebarOpen: false }" @keydown.escape.window="mobileSidebarOpen = false" :class="{ 'overflow-hidden': mobileSidebarOpen }" class="ui-shell ui-jamaah font-sans antialiased bg-canvas text-text-body min-h-screen flex flex-col selection:bg-primary selection:text-white">
+<body x-data="{ mobileSidebarOpen: false }" @keydown.escape.window="mobileSidebarOpen = false" :class="{ 'overflow-hidden': mobileSidebarOpen }" @if($useWhiteBackground) style="background-color: #ffffff;" @endif class="ui-shell ui-jamaah font-sans antialiased {{ $useWhiteBackground ? 'bg-white' : 'bg-canvas' }} text-text-body min-h-screen flex flex-col selection:bg-primary selection:text-white">
 
     {{-- ═══════════════════════════════════════════════════════════════
          HEADER — ink, satu bahasa visual dengan panel admin/agen
@@ -101,8 +112,8 @@
                     <nav class="hidden md:flex items-center gap-5 lg:gap-6 border-l border-white/10 pl-4 lg:pl-6"
                          aria-label="Navigasi portal jamaah">
                         <a href="{{ route('jamaah.dashboard') }}" class="jamaah-nav-link" data-active="{{ request()->routeIs('jamaah.dashboard') ? 'true' : 'false' }}">Beranda</a>
-                        <a href="{{ route('paket') }}" class="jamaah-nav-link" data-active="{{ request()->routeIs('paket*') ? 'true' : 'false' }}">Paket</a>
-                        <a href="{{ route('jamaah.my-registration') }}" class="jamaah-nav-link" data-active="{{ request()->routeIs('jamaah.my-registration') || request()->routeIs('jamaah.registration.*') ? 'true' : 'false' }}">Pendaftaran</a>
+                        <a href="{{ route('jamaah.registration.create') }}" class="jamaah-nav-link" data-active="{{ request()->routeIs('jamaah.registration.create') ? 'true' : 'false' }}">Paket</a>
+                        <a href="{{ route('jamaah.my-registration') }}" class="jamaah-nav-link" data-active="{{ request()->routeIs('jamaah.my-registration') || request()->routeIs('jamaah.registration.status') ? 'true' : 'false' }}">Pendaftaran</a>
                         <a href="{{ route('jamaah.history') }}" class="jamaah-nav-link" data-active="{{ request()->routeIs('jamaah.history*') ? 'true' : 'false' }}">Riwayat</a>
                         <a href="https://wa.me/6281222222562?text=Assalamu%27alaikum%20Zein%20Tour,%20saya%20membutuhkan%20informasi%20bantuan%20ibadah"
                            target="_blank"
@@ -162,12 +173,12 @@
     </main>
 
     {{-- Footer desktop --}}
-    <footer class="hidden md:block border-t border-border bg-paper py-6">
+    <footer class="hidden md:block border-t border-border bg-white py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-text-muted">
             <p>&copy; {{ date('Y') }} PT. Zein Internasional — PPIU Resmi Kemenag RI No. U.255/2020.</p>
             <div class="flex items-center gap-5">
                 <a href="{{ route('home') }}" class="hover:text-primary transition-colors">Beranda website</a>
-                <a href="{{ route('paket') }}" class="hover:text-primary transition-colors">Paket umrah</a>
+                <a href="{{ route('jamaah.registration.create') }}" class="hover:text-primary transition-colors">Paket umrah</a>
                 <a href="{{ route('kontak') }}" class="hover:text-primary transition-colors">Bantuan &amp; kontak</a>
             </div>
         </div>
@@ -176,8 +187,8 @@
     @php
         $mobileSidebarItems = [
             ['label' => 'Beranda', 'url' => route('jamaah.dashboard'), 'active' => request()->routeIs('jamaah.dashboard'), 'icon' => 'M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25'],
-            ['label' => 'Paket', 'url' => route('paket'), 'active' => request()->routeIs('paket*'), 'icon' => 'M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9'],
-            ['label' => 'Daftar', 'url' => route('jamaah.my-registration'), 'active' => request()->routeIs('jamaah.my-registration') || request()->routeIs('jamaah.registration.*') || request()->routeIs('jamaah.payment.*'), 'icon' => 'M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z'],
+            ['label' => 'Paket', 'url' => route('jamaah.registration.create'), 'active' => request()->routeIs('jamaah.registration.create'), 'icon' => 'M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9'],
+            ['label' => 'Daftar', 'url' => route('jamaah.my-registration'), 'active' => request()->routeIs('jamaah.my-registration') || request()->routeIs('jamaah.registration.status') || request()->routeIs('jamaah.payment.*'), 'icon' => 'M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z'],
             ['label' => 'Riwayat', 'url' => route('jamaah.history'), 'active' => request()->routeIs('jamaah.history*'), 'icon' => 'M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z'],
             ['label' => 'Profil', 'url' => route('jamaah.profile'), 'active' => request()->routeIs('jamaah.profile*'), 'icon' => 'M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-4.512-.645-7.499-1.632z'],
         ];

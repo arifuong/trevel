@@ -58,7 +58,7 @@
             $stageOneComplete = $item['stage_one_complete'];
             $stageSevenComplete = $item['stage_seven_complete'];
         @endphp
-        <div class="p-5 sm:p-6 rounded-2xl border border-border bg-paper space-y-6" x-data="{
+        <div class="p-5 sm:p-6 rounded-2xl border border-border bg-white space-y-6" x-data="{
             showDocsA: sessionStorage.getItem('jamaah_docs_a_{{ $mem->id }}') !== null ? sessionStorage.getItem('jamaah_docs_a_{{ $mem->id }}') === 'true' : true,
             showDocsB: sessionStorage.getItem('jamaah_docs_b_{{ $mem->id }}') !== null ? sessionStorage.getItem('jamaah_docs_b_{{ $mem->id }}') === 'true' : true,
             toggleDocsA() {
@@ -103,7 +103,7 @@
                     @if($stageSevenComplete)
                         <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-status-success-bg text-status-success border border-status-success-border">✓ Tahap 7 Lengkap</span>
                     @else
-                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-sage text-text-body border border-border">○ Tahap 7 Keberangkatan</span>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white text-text-body border border-border">○ Tahap 7 Keberangkatan</span>
                     @endif
                 </div>
             </div>
@@ -133,7 +133,7 @@
                             <span class="text-[11px] sm:text-xs font-bold {{ $stageOneComplete ? 'text-status-success bg-status-success-bg border-status-success-border' : 'text-status-warning bg-status-warning-bg border-status-warning-border' }} px-3 py-1 rounded-full border">
                                 {{ $stageOneComplete ? '✓ Lengkap' : 'Wajib untuk Tahap 1' }}
                             </span>
-                            <div class="w-6 h-6 rounded-full bg-sage flex items-center justify-center text-text-body group-hover:bg-border transition-colors">
+                            <div class="w-6 h-6 rounded-full bg-white flex items-center justify-center text-text-body group-hover:bg-border transition-colors">
                                 <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="showDocsA ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
                             </div>
                         </div>
@@ -253,7 +253,7 @@
                                     </div>
                                 @else
                                     <div class="pt-0.5">
-                                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-text-body bg-sage border border-border-strong">
+                                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-text-body bg-white border border-border-strong">
                                             <svg class="w-3.5 h-3.5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
                                             <span>Pilihan identitas terkunci: <strong>{{ $mem->has_ktp ? 'KTP' : ($initialChoice === 'IJAZAH' ? 'Ijazah' : 'Akta Kelahiran') }}</strong></span>
                                         </div>
@@ -266,7 +266,7 @@
                             {{-- ───────────────────────────────────────────────────────── --}}
                             <div x-show="hasKtp" x-transition class="space-y-3">
                                 @if($ktpType)
-                                    <div id="jamaah-doc-{{ $mem->id }}-ktp" class="p-3.5 sm:p-4 rounded-xl border {{ $ktpStatus === 'valid' ? 'border-status-success-border bg-status-success-bg/30' : ($ktpStatus === 'ditolak' ? 'border-status-danger-border bg-status-danger-bg/20' : ($ktpStatus === 'menunggu_verifikasi' ? 'border-status-warning-border bg-status-warning-bg/20' : 'border-border bg-paper/30')) }} space-y-2.5">
+                                    <div id="jamaah-doc-{{ $mem->id }}-ktp" class="p-3.5 sm:p-4 rounded-xl border {{ $ktpStatus === 'valid' ? 'border-status-success-border bg-status-success-bg/30' : ($ktpStatus === 'ditolak' ? 'border-status-danger-border bg-status-danger-bg/20' : ($ktpStatus === 'menunggu_verifikasi' ? 'border-status-warning-border bg-status-warning-bg/20' : 'border-border bg-white')) }} space-y-2.5">
                                         <div class="flex items-center justify-between">
                                             <span class="text-xs sm:text-sm font-bold text-ink">{{ $ktpType->name }}</span>
                                             @include('jamaah.partials.document-status-badge', ['status' => $ktpStatus])
@@ -283,19 +283,19 @@
                                             <div class="flex items-center gap-1.5">
                                                 @if($ktpDoc->is_pdf)
                                                     <button type="button" @click="window.openPdfViewer('{{ $ktpDoc->file_url }}', '{{ $ktpType->name }} — {{ $mem->name }}', '{{ $ktpDoc->download_url }}')"
-                                                            class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-primary bg-sage hover:bg-border border border-border-strong transition-all cursor-pointer">
+                                                            class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-primary bg-white hover:bg-border border border-border-strong transition-all cursor-pointer">
                                                         <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                                         <span>Lihat PDF KTP</span>
                                                     </button>
                                                 @else
                                                     <a href="{{ $ktpDoc->file_url }}" target="_blank"
-                                                       class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-primary bg-sage hover:bg-border border border-border-strong transition-all">
+                                                       class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-primary bg-white hover:bg-border border border-border-strong transition-all">
                                                         <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                                         <span>Lihat Foto KTP</span>
                                                     </a>
                                                 @endif
                                                 <a href="{{ $ktpDoc->download_url }}" download title="Unduh KTP"
-                                                   class="inline-flex items-center justify-center p-2 rounded-xl text-text-body bg-sage hover:bg-border hover:text-primary border border-border-strong transition-all cursor-pointer">
+                                                   class="inline-flex items-center justify-center p-2 rounded-xl text-text-body bg-white hover:bg-border hover:text-primary border border-border-strong transition-all cursor-pointer">
                                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                                                 </a>
                                             </div>
@@ -305,7 +305,7 @@
                                             <form method="POST" action="{{ route('members.documents.upload', [$mem, $ktpType]) }}" enctype="multipart/form-data" class="space-y-2 pt-1" data-scroll-anchor="jamaah-doc-{{ $mem->id }}-ktp">
                                                 @csrf
                                                 <input type="file" name="file" required accept=".jpg,.jpeg,.png,.webp"
-                                                       class="block w-full text-xs text-text-body file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-sage file:text-primary hover:file:bg-border cursor-pointer border border-border-strong rounded-xl p-1 bg-white">
+                                                       class="block w-full text-xs text-text-body file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-white file:text-primary hover:file:bg-border cursor-pointer border border-border-strong rounded-xl p-1 bg-white">
                                                 <button type="submit"
                                                         class="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold text-white {{ $ktpStatus === 'ditolak' ? 'bg-status-danger hover:bg-status-danger' : 'bg-status-success hover:bg-status-success' }} transition-all cursor-pointer shadow-2xs">
                                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
@@ -329,7 +329,7 @@
                                             Pilih dokumen pengganti: <span class="text-status-danger">*</span>
                                         </label>
                                         <select x-model="selectedReplacement"
-                                                class="w-full px-3.5 py-2.5 rounded-xl border border-border-strong bg-paper text-xs font-semibold text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                                class="w-full px-3.5 py-2.5 rounded-xl border border-border-strong bg-white text-xs font-semibold text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
                                             <option value="">-- Pilih Dokumen --</option>
                                             <option value="AKTA_LAHIR">Akta Kelahiran (Prioritas Utama)</option>
                                             <option value="IJAZAH">Ijazah (Cadangan Kedua)</option>
@@ -346,7 +346,7 @@
                                 @if(!$hasSubmittedIdentity || $initialChoice === 'AKTA_LAHIR')
                                     <div x-show="selectedReplacement === 'AKTA_LAHIR'" x-transition>
                                         @if($aktaType)
-                                            <div id="jamaah-doc-{{ $mem->id }}-akta" class="p-3.5 sm:p-4 rounded-xl border {{ $aktaStatus === 'valid' ? 'border-status-success-border bg-status-success-bg/30' : ($aktaStatus === 'ditolak' ? 'border-status-danger-border bg-status-danger-bg/20' : ($aktaStatus === 'menunggu_verifikasi' ? 'border-status-warning-border bg-status-warning-bg/20' : 'border-border bg-paper/30')) }} space-y-2.5">
+                                            <div id="jamaah-doc-{{ $mem->id }}-akta" class="p-3.5 sm:p-4 rounded-xl border {{ $aktaStatus === 'valid' ? 'border-status-success-border bg-status-success-bg/30' : ($aktaStatus === 'ditolak' ? 'border-status-danger-border bg-status-danger-bg/20' : ($aktaStatus === 'menunggu_verifikasi' ? 'border-status-warning-border bg-status-warning-bg/20' : 'border-border bg-white')) }} space-y-2.5">
                                                 <div class="flex items-center justify-between">
                                                     <div>
                                                         <span class="text-xs sm:text-sm font-bold text-ink">{{ $aktaType->name }}</span>
@@ -366,19 +366,19 @@
                                                     <div class="flex items-center gap-1.5">
                                                         @if($aktaDoc->is_pdf)
                                                             <button type="button" @click="window.openPdfViewer('{{ $aktaDoc->file_url }}', '{{ $aktaType->name }} — {{ $mem->name }}', '{{ $aktaDoc->download_url }}')"
-                                                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-primary bg-sage hover:bg-border border border-border-strong transition-all cursor-pointer">
+                                                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-primary bg-white hover:bg-border border border-border-strong transition-all cursor-pointer">
                                                                 <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                                                 <span>Lihat PDF Akta Kelahiran</span>
                                                             </button>
                                                         @else
                                                             <a href="{{ $aktaDoc->file_url }}" target="_blank"
-                                                               class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-primary bg-sage hover:bg-border border border-border-strong transition-all">
+                                                               class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-primary bg-white hover:bg-border border border-border-strong transition-all">
                                                                 <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                                                 <span>Lihat Berkas Akta Kelahiran</span>
                                                             </a>
                                                         @endif
                                                         <a href="{{ $aktaDoc->download_url }}" download title="Unduh Akta Kelahiran"
-                                                           class="inline-flex items-center justify-center p-2 rounded-xl text-text-body bg-sage hover:bg-border hover:text-primary border border-border-strong transition-all cursor-pointer">
+                                                           class="inline-flex items-center justify-center p-2 rounded-xl text-text-body bg-white hover:bg-border hover:text-primary border border-border-strong transition-all cursor-pointer">
                                                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                                                         </a>
                                                     </div>
@@ -388,7 +388,7 @@
                                                     <form method="POST" action="{{ route('members.documents.upload', [$mem, $aktaType]) }}" enctype="multipart/form-data" class="space-y-2 pt-1" data-scroll-anchor="jamaah-doc-{{ $mem->id }}-akta">
                                                         @csrf
                                                         <input type="file" name="file" required accept=".jpg,.jpeg,.png,.webp,.pdf"
-                                                               class="block w-full text-xs text-text-body file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-sage file:text-primary hover:file:bg-border cursor-pointer border border-border-strong rounded-xl p-1 bg-white">
+                                                               class="block w-full text-xs text-text-body file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-white file:text-primary hover:file:bg-border cursor-pointer border border-border-strong rounded-xl p-1 bg-white">
                                                         <button type="submit"
                                                                 class="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold text-white {{ $aktaStatus === 'ditolak' ? 'bg-status-danger hover:bg-status-danger' : 'bg-status-success hover:bg-status-success' }} transition-all cursor-pointer shadow-2xs">
                                                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
@@ -405,11 +405,11 @@
                                 @if(!$hasSubmittedIdentity || $initialChoice === 'IJAZAH')
                                     <div x-show="selectedReplacement === 'IJAZAH'" x-transition>
                                         @if($ijazahType)
-                                            <div id="jamaah-doc-{{ $mem->id }}-ijazah" class="p-3.5 sm:p-4 rounded-xl border {{ $ijazahStatus === 'valid' ? 'border-status-success-border bg-status-success-bg/30' : ($ijazahStatus === 'ditolak' ? 'border-status-danger-border bg-status-danger-bg/20' : ($ijazahStatus === 'menunggu_verifikasi' ? 'border-status-warning-border bg-status-warning-bg/20' : 'border-border bg-paper/30')) }} space-y-2.5">
+                                            <div id="jamaah-doc-{{ $mem->id }}-ijazah" class="p-3.5 sm:p-4 rounded-xl border {{ $ijazahStatus === 'valid' ? 'border-status-success-border bg-status-success-bg/30' : ($ijazahStatus === 'ditolak' ? 'border-status-danger-border bg-status-danger-bg/20' : ($ijazahStatus === 'menunggu_verifikasi' ? 'border-status-warning-border bg-status-warning-bg/20' : 'border-border bg-white')) }} space-y-2.5">
                                                 <div class="flex items-center justify-between">
                                                     <div>
                                                         <span class="text-xs sm:text-sm font-bold text-ink">{{ $ijazahType->name }}</span>
-                                                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-sage text-text-body ml-1">Cadangan Kedua</span>
+                                                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white text-text-body ml-1">Cadangan Kedua</span>
                                                     </div>
                                                     @include('jamaah.partials.document-status-badge', ['status' => $ijazahStatus])
                                                 </div>
@@ -425,19 +425,19 @@
                                                     <div class="flex items-center gap-1.5">
                                                         @if($ijazahDoc->is_pdf)
                                                             <button type="button" @click="window.openPdfViewer('{{ $ijazahDoc->file_url }}', '{{ $ijazahType->name }} — {{ $mem->name }}', '{{ $ijazahDoc->download_url }}')"
-                                                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-primary bg-sage hover:bg-border border border-border-strong transition-all cursor-pointer">
+                                                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-primary bg-white hover:bg-border border border-border-strong transition-all cursor-pointer">
                                                                 <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                                                 <span>Lihat PDF Ijazah</span>
                                                             </button>
                                                         @else
                                                             <a href="{{ $ijazahDoc->file_url }}" target="_blank"
-                                                               class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-primary bg-sage hover:bg-border border border-border-strong transition-all">
+                                                               class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-primary bg-white hover:bg-border border border-border-strong transition-all">
                                                                 <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                                                 <span>Lihat Berkas Ijazah</span>
                                                             </a>
                                                         @endif
                                                         <a href="{{ $ijazahDoc->download_url }}" download title="Unduh Ijazah"
-                                                           class="inline-flex items-center justify-center p-2 rounded-xl text-text-body bg-sage hover:bg-border hover:text-primary border border-border-strong transition-all cursor-pointer">
+                                                           class="inline-flex items-center justify-center p-2 rounded-xl text-text-body bg-white hover:bg-border hover:text-primary border border-border-strong transition-all cursor-pointer">
                                                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                                                         </a>
                                                     </div>
@@ -447,7 +447,7 @@
                                                     <form method="POST" action="{{ route('members.documents.upload', [$mem, $ijazahType]) }}" enctype="multipart/form-data" class="space-y-2 pt-1" data-scroll-anchor="jamaah-doc-{{ $mem->id }}-ijazah">
                                                         @csrf
                                                         <input type="file" name="file" required accept=".jpg,.jpeg,.png,.webp,.pdf"
-                                                               class="block w-full text-xs text-text-body file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-sage file:text-primary hover:file:bg-border cursor-pointer border border-border-strong rounded-xl p-1 bg-white">
+                                                               class="block w-full text-xs text-text-body file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-white file:text-primary hover:file:bg-border cursor-pointer border border-border-strong rounded-xl p-1 bg-white">
                                                         <button type="submit"
                                                                 class="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold text-white {{ $ijazahStatus === 'ditolak' ? 'bg-status-danger hover:bg-status-danger' : 'bg-status-success hover:bg-status-success' }} transition-all cursor-pointer shadow-2xs">
                                                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
@@ -487,10 +487,10 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2.5">
-                            <span class="text-[11px] sm:text-xs font-bold {{ $stageSevenComplete ? 'text-status-success bg-status-success-bg border-status-success-border' : 'text-text-body bg-paper border-border' }} px-3 py-1 rounded-full border">
+                            <span class="text-[11px] sm:text-xs font-bold {{ $stageSevenComplete ? 'text-status-success bg-status-success-bg border-status-success-border' : 'text-text-body bg-white border-border' }} px-3 py-1 rounded-full border">
                                 {{ $stageSevenComplete ? '✓ Lengkap' : 'Wajib sebelum keberangkatan' }}
                             </span>
-                            <div class="w-6 h-6 rounded-full bg-sage flex items-center justify-center text-text-body group-hover:bg-border transition-colors">
+                            <div class="w-6 h-6 rounded-full bg-white flex items-center justify-center text-text-body group-hover:bg-border transition-colors">
                                 <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="showDocsB ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
                             </div>
                         </div>
@@ -498,7 +498,7 @@
                 </div>
 
                 <div x-show="showDocsB" x-collapse class="space-y-4">
-                    <div class="p-3.5 sm:p-4 rounded-2xl bg-sage/70 border border-border text-xs text-ink space-y-1 leading-relaxed">
+                    <div class="p-3.5 sm:p-4 rounded-2xl bg-white border border-border text-xs text-ink space-y-1 leading-relaxed">
                         <div class="font-bold flex items-center gap-2 text-ink text-xs sm:text-sm">
                             <svg class="w-4.5 h-4.5 text-primary shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/></svg>
                             <span>Informasi Dokumen Persiapan Keberangkatan</span>

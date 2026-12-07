@@ -207,6 +207,12 @@ class LandingController extends Controller
             $variants = $pkg->variants->where('status', 'aktif')->map(function ($var) use ($pkg) {
                 $activePrices = $var->prices->where('is_active', true);
                 $lowestPrice = $activePrices->min(fn($p) => $p->promo_price ?? $p->normal_price) ?? 0;
+
+                $cheapestPrice = $activePrices
+                    ->filter(fn($p) => (float) $p->normal_price > 0)
+                    ->sortBy(fn($p) => ($p->promo_price && (float) $p->promo_price > 0) ? (float) $p->promo_price : (float) $p->normal_price)
+                    ->first();
+                $lowestNormalPrice = $cheapestPrice ? (float) $cheapestPrice->normal_price : 0;
                 
                 $hotelMakkah = $var->hotelMakkah;
                 $hotelMadinah = $var->hotelMadinah;
@@ -248,6 +254,10 @@ class LandingController extends Controller
                     'is_sold_out' => $isSoldOut,
                     'lowest_price' => (float) $lowestPrice,
                     'lowest_price_formatted' => $lowestPrice ? 'Rp ' . number_format((float) $lowestPrice, 0, ',', '.') : '-',
+                    'lowest_normal_price' => $lowestNormalPrice,
+                    'lowest_normal_price_formatted' => ($lowestNormalPrice > 0 && $lowestNormalPrice > (float) $lowestPrice)
+                        ? 'Rp ' . number_format((float) $lowestNormalPrice, 0, ',', '.')
+                        : null,
                     'main_photo' => \App\Helpers\ImageHelper::url($var->main_photo),
                     'airline' => $airlineNames,
                     'airline_departure' => $airlineNames,
@@ -302,6 +312,22 @@ class LandingController extends Controller
                 $lowestPrice = (float) $pkg->price;
             }
 
+            // Harga normal yang berpasangan dengan harga efektif terendah (untuk harga coret)
+            $oldPrice = 0;
+            $bestEffective = null;
+            foreach ($variants as $variantRow) {
+                foreach (($variantRow['prices'] ?? []) as $priceRow) {
+                    $effective = (float) ($priceRow['effective_price'] ?? 0);
+                    if ($effective > 0 && ($bestEffective === null || $effective < $bestEffective)) {
+                        $bestEffective = $effective;
+                        $oldPrice = (float) ($priceRow['normal_price'] ?? 0);
+                    }
+                }
+            }
+            $oldPriceFormatted = ($oldPrice > 0 && $oldPrice > (float) $lowestPrice)
+                ? 'Rp ' . number_format($oldPrice, 0, ',', '.')
+                : null;
+
             $totalQuota = $pkg->total_quota;
             $remainingQuota = $pkg->remaining_quota;
             $allSoldOut = $pkg->is_sold_out;
@@ -322,6 +348,7 @@ class LandingController extends Controller
                 'badge_color' => $allSoldOut ? 'red' : 'gold',
                 'price' => (float) $lowestPrice,
                 'price_formatted' => $lowestPrice > 0 ? 'Rp ' . number_format((float) $lowestPrice, 0, ',', '.') : '-',
+                'old_price' => $oldPriceFormatted,
                 'duration' => $pkg->duration . ' Hari',
                 'departure_date' => $pkg->departure_date ? $pkg->departure_date->translatedFormat('d F Y') : '-',
                 'hotel_makkah' => !empty($variants[0]['hotel_makkah_name']) ? $variants[0]['hotel_makkah_name'] : 'Pullman Zamzam / Setaraf (★5)',

@@ -182,7 +182,7 @@
             </div>
 
             <!-- Grid Kartu Paket Compact (2 Kolom Mobile, 3 Kolom Tablet, 4 Kolom Desktop) -->
-            <div data-reveal-stagger="80" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+            <div data-reveal-stagger="80" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">
                 @foreach($packages as $package)
                     <x-package-card :package="$package" :company="$company" />
                 @endforeach
@@ -222,9 +222,9 @@
                 </p>
             </div>
             
-            <div data-reveal-stagger="100" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div data-reveal-stagger="100" class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
                 @foreach($legalities as $legality)
-                    <div data-reveal-child class="bg-white rounded-2xl p-6 sm:p-7 border border-border flex flex-col justify-between shadow-lg">
+                    <div data-reveal-child class="bg-white rounded-2xl p-4 sm:p-7 border border-border flex flex-col justify-between shadow-lg">
                         <div>
                             <span class="badge badge-ink mb-3.5">
                                 {{ $legality['badge'] }}
@@ -439,7 +439,7 @@
 
             <!-- Box Konsultasi Dokumen: [ICON] [JUDUL + DESKRIPSI] [TOMBOL] -->
             <div data-reveal class="mt-12 sm:mt-16">
-                <div class="relative overflow-hidden rounded-2xl border border-border bg-paper p-5 transition-colors duration-200 group hover:border-primary/30 sm:p-7 md:p-8">
+                <div class="relative overflow-hidden rounded-2xl border border-border bg-white p-5 transition-colors duration-200 group hover:border-primary/30 sm:p-7 md:p-8">
                     <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6 lg:gap-8">
                         
                         <!-- Kiri: Icon Dokumen / Konsultasi -->
@@ -801,7 +801,7 @@
         <style>
             /* Testimoni jamaah */
             .zt-ref-container {
-                --zt-card-bg: #F0F3EA;
+                --zt-card-bg: #FFFFFF;
                 --zt-card-border: #E2E6DB;
                 --zt-text-dark: #0D2B20;
                 --zt-text-muted: #62706A;

@@ -26,7 +26,7 @@ class PackageVariant extends Model
         'has_exclude_override' => 'boolean',
     ];
 
-    protected $appends = ['lowest_price', 'lowest_price_formatted', 'is_sold_out', 'remaining_quota', 'status_label'];
+    protected $appends = ['lowest_price', 'lowest_price_formatted', 'is_sold_out', 'remaining_quota', 'status_label', 'hotel_makkah_name', 'hotel_madinah_name', 'airlines_display'];
 
     /**
      * Jumlah jamaah aktif hasil precompute untuk tampilan (null = hitung langsung dari DB).
@@ -174,6 +174,24 @@ class PackageVariant extends Model
             : $this->airlines()->get();
 
         return $airlines->pluck('name')->implode(' / ');
+    }
+
+    public function getHotelMakkahNameAttribute(): ?string
+    {
+        if ($this->relationLoaded('hotelMakkah')) {
+            return $this->hotelMakkah?->name;
+        }
+
+        return $this->hotelMakkah()->value('name');
+    }
+
+    public function getHotelMadinahNameAttribute(): ?string
+    {
+        if ($this->relationLoaded('hotelMadinah')) {
+            return $this->hotelMadinah?->name;
+        }
+
+        return $this->hotelMadinah()->value('name');
     }
 
     // =============================================

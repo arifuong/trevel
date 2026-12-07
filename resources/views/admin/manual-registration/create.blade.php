@@ -60,16 +60,22 @@
 
                 <div class="bg-white rounded-2xl border border-border p-6">
                     <h3 class="text-lg font-bold text-ink mb-4">2. Pilih Paket & Varian</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-text-body uppercase mb-1">Paket *</label>
-                            <select name="package_id" required x-model="selectedPackageId" @change="onPackageChange()" class="w-full px-4 py-2.5 rounded-xl border border-border focus:border-primary focus:ring focus:ring-primary/20">
-                                <option value="">-- Pilih Paket --</option>
-                                @foreach($packages as $pkg)
-                                    <option value="{{ $pkg->id }}">{{ $pkg->name }}</option>
-                                @endforeach
-                            </select>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-text-body uppercase mb-2">Paket *</label>
+                        <input type="hidden" name="package_id" :value="selectedPackageId">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                            @foreach($packages as $pkg)
+                                <x-package-pick-card
+                                    :package="$pkg"
+                                    @click="selectedPackageId = {{ $pkg->id }}; onPackageChange()"
+                                    x-bind:class="selectedPackageId == {{ $pkg->id }} ? 'ring-2 ring-primary border-primary shadow-md' : ''" />
+                            @endforeach
                         </div>
+                        @error('package_id')<p class="mt-1 text-xs text-status-danger">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
                         <div>
                             <label class="block text-xs font-semibold text-text-body uppercase mb-1">Sub-Paket / Varian</label>
                             <select name="package_variant_id" x-model="selectedVariantId" class="w-full px-4 py-2.5 rounded-xl border border-border focus:border-primary focus:ring focus:ring-primary/20">
@@ -297,13 +303,15 @@
                     {{-- Package / Variant / Room Options Picker (Collapsible / Expandable) --}}
                     <div x-show="changePackageOpen || !selectedPackageId" x-transition class="pt-3 border-t border-border space-y-3">
                         <div>
-                            <label class="block text-xs font-semibold text-text-body mb-1">Pilih Paket:</label>
-                            <select x-model="selectedPackageId" @change="onPackageChange()" class="w-full px-3 py-2 rounded-xl border border-border text-xs font-medium bg-white focus:border-primary focus:ring-1 focus:ring-primary">
-                                <option value="">-- Pilih Paket --</option>
+                            <label class="block text-xs font-semibold text-text-body mb-2">Pilih Paket:</label>
+                            <div class="grid grid-cols-1 gap-3">
                                 @foreach($packages as $pkg)
-                                    <option value="{{ $pkg->id }}">{{ $pkg->name }} (Sisa {{ $pkg->remaining_quota }} Kursi)</option>
+                                    <x-package-pick-card
+                                        :package="$pkg"
+                                        @click="selectedPackageId = {{ $pkg->id }}; onPackageChange(); changePackageOpen = false"
+                                        x-bind:class="selectedPackageId == {{ $pkg->id }} ? 'ring-2 ring-primary border-primary shadow-md' : ''" />
                                 @endforeach
-                            </select>
+                            </div>
                         </div>
 
                         <template x-if="availableVariants.length > 0">

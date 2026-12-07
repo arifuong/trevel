@@ -4,14 +4,14 @@
 
         {{-- 1. Kartu Header Profil & Foto --}}
         <div class="bg-white rounded-2xl border border-border p-4 md:p-8 shadow-xs relative overflow-hidden">
-            <div class="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-sage/60 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-white rounded-full blur-2xl pointer-events-none"></div>
 
             <div class="flex flex-row md:flex-row md:items-center justify-between gap-4 md:gap-6 relative z-10">
                 <div class="flex flex-row items-center md:items-start gap-4 md:gap-5 text-left min-w-0">
                     
                     {{-- Avatar / Foto Profil --}}
                     <div class="relative group shrink-0">
-                        <div class="w-20 h-20 md:w-28 md:h-28 rounded-2xl overflow-hidden bg-primary text-white flex items-center justify-center text-2xl md:text-3xl font-bold shadow-lg shadow-md ring-4 ring-sage border border-border-strong">
+                        <div class="w-20 h-20 md:w-28 md:h-28 rounded-2xl overflow-hidden bg-primary text-white flex items-center justify-center text-2xl md:text-3xl font-bold shadow-lg shadow-md ring-4 ring-border border border-border-strong">
                             @if($user->avatar_url)
                                 <img src="{{ $user->avatar_url }}" 
                                      alt="Foto Profil {{ $user->name }}" 
@@ -62,7 +62,7 @@
                 <div class="hidden md:flex flex-row md:flex-col items-center md:items-end justify-center gap-2">
 
                     <label for="avatar_input" 
-                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-primary bg-sage hover:bg-sage-dark transition-colors border border-border-strong cursor-pointer shadow-2xs">
+                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-primary bg-white hover:border-primary transition-colors border border-border-strong cursor-pointer shadow-2xs">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
                         </svg>
@@ -141,7 +141,7 @@
                                value="{{ old('name', $user->name) }}" 
                                required
                                placeholder="Contoh: Muhammad Arif Hasbi"
-                               class="w-full px-4 py-3 rounded-xl bg-paper border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('name') border-status-danger bg-status-danger-bg/50 @enderror">
+                               class="w-full px-4 py-3 rounded-xl bg-white border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('name') border-status-danger bg-status-danger-bg/50 @enderror">
                         @error('name')
                             <p class="text-xs text-status-danger mt-1 font-medium">{{ $message }}</p>
                         @enderror
@@ -162,7 +162,7 @@
                                id="email" 
                                value="{{ $user->email }}" 
                                disabled 
-                               class="w-full px-4 py-3 rounded-xl bg-sage/60 border border-border-strong text-sm text-text-body font-medium cursor-not-allowed">
+                               class="w-full px-4 py-3 rounded-xl bg-white border border-border-strong text-sm text-text-body font-medium cursor-not-allowed">
                         <p class="text-[11px] text-text-body/80 mt-1">Email digunakan sebagai identitas login utama akun Anda.</p>
                     </div>
 
@@ -183,7 +183,7 @@
                                value="{{ old('phone', $user->phone) }}" 
                                required
                                placeholder="Contoh: 081234567890"
-                               class="w-full px-4 py-3 rounded-xl bg-paper border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('phone') border-status-danger bg-status-danger-bg/50 @enderror">
+                               class="w-full px-4 py-3 rounded-xl bg-white border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('phone') border-status-danger bg-status-danger-bg/50 @enderror">
                         @error('phone')
                             <p class="text-xs text-status-danger mt-1 font-medium">{{ $message }}</p>
                         @enderror
@@ -196,7 +196,7 @@
                         </label>
                         <select id="gender" 
                                 name="gender" 
-                                class="w-full px-4 py-3 rounded-xl bg-paper border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('gender') border-status-danger @enderror">
+                                class="w-full px-4 py-3 rounded-xl bg-white border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('gender') border-status-danger @enderror">
                             <option value="">-- Pilih Jenis Kelamin --</option>
                             <option value="laki-laki" {{ old('gender', $user->gender) === 'laki-laki' ? 'selected' : '' }}>Laki-Laki</option>
                             <option value="perempuan" {{ old('gender', $user->gender) === 'perempuan' ? 'selected' : '' }}>Perempuan</option>
@@ -216,7 +216,7 @@
                                name="birth_place" 
                                value="{{ old('birth_place', $user->birth_place) }}" 
                                placeholder="Contoh: Bandung"
-                               class="w-full px-4 py-3 rounded-xl bg-paper border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('birth_place') border-status-danger @enderror">
+                               class="w-full px-4 py-3 rounded-xl bg-white border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('birth_place') border-status-danger @enderror">
                         @error('birth_place')
                             <p class="text-xs text-status-danger mt-1 font-medium">{{ $message }}</p>
                         @enderror
@@ -231,7 +231,7 @@
                                id="birth_date" 
                                name="birth_date" 
                                value="{{ old('birth_date', $user->birth_date?->format('Y-m-d')) }}" 
-                               class="w-full px-4 py-3 rounded-xl bg-paper border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('birth_date') border-status-danger @enderror">
+                               class="w-full px-4 py-3 rounded-xl bg-white border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('birth_date') border-status-danger @enderror">
                         @error('birth_date')
                             <p class="text-xs text-status-danger mt-1 font-medium">{{ $message }}</p>
                         @enderror
@@ -246,7 +246,7 @@
                                   name="address" 
                                   rows="3" 
                                   placeholder="Contoh: Jl. Terusan Buah Batu No. 123, Kel. Batununggal, Kec. Bandung Kidul, Kota Bandung"
-                                  class="w-full px-4 py-3 rounded-xl bg-paper border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('address') border-status-danger @enderror">{{ old('address', $user->address) }}</textarea>
+                                  class="w-full px-4 py-3 rounded-xl bg-white border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('address') border-status-danger @enderror">{{ old('address', $user->address) }}</textarea>
                         @error('address')
                             <p class="text-xs text-status-danger mt-1 font-medium">{{ $message }}</p>
                         @enderror
@@ -293,7 +293,7 @@
                                name="current_password" 
                                required
                                placeholder="••••••••"
-                               class="w-full px-4 py-3 rounded-xl bg-paper border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('current_password') border-status-danger bg-status-danger-bg/50 @enderror">
+                               class="w-full px-4 py-3 rounded-xl bg-white border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('current_password') border-status-danger bg-status-danger-bg/50 @enderror">
                         @error('current_password')
                             <p class="text-xs text-status-danger mt-1 font-medium">{{ $message }}</p>
                         @enderror
@@ -309,7 +309,7 @@
                                name="password" 
                                required
                                placeholder="Minimal 8 karakter"
-                               class="w-full px-4 py-3 rounded-xl bg-paper border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('password') border-status-danger bg-status-danger-bg/50 @enderror">
+                               class="w-full px-4 py-3 rounded-xl bg-white border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('password') border-status-danger bg-status-danger-bg/50 @enderror">
                         @error('password')
                             <p class="text-xs text-status-danger mt-1 font-medium">{{ $message }}</p>
                         @enderror
@@ -325,7 +325,7 @@
                                name="password_confirmation" 
                                required
                                placeholder="Ulangi kata sandi baru"
-                               class="w-full px-4 py-3 rounded-xl bg-paper border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                               class="w-full px-4 py-3 rounded-xl bg-white border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
                     </div>
 
                 </div>

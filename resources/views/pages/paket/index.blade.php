@@ -72,7 +72,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 
                 @if(count($packages) > 0)
-                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
                         @foreach($packages as $package)
                             <div x-show="filter === 'all' || filter === '{{ $package['type'] }}'"
                                  x-transition:enter="transition ease-out duration-200"

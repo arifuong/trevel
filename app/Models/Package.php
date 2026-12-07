@@ -73,6 +73,8 @@ class Package extends Model
         'price_formatted',
         'is_sold_out',
         'lowest_price_formatted',
+        'lowest_normal_price',
+        'lowest_normal_price_formatted',
         'remaining_quota',
         'total_quota',
         'status_label',
@@ -338,5 +340,58 @@ class Package extends Model
     {
         $price = $this->lowest_price;
         return $price ? 'Rp ' . number_format((float) $price, 0, ',', '.') : '-';
+    }
+
+    /**
+     * Harga normal (sebelum promo) dari baris harga yang menghasilkan
+     * harga efektif terendah. Dipakai untuk menampilkan harga coret.
+     */
+    public function getLowestNormalPriceAttribute()
+    {
+        $activeVariants = $this->relationLoaded('variants')
+            ? $this->variants->where('status', 'aktif')
+            : $this->variants()->where('status', 'aktif')->with(['prices' => function ($q) {
+                $q->where('is_active', true)->where('normal_price', '>', 0);
+            }])->get();
+
+        if ($activeVariants->isEmpty()) {
+            return null;
+        }
+
+        $lowestNormal = null;
+        $lowestEffective = null;
+
+        foreach ($activeVariants as $variant) {
+            $prices = $variant->relationLoaded('prices')
+                ? $variant->prices->filter(fn($p) => $p->is_active && (float) $p->normal_price > 0)
+                : $variant->prices()->where('is_active', true)->where('normal_price', '>', 0)->get();
+
+            foreach ($prices as $price) {
+                $normal = (float) $price->normal_price;
+                $effective = ($price->promo_price && (float) $price->promo_price > 0)
+                    ? (float) $price->promo_price
+                    : $normal;
+
+                if ($effective > 0 && ($lowestEffective === null || $effective < $lowestEffective)) {
+                    $lowestEffective = $effective;
+                    $lowestNormal = $normal;
+                }
+            }
+        }
+
+        return $lowestNormal;
+    }
+
+    public function getLowestNormalPriceFormattedAttribute()
+    {
+        $normal = $this->lowest_normal_price;
+        $lowest = $this->lowest_price;
+
+        // Hanya tampilkan harga coret jika memang lebih tinggi dari harga efektif.
+        if (!$normal || !$lowest || $normal <= $lowest) {
+            return null;
+        }
+
+        return 'Rp ' . number_format((float) $normal, 0, ',', '.');
     }
 }

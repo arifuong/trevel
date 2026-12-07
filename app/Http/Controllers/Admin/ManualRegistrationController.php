@@ -34,9 +34,12 @@ class ManualRegistrationController extends Controller
     public function create(Request $request)
     {
         $packages = Package::with(['variants' => function($q) {
-            $q->where('status', 'aktif')->orderBy('sort_order')->with(['prices' => function($qp) {
-                $qp->where('is_active', true)->orderBy('sort_order');
-            }]);
+            $q->where('status', 'aktif')->orderBy('sort_order')->with([
+                'prices' => fn($qp) => $qp->where('is_active', true)->orderBy('sort_order'),
+                'airlines',
+                'hotelMakkah',
+                'hotelMadinah',
+            ]);
         }])->where('status', 'aktif')->get();
 
         // Hitung kuota semua varian dalam satu query agregat, lalu pakai hasilnya untuk filter & tampilan.

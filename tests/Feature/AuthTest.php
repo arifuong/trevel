@@ -96,7 +96,7 @@ class AuthTest extends TestCase
     {
         $response = $this->get('/login');
         $response->assertStatus(200);
-        $response->assertSee('Masuk ke Akun Anda');
+        $response->assertSee('Masuk ke akun Anda');
     }
 
     public function test_login_fails_on_unregistered_email(): void
@@ -148,7 +148,7 @@ class AuthTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    public function test_admin_cannot_login_via_jamaah_login(): void
+    public function test_admin_can_login_via_unified_login(): void
     {
         $admin = User::create([
             'name' => 'Admin Zein',
@@ -163,8 +163,8 @@ class AuthTest extends TestCase
             'password' => 'admin123',
         ]);
 
-        $response->assertSessionHasErrors('email');
-        $this->assertGuest();
+        $response->assertRedirect('/admin/dashboard');
+        $this->assertAuthenticatedAs($admin);
     }
 
     public function test_admin_can_login_via_admin_login(): void
@@ -197,7 +197,7 @@ class AuthTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->get('/admin/dashboard');
-        $response->assertRedirect('/admin/login');
+        $response->assertRedirect('/login');
     }
 
     public function test_authenticated_user_can_logout(): void

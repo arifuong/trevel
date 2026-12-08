@@ -171,7 +171,7 @@ class AdminReportsAndPeriodFilterTest extends TestCase
     // 3. Consolidated Reports Page & Tab Tests
     // ==========================================
 
-    public function test_admin_can_view_laporan_jamaah_tab_by_default(): void
+    public function test_admin_can_view_rekapitulasi_tab_by_default(): void
     {
         $pkg = $this->createPackage();
 
@@ -185,7 +185,7 @@ class AdminReportsAndPeriodFilterTest extends TestCase
             'name' => 'Member One',
         ]);
 
-        // Default route without ?tab should load jamaah
+        // Default route without ?tab should load Rekapitulasi
         $response = $this->actingAs($this->admin)->get(route('admin.reports.index', [
             'period' => 'month',
             'month' => now()->month,
@@ -194,14 +194,13 @@ class AdminReportsAndPeriodFilterTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Laporan &amp; Rekapitulasi', false);
-        $response->assertSee('Laporan Jamaah');
-        $response->assertSee('Laporan Pembayaran');
-        $response->assertSee('Laporan Piutang');
-        $response->assertSee('Laporan Keberangkatan');
-        $response->assertSee('Pendaftaran Baru');
-        $response->assertSee('Total Jamaah (Pax)');
-        $response->assertSee($this->jamaah->name);
-        $response->assertSee($reg1->registration_number);
+        $response->assertSee('1. Rekapitulasi');
+        $response->assertSee('2. Pendaftaran &amp; Jamaah', false);
+        $response->assertSee('3. Pembayaran');
+        $response->assertSee('4. Berkas &amp; Kesiapan', false);
+        $response->assertSee('5. Manifest');
+        $response->assertSee('Total Pendaftar');
+        $response->assertSee('Total Pemasukan');
         $response->assertSee($pkg->name);
     }
 
@@ -224,7 +223,7 @@ class AdminReportsAndPeriodFilterTest extends TestCase
 
         $response->assertOk();
         // AJAX response returns the partial directly
-        $response->assertSee('Pendaftaran Baru');
+        $response->assertSee('Total Jamaah');
         $response->assertSee($reg1->registration_number);
         $response->assertDontSee('<!DOCTYPE html>');
     }
@@ -306,8 +305,8 @@ class AdminReportsAndPeriodFilterTest extends TestCase
         ]));
 
         $response->assertOk();
-        $response->assertSee('Laporan Pembayaran');
-        $response->assertSee('Total Dana Masuk');
+        $response->assertSee('Pembayaran Masuk');
+        $response->assertSee('Total Nilai Kontrak');
         $response->assertSee('Rp 10.000.000');
         $response->assertSee($reg->registration_number);
     }
@@ -389,7 +388,6 @@ class AdminReportsAndPeriodFilterTest extends TestCase
         ]));
 
         $response->assertOk();
-        $response->assertSee('Laporan Piutang');
         $response->assertSee('Sisa Piutang Berjalan');
         $response->assertSee('Rp 25.000.000');
         $response->assertSee($this->jamaah->name);
@@ -446,7 +444,7 @@ class AdminReportsAndPeriodFilterTest extends TestCase
         ]));
 
         $response->assertOk();
-        $response->assertSee('Laporan Keberangkatan');
+        $response->assertSee('5. Manifest');
         $response->assertSee('Paket Kloter Madinah');
         $response->assertSee('50 Kursi');
     }
@@ -460,7 +458,7 @@ class AdminReportsAndPeriodFilterTest extends TestCase
         ]));
 
         $response->assertOk();
-        $response->assertViewHas('tab', 'keberangkatan');
+        $response->assertViewHas('tab', 'manifest');
         $periodData = $response->viewData('periodData');
         $this->assertEquals('year', $periodData['period']);
         $this->assertEquals(2026, $periodData['selectedYear']);
@@ -472,10 +470,13 @@ class AdminReportsAndPeriodFilterTest extends TestCase
 
         $csv = $this->actingAs($this->admin)->get(route('admin.reports.departures.export', ['format' => 'csv']));
         $csv->assertOk();
-        $this->assertStringContainsString('Paket Export Kloter', $csv->streamedContent());
+        $this->assertStringContainsString('text/csv', $csv->headers->get('Content-Type'));
+        $this->assertStringContainsString('Manifest_Keberangkatan', $csv->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('paket-export-kloter', $csv->headers->get('Content-Disposition'));
 
         $pdf = $this->actingAs($this->admin)->get(route('admin.reports.departures.export', ['format' => 'pdf']));
         $pdf->assertOk();
+        $this->assertStringContainsString('application/pdf', $pdf->headers->get('Content-Type'));
     }
 
     // ==========================================

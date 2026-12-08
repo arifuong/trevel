@@ -307,7 +307,7 @@ class ReportController extends Controller
         // 3. LAPORAN PEMBAYARAN & PIUTANG
         // ══════════════════════════════════════════════════════════════════════
         } elseif ($tab === 'pembayaran') {
-            $query = Registration::with(['user', 'package', 'packageVariant', 'invoice', 'payments'])
+            $query = Registration::with(['user', 'package', 'packageVariant', 'invoice', 'payments', 'agent', 'creator'])
                 ->whereBetween('created_at', [$startDate, $endDate])
                 ->where('status', '!=', Registration::STATUS_DIBATALKAN)
                 ->latest('created_at');
@@ -322,6 +322,15 @@ class ReportController extends Controller
 
             if ($packageId = $request->input('package_id')) {
                 $query->where('package_id', $packageId);
+            }
+
+            if ($agentId = $request->input('agent_id')) {
+                $query->where(function ($aq) use ($agentId) {
+                    $aq->where('agent_id', $agentId)
+                       ->orWhere(function ($legacy) use ($agentId) {
+                           $legacy->whereNull('agent_id')->where('created_by', $agentId);
+                       });
+                });
             }
 
             if ($paymentStatus = $request->input('payment_status')) {
@@ -355,8 +364,10 @@ class ReportController extends Controller
                 'search' => $request->input('search'),
                 'package_id' => $request->input('package_id'),
                 'payment_status' => $request->input('payment_status'),
+                'agent_id' => $request->input('agent_id'),
             ]);
 
+            $viewData['allAgents'] = User::where('role', 'agen')->orderBy('name')->get();
             $viewData['registrations'] = $registrations;
             $viewData['summary'] = [
                 'totalTransactions' => $totalTransactions,
@@ -1031,7 +1042,7 @@ class ReportController extends Controller
         $startDate = $periodData['startDate'];
         $endDate = $periodData['endDate'];
 
-        $query = Registration::with(['user', 'package', 'packageVariant', 'invoice', 'payments'])
+        $query = Registration::with(['user', 'package', 'packageVariant', 'invoice', 'payments', 'agent', 'creator'])
             ->whereBetween('created_at', [$startDate, $endDate])
             ->where('status', '!=', Registration::STATUS_DIBATALKAN)
             ->latest('created_at');
@@ -1048,6 +1059,15 @@ class ReportController extends Controller
             $query->where('package_id', $packageId);
         }
 
+        if ($agentId = $request->input('agent_id')) {
+            $query->where(function ($aq) use ($agentId) {
+                $aq->where('agent_id', $agentId)
+                   ->orWhere(function ($legacy) use ($agentId) {
+                       $legacy->whereNull('agent_id')->where('created_by', $agentId);
+                   });
+            });
+        }
+
         if ($paymentStatus = $request->input('payment_status')) {
             if ($paymentStatus === 'lunas') {
                 $query->whereHas('invoice', fn($iq) => $iq->where('remaining_balance', '<=', 0));
@@ -1059,9 +1079,29 @@ class ReportController extends Controller
         $items = $query->get();
         $filename = 'Laporan_Pembayaran_' . $periodData['startDate']->format('Ymd') . '_' . $periodData['endDate']->format('Ymd');
 
+        $agentInfoFor = function ($r) {
+            $agent = $r->agent;
+            if (!$agent && $r->creator && $r->creator->role === 'agen') {
+                $agent = $r->creator;
+            }
+
+            if (!$agent) {
+                return ['name' => 'Langsung / Tanpa Agen', 'code' => null];
+            }
+
+            return ['name' => $agent->name, 'code' => $agent->agent_code ?? null];
+        };
+
+        $agentLabelFor = function ($r) use ($agentInfoFor) {
+            $info = $agentInfoFor($r);
+
+            return $info['code'] ? $info['name'] . ' (' . $info['code'] . ')' : $info['name'];
+        };
+
         if ($format === 'pdf') {
             $pdf = Pdf::loadView('admin.reports.pdf_pembayaran', [
                 'items' => $items,
+                'agentInfoFor' => $agentInfoFor,
                 'periodData' => $periodData,
                 'generatedAt' => now(),
             ])->setPaper('a4', 'landscape');
@@ -1069,12 +1109,12 @@ class ReportController extends Controller
             return $pdf->download($filename . '.pdf');
         }
 
-        return response()->streamDownload(function () use ($items) {
+        return response()->streamDownload(function () use ($items, $agentLabelFor) {
             $handle = fopen('php://output', 'w');
             fputs($handle, "\xEF\xBB\xBF");
             fputcsv($handle, [
                 'No.', 'No. Registrasi', 'Nama Pemesan', 'No. HP', 'Paket Ibadah',
-                'Total Biaya (Rp)', 'Total Dibayar (Rp)', 'Sisa Pembayaran (Rp)', 'Status Pembayaran'
+                'Agen', 'Total Biaya (Rp)', 'Total Dibayar (Rp)', 'Sisa Pembayaran (Rp)', 'Status Pembayaran'
             ]);
 
             foreach ($items as $idx => $r) {
@@ -1086,6 +1126,7 @@ class ReportController extends Controller
                     $r->user->name ?? '-',
                     $r->user->phone ?? '-',
                     $r->package->name ?? '-',
+                    $agentLabelFor($r),
                     $inv->total_price ?? 0,
                     $inv->total_paid ?? 0,
                     $inv->remaining_balance ?? 0,

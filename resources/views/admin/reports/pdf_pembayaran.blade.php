@@ -57,13 +57,14 @@
         <thead>
             <tr>
                 <th width="3%">No</th>
-                <th width="10%">No. Registrasi</th>
-                <th width="15%">Nama Pemesan</th>
-                <th width="16%">Paket Ibadah</th>
-                <th width="13%" class="text-right">Total Biaya</th>
-                <th width="13%" class="text-right">Total Dibayar</th>
-                <th width="13%" class="text-right">Sisa Pembayaran</th>
-                <th width="8%" class="text-center">Status</th>
+                <th width="9%">No. Registrasi</th>
+                <th width="13%">Nama Pemesan</th>
+                <th width="14%">Paket Ibadah</th>
+                <th width="10%">Agen</th>
+                <th width="11%" class="text-right">Total Biaya</th>
+                <th width="11%" class="text-right">Total Dibayar</th>
+                <th width="11%" class="text-right">Sisa Pembayaran</th>
+                <th width="7%" class="text-center">Status</th>
                 <th width="9%">Rincian Setoran</th>
             </tr>
         </thead>
@@ -88,6 +89,13 @@
                         {{ $r->package->name ?? '-' }}<br>
                         <small style="color: #526057;">{{ $r->packageVariant->name ?? 'Standar' }} • {{ $r->members->count() }} Pax</small>
                     </td>
+                    <td>
+                        @php $agentInfo = $agentInfoFor($r); @endphp
+                        <strong>{{ $agentInfo['name'] }}</strong>
+                        @if($agentInfo['code'])
+                            <br><small style="color: #526057;">{{ $agentInfo['code'] }}</small>
+                        @endif
+                    </td>
                     <td class="text-right font-bold">Rp {{ number_format($totalPrice, 0, ',', '.') }}</td>
                     <td class="text-right font-bold" style="color: #047857;">Rp {{ number_format($totalPaid, 0, ',', '.') }}</td>
                     <td class="text-right font-bold" style="color: {{ $rem > 0 ? '#B45309' : '#047857' }};">
@@ -110,7 +118,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="9" class="text-center" style="padding: 15px;">Tidak ada data pembayaran pada periode ini.</td>
+                    <td colspan="10" class="text-center" style="padding: 15px;">Tidak ada data pembayaran pada periode ini.</td>
                 </tr>
             @endforelse
         </tbody>

@@ -95,6 +95,20 @@
                     <option value="belum_lunas">Belum Lunas</option>
                 </select>
             </div>
+
+            {{-- Filter Agen --}}
+            <div class="flex items-center gap-1.5 md:w-48">
+                <select x-model="agentId"
+                        @change="applyFilters()"
+                        class="w-full px-3 py-2 rounded-xl border border-border text-xs text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all bg-white font-medium cursor-pointer">
+                    <option value="">Semua Agen</option>
+                    @foreach($allAgents as $ag)
+                        <option value="{{ $ag->id }}" {{ request('agent_id') == $ag->id ? 'selected' : '' }}>
+                            {{ $ag->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
         </div>
     </div>
 
@@ -106,6 +120,7 @@
                     <th class="py-3 px-4 sm:px-6">No. Registrasi</th>
                     <th class="py-3 px-4">Nama Pemesan</th>
                     <th class="py-3 px-4">Paket Ibadah</th>
+                    <th class="py-3 px-4">Agen</th>
                     <th class="py-3 px-4 text-right">Total Biaya</th>
                     <th class="py-3 px-4 text-right">Total Dibayar</th>
                     <th class="py-3 px-4 text-right">Sisa Tagihan</th>
@@ -123,6 +138,17 @@
                         $rem = max(0, $totalPrice - $totalPaid);
                         $isLunas = ($rem <= 0 && $totalPrice > 0);
                         $approvedPayments = $r->payments ? $r->payments->where('status', 'disetujui') : collect();
+
+                        $agentName = 'Langsung / Tanpa Agen';
+                        $agentCode = null;
+                        $agentUser = $r->agent;
+                        if (!$agentUser && $r->creator && $r->creator->role === 'agen') {
+                            $agentUser = $r->creator;
+                        }
+                        if ($agentUser) {
+                            $agentName = $agentUser->name;
+                            $agentCode = $agentUser->agent_code ?? null;
+                        }
                     @endphp
                     <tr class="hover:bg-paper transition-colors">
                         <td class="py-3.5 px-4 sm:px-6 whitespace-nowrap">
@@ -137,6 +163,16 @@
                         <td class="py-3.5 px-4">
                             <div class="font-semibold text-ink">{{ $r->package->name ?? '-' }}</div>
                             <div class="text-[11px] text-text-body">{{ $r->members->count() }} Pax • Kamar {{ ucfirst($r->room_type ?? 'Quad') }}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            @if($agentName === 'Langsung / Tanpa Agen')
+                                <span class="text-text-muted text-[11px]">Langsung / Tanpa Agen</span>
+                            @else
+                                <div class="font-semibold text-ink">{{ $agentName }}</div>
+                                @if($agentCode)
+                                    <div class="text-[10px] text-text-body font-mono">{{ $agentCode }}</div>
+                                @endif
+                            @endif
                         </td>
                         <td class="py-3.5 px-4 text-right whitespace-nowrap font-bold text-ink">
                             Rp {{ number_format($totalPrice, 0, ',', '.') }}
@@ -177,7 +213,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="9" class="py-12 text-center text-text-body">
+                        <td colspan="10" class="py-12 text-center text-text-body">
                             <div class="w-12 h-12 rounded-2xl bg-sage text-text-body flex items-center justify-center mx-auto mb-3">
                                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             </div>

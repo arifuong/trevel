@@ -368,101 +368,59 @@ class ReportController extends Controller
             $viewData['exportPdfUrl'] = route('admin.reports.pembayaran.export', array_merge($exportParams, ['format' => 'pdf']));
 
         // ══════════════════════════════════════════════════════════════════════
-        // 4. LAPORAN KELENGKAPAN DOKUMEN (Checklist Dokumen Per Jamaah)
+        // 4. LAPORAN BERKAS & KESIAPAN KEBERANGKATAN
         // ══════════════════════════════════════════════════════════════════════
-        } elseif ($tab === 'dokumen') {
-            $query = RegistrationMember::with(['registration.package', 'registration.user', 'documents.documentType'])
-                ->whereHas('registration', function ($q) use ($startDate, $endDate, $request) {
-                    $q->whereBetween('created_at', [$startDate, $endDate])
-                      ->where('status', '!=', Registration::STATUS_DIBATALKAN);
-                    if ($packageId = $request->input('package_id')) {
-                        $q->where('package_id', $packageId);
-                    }
-                })
-                ->latest('id');
+        } elseif ($tab === 'berkas-kesiapan') {
+            $allAgents = User::where('role', 'agen')->orderBy('name')->get();
+
+            $query = RegistrationMember::with([
+                'registration.package',
+                'registration.packageVariant',
+                'registration.invoice',
+                'registration.user',
+                'registration.agent',
+                'registration.creator',
+                'documents.documentType',
+            ])
+            ->whereHas('registration', function ($q) use ($startDate, $endDate, $request) {
+                $q->whereBetween('created_at', [$startDate, $endDate])
+                  ->where('status', '!=', Registration::STATUS_DIBATALKAN);
+
+                if ($packageId = $request->input('package_id')) {
+                    $q->where('package_id', $packageId);
+                }
+
+                if ($agentId = $request->input('agent_id')) {
+                    // Atribusi utama: registrations.agent_id. Fallback data lama
+                    // yang belum punya agent_id tetapi dicatat oleh user agen.
+                    $q->where(function ($aq) use ($agentId) {
+                        $aq->where('agent_id', $agentId)
+                           ->orWhere(function ($legacy) use ($agentId) {
+                               $legacy->whereNull('agent_id')->where('created_by', $agentId);
+                           });
+                    });
+                }
+            })
+            ->latest('id');
 
             if ($search = $request->input('search')) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhereHas('registration', fn($rq) => $rq->where('registration_number', 'like', "%{$search}%"));
-                });
-            }
-
-            $allMembers = (clone $query)->get()->map(function ($member) {
-                $member->doc_eval = $this->evaluateMemberDocuments($member);
-                return $member;
-            });
-
-            // Filter status dokumen jika diset
-            $docStatusFilter = $request->input('doc_status');
-            if ($docStatusFilter && in_array($docStatusFilter, ['lengkap', 'belum_lengkap', 'ditolak'])) {
-                $targetLabel = match ($docStatusFilter) {
-                    'lengkap' => 'Lengkap',
-                    'ditolak' => 'Ditolak',
-                    default => 'Belum Lengkap',
-                };
-                $allMembers = $allMembers->filter(fn($m) => $m->doc_eval['overall_status'] === $targetLabel)->values();
-            }
-
-            $totalMembers = $allMembers->count();
-            $totalComplete = $allMembers->where('doc_eval.overall_status', 'Lengkap')->count();
-            $totalPending = $allMembers->where('doc_eval.overall_status', 'Belum Lengkap')->count();
-            $totalRejected = $allMembers->where('doc_eval.overall_status', 'Ditolak')->count();
-
-            // Paginate collection
-            $page = LengthAwarePaginator::resolveCurrentPage();
-            $perPage = 15;
-            $pagedData = $allMembers->slice(($page - 1) * $perPage, $perPage)->values();
-            $members = new LengthAwarePaginator($pagedData, $allMembers->count(), $perPage, $page, [
-                'path' => LengthAwarePaginator::resolveCurrentPath(),
-                'query' => $request->query(),
-            ]);
-
-            $exportParams = array_merge($periodData['queryParams'], [
-                'tab' => 'dokumen',
-                'search' => $request->input('search'),
-                'package_id' => $request->input('package_id'),
-                'doc_status' => $docStatusFilter,
-            ]);
-
-            $viewData['members'] = $members;
-            $viewData['summary'] = [
-                'totalMembers' => $totalMembers,
-                'totalComplete' => $totalComplete,
-                'totalPending' => $totalPending,
-                'totalRejected' => $totalRejected,
-            ];
-            $viewData['exportCsvUrl'] = route('admin.reports.dokumen.export', array_merge($exportParams, ['format' => 'csv']));
-            $viewData['exportPdfUrl'] = route('admin.reports.dokumen.export', array_merge($exportParams, ['format' => 'pdf']));
-
-        // ══════════════════════════════════════════════════════════════════════
-        // 5. LAPORAN KESIAPAN KEBERANGKATAN
-        // ══════════════════════════════════════════════════════════════════════
-        } elseif ($tab === 'kesiapan') {
-            $query = RegistrationMember::with(['registration.package', 'registration.invoice', 'registration.user', 'documents.documentType'])
-                ->whereHas('registration', function ($q) use ($startDate, $endDate, $request) {
-                    $q->where('status', '!=', Registration::STATUS_DIBATALKAN);
-                    if ($packageId = $request->input('package_id')) {
-                        $q->where('package_id', $packageId);
-                    }
-                    $q->whereBetween('created_at', [$startDate, $endDate]);
-                })
-                ->latest('id');
-
-            if ($search = $request->input('search')) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('no_passport', 'like', "%{$search}%")
                       ->orWhereHas('registration', fn($rq) => $rq->where('registration_number', 'like', "%{$search}%"));
                 });
             }
 
             $allMembers = (clone $query)->get()->map(function ($member) {
                 $docEval = $this->evaluateMemberDocuments($member);
-                $member->readiness = $this->evaluateMemberReadiness($member, $docEval);
+                $readiness = $this->evaluateMemberReadiness($member, $docEval);
+                $member->doc_eval = $docEval;
+                $member->readiness = $readiness;
+                $member->readiness_reasons = $this->buildReadinessReasons($member, $docEval, $readiness);
                 return $member;
             });
 
-            // Filter Status Kesiapan
+            // Filter status kesiapan: "Hanya yang belum siap" atau "Siap".
             $readinessFilter = $request->input('readiness_status');
             if ($readinessFilter && in_array($readinessFilter, ['siap', 'belum_siap'])) {
                 $isReadyTarget = ($readinessFilter === 'siap');
@@ -487,12 +445,14 @@ class ReportController extends Controller
             ]);
 
             $exportParams = array_merge($periodData['queryParams'], [
-                'tab' => 'kesiapan',
+                'tab' => 'berkas-kesiapan',
                 'search' => $request->input('search'),
                 'package_id' => $request->input('package_id'),
                 'readiness_status' => $readinessFilter,
+                'agent_id' => $request->input('agent_id'),
             ]);
 
+            $viewData['allAgents'] = $allAgents;
             $viewData['members'] = $members;
             $viewData['summary'] = [
                 'totalMembers' => $totalMembers,
@@ -500,8 +460,8 @@ class ReportController extends Controller
                 'totalNotReady' => $totalNotReady,
                 'earliestDeparture' => $earliestDeparture ? Carbon::parse($earliestDeparture)->translatedFormat('d M Y') : '-',
             ];
-            $viewData['exportCsvUrl'] = route('admin.reports.kesiapan.export', array_merge($exportParams, ['format' => 'csv']));
-            $viewData['exportPdfUrl'] = route('admin.reports.kesiapan.export', array_merge($exportParams, ['format' => 'pdf']));
+            $viewData['exportCsvUrl'] = route('admin.reports.berkas-kesiapan.export', array_merge($exportParams, ['format' => 'csv']));
+            $viewData['exportPdfUrl'] = route('admin.reports.berkas-kesiapan.export', array_merge($exportParams, ['format' => 'pdf']));
 
         // ══════════════════════════════════════════════════════════════════════
         // 6. MANIFEST KEBERANGKATAN JAMAAH
@@ -1140,7 +1100,145 @@ class ReportController extends Controller
     }
 
     // ──────────────────────────────────────────────────────────────────────────
-    // EXPORT METHOD 4: Kelengkapan Dokumen (PDF / CSV)
+    // EXPORT METHOD 4: Berkas & Kesiapan (PDF / CSV)
+    // ──────────────────────────────────────────────────────────────────────────
+    public function exportBerkasKesiapan(Request $request, string $format = 'csv')
+    {
+        $periodData = $this->periodFilterService->parse($request);
+        $startDate = $periodData['startDate'];
+        $endDate = $periodData['endDate'];
+
+        $query = RegistrationMember::with([
+            'registration.package',
+            'registration.packageVariant',
+            'registration.invoice',
+            'registration.user',
+            'registration.agent',
+            'registration.creator',
+            'documents.documentType',
+        ])
+        ->whereHas('registration', function ($q) use ($startDate, $endDate, $request) {
+            $q->whereBetween('created_at', [$startDate, $endDate])
+              ->where('status', '!=', Registration::STATUS_DIBATALKAN);
+
+            if ($packageId = $request->input('package_id')) {
+                $q->where('package_id', $packageId);
+            }
+
+            if ($agentId = $request->input('agent_id')) {
+                $q->where(function ($aq) use ($agentId) {
+                    $aq->where('agent_id', $agentId)
+                       ->orWhere(function ($legacy) use ($agentId) {
+                           $legacy->whereNull('agent_id')->where('created_by', $agentId);
+                       });
+                });
+            }
+        })
+        ->latest('id');
+
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('no_passport', 'like', "%{$search}%")
+                  ->orWhereHas('registration', fn($rq) => $rq->where('registration_number', 'like', "%{$search}%"));
+            });
+        }
+
+        $items = $query->get()->map(function ($m) {
+            $docEval = $this->evaluateMemberDocuments($m);
+            $readiness = $this->evaluateMemberReadiness($m, $docEval);
+            $m->doc_eval = $docEval;
+            $m->readiness = $readiness;
+            $m->readiness_reasons = $this->buildReadinessReasons($m, $docEval, $readiness);
+            return $m;
+        });
+
+        if ($readinessFilter = $request->input('readiness_status')) {
+            if (in_array($readinessFilter, ['siap', 'belum_siap'])) {
+                $isReadyTarget = ($readinessFilter === 'siap');
+                $items = $items->filter(fn($m) => $m->readiness['is_ready'] === $isReadyTarget)->values();
+            }
+        }
+
+        $agentInfoFor = function ($m) {
+            $reg = $m->registration;
+            $agent = null;
+
+            if ($reg) {
+                if ($reg->agent) {
+                    $agent = $reg->agent;
+                } elseif ($reg->creator && $reg->creator->role === 'agen') {
+                    $agent = $reg->creator;
+                }
+            }
+
+            if (!$agent) {
+                return ['name' => 'Langsung / Tanpa Agen', 'code' => null];
+            }
+
+            return ['name' => $agent->name, 'code' => $agent->agent_code ?? null];
+        };
+
+        $agentLabelFor = function ($m) use ($agentInfoFor) {
+            $info = $agentInfoFor($m);
+
+            return $info['code'] ? $info['name'] . ' (' . $info['code'] . ')' : $info['name'];
+        };
+
+        $filename = 'Laporan_Berkas_Kesiapan_' . $startDate->format('Ymd') . '_' . $endDate->format('Ymd');
+
+        if ($format === 'pdf') {
+            @ini_set('memory_limit', '512M');
+
+            $pdf = Pdf::loadView('admin.reports.pdf_berkas_kesiapan', [
+                'items' => $items,
+                'agentInfoFor' => $agentInfoFor,
+                'periodData' => $periodData,
+                'generatedAt' => now(),
+            ])->setPaper('a4', 'landscape');
+
+            return $pdf->download($filename . '.pdf');
+        }
+
+        $symbol = fn($key, $m) => $m->doc_eval[$key]['symbol'] ?? '-';
+
+        return response()->streamDownload(function () use ($items, $symbol, $agentLabelFor) {
+            $handle = fopen('php://output', 'w');
+            fputs($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, [
+                'No.', 'No. Registrasi', 'Nama Jamaah', 'No. Paspor', 'Paket Ibadah',
+                'Agen', 'KTP', 'Paspor (Berkas)', 'Pas Foto', 'Buku Nikah',
+                'Vaksin Meningitis', 'Visa', 'Perlengkapan', 'Status Kesiapan', 'Alasan Belum Siap',
+            ]);
+
+            foreach ($items as $idx => $m) {
+                fputcsv($handle, [
+                    $idx + 1,
+                    $m->registration->registration_number ?? '-',
+                    $m->name,
+                    $m->no_passport ?: '-',
+                    $m->registration->package->name ?? '-',
+                    $agentLabelFor($m),
+                    $symbol('identity', $m),
+                    $symbol('passport', $m),
+                    $symbol('foto', $m),
+                    $symbol('marriage_book', $m),
+                    $symbol('vaksin', $m),
+                    $symbol('visa', $m),
+                    '- (belum dicatat)',
+                    $m->readiness['is_ready'] ? 'Siap' : 'Belum siap',
+                    $m->readiness['is_ready'] ? '-' : ($m->readiness_reasons ?: 'Berkas belum lengkap'),
+                ]);
+            }
+            fclose($handle);
+        }, $filename . '.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}.csv\"",
+        ]);
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // EXPORT METHOD 4b: Kelengkapan Dokumen (PDF / CSV) — legacy
     // ──────────────────────────────────────────────────────────────────────────
     public function exportDokumen(Request $request, string $format = 'csv')
     {
@@ -1550,9 +1648,10 @@ class ReportController extends Controller
     {
         return match ($tab) {
             'jamaah', 'pendaftaran', 'data-jamaah' => 'pendaftaran-jamaah',
+            'dokumen', 'kesiapan' => 'berkas-kesiapan',
             'piutang' => 'pembayaran',
             'keberangkatan' => 'manifest',
-            'pendaftaran-jamaah', 'pembayaran', 'dokumen', 'kesiapan', 'manifest', 'rekapitulasi' => $tab,
+            'pendaftaran-jamaah', 'pembayaran', 'berkas-kesiapan', 'manifest', 'rekapitulasi' => $tab,
             default => 'rekapitulasi',
         };
     }
@@ -1756,6 +1855,49 @@ class ReportController extends Controller
             'is_stage_one_complete' => $isStageOneOk,
             'is_stage_seven_complete' => $isStageSevenOk,
         ];
+    }
+
+    /**
+     * Alasan "Belum siap" berdasarkan hasil evaluasi dokumen & pembayaran.
+     * Tidak mengubah logika evaluasi; hanya merangkum kekurangan.
+     */
+    protected function buildReadinessReasons(RegistrationMember $member, array $docEval, array $readiness): string
+    {
+        if ($readiness['is_ready']) {
+            return '';
+        }
+
+        $reasons = [];
+
+        $labels = [
+            'identity' => 'KTP/Identitas',
+            'kk' => 'KK',
+            'passport' => 'Paspor',
+            'foto' => 'Pas Foto',
+            'marriage_book' => 'Buku Nikah',
+            'vaksin' => 'Vaksin Meningitis',
+            'visa' => 'Visa',
+        ];
+
+        foreach ($labels as $key => $label) {
+            $symbol = $docEval[$key]['symbol'] ?? 'N/A';
+            if ($symbol === '—') {
+                $reasons[] = $label . ' belum ada';
+            } elseif ($symbol === '✕') {
+                $reasons[] = $label . ' ditolak';
+            }
+        }
+
+        if (!$readiness['is_paid']) {
+            $remaining = (float) ($member->registration->invoice->remaining_balance ?? 0);
+            if ($remaining > 0) {
+                $reasons[] = 'pembayaran kurang Rp ' . number_format($remaining, 0, ',', '.');
+            } else {
+                $reasons[] = 'pembayaran belum lunas';
+            }
+        }
+
+        return $reasons ? implode(', ', $reasons) : 'Berkas belum lengkap';
     }
 
     /**

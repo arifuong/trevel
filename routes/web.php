@@ -194,6 +194,7 @@ Route::prefix('admin')->group(function () {
             Route::get('/pendaftaran-jamaah/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportPendaftaranJamaah'])->name('pendaftaran-jamaah.export');
             Route::get('/pendaftaran/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportPendaftaran'])->name('pendaftaran.export');
             Route::get('/data-jamaah/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportDataJamaah'])->name('data-jamaah.export');
+            Route::get('/berkas-kesiapan/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportBerkasKesiapan'])->name('berkas-kesiapan.export');
             Route::get('/pembayaran/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportPembayaran'])->name('pembayaran.export');
             Route::get('/dokumen/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportDokumen'])->name('dokumen.export');
             Route::get('/kesiapan/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportKesiapan'])->name('kesiapan.export');

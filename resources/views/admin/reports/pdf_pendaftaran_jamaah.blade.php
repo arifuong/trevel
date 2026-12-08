@@ -64,7 +64,7 @@
                     <td class="font-mono"><strong>{{ $m->registration->registration_number ?? '-' }}</strong></td>
                     <td class="text-center">{{ $m->registration->created_at ? $m->registration->created_at->format('d/m/Y') : '-' }}</td>
                     <td><strong>{{ $m->name }}</strong></td>
-                    <td class="font-mono text-center">{{ $m->no_passport ? $maskPassport($m->no_passport) : '-' }}</td>
+                    <td class="font-mono text-center">{{ $m->no_passport ?: '-' }}</td>
                     <td>
                         {{ $m->registration->user->phone ?? '-' }}<br>
                         <small style="color: #526057;">{{ $m->registration->user->email ?? '-' }}</small>
@@ -74,7 +74,13 @@
                         <small style="color: #526057;">{{ $m->registration->packageVariant->name ?? 'Standar' }} ({{ ucfirst($m->registration->room_type ?? 'Quad') }})</small>
                     </td>
                     <td class="text-center"><strong>{{ $statusLabelFor($m) }}</strong></td>
-                    <td>{{ $agentNameFor($m) }}</td>
+                    <td>
+                        @php $agentInfo = $agentInfoFor($m); @endphp
+                        <strong>{{ $agentInfo['name'] }}</strong>
+                        @if($agentInfo['code'])
+                            <br><small style="color: #526057;">{{ $agentInfo['code'] }}</small>
+                        @endif
+                    </td>
                 </tr>
             @empty
                 <tr>

@@ -123,7 +123,7 @@
         <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-status-success"></span>
             <span class="font-bold text-primary">Data per Jamaah:</span>
-            <span>Nomor paspor ditampilkan dalam bentuk masking untuk privasi.</span>
+            <span>Nomor paspor ditampilkan penuh untuk kebutuhan operasional internal.</span>
         </div>
         <div class="text-[11px] font-medium text-primary">
             Menampilkan {{ $members->total() }} data jamaah
@@ -164,11 +164,14 @@
                             default => 'bg-sage text-text-body border-border',
                         };
                         $agentLabel = 'Langsung / Tanpa Agen';
+                        $agentCode = null;
                         if ($reg) {
                             if ($reg->agent) {
                                 $agentLabel = $reg->agent->name;
+                                $agentCode = $reg->agent->agent_code ?? null;
                             } elseif ($reg->creator && $reg->creator->role === 'agen') {
                                 $agentLabel = $reg->creator->name;
+                                $agentCode = $reg->creator->agent_code ?? null;
                             }
                         }
                     @endphp
@@ -179,7 +182,7 @@
                         <td class="py-3 px-3 sm:px-4">
                             <div class="font-bold text-ink">{{ $m->name }}</div>
                             <div class="text-[10px] text-text-body font-mono">
-                                Paspor: {{ $m->no_passport ? $maskPassport($m->no_passport) : '-' }}
+                                Paspor: {{ $m->no_passport ?: '-' }}
                             </div>
                         </td>
                         <td class="py-3 px-3 sm:px-4">
@@ -206,6 +209,9 @@
                                 <span class="text-text-muted text-[11px]">Langsung / Tanpa Agen</span>
                             @else
                                 <div class="font-semibold text-ink">{{ $agentLabel }}</div>
+                                @if($agentCode)
+                                    <div class="text-[10px] text-text-body font-mono">{{ $agentCode }}</div>
+                                @endif
                             @endif
                         </td>
                         <td class="py-3 px-3 sm:px-5 text-right whitespace-nowrap">

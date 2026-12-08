@@ -300,7 +300,6 @@ class ReportController extends Controller
             $viewData['summary'] = $summary;
             $viewData['statusGroups'] = $statusGroups;
             $viewData['statusGroupByCode'] = $statusGroupByCode;
-            $viewData['maskPassport'] = fn($passport) => $this->maskPassport($passport);
             $viewData['exportCsvUrl'] = route('admin.reports.pendaftaran-jamaah.export', array_merge($exportParams, ['format' => 'csv']));
             $viewData['exportPdfUrl'] = route('admin.reports.pendaftaran-jamaah.export', array_merge($exportParams, ['format' => 'pdf']));
 
@@ -973,19 +972,41 @@ class ReportController extends Controller
         $items = $query->get();
         $filename = 'Laporan_Pendaftaran_Jamaah_' . $startDate->format('Ymd') . '_' . $endDate->format('Ymd');
 
-        $agentNameFor = function ($m) {
+        $agentInfoFor = function ($m) {
             $reg = $m->registration;
-            if (!$reg) {
-                return 'Langsung / Tanpa Agen';
-            }
-            if ($reg->agent) {
-                return $reg->agent->name;
-            }
-            if ($reg->creator && $reg->creator->role === 'agen') {
-                return $reg->creator->name;
+            $agent = null;
+
+            if ($reg) {
+                if ($reg->agent) {
+                    $agent = $reg->agent;
+                } elseif ($reg->creator && $reg->creator->role === 'agen') {
+                    $agent = $reg->creator;
+                }
             }
 
-            return 'Langsung / Tanpa Agen';
+            if (!$agent) {
+                return ['name' => 'Langsung / Tanpa Agen', 'code' => null];
+            }
+
+            return ['name' => $agent->name, 'code' => $agent->agent_code ?? null];
+        };
+
+        // Label agen untuk CSV: nama agen, dengan kode agen sebagai info tambahan.
+        $agentLabelFor = function ($m) use ($agentInfoFor) {
+            $info = $agentInfoFor($m);
+
+            return $info['code'] ? $info['name'] . ' (' . $info['code'] . ')' : $info['name'];
+        };
+
+        // Nomor paspor sebagai teks eksplisit agar Excel tidak mengubah format
+        // (nol di depan hilang / berubah menjadi notasi ilmiah).
+        $excelText = function ($value) {
+            $value = trim((string) $value);
+            if ($value === '') {
+                return '-';
+            }
+
+            return '="' . str_replace('"', '""', $value) . '"';
         };
 
         $statusLabelFor = function ($m) use ($statusGroupByCode, $statusGroupLabels) {
@@ -1002,9 +1023,8 @@ class ReportController extends Controller
 
             $pdf = Pdf::loadView('admin.reports.pdf_pendaftaran_jamaah', [
                 'items' => $items,
-                'agentNameFor' => $agentNameFor,
+                'agentInfoFor' => $agentInfoFor,
                 'statusLabelFor' => $statusLabelFor,
-                'maskPassport' => fn($passport) => $this->maskPassport($passport),
                 'periodData' => $periodData,
                 'generatedAt' => now(),
             ])->setPaper('a4', 'landscape');
@@ -1012,7 +1032,7 @@ class ReportController extends Controller
             return $pdf->download($filename . '.pdf');
         }
 
-        return response()->streamDownload(function () use ($items, $agentNameFor, $statusLabelFor) {
+        return response()->streamDownload(function () use ($items, $agentLabelFor, $excelText, $statusLabelFor) {
             $handle = fopen('php://output', 'w');
             fputs($handle, "\xEF\xBB\xBF");
             fputcsv($handle, [
@@ -1026,13 +1046,13 @@ class ReportController extends Controller
                     $m->registration->registration_number ?? '-',
                     $m->registration->created_at ? $m->registration->created_at->format('d/m/Y') : '-',
                     $m->name,
-                    $m->no_passport ? $this->maskPassport($m->no_passport) : '-',
+                    $excelText($m->no_passport),
                     $m->registration->user->phone ?? '-',
                     $m->registration->package->name ?? '-',
                     $m->registration->packageVariant->name ?? 'Standar',
                     ucfirst($m->registration->room_type ?? 'Quad'),
                     $statusLabelFor($m),
-                    $agentNameFor($m),
+                    $agentLabelFor($m),
                 ]);
             }
             fclose($handle);

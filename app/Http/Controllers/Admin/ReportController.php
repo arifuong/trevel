@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
+use App\Models\DocumentType;
 use App\Models\Package;
 use App\Models\Payment;
 use App\Models\Registration;
@@ -488,9 +489,17 @@ class ReportController extends Controller
 
             $members = collect();
             if ($selectedPackage) {
-                $mQuery = RegistrationMember::with(['registration.user', 'registration.package', 'registration.packageVariant'])
-                    ->whereHas('registration', function ($q) use ($selectedPackageId) {
+                $mQuery = RegistrationMember::with([
+                        'registration.user',
+                        'registration.package',
+                        'registration.packageVariant',
+                        'registration.agent',
+                        'registration.creator',
+                        'documents.documentType',
+                    ])
+                    ->whereHas('registration', function ($q) use ($selectedPackageId, $startDate, $endDate) {
                         $q->where('package_id', $selectedPackageId)
+                          ->whereBetween('created_at', [$startDate, $endDate])
                           ->where('status', '!=', Registration::STATUS_DIBATALKAN)
                           ->where(function ($cq) {
                               $cq->whereNull('cancellation_status')
@@ -525,6 +534,21 @@ class ReportController extends Controller
                 'totalMale' => $totalMale,
                 'totalFemale' => $totalFemale,
             ];
+            $viewData['agentInfoFor'] = fn($m) => $this->resolveAgentInfo($m->registration);
+            $viewData['visaInfoFor'] = fn($m) => $this->resolveVisaInfo($m);
+            $viewData['categoryExportUrls'] = [];
+            foreach (['maskapai', 'hotel', 'visa'] as $category) {
+                $viewData['categoryExportUrls'][$category] = [
+                    'csv' => route('admin.reports.manifest.category.export', array_merge($exportParams, [
+                        'category' => $category,
+                        'format' => 'csv',
+                    ])),
+                    'pdf' => route('admin.reports.manifest.category.export', array_merge($exportParams, [
+                        'category' => $category,
+                        'format' => 'pdf',
+                    ])),
+                ];
+            }
             $viewData['exportCsvUrl'] = route('admin.reports.manifest.export', array_merge($exportParams, ['format' => 'csv']));
             $viewData['exportPdfUrl'] = route('admin.reports.manifest.export', array_merge($exportParams, ['format' => 'pdf']));
 
@@ -1439,67 +1463,209 @@ class ReportController extends Controller
     // ──────────────────────────────────────────────────────────────────────────
     // EXPORT METHOD 6: Manifest Keberangkatan (PDF / CSV)
     // ──────────────────────────────────────────────────────────────────────────
+    protected function getManifestMembers(?int $packageId, $startDate, $endDate, ?string $search = null): Collection
+    {
+        if (!$packageId) {
+            return collect();
+        }
+
+        $query = RegistrationMember::with([
+                'registration.user',
+                'registration.package',
+                'registration.packageVariant',
+                'registration.agent',
+                'registration.creator',
+                'documents.documentType',
+            ])
+            ->whereHas('registration', function ($q) use ($packageId, $startDate, $endDate) {
+                $q->where('package_id', $packageId)
+                  ->whereBetween('created_at', [$startDate, $endDate])
+                  ->where('status', '!=', Registration::STATUS_DIBATALKAN)
+                  ->where(function ($cq) {
+                      $cq->whereNull('cancellation_status')
+                         ->orWhere('cancellation_status', '!=', RegistrationCancellation::STATUS_APPROVED);
+                  });
+            });
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('no_passport', 'like', "%{$search}%");
+            });
+        }
+
+        return $query->orderBy('registration_id')->get();
+    }
+
     public function exportManifest(Request $request, string $format = 'csv')
     {
+        $periodData = $this->periodFilterService->parse($request);
+        $startDate = $periodData['startDate'];
+        $endDate = $periodData['endDate'];
+
         $allPackages = Package::orderBy('departure_date', 'asc')->get();
         $selectedPackageId = $request->input('package_id', $allPackages->first()?->id);
         $selectedPackage = Package::with(['variants.hotelMakkah', 'variants.hotelMadinah', 'variants.airlines'])->find($selectedPackageId);
 
-        $members = collect();
-        if ($selectedPackage) {
-            $mQuery = RegistrationMember::with(['registration.user', 'registration.packageVariant'])
-                ->whereHas('registration', function ($q) use ($selectedPackageId) {
-                    $q->where('package_id', $selectedPackageId)
-                      ->where('status', '!=', Registration::STATUS_DIBATALKAN)
-                      ->where(function ($cq) {
-                          $cq->whereNull('cancellation_status')
-                             ->orWhere('cancellation_status', '!=', RegistrationCancellation::STATUS_APPROVED);
-                      });
-                });
-
-            if ($search = $request->input('search')) {
-                $mQuery->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('no_passport', 'like', "%{$search}%");
-                });
-            }
-
-            $members = $mQuery->orderBy('registration_id')->get();
-        }
+        $members = $this->getManifestMembers(
+            $selectedPackageId ? (int) $selectedPackageId : null,
+            $startDate,
+            $endDate,
+            $request->input('search')
+        );
 
         $filename = 'Manifest_Keberangkatan_' . \Illuminate\Support\Str::slug($selectedPackage->name ?? 'Paket') . '_' . date('Ymd');
 
+        $agentInfoFor = fn($m) => $this->resolveAgentInfo($m->registration);
+        $excelText = function ($value) {
+            $value = trim((string) $value);
+            if ($value === '') {
+                return '-';
+            }
+
+            return '="' . str_replace('"', '""', $value) . '"';
+        };
+
         if ($format === 'pdf') {
+            @ini_set('memory_limit', '512M');
+
             $pdf = Pdf::loadView('admin.reports.pdf_manifest', [
                 'selectedPackage' => $selectedPackage,
                 'members' => $members,
+                'agentInfoFor' => $agentInfoFor,
                 'generatedAt' => now(),
             ])->setPaper('a4', 'landscape');
 
             return $pdf->download($filename . '.pdf');
         }
 
-        return response()->streamDownload(function () use ($members, $selectedPackage) {
+        return response()->streamDownload(function () use ($members, $selectedPackage, $agentInfoFor, $excelText) {
             $handle = fopen('php://output', 'w');
             fputs($handle, "\xEF\xBB\xBF");
             fputcsv($handle, [
-                'No.', 'Nama Jamaah', 'No. Paspor', 'Jenis Kelamin',
-                'Paket Ibadah', 'Varian Paket', 'Kamar', 'Hubungan / Mahram', 'Status'
+                'No.', 'Nama Jamaah', 'No. Paspor', 'Telepon', 'Jenis Kelamin',
+                'Paket Ibadah', 'Varian Paket', 'Kamar', 'Seat', 'Hubungan / Mahram', 'Agen', 'Status'
             ]);
 
             foreach ($members as $idx => $m) {
+                $agent = $agentInfoFor($m);
                 fputcsv($handle, [
                     $idx + 1,
                     $m->name,
-                    $m->no_passport ?? '-',
+                    $excelText($m->no_passport),
+                    $excelText($m->registration->user->phone ?? ''),
                     $m->gender === 'laki-laki' ? 'L' : 'P',
                     $selectedPackage->name ?? '-',
                     $m->registration->packageVariant->name ?? 'Standar',
                     ucfirst($m->registration->room_type ?? 'Quad'),
+                    $m->seat_number ?: '-',
                     $m->relationship_label,
+                    $agent['code'] ? $agent['name'] . ' (' . $agent['code'] . ')' : $agent['name'],
                     $m->registration->status_label ?? 'Terdaftar',
                 ]);
             }
+            fclose($handle);
+        }, $filename . '.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}.csv\"",
+        ]);
+    }
+
+    /**
+     * Export manifest per kategori: maskapai, hotel, atau visa.
+     */
+    public function exportManifestCategory(Request $request, string $category, string $format = 'csv')
+    {
+        abort_unless(in_array($category, ['maskapai', 'hotel', 'visa'], true), 404);
+
+        $periodData = $this->periodFilterService->parse($request);
+        $startDate = $periodData['startDate'];
+        $endDate = $periodData['endDate'];
+
+        $allPackages = Package::orderBy('departure_date', 'asc')->get();
+        $selectedPackageId = $request->input('package_id', $allPackages->first()?->id);
+        $selectedPackage = Package::find($selectedPackageId);
+
+        $members = $this->getManifestMembers(
+            $selectedPackageId ? (int) $selectedPackageId : null,
+            $startDate,
+            $endDate,
+            $request->input('search')
+        );
+
+        $filename = 'Manifest_' . ucfirst($category) . '_'
+            . \Illuminate\Support\Str::slug($selectedPackage->name ?? 'Paket') . '_' . date('Ymd');
+
+        $agentInfoFor = fn($m) => $this->resolveAgentInfo($m->registration);
+        $visaInfoFor = fn($m) => $this->resolveVisaInfo($m);
+        $excelText = function ($value) {
+            $value = trim((string) $value);
+            if ($value === '') {
+                return '-';
+            }
+
+            return '="' . str_replace('"', '""', $value) . '"';
+        };
+
+        if ($format === 'pdf') {
+            @ini_set('memory_limit', '512M');
+
+            $pdf = Pdf::loadView('admin.reports.pdf_manifest_category', [
+                'category' => $category,
+                'selectedPackage' => $selectedPackage,
+                'members' => $members,
+                'agentInfoFor' => $agentInfoFor,
+                'visaInfoFor' => $visaInfoFor,
+                'periodData' => $periodData,
+                'generatedAt' => now(),
+            ])->setPaper('a4', 'landscape');
+
+            return $pdf->download($filename . '.pdf');
+        }
+
+        return response()->streamDownload(function () use ($category, $members, $selectedPackage, $agentInfoFor, $visaInfoFor, $excelText) {
+            $handle = fopen('php://output', 'w');
+            fputs($handle, "\xEF\xBB\xBF");
+
+            if ($category === 'maskapai') {
+                fputcsv($handle, ['No.', 'Nama Jamaah (Sesuai Paspor)', 'No. Paspor', 'Seat', 'Paket Keberangkatan']);
+                foreach ($members as $idx => $m) {
+                    fputcsv($handle, [
+                        $idx + 1,
+                        $m->name,
+                        $excelText($m->no_passport),
+                        $m->seat_number ?: '-',
+                        $selectedPackage->name ?? '-',
+                    ]);
+                }
+            } elseif ($category === 'hotel') {
+                fputcsv($handle, ['No.', 'Nama Jamaah', 'Hubungan / Mahram', 'Kamar Hotel', 'Paket Keberangkatan']);
+                foreach ($members as $idx => $m) {
+                    fputcsv($handle, [
+                        $idx + 1,
+                        $m->name,
+                        $m->relationship_label,
+                        ucfirst($m->registration->room_type ?? 'Quad'),
+                        $selectedPackage->name ?? '-',
+                    ]);
+                }
+            } else {
+                fputcsv($handle, ['No.', 'Nama Jamaah (Sesuai Paspor)', 'No. Paspor', 'Status Visa', 'Verifikasi Visa', 'Berkas Visa', 'Agen']);
+                foreach ($members as $idx => $m) {
+                    $visa = $visaInfoFor($m);
+                    $agent = $agentInfoFor($m);
+                    fputcsv($handle, [
+                        $idx + 1,
+                        $m->name,
+                        $excelText($m->no_passport),
+                        $visa['status'],
+                        $visa['verified_at'],
+                        $visa['file'],
+                        $agent['code'] ? $agent['name'] . ' (' . $agent['code'] . ')' : $agent['name'],
+                    ]);
+                }
+            }
+
             fclose($handle);
         }, $filename . '.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -1832,6 +1998,62 @@ class ReportController extends Controller
         $len = strlen($passport);
         if ($len <= 4) return $passport;
         return substr($passport, 0, 2) . '****' . substr($passport, -2);
+    }
+
+    /**
+     * Info agen untuk manifest: nama + kode, atau langsung / tanpa agen.
+     * Data lama yang belum punya agent_id tetap memakai created_by jika agen.
+     */
+    protected function resolveAgentInfo(?Registration $registration): array
+    {
+        $agent = null;
+
+        if ($registration) {
+            if ($registration->agent) {
+                $agent = $registration->agent;
+            } elseif ($registration->creator && $registration->creator->role === 'agen') {
+                $agent = $registration->creator;
+            }
+        }
+
+        if (!$agent) {
+            return ['name' => 'Langsung / Tanpa Agen', 'code' => null];
+        }
+
+        return ['name' => $agent->name, 'code' => $agent->agent_code ?? null];
+    }
+
+    /**
+     * Ringkasan data visa per jamaah untuk export kategori Visa.
+     */
+    protected function resolveVisaInfo(RegistrationMember $member): array
+    {
+        $documents = $member->relationLoaded('documents')
+            ? $member->documents
+            : $member->documents()->with('documentType')->get();
+
+        $visa = $documents->first(fn($doc) => $doc->documentType?->code === DocumentType::CODE_VISA);
+
+        if (!$visa) {
+            return [
+                'status' => 'Belum Ada',
+                'verified_at' => '-',
+                'file' => 'Belum ada',
+            ];
+        }
+
+        $status = match ($visa->status) {
+            'valid', 'disetujui' => 'Valid',
+            'ditolak' => 'Ditolak',
+            'perlu_perbaikan' => 'Perlu Perbaikan',
+            default => 'Menunggu Verifikasi',
+        };
+
+        return [
+            'status' => $status,
+            'verified_at' => $visa->verified_at ? $visa->verified_at->translatedFormat('d M Y, H:i') . ' WIB' : '-',
+            'file' => $visa->file_path ? 'Tersedia' : 'Belum ada',
+        ];
     }
 
     /**

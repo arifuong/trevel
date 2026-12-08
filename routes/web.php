@@ -162,6 +162,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/registrations', [\App\Http\Controllers\Admin\RegistrationController::class, 'index'])->name('admin.registrations.index');
         Route::get('/registrations/{registration}', [\App\Http\Controllers\Admin\RegistrationController::class, 'show'])->name('admin.registrations.show');
         Route::post('/members/{member}/verify', [\App\Http\Controllers\Admin\RegistrationController::class, 'verifyMember'])->name('admin.members.verify');
+        Route::post('/members/{member}/seat', [\App\Http\Controllers\Admin\RegistrationController::class, 'updateMemberSeat'])->name('admin.members.seat.update');
         Route::post('/members/{member}/documents', [\App\Http\Controllers\Admin\RegistrationController::class, 'updateMemberDocument'])->name('admin.members.documents.update');
         Route::delete('/members/{member}/documents/{documentType}', [\App\Http\Controllers\Admin\RegistrationController::class, 'deleteMemberDocument'])->name('admin.members.documents.delete');
         Route::post('/jamaah-documents/{document}/verify', [\App\Http\Controllers\Admin\RegistrationController::class, 'verifyDepartureDocument'])->name('admin.documents.verify');
@@ -198,6 +199,9 @@ Route::prefix('admin')->group(function () {
             Route::get('/pembayaran/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportPembayaran'])->name('pembayaran.export');
             Route::get('/dokumen/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportDokumen'])->name('dokumen.export');
             Route::get('/kesiapan/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportKesiapan'])->name('kesiapan.export');
+            Route::get('/manifest/category/{category}/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportManifestCategory'])
+                ->whereIn('category', ['maskapai', 'hotel', 'visa'])
+                ->name('manifest.category.export');
             Route::get('/manifest/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportManifest'])->name('manifest.export');
             Route::get('/rekapitulasi/export/{format?}', [\App\Http\Controllers\Admin\ReportController::class, 'exportRekapitulasi'])->name('rekapitulasi.export');
 

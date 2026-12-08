@@ -87,6 +87,22 @@
 </div>
 @endif
 
+{{-- Export per kategori manifest --}}
+<div class="flex flex-wrap items-center gap-2 mb-4">
+    <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-text-body mr-1">Export Kategori:</span>
+    @foreach(['maskapai' => 'Maskapai (Nama, Paspor, Seat)', 'hotel' => 'Hotel (Nama, Mahram, Kamar)', 'visa' => 'Visa (Nama, Paspor, Data Visa)'] as $cat => $catLabel)
+        <div class="inline-flex items-center rounded-xl border border-border bg-white overflow-hidden shadow-2xs">
+            <span class="px-2.5 py-1.5 text-[10px] font-semibold text-ink border-r border-border">{{ $catLabel }}</span>
+            <a href="{{ $categoryExportUrls[$cat]['csv'] }}"
+               class="px-2 py-1.5 text-[10px] font-bold text-primary hover:bg-sage transition-colors border-r border-border"
+               title="Export CSV {{ ucfirst($cat) }}">CSV</a>
+            <a href="{{ $categoryExportUrls[$cat]['pdf'] }}"
+               class="px-2 py-1.5 text-[10px] font-bold text-status-danger hover:bg-status-danger-bg transition-colors"
+               title="Export PDF {{ ucfirst($cat) }}">PDF</a>
+        </div>
+    @endforeach
+</div>
+
 {{-- Filter Tambahan & Tabel Manifest --}}
 <div class="bg-white rounded-2xl border border-border shadow-2xs overflow-hidden">
     <div class="p-3.5 sm:p-4 border-b border-border bg-paper">
@@ -127,55 +143,75 @@
         <table class="w-full text-left text-xs sm:text-sm">
             <thead class="bg-sage text-ink uppercase text-[10px] sm:text-[11px] font-bold tracking-wider border-b border-border">
                 <tr>
-                    <th class="py-3 px-4 sm:px-6 w-12 text-center">No</th>
-                    <th class="py-3 px-4">Nama Jamaah (Sesuai Paspor)</th>
-                    <th class="py-3 px-4 text-center">No. Paspor</th>
-                    <th class="py-3 px-4 text-center">Gender</th>
-                    <th class="py-3 px-4">Paket & Varian</th>
-                    <th class="py-3 px-4">Tipe Kamar</th>
-                    <th class="py-3 px-4">Hubungan / Mahram</th>
-                    <th class="py-3 px-4 text-center">Status Keberangkatan</th>
-                    <th class="py-3 px-4 sm:px-6 text-right">Aksi</th>
+                    <th class="py-3 px-3 sm:px-4 w-12 text-center">No</th>
+                    <th class="py-3 px-3 sm:px-4">Nama Jamaah (Sesuai Paspor)</th>
+                    <th class="py-3 px-3 text-center">No. Paspor</th>
+                    <th class="py-3 px-3">Mahram</th>
+                    <th class="py-3 px-3">Kamar Hotel</th>
+                    <th class="py-3 px-3 text-center">Seat</th>
+                    <th class="py-3 px-3">Agen</th>
+                    <th class="py-3 px-3 text-center">Gender</th>
+                    <th class="py-3 px-3">Paket & Varian</th>
+                    <th class="py-3 px-3 text-center">Status</th>
+                    <th class="py-3 px-3 sm:px-4 text-right">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-border">
                 @forelse($members as $idx => $m)
-                    <tr class="hover:bg-paper transition-colors">
-                        <td class="py-3.5 px-4 sm:px-6 text-center text-text-body font-semibold">
+                    @php
+                        $agent = $agentInfoFor($m);
+                    @endphp
+                    <tr class="hover:bg-paper transition-colors align-top">
+                        <td class="py-3.5 px-3 sm:px-4 text-center text-text-body font-semibold">
                             {{ $idx + 1 }}
                         </td>
-                        <td class="py-3.5 px-4">
+                        <td class="py-3.5 px-3 sm:px-4">
                             <div class="font-bold text-ink">{{ strtoupper($m->name) }}</div>
-                            <div class="text-[11px] text-text-body">NIK: {{ $m->nik ?? '-' }}</div>
+                            <div class="text-[11px] text-text-body">{{ $m->registration->user->phone ?? '-' }}</div>
                         </td>
-                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                        <td class="py-3.5 px-3 text-center whitespace-nowrap">
                             <span class="font-mono font-bold text-xs bg-sage text-primary px-2 py-0.5 rounded-md">
-                                {{ $m->no_passport ?? '-' }}
+                                {{ $m->no_passport ?: '-' }}
                             </span>
                         </td>
-                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold {{ $m->gender === 'laki-laki' ? 'bg-sage text-primary' : 'bg-status-danger-bg text-status-danger' }}">
-                                {{ $m->gender === 'laki-laki' ? 'L (Ikhwan)' : 'P (Akhwat)' }}
-                            </span>
+                        <td class="py-3.5 px-3 text-xs text-text-body">
+                            {{ $m->relationship_label }}
                         </td>
-                        <td class="py-3.5 px-4">
-                            <div class="font-semibold text-ink">{{ $m->registration?->package?->name ?? '-' }}</div>
-                            <div class="text-[11px] text-text-body">{{ $m->registration?->packageVariant?->name ?? 'Standar' }}</div>
-                        </td>
-                        <td class="py-3.5 px-4 whitespace-nowrap">
+                        <td class="py-3.5 px-3 whitespace-nowrap">
                             <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-sage text-ink">
                                 Kamar {{ ucfirst($m->registration?->room_type ?? 'Quad') }}
                             </span>
                         </td>
-                        <td class="py-3.5 px-4 text-xs text-text-body">
-                            {{ $m->relationship_label }}
+                        <td class="py-3.5 px-3 text-center whitespace-nowrap">
+                            <span class="font-mono font-bold text-xs {{ $m->seat_number ? 'text-ink bg-accent/20 border border-accent/40' : 'text-text-muted' }} px-2 py-0.5 rounded-md">
+                                {{ $m->seat_number ?: '-' }}
+                            </span>
                         </td>
-                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                        <td class="py-3.5 px-3">
+                            @if($agent['name'] === 'Langsung / Tanpa Agen')
+                                <span class="text-text-muted text-[11px]">Langsung / Tanpa Agen</span>
+                            @else
+                                <div class="font-semibold text-ink text-xs">{{ $agent['name'] }}</div>
+                                @if($agent['code'])
+                                    <div class="text-[10px] text-text-body font-mono">{{ $agent['code'] }}</div>
+                                @endif
+                            @endif
+                        </td>
+                        <td class="py-3.5 px-3 text-center whitespace-nowrap">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold {{ $m->gender === 'laki-laki' ? 'bg-sage text-primary' : 'bg-status-danger-bg text-status-danger' }}">
+                                {{ $m->gender === 'laki-laki' ? 'L (Ikhwan)' : 'P (Akhwat)' }}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-3">
+                            <div class="font-semibold text-ink text-xs">{{ $m->registration?->package?->name ?? '-' }}</div>
+                            <div class="text-[11px] text-text-body">{{ $m->registration?->packageVariant?->name ?? 'Standar' }}</div>
+                        </td>
+                        <td class="py-3.5 px-3 text-center whitespace-nowrap">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold {{ $m->registration?->status === 'berangkat' ? 'bg-accent text-white shadow-xs' : 'bg-status-success-bg text-status-success border border-status-success-border' }}">
                                 {{ $m->registration?->status === 'berangkat' ? 'SIAP BERANGKAT' : strtoupper($m->registration?->status_label) }}
                             </span>
                         </td>
-                        <td class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">
+                        <td class="py-3.5 px-3 sm:px-4 text-right whitespace-nowrap">
                             <a href="{{ route('admin.registrations.show', $m->registration_id) }}" 
                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-primary bg-sage hover:bg-border-strong transition-colors">
                                 <span>Periksa</span>
@@ -185,7 +221,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="9" class="py-12 text-center text-text-body">
+                        <td colspan="11" class="py-12 text-center text-text-body">
                             <div class="w-12 h-12 rounded-2xl bg-sage text-text-body flex items-center justify-center mx-auto mb-3">
                                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
                             </div>

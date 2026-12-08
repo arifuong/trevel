@@ -62,31 +62,38 @@
         <thead>
             <tr>
                 <th width="3%">No</th>
-                <th width="19%">Nama Jamaah (Sesuai Paspor)</th>
-                <th width="11%" class="text-center">No. Paspor</th>
-                <th width="6%" class="text-center">Gender</th>
-                <th width="16%">Paket Ibadah</th>
-                <th width="14%">Varian & Kamar</th>
-                <th width="13%">Hubungan / Mahram</th>
-                <th width="18%" class="text-center">Status Keberangkatan</th>
+                <th width="18%">Nama Jamaah (Sesuai Paspor)</th>
+                <th width="10%" class="text-center">No. Paspor</th>
+                <th width="9%" class="text-center">Telepon</th>
+                <th width="6%" class="text-center">Seat</th>
+                <th width="9%">Kamar Hotel</th>
+                <th width="11%">Hubungan / Mahram</th>
+                <th width="13%">Agen</th>
+                <th width="8%" class="text-center">Gender</th>
+                <th width="13%" class="text-center">Status Keberangkatan</th>
             </tr>
         </thead>
         <tbody>
             @forelse($members as $idx => $m)
+                @php $agent = $agentInfoFor($m); @endphp
                 <tr>
                     <td class="text-center">{{ $idx + 1 }}</td>
                     <td>
                         <strong>{{ strtoupper($m->name) }}</strong><br>
-                        <small style="color: #526057;">NIK: {{ $m->nik ?? '-' }}</small>
+                        <small style="color: #526057;">{{ $m->registration->packageVariant->name ?? 'Standar' }}</small>
                     </td>
-                    <td class="text-center font-mono font-bold">{{ $m->no_passport ?? '-' }}</td>
-                    <td class="text-center">{{ $m->gender === 'laki-laki' ? 'L' : 'P' }}</td>
-                    <td>{{ $selectedPackage->name ?? '-' }}</td>
-                    <td>
-                        {{ $m->registration->packageVariant->name ?? 'Standar' }}<br>
-                        <small style="color: #526057;">Kamar {{ ucfirst($m->registration->room_type ?? 'Quad') }}</small>
-                    </td>
+                    <td class="text-center font-mono font-bold">{{ $m->no_passport ?: '-' }}</td>
+                    <td class="text-center">{{ $m->registration->user->phone ?? '-' }}</td>
+                    <td class="text-center font-mono font-bold">{{ $m->seat_number ?: '-' }}</td>
+                    <td>Kamar {{ ucfirst($m->registration->room_type ?? 'Quad') }}</td>
                     <td>{{ $m->relationship_label }}</td>
+                    <td>
+                        <strong>{{ $agent['name'] }}</strong>
+                        @if($agent['code'])
+                            <br><small style="color: #526057;">{{ $agent['code'] }}</small>
+                        @endif
+                    </td>
+                    <td class="text-center">{{ $m->gender === 'laki-laki' ? 'L' : 'P' }}</td>
                     <td class="text-center">
                         <span style="color: #047857; font-weight: bold;">
                             {{ $m->registration->status === 'berangkat' ? 'SIAP BERANGKAT' : strtoupper($m->registration->status_label) }}
@@ -95,7 +102,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" class="text-center" style="padding: 15px;">Belum ada jamaah yang terdaftar untuk jadwal keberangkatan ini.</td>
+                    <td colspan="10" class="text-center" style="padding: 15px;">Belum ada jamaah yang terdaftar untuk jadwal keberangkatan ini.</td>
                 </tr>
             @endforelse
         </tbody>

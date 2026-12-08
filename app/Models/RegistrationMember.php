@@ -36,6 +36,7 @@ class RegistrationMember extends Model
         'no_kk',
         'kk_file',
         'no_passport',
+        'seat_number',
         'passport_file',
         'relationship',
         'marital_status',

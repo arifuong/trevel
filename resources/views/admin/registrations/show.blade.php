@@ -624,6 +624,23 @@
                             @else
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-text-body border border-border">○ Tahap 7 Keberangkatan</span>
                             @endif
+
+                            <form method="POST" action="{{ route('admin.members.seat.update', $member) }}"
+                                  class="flex items-center gap-1.5 rounded-full border border-border bg-paper px-2 py-1">
+                                @csrf
+                                <label for="seat-{{ $member->id }}" class="text-[10px] font-bold uppercase tracking-wide text-text-body">Seat</label>
+                                <input type="text"
+                                       id="seat-{{ $member->id }}"
+                                       name="seat_number"
+                                       value="{{ $member->seat_number }}"
+                                       maxlength="30"
+                                       placeholder="-"
+                                       class="w-20 rounded-md border border-border bg-white px-1.5 py-1 text-[11px] font-mono font-bold text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                <button type="submit"
+                                        class="rounded-md bg-primary px-2 py-1 text-[10px] font-bold text-white hover:bg-primary-hover transition-colors cursor-pointer">
+                                    Simpan
+                                </button>
+                            </form>
                         </div>
                     </div>
 

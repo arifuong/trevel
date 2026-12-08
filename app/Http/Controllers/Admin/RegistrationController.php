@@ -381,6 +381,26 @@ class RegistrationController extends Controller
     }
 
     /**
+     * Admin: Simpan nomor seat manifest untuk satu anggota jamaah.
+     */
+    public function updateMemberSeat(Request $request, RegistrationMember $member)
+    {
+        $validated = $request->validate([
+            'seat_number' => ['nullable', 'string', 'max:30'],
+        ], [
+            'seat_number.max' => 'Nomor seat maksimal 30 karakter.',
+        ]);
+
+        $seat = isset($validated['seat_number']) ? trim($validated['seat_number']) : null;
+
+        $member->update([
+            'seat_number' => $seat !== '' ? $seat : null,
+        ]);
+
+        return back()->with('success', 'Nomor seat untuk ' . $member->name . ' berhasil disimpan.');
+    }
+
+    /**
      * Admin: Unggah / Ganti dokumen anggota jamaah dengan kompresi terpusat.
      * GUARD: Tidak boleh mengubah dokumen yang sudah VERIFIED (kecuali Admin mengunggah ulang).
      *

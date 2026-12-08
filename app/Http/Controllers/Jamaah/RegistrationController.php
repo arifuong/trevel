@@ -149,11 +149,16 @@ class RegistrationController extends Controller
             }
 
             // 1. Buat Pendaftaran Utama
+            // Referral dari link landing (session) diprioritaskan; jika tidak ada,
+            // gunakan agen yang terhubung ke akun jamaah seperti sebelumnya.
+            $referralAgentId = $request->session()->get('registration_referral_agent_id');
+            $agentId = $referralAgentId ?: $user->referred_by_agent_id;
+
             $registration = Registration::create([
                 'user_id' => $user->id,
                 'created_by' => null,
-                'agent_id' => $user->referred_by_agent_id,
-                'registration_source' => $user->referred_by_agent_id ? 'agen' : 'website',
+                'agent_id' => $agentId,
+                'registration_source' => $agentId ? 'agen' : 'website',
                 'package_id' => $package->id,
                 'package_variant_id' => $variant?->id,
                 'room_type' => $roomType,
@@ -312,6 +317,9 @@ class RegistrationController extends Controller
             ]);
 
             DB::commit();
+
+            // Referral sudah terpakai pada pendaftaran ini; bersihkan session.
+            $request->session()->forget('registration_referral_agent_id');
 
             AuditLog::record('registration_created', "Pendaftaran {$registration->registration_number} dibuat melalui " . $registration->registration_source . '.', $registration);
 

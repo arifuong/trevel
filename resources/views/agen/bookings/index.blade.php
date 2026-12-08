@@ -6,7 +6,7 @@
     @if(auth()->user()->agent_code)
         <div class="mb-4 flex flex-col gap-1 rounded-xl border border-sage-dark bg-white px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
             <span class="text-text-body">Kode referral Anda: <strong class="font-mono text-ink">{{ auth()->user()->agent_code }}</strong></span>
-            <a class="font-semibold text-primary hover:underline" href="{{ route('register', ['ref' => auth()->user()->agent_code]) }}">Bagikan tautan pendaftaran jamaah</a>
+            <a class="font-semibold text-primary hover:underline" href="{{ url('/?ref=' . auth()->user()->agent_code) }}">Bagikan tautan pendaftaran jamaah</a>
         </div>
     @endif
 

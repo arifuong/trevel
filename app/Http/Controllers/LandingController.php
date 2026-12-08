@@ -772,8 +772,24 @@ class LandingController extends Controller
     /**
      * Halaman Utama: Single Landing Page
      */
-    public function index()
+    public function index(Request $request)
     {
+        // Tangkap referral agen dari link landing (contoh: /?ref=KODE-AGEN).
+        // Kode tidak valid / agen belum disetujui diabaikan tanpa error agar
+        // pengunjung tetap bisa melihat landing page dan mendaftar normal.
+        if ($request->filled('ref')) {
+            $agent = \App\Models\User::where('role', 'agen')
+                ->where('agent_code', strtoupper(trim($request->query('ref'))))
+                ->where('agent_status', 'approved')
+                ->where('is_active', true)
+                ->first();
+
+            if ($agent) {
+                // Kode valid terbaru menimpa referral sebelumnya di session.
+                $request->session()->put('registration_referral_agent_id', $agent->id);
+            }
+        }
+
         $company = \Illuminate\Support\Facades\Cache::remember('landing_company_data', 120, fn() => $this->getCompanyData());
         $legalities = $this->getLegalityData();
         $packages = collect($this->getPackagesData())->where('featured', true)->values();

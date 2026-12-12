@@ -170,7 +170,7 @@
                                 <h3 class="text-lg font-bold text-dark" id="modal-title">Hapus Hotel</h3>
                                 <div class="mt-2">
                                     <p class="text-sm text-text-body">
-                                        Apakah Anda yakin ingin menghapus hotel <span x-text="'\"' + itemNameToDelete + '\"'" class="font-bold text-dark"></span>?
+                                        Apakah Anda yakin ingin menghapus hotel <span x-text="'&quot;' + itemNameToDelete + '&quot;'" class="font-bold text-dark"></span>?
                                     </p>
                                     <p class="text-xs text-status-danger mt-2 bg-status-danger-bg p-2.5 rounded-xl border border-status-danger">
                                         Perhatian: Tindakan ini tidak dapat dibatalkan.

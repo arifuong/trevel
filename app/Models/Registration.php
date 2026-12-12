@@ -33,6 +33,8 @@ class Registration extends Model
 
     protected $fillable = [
         'user_id',
+        'contact_email',
+        'contact_phone',
         'created_by',
         'agent_id',
         'registration_source',
@@ -451,6 +453,22 @@ class Registration extends Model
     public function members(): HasMany
     {
         return $this->hasMany(RegistrationMember::class);
+    }
+
+    /** Name to print on an individual jamaah's invoice/receipt while retaining
+     * the historical account-holder name on legacy family registrations. */
+    public function getJamaahNameForDocumentsAttribute(): string
+    {
+        $members = $this->relationLoaded('members')
+            ? $this->members
+            : $this->members()->limit(2)->get();
+        $member = $members->first();
+
+        if ($members->count() === 1 && $member?->name) {
+            return $member->name;
+        }
+
+        return $this->user?->name ?? $member?->name ?? 'Jamaah';
     }
 
     /**

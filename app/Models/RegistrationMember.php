@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\ImageUploadService;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -325,6 +326,41 @@ class RegistrationMember extends Model
     public function isSpouse(): bool
     {
         return in_array($this->relationship, ['suami', 'istri']);
+    }
+
+    /**
+     * Manual registrations created with null relationship require a birth certificate
+     * for travelers younger than 17 on the registration date. Legacy relationship
+     * data remains authoritative for older records, including records without DOB.
+     */
+    public function requiresBirthCertificate(): bool
+    {
+        return $this->relationship === 'anak' || $this->requiresAgeBasedBirthCertificate();
+    }
+
+    public function requiresAgeBasedBirthCertificate(): bool
+    {
+        if ($this->relationship !== null) {
+            return false;
+        }
+        if (!$this->birth_date || !$this->registration?->created_at) {
+            return false;
+        }
+
+        if ($this->registration->getRawOriginal('registration_source') === 'website') {
+            return false;
+        }
+
+        $birthDate = $this->birth_date instanceof Carbon
+            ? $this->birth_date->copy()->startOfDay()
+            : Carbon::parse($this->birth_date)->startOfDay();
+        $registeredAt = $this->registration->created_at->copy()->startOfDay();
+        $age = $registeredAt->year - $birthDate->year;
+        if ($registeredAt->lt($birthDate->copy()->addYears($age))) {
+            $age--;
+        }
+
+        return $age < 17;
     }
 
     /**

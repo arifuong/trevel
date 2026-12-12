@@ -56,6 +56,7 @@ class DocumentController extends Controller
             'registration' => $registration,
             'invoice' => $invoice,
             'user' => $registration->user,
+            'jamaahName' => $registration->jamaah_name_for_documents,
             'package' => $registration->package,
             'members' => $registration->members,
             'verifiedPayments' => $registration->payments,
@@ -110,6 +111,7 @@ class DocumentController extends Controller
             'registration' => $registration,
             'invoice' => $invoice,
             'user' => $registration->user,
+            'jamaahName' => $registration->jamaah_name_for_documents,
             'package' => $registration->package,
             'members' => $registration->members,
             'verifiedPayments' => $registration->payments,
@@ -149,6 +151,7 @@ class DocumentController extends Controller
 
         $payment->load([
             'registration.user',
+            'registration.members',
             'registration.package',
             'registration.packageVariant',
             'registration.invoice',
@@ -161,6 +164,7 @@ class DocumentController extends Controller
             'payment' => $payment,
             'registration' => $registration,
             'user' => $registration->user,
+            'jamaahName' => $registration->jamaah_name_for_documents,
             'package' => $registration->package,
             'invoice' => $registration->invoice,
             'terbilang' => $terbilang,
@@ -186,6 +190,7 @@ class DocumentController extends Controller
 
         $payment->load([
             'registration.user',
+            'registration.members',
             'registration.package',
             'registration.packageVariant',
             'registration.invoice',
@@ -199,6 +204,7 @@ class DocumentController extends Controller
             'payment' => $payment,
             'registration' => $registration,
             'user' => $registration->user,
+            'jamaahName' => $registration->jamaah_name_for_documents,
             'package' => $registration->package,
             'invoice' => $registration->invoice,
             'terbilang' => $terbilang,

@@ -93,8 +93,7 @@
                             </template>
                         </div>
                         <div class="flex-1">
-                            <input type="file" name="main_photo" id="main_photo" accept="image/*" @change="previewFile($event, 'mainPhotoPreview')"
-                                   class="w-full text-sm text-text-body file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sage file:text-primary hover:file:bg-border transition-colors">
+                            <x-file-input max-size-kb="5120" label="Pilih Foto Utama" input-label="Foto Utama" error-key="main_photo" external-preview="true" @file-picker-clear="mainPhotoPreview = null" name="main_photo" id="main_photo" accept="image/*" @change="previewFile($event, 'mainPhotoPreview')" />
                             <p class="text-[11px] text-text-body mt-1">PNG, JPG, WEBP maks 5MB.</p>
                             <p class="text-[11px] text-status-warning mt-1 flex items-start gap-1">
                                 <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>

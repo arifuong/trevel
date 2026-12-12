@@ -167,7 +167,7 @@
                                 <h3 class="text-lg font-bold text-dark" id="modal-title">Hapus Maskapai</h3>
                                 <div class="mt-2">
                                     <p class="text-sm text-text-body">
-                                        Apakah Anda yakin ingin menghapus maskapai <span x-text="'\"' + itemNameToDelete + '\"'" class="font-bold text-dark"></span>? Data tidak dapat dikembalikan.
+                                        Apakah Anda yakin ingin menghapus maskapai <span x-text="'&quot;' + itemNameToDelete + '&quot;'" class="font-bold text-dark"></span>? Data tidak dapat dikembalikan.
                                     </p>
                                 </div>
                             </div>

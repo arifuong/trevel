@@ -35,6 +35,8 @@ class MobileMarketplaceFlowTest extends TestCase
             'role' => 'agen',
             'name' => 'Agen Amanah',
             'email' => 'agen@zeintour.test',
+            'is_active' => true,
+            'agent_status' => 'approved',
         ]);
 
         $this->package = Package::create([
@@ -144,7 +146,7 @@ class MobileMarketplaceFlowTest extends TestCase
         $responseAgen = $this->actingAs($this->agenUser)->get(
             '/paket/' . $this->package->slug . '/daftar?variant_id=' . $this->variantVip->id . '&room_type=triple'
         );
-        $responseAgen->assertRedirect(route('admin.manual-registration.create', [
+        $responseAgen->assertRedirect(route('agen.manual-registration.create', [
             'package_id' => $this->package->id,
             'variant_id' => $this->variantVip->id,
             'room_type' => 'triple',
@@ -269,7 +271,7 @@ class MobileMarketplaceFlowTest extends TestCase
         ];
 
         $response = $this->actingAs($this->agenUser)->post(
-            route('admin.manual-registration.store'),
+            route('agen.manual-registration.store'),
             $payload
         );
 

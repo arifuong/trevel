@@ -186,7 +186,7 @@
                     </div>
                     <div class="meta-row">
                         <span class="meta-label">KEPADA YTH:</span>
-                        <span class="meta-val">{{ strtoupper($user->name) }}</span>
+                        <span class="meta-val">{{ strtoupper($jamaahName) }}</span>
                     </div>
                 </div>
             </td>

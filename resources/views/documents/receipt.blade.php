@@ -109,7 +109,7 @@
                     <span class="w-44 font-bold text-black uppercase shrink-0">TELAH TERIMA DARI</span>
                     <span class="mx-1 font-bold shrink-0">:</span>
                     <div class="grow dotted-line font-bold text-black uppercase px-1 pb-0.5 tracking-wide">
-                        {{ $user->name }}
+                        {{ $jamaahName }}
                     </div>
                 </div>
 
@@ -221,7 +221,7 @@
                     <span class="w-44 font-bold text-black uppercase shrink-0">TELAH TERIMA DARI</span>
                     <span class="mx-1 font-bold shrink-0">:</span>
                     <div class="grow dotted-line font-bold text-black uppercase px-1 pb-0.5 tracking-wide">
-                        {{ $user->name }}
+                        {{ $jamaahName }}
                     </div>
                 </div>
 

@@ -13,6 +13,7 @@ use App\Models\RegistrationMember;
 use App\Services\BookingStatusService;
 use App\Services\DocumentRequirementService;
 use App\Services\ImageUploadService;
+use App\Services\RegistrationCompletionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -149,7 +150,7 @@ class RegistrationController extends Controller
      * Detail pendaftaran jamaah & verifikasi dokumen (Tahap Awal & Tahap Keberangkatan).
      * PRD Section 6.6 — Ditambahkan indikator blocking_stage.
      */
-    public function show(Registration $registration, BookingStatusService $bookingStatusService, DocumentRequirementService $docRequirementService)
+    public function show(Registration $registration, BookingStatusService $bookingStatusService, DocumentRequirementService $docRequirementService, RegistrationCompletionService $completionService)
     {
         $registration->load([
             'user',
@@ -161,6 +162,7 @@ class RegistrationController extends Controller
             'invoice',
             'payments',
             'creator',
+            'agent',
         ]);
 
         $totalMembers = $registration->members->count();
@@ -178,6 +180,8 @@ class RegistrationController extends Controller
             'members.documents.documentType',
         ]);
 
+        $completionCheck = $completionService->summary($registration);
+
         return view('admin.registrations.show', [
             'registration' => $registration,
             'totalMembers' => $totalMembers,
@@ -186,6 +190,7 @@ class RegistrationController extends Controller
             'pendingMembers' => $pendingMembers,
             'departureSummary' => $departureSummary,
             'documentsSummary' => $documentsSummary,
+            'completionCheck' => $completionCheck,
         ]);
     }
 
@@ -698,39 +703,62 @@ class RegistrationController extends Controller
      * Admin: Tandai pendaftaran individual sebagai Selesai (Tahap 9).
      * Rule: Hanya boleh berpindah dari status 'berangkat' ke 'selesai'.
      */
-    public function markCompleted(Request $request, Registration $registration)
+    public function markCompleted(Request $request, Registration $registration, RegistrationCompletionService $completionService)
     {
-        if ($registration->status !== Registration::STATUS_BERANGKAT) {
-            return back()->with('error', 'Hanya pendaftaran yang berstatus "Siap Berangkat" yang dapat ditandai selesai.');
-        }
-
         $admin = $request->user();
 
-        DB::transaction(function () use ($registration, $admin) {
-            $registration->update([
+        $result = DB::transaction(function () use ($registration, $admin, $completionService) {
+            // Kunci baris pendaftaran agar dua request bersamaan tidak sama-sama lolos.
+            $locked = Registration::whereKey($registration->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($locked->status === Registration::STATUS_SELESAI) {
+                return ['status' => 'already', 'registration' => $locked, 'blockers' => []];
+            }
+
+            $check = $completionService->validate($locked, lock: true, useLoadedRelations: false);
+
+            if (!$check['eligible']) {
+                return ['status' => 'blocked', 'registration' => $locked, 'blockers' => $check['blockers']];
+            }
+
+            $locked->update([
                 'status' => Registration::STATUS_SELESAI,
             ]);
 
             AuditLog::record(
                 action: AuditLog::ACTION_MARK_COMPLETED_INDIVIDUAL,
-                description: "Admin {$admin->name} menandai pendaftaran {$registration->registration_number} (Jamaah: {$registration->user->name}) sebagai Selesai.",
-                auditable: $registration,
+                description: "Admin {$admin->name} menandai pendaftaran {$locked->registration_number} (Jamaah: " . ($locked->members()->value('name') ?? $locked->user?->name ?? 'Jamaah') . ') sebagai Selesai.',
+                auditable: $locked,
                 user: $admin
             );
+
+            return ['status' => 'completed', 'registration' => $locked, 'blockers' => []];
         });
 
-        return back()->with('success', "Pendaftaran {$registration->registration_number} berhasil ditandai sebagai Selesai.");
+        if ($result['status'] === 'already') {
+            return back()->with('warning', "Pendaftaran {$result['registration']->registration_number} sudah berstatus Selesai.");
+        }
+
+        if ($result['status'] === 'blocked') {
+            $reasons = implode(' ', $result['blockers']);
+
+            return back()->with('error', "Pendaftaran {$result['registration']->registration_number} belum dapat ditandai Selesai. {$reasons}");
+        }
+
+        return back()->with('success', "Pendaftaran {$result['registration']->registration_number} berhasil ditandai sebagai Selesai.");
     }
 
     /**
      * Admin: Tandai semua peserta keberangkatan paket sebagai Selesai (Bulk Action).
-     * Rule: Mengubah seluruh pendaftaran berstatus 'berangkat' pada paket/keberangkatan ini menjadi 'selesai'.
+     * Rule: Hanya pendaftaran yang memenuhi seluruh syarat (lunas, tidak ada pembayaran
+     * menunggu verifikasi, dokumen wajib terverifikasi) yang diubah menjadi 'selesai'.
+     * Peserta yang belum memenuhi syarat dilewati dan dilaporkan alasannya.
      */
-    public function completeDeparture(Request $request, Package $package)
+    public function completeDeparture(Request $request, Package $package, RegistrationCompletionService $completionService)
     {
         $admin = $request->user();
 
-        return DB::transaction(function () use ($package, $admin) {
+        return DB::transaction(function () use ($package, $admin, $completionService) {
             $registrations = $package->registrations()
                 ->where('status', Registration::STATUS_BERANGKAT)
                 ->lockForUpdate()
@@ -741,21 +769,51 @@ class RegistrationController extends Controller
             }
 
             $count = 0;
+            $skipped = [];
+
             foreach ($registrations as $registration) {
-                $registration->update([
+                $locked = Registration::whereKey($registration->getKey())->lockForUpdate()->first();
+                if (!$locked || $locked->status !== Registration::STATUS_BERANGKAT) {
+                    continue;
+                }
+
+                $check = $completionService->validate($locked, lock: true, useLoadedRelations: false);
+
+                if (!$check['eligible']) {
+                    $label = $locked->registration_number
+                        ?: ('ID ' . $locked->getKey());
+                    $skipped[] = $label . ': ' . implode(' ', $check['blockers']);
+                    continue;
+                }
+
+                $locked->update([
                     'status' => Registration::STATUS_SELESAI,
                 ]);
                 $count++;
             }
 
+            if ($count === 0) {
+                $details = $skipped ? ' ' . implode(' | ', $skipped) : '';
+
+                return back()->with('error', "Tidak ada peserta yang memenuhi syarat untuk ditandai Selesai pada paket '{$package->name}'.{$details}");
+            }
+
             AuditLog::record(
                 action: AuditLog::ACTION_MARK_COMPLETED_BULK,
-                description: "Admin {$admin->name} menandai {$count} pendaftaran peserta pada keberangkatan '{$package->name}' sebagai Selesai.",
+                description: "Admin {$admin->name} menandai {$count} pendaftaran peserta pada keberangkatan '{$package->name}' sebagai Selesai."
+                    . ($skipped ? ' ' . count($skipped) . ' peserta dilewati karena belum memenuhi syarat.' : ''),
                 auditable: $package,
                 user: $admin
             );
 
-            return back()->with('success', "Sebanyak {$count} peserta keberangkatan paket '{$package->name}' berhasil ditandai sebagai Selesai.");
+            $message = "Sebanyak {$count} peserta keberangkatan paket '{$package->name}' berhasil ditandai sebagai Selesai.";
+            if ($skipped) {
+                $message .= ' ' . count($skipped) . ' peserta dilewati karena belum memenuhi syarat: ' . implode(' | ', $skipped);
+
+                return back()->with('warning', $message);
+            }
+
+            return back()->with('success', $message);
         });
     }
 }

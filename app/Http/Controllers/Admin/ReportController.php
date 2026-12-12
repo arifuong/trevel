@@ -11,6 +11,7 @@ use App\Models\Registration;
 use App\Models\RegistrationCancellation;
 use App\Models\RegistrationMember;
 use App\Models\User;
+use App\Services\DocumentReadinessService;
 use App\Services\DocumentRequirementService;
 use App\Services\PeriodFilterService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -25,7 +26,8 @@ class ReportController extends Controller
 {
     public function __construct(
         protected PeriodFilterService $periodFilterService,
-        protected DocumentRequirementService $docRequirementService
+        protected DocumentRequirementService $docRequirementService,
+        protected DocumentReadinessService $readinessService
     ) {}
 
     /**
@@ -389,9 +391,11 @@ class ReportController extends Controller
                 'registration.package',
                 'registration.packageVariant',
                 'registration.invoice',
+                'registration.payments',
                 'registration.user',
                 'registration.agent',
                 'registration.creator',
+                'registration.members.documents.documentType',
                 'documents.documentType',
             ])
             ->whereHas('registration', function ($q) use ($startDate, $endDate, $request) {
@@ -423,25 +427,37 @@ class ReportController extends Controller
                 });
             }
 
-            $allMembers = (clone $query)->get()->map(function ($member) {
-                $docEval = $this->evaluateMemberDocuments($member);
-                $readiness = $this->evaluateMemberReadiness($member, $docEval);
-                $member->doc_eval = $docEval;
-                $member->readiness = $readiness;
-                $member->readiness_reasons = $this->buildReadinessReasons($member, $docEval, $readiness);
-                return $member;
-            });
+            $allMembers = (clone $query)->get();
+            $registrationReadiness = $this->buildRegistrationReadinessMap($allMembers);
+            $allMembers = $allMembers->map(
+                fn ($member) => $this->decorateMemberReadiness($member, $registrationReadiness)
+            );
 
-            // Filter status kesiapan: "Hanya yang belum siap" atau "Siap".
+            // Filter status kesiapan (berbasis pendaftaran): siap / belum_siap / selesai.
             $readinessFilter = $request->input('readiness_status');
-            if ($readinessFilter && in_array($readinessFilter, ['siap', 'belum_siap'])) {
-                $isReadyTarget = ($readinessFilter === 'siap');
-                $allMembers = $allMembers->filter(fn($m) => $m->readiness['is_ready'] === $isReadyTarget)->values();
+            if ($readinessFilter && in_array($readinessFilter, ['siap', 'belum_siap', 'selesai'])) {
+                $allMembers = $allMembers->filter(
+                    fn ($m) => ($m->registration_readiness['display_status'] ?? 'belum_siap') === $readinessFilter
+                )->values();
             }
 
             $totalMembers = $allMembers->count();
-            $totalReady = $allMembers->where('readiness.is_ready', true)->count();
-            $totalNotReady = $allMembers->where('readiness.is_ready', false)->count();
+            $totalReadyMembers = $allMembers->where('readiness.is_ready', true)->count();
+
+            $filteredRegistrations = $allMembers->pluck('registration')->filter()->unique('id');
+            $filteredRegReadiness = collect($registrationReadiness)
+                ->only($filteredRegistrations->pluck('id')->all());
+
+            $totalRegistrations = $filteredRegReadiness->count();
+            $totalRegistrationsReady = $filteredRegReadiness
+                ->where('is_ready', true)
+                ->where('is_completed', false)
+                ->count();
+            $totalRegistrationsCompleted = $filteredRegReadiness->where('is_completed', true)->count();
+            $totalRegistrationsNotReady = max(
+                0,
+                $totalRegistrations - $totalRegistrationsReady - $totalRegistrationsCompleted
+            );
 
             // Tanggal keberangkatan terdekat
             $earliestDeparture = Package::where('departure_date', '>=', now())
@@ -468,8 +484,11 @@ class ReportController extends Controller
             $viewData['members'] = $members;
             $viewData['summary'] = [
                 'totalMembers' => $totalMembers,
-                'totalReady' => $totalReady,
-                'totalNotReady' => $totalNotReady,
+                'totalReadyMembers' => $totalReadyMembers,
+                'totalRegistrations' => $totalRegistrations,
+                'totalRegistrationsReady' => $totalRegistrationsReady,
+                'totalRegistrationsCompleted' => $totalRegistrationsCompleted,
+                'totalRegistrationsNotReady' => $totalRegistrationsNotReady,
                 'earliestDeparture' => $earliestDeparture ? Carbon::parse($earliestDeparture)->translatedFormat('d M Y') : '-',
             ];
             $viewData['exportCsvUrl'] = route('admin.reports.berkas-kesiapan.export', array_merge($exportParams, ['format' => 'csv']));
@@ -766,9 +785,9 @@ class ReportController extends Controller
                     $idx + 1,
                     $reg->registration_number,
                     $reg->created_at->format('d/m/Y H:i'),
-                    $reg->user->name ?? '-',
-                    $reg->user->email ?? '-',
-                    $reg->user->phone ?? '-',
+                    $reg->jamaah_name_for_documents,
+                    $reg->contact_email ?? $reg->user?->email ?? '-',
+                    $reg->contact_phone ?? $reg->user?->phone ?? '-',
                     $reg->package->name ?? '-',
                     $reg->packageVariant->name ?? 'Standar',
                     ucfirst($reg->room_type ?? 'Quad'),
@@ -1147,8 +1166,8 @@ class ReportController extends Controller
                 fputcsv($handle, [
                     $idx + 1,
                     $r->registration_number,
-                    $r->user->name ?? '-',
-                    $r->user->phone ?? '-',
+                    $r->jamaah_name_for_documents,
+                    $r->contact_phone ?? $r->user?->phone ?? '-',
                     $r->package->name ?? '-',
                     $agentLabelFor($r),
                     $inv->total_price ?? 0,
@@ -1177,9 +1196,11 @@ class ReportController extends Controller
             'registration.package',
             'registration.packageVariant',
             'registration.invoice',
+            'registration.payments',
             'registration.user',
             'registration.agent',
             'registration.creator',
+            'registration.members.documents.documentType',
             'documents.documentType',
         ])
         ->whereHas('registration', function ($q) use ($startDate, $endDate, $request) {
@@ -1209,19 +1230,17 @@ class ReportController extends Controller
             });
         }
 
-        $items = $query->get()->map(function ($m) {
-            $docEval = $this->evaluateMemberDocuments($m);
-            $readiness = $this->evaluateMemberReadiness($m, $docEval);
-            $m->doc_eval = $docEval;
-            $m->readiness = $readiness;
-            $m->readiness_reasons = $this->buildReadinessReasons($m, $docEval, $readiness);
-            return $m;
-        });
+        $items = $query->get();
+        $registrationReadiness = $this->buildRegistrationReadinessMap($items);
+        $items = $items->map(
+            fn ($m) => $this->decorateMemberReadiness($m, $registrationReadiness)
+        );
 
         if ($readinessFilter = $request->input('readiness_status')) {
-            if (in_array($readinessFilter, ['siap', 'belum_siap'])) {
-                $isReadyTarget = ($readinessFilter === 'siap');
-                $items = $items->filter(fn($m) => $m->readiness['is_ready'] === $isReadyTarget)->values();
+            if (in_array($readinessFilter, ['siap', 'belum_siap', 'selesai'])) {
+                $items = $items->filter(
+                    fn ($m) => ($m->registration_readiness['display_status'] ?? 'belum_siap') === $readinessFilter
+                )->values();
             }
         }
 
@@ -1272,11 +1291,19 @@ class ReportController extends Controller
             fputs($handle, "\xEF\xBB\xBF");
             fputcsv($handle, [
                 'No.', 'No. Registrasi', 'Nama Jamaah', 'No. Paspor', 'Paket Ibadah',
-                'Agen', 'KTP', 'Paspor (Berkas)', 'Pas Foto', 'Buku Nikah',
-                'Vaksin Meningitis', 'Visa', 'Perlengkapan', 'Status Kesiapan', 'Alasan Belum Siap',
+                'Agen', 'Identitas (KTP/Akta/Ijazah)', 'KK', 'Paspor (Berkas)', 'Pas Foto',
+                'Buku Nikah', 'Vaksin Meningitis', 'Visa', 'Perlengkapan',
+                'Status Kesiapan', 'Alasan Belum Siap',
             ]);
 
             foreach ($items as $idx => $m) {
+                $statusLabel = $m->registration_readiness['display_label']
+                    ?? ($m->readiness['is_ready'] ? 'Siap' : 'Belum siap');
+                $statusKey = $m->registration_readiness['display_status'] ?? null;
+                $reasonLabel = in_array($statusKey, ['siap', 'selesai'], true)
+                    ? '-'
+                    : ($m->readiness_reasons ?: 'Berkas belum lengkap');
+
                 fputcsv($handle, [
                     $idx + 1,
                     $m->registration->registration_number ?? '-',
@@ -1285,14 +1312,15 @@ class ReportController extends Controller
                     $m->registration->package->name ?? '-',
                     $agentLabelFor($m),
                     $symbol('identity', $m),
+                    $symbol('kk', $m),
                     $symbol('passport', $m),
                     $symbol('foto', $m),
                     $symbol('marriage_book', $m),
                     $symbol('vaksin', $m),
                     $symbol('visa', $m),
                     '- (belum dicatat)',
-                    $m->readiness['is_ready'] ? 'Siap' : 'Belum siap',
-                    $m->readiness['is_ready'] ? '-' : ($m->readiness_reasons ?: 'Berkas belum lengkap'),
+                    $statusLabel,
+                    $reasonLabel,
                 ]);
             }
             fclose($handle);
@@ -1392,7 +1420,14 @@ class ReportController extends Controller
         $startDate = $periodData['startDate'];
         $endDate = $periodData['endDate'];
 
-        $query = RegistrationMember::with(['registration.package', 'registration.invoice', 'registration.user', 'documents.documentType'])
+        $query = RegistrationMember::with([
+                'registration.package',
+                'registration.invoice',
+                'registration.payments',
+                'registration.user',
+                'registration.members.documents.documentType',
+                'documents.documentType',
+            ])
             ->whereHas('registration', function ($q) use ($startDate, $endDate, $request) {
                 $q->where('status', '!=', Registration::STATUS_DIBATALKAN);
                 if ($packageId = $request->input('package_id')) {
@@ -1409,15 +1444,18 @@ class ReportController extends Controller
             });
         }
 
-        $items = $query->get()->map(function ($m) {
-            $docEval = $this->evaluateMemberDocuments($m);
-            $m->readiness = $this->evaluateMemberReadiness($m, $docEval);
-            return $m;
-        });
+        $items = $query->get();
+        $registrationReadiness = $this->buildRegistrationReadinessMap($items);
+        $items = $items->map(
+            fn ($m) => $this->decorateMemberReadiness($m, $registrationReadiness)
+        );
 
         if ($readinessFilter = $request->input('readiness_status')) {
-            $isReadyTarget = ($readinessFilter === 'siap');
-            $items = $items->filter(fn($m) => $m->readiness['is_ready'] === $isReadyTarget)->values();
+            if (in_array($readinessFilter, ['siap', 'belum_siap', 'selesai'])) {
+                $items = $items->filter(
+                    fn ($m) => ($m->registration_readiness['display_status'] ?? 'belum_siap') === $readinessFilter
+                )->values();
+            }
         }
 
         $filename = 'Laporan_Kesiapan_Keberangkatan_' . $periodData['startDate']->format('Ymd') . '_' . $periodData['endDate']->format('Ymd');
@@ -2057,137 +2095,113 @@ class ReportController extends Controller
     }
 
     /**
-     * Evaluasi kelengkapan dokumen per jamaah
+     * Evaluasi kelengkapan dokumen per jamaah.
+     *
+     * Bentuk array dipertahankan untuk kompatibilitas tab Dokumen, export
+     * dokumen, dan PDF dokumen. Seluruh state berasal dari DocumentReadinessService.
      */
     public function evaluateMemberDocuments(RegistrationMember $member): array
     {
-        $docs = $this->docRequirementService->getAllRequiredDocuments($member);
-        $docsByCode = $docs->keyBy(fn($item) => $item['doc_type']->code ?? '');
-
-        $getStatus = fn($code) => isset($docsByCode[$code]) ? $docsByCode[$code]['status'] : null;
-
-        $getIndicator = function (?string $st, bool $applicable = true) {
-            if (!$applicable) return ['symbol' => 'N/A', 'class' => 'text-gray-400', 'badge_class' => 'bg-gray-100 text-gray-500'];
-            return match ($st) {
-                'valid' => ['symbol' => '✓', 'class' => 'text-emerald-700 font-bold', 'badge_class' => 'bg-emerald-50 text-emerald-800 border-emerald-200'],
-                'ditolak' => ['symbol' => '✕', 'class' => 'text-rose-600 font-bold', 'badge_class' => 'bg-rose-50 text-rose-700 border-rose-200'],
-                default => ['symbol' => '—', 'class' => 'text-amber-600 font-bold', 'badge_class' => 'bg-amber-50 text-amber-800 border-amber-200'],
-            };
-        };
-
-        $hasKtp = (bool) $member->has_ktp;
-        $isMarried = $member->isMarried();
-
-        $ktpStatus = $getStatus('KTP');
-        $aktaStatus = $getStatus('AKTA_LAHIR');
-        $ijazahStatus = $getStatus('IJAZAH');
-        $identityStatus = $hasKtp 
-            ? $ktpStatus 
-            : ($aktaStatus === 'valid' || $ijazahStatus === 'valid' 
-                ? 'valid' 
-                : ($aktaStatus === 'ditolak' || $ijazahStatus === 'ditolak' ? 'ditolak' : 'belum_unggah'));
-
-        $kkStatus = $getStatus('KK');
-        $passportStatus = $getStatus('PASPOR');
-        $fotoStatus = $getStatus('PAS_FOTO');
-        $bukuNikahStatus = $isMarried ? $getStatus('BUKU_NIKAH') : null;
-        $visaStatus = $getStatus('VISA');
-        $vaksinStatus = $getStatus('VAKSIN_MENINGITIS');
-
-        $hasRejected = $docs->contains(fn($d) => $d['is_required'] && $d['status'] === 'ditolak');
-        $isStageOneOk = $this->docRequirementService->isStageOneComplete($member);
-        $isStageSevenOk = $this->docRequirementService->isStageSevenComplete($member);
-
-        if ($hasRejected) {
-            $overallStatus = 'Ditolak';
-        } elseif ($isStageOneOk && $isStageSevenOk) {
-            $overallStatus = 'Lengkap';
-        } else {
-            $overallStatus = 'Belum Lengkap';
-        }
+        $evaluation = $this->readinessService->documentEvaluation($member);
 
         return [
-            'identity' => $getIndicator($identityStatus, true),
-            'kk' => $getIndicator($kkStatus, true),
-            'passport' => $getIndicator($passportStatus, true),
-            'foto' => $getIndicator($fotoStatus, true),
-            'marriage_book' => $getIndicator($bukuNikahStatus, $isMarried),
-            'visa' => $getIndicator($visaStatus, true),
-            'vaksin' => $getIndicator($vaksinStatus, true),
-            'overall_status' => $overallStatus,
-            'is_stage_one_complete' => $isStageOneOk,
-            'is_stage_seven_complete' => $isStageSevenOk,
+            'identity' => $evaluation['identity'],
+            'kk' => $evaluation['kk'],
+            'passport' => $evaluation['passport'],
+            'foto' => $evaluation['foto'],
+            'marriage_book' => $evaluation['marriage_book'],
+            'visa' => $evaluation['visa'],
+            'vaksin' => $evaluation['vaksin'],
+            'overall_status' => $evaluation['overall_status'],
+            'is_stage_one_complete' => $evaluation['is_stage_one_complete'],
+            'is_stage_seven_complete' => $evaluation['is_stage_seven_complete'],
+            'documents' => $evaluation['documents'],
+            'blockers' => $evaluation['blockers'],
         ];
     }
 
     /**
-     * Alasan "Belum siap" berdasarkan hasil evaluasi dokumen & pembayaran.
-     * Tidak mengubah logika evaluasi; hanya merangkum kekurangan.
+     * Evaluasi kesiapan per jamaah (dokumen + pembayaran, tanpa syarat status).
+     */
+    public function evaluateMemberReadiness(RegistrationMember $member, array $docEval = []): array
+    {
+        $readiness = $this->readinessService->memberReadiness($member);
+        $indicators = $docEval ?: $readiness['indicators'];
+
+        $prepItems = [];
+        $prepMap = [
+            'passport' => 'Paspor Valid',
+            'visa' => 'Visa Valid',
+            'vaksin' => 'Vaksin Valid',
+        ];
+        foreach ($prepMap as $key => $label) {
+            if (($indicators[$key]['state'] ?? null) === DocumentReadinessService::STATE_VALID) {
+                $prepItems[] = $label;
+            }
+        }
+
+        $isCompleted = $member->registration
+            && $member->registration->status === Registration::STATUS_SELESAI;
+
+        $readinessStatus = $isCompleted
+            ? 'SELESAI'
+            : ($readiness['is_ready'] ? 'SIAP' : 'BELUM SIAP');
+
+        return [
+            'is_paid' => $readiness['is_paid'],
+            'payment_status_label' => $readiness['is_paid'] ? 'Lunas' : 'Belum Lunas',
+            'doc_status_label' => $readiness['is_doc_complete'] ? 'Lengkap' : 'Belum Lengkap',
+            'prep_summary' => $prepItems ? implode(', ', $prepItems) : 'Menunggu Berkas',
+            'readiness_status' => $readinessStatus,
+            'readiness_label' => $isCompleted ? 'Selesai' : ($readiness['is_ready'] ? 'Siap' : 'Belum siap'),
+            'is_ready' => $readiness['is_ready'],
+            'is_completed' => $isCompleted,
+            'has_pending_payment' => $readiness['has_pending_payment'],
+            'remaining_balance' => $readiness['remaining_balance'],
+            'reasons' => $readiness['reasons'],
+            'reasons_text' => $readiness['reasons_text'],
+        ];
+    }
+
+    /**
+     * Alasan "Belum siap" (dokumen + pembayaran) dari service bersama.
      */
     protected function buildReadinessReasons(RegistrationMember $member, array $docEval, array $readiness): string
     {
-        if ($readiness['is_ready']) {
-            return '';
-        }
-
-        $reasons = [];
-
-        $labels = [
-            'identity' => 'KTP/Identitas',
-            'kk' => 'KK',
-            'passport' => 'Paspor',
-            'foto' => 'Pas Foto',
-            'marriage_book' => 'Buku Nikah',
-            'vaksin' => 'Vaksin Meningitis',
-            'visa' => 'Visa',
-        ];
-
-        foreach ($labels as $key => $label) {
-            $symbol = $docEval[$key]['symbol'] ?? 'N/A';
-            if ($symbol === '—') {
-                $reasons[] = $label . ' belum ada';
-            } elseif ($symbol === '✕') {
-                $reasons[] = $label . ' ditolak';
-            }
-        }
-
-        if (!$readiness['is_paid']) {
-            $remaining = (float) ($member->registration->invoice->remaining_balance ?? 0);
-            if ($remaining > 0) {
-                $reasons[] = 'pembayaran kurang Rp ' . number_format($remaining, 0, ',', '.');
-            } else {
-                $reasons[] = 'pembayaran belum lunas';
-            }
-        }
-
-        return $reasons ? implode(', ', $reasons) : 'Berkas belum lengkap';
+        return $readiness['reasons_text'] ?? '';
     }
 
     /**
-     * Evaluasi kesiapan keberangkatan per jamaah
+     * Hitung kesiapan tingkat pendaftaran sekali per pendaftaran.
+     *
+     * @return array<int, array<string, mixed>>
      */
-    public function evaluateMemberReadiness(RegistrationMember $member, array $docEval): array
+    protected function buildRegistrationReadinessMap(Collection $members): array
     {
-        $inv = $member->registration->invoice;
-        $isPaid = $inv && (float)$inv->remaining_balance <= 0;
-        $isDocComplete = $docEval['is_stage_one_complete'] && $docEval['is_stage_seven_complete'];
+        $map = [];
 
-        $prepItems = [];
-        if ($docEval['passport']['symbol'] === '✓') $prepItems[] = 'Paspor Valid';
-        if ($docEval['visa']['symbol'] === '✓') $prepItems[] = 'Visa Valid';
-        if ($docEval['vaksin']['symbol'] === '✓') $prepItems[] = 'Vaksin Valid';
-        $prepSummary = !empty($prepItems) ? implode(', ', $prepItems) : 'Menunggu Berkas';
+        foreach ($members->pluck('registration')->filter()->unique('id') as $registration) {
+            $map[$registration->id] = $this->readinessService->registrationReadiness(
+                $registration,
+                requireBerangkat: false
+            );
+        }
 
-        $isReady = $isPaid && $isDocComplete;
-        $readinessStatus = $isReady ? 'SIAP BERANGKAT' : 'BELUM SIAP';
+        return $map;
+    }
 
-        return [
-            'is_paid' => $isPaid,
-            'payment_status_label' => $isPaid ? 'Lunas' : 'Belum Lunas',
-            'doc_status_label' => $isDocComplete ? 'Lengkap' : 'Belum Lengkap',
-            'prep_summary' => $prepSummary,
-            'readiness_status' => $readinessStatus,
-            'is_ready' => $isReady,
-        ];
+    /**
+     * Lampirkan hasil evaluasi ke model anggota agar view tidak memicu query baru.
+     */
+    protected function decorateMemberReadiness(RegistrationMember $member, array $registrationReadiness): RegistrationMember
+    {
+        $member->doc_eval = $this->evaluateMemberDocuments($member);
+        $member->readiness = $this->evaluateMemberReadiness($member, $member->doc_eval);
+        $member->registration_readiness = $registrationReadiness[$member->registration_id] ?? null;
+        $member->readiness_reasons = $member->registration_readiness['reasons_text']
+            ?? $member->readiness['reasons_text']
+            ?? '';
+
+        return $member;
     }
 }

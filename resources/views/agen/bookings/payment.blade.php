@@ -32,8 +32,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                 <div class="bg-paper p-3 rounded-xl border border-border">
                     <span class="text-[10px] text-text-body block font-medium uppercase">Penanggung Jawab</span>
-                    <strong class="text-ink text-xs sm:text-sm block mt-0.5 truncate">{{ $registration->user->name }}</strong>
-                    <span class="text-[11px] text-text-body font-mono">{{ $registration->user->phone }}</span>
+                    <strong class="text-ink text-xs sm:text-sm block mt-0.5 truncate">{{ $registration->members->first()?->name ?? $registration->user?->name ?? 'Jamaah' }}</strong>
+                    <span class="text-[11px] text-text-body font-mono">{{ $registration->contact_phone ?? $registration->user?->phone ?? '-' }}</span>
                 </div>
                 <div class="bg-paper p-3 rounded-xl border border-border">
                     <span class="text-[10px] text-text-body block font-medium uppercase">Paket</span>
@@ -55,7 +55,7 @@
 
         @php
             $dpPercentage = $registration->getDpPercentage();
-            $defaultType = old('type', !$hasApprovedDp ? 'dp' : 'pelunasan');
+            $defaultType = old('type', !$hasActiveDp ? 'dp' : 'pelunasan');
             $defaultAmount = old('amount', $defaultType === 'dp' ? min($recommendedDp, (int) $remainingBalance) : (int) $remainingBalance);
         @endphp
 
@@ -64,7 +64,9 @@
             <form action="{{ route('agen.bookings.payment.store', $registration) }}" 
                   method="POST" 
                   enctype="multipart/form-data" 
+                  @submit="submitting = true"
                   x-data="{
+                      submitting: false,
                       paymentType: '{{ $defaultType }}',
                       amount: '{{ $defaultAmount }}',
                       dpAmount: '{{ min($recommendedDp, (int) $remainingBalance) }}',
@@ -98,6 +100,7 @@
                         Jenis Pembayaran <span class="text-status-danger">*</span>
                     </label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        @if(!$hasActiveDp)
                         <label class="relative flex items-start gap-3 p-3.5 rounded-xl border border-border cursor-pointer hover:bg-paper transition-all has-checked:border-primary has-checked:bg-sage/40">
                             <input type="radio" 
                                    name="type" 
@@ -113,6 +116,16 @@
                                 </span>
                             </div>
                         </label>
+                        @else
+                        <div class="relative flex items-start gap-3 p-3.5 rounded-xl border border-border bg-paper/60">
+                            <div>
+                                <span class="font-bold text-xs sm:text-sm text-text-body block">Uang Muka (DP)</span>
+                                <span class="text-[11px] text-text-body block mt-0.5">
+                                    DP sudah tercatat dan sedang menunggu verifikasi atau telah disetujui.
+                                </span>
+                            </div>
+                        </div>
+                        @endif
                         <label class="relative flex items-start gap-3 p-3.5 rounded-xl border border-border cursor-pointer hover:bg-paper transition-all has-checked:border-primary has-checked:bg-sage/40">
                             <input type="radio" 
                                    name="type" 
@@ -162,12 +175,10 @@
                         Foto / Scan Bukti Transfer / Struk <span class="text-status-danger">*</span>
                     </label>
                     <div class="border border-dashed border-border-strong rounded-2xl p-5 bg-paper text-center hover:bg-sage/30 transition-all">
-                        <input type="file" 
-                               id="proof_file" 
+                        <x-file-input max-size-kb="10240" label="Pilih Bukti Pembayaran" input-label="Bukti Pembayaran" error-key="proof_file" id="proof_file" 
                                name="proof_file" 
                                required 
-                               accept="image/jpeg,image/png,image/webp,application/pdf"
-                               class="w-full text-xs text-text-body file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-primary file:text-white hover:file:bg-ink file:cursor-pointer cursor-pointer">
+                               accept="image/jpeg,image/png,image/webp,application/pdf" />
                         <p class="text-[11px] text-text-body mt-2">
                             Pastikan foto struk terlihat jelas (nominal, tanggal, rekening tujuan). Format: JPG, PNG, WEBP, PDF (Maks. 10MB).
                         </p>
@@ -194,11 +205,14 @@
                         Batal
                     </a>
                     <button type="submit" 
-                            class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-ink text-white text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer">
+                            :disabled="submitting"
+                            :class="submitting ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'"
+                            class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-ink text-white text-xs sm:text-sm font-bold shadow-xs transition-colors">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
                         </svg>
-                        <span>Kirim Bukti Pembayaran</span>
+                        <span x-show="!submitting">Kirim Bukti Pembayaran</span>
+                        <span x-show="submitting" x-cloak>Mengirim...</span>
                     </button>
                 </div>
             </form>

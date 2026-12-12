@@ -77,6 +77,8 @@ class AgenBookingController extends Controller
 
         $registration->load([
             'user',
+            'creator',
+            'agent',
             'package',
             'packageVariant',
             'members.documents.documentType',
@@ -192,7 +194,7 @@ class AgenBookingController extends Controller
 
     /**
      * Agen: Unggah / Unggah Ulang Dokumen Anggota Jamaah.
-     * Guard Backend: Hanya agen pembuat booking (created_by == auth()->id()) yang dapat mengunggah.
+     * Guard backend: agen atribusi harus cocok; untuk booking manual, pembuat juga harus agen tersebut.
      * Mengubah status dokumen menjadi MENUNGGU_VERIFIKASI, mengosongkan rejection_reason lama.
      */
     public function uploadDocument(
@@ -207,7 +209,8 @@ class AgenBookingController extends Controller
 
         // 1. Validasi otorisasi kepemilikan booking
         $this->authorize('uploadDocument', $registration);
-        if ((int) $registration->agent_id !== (int) auth()->id()) {
+        if ((int) $registration->agent_id !== (int) auth()->id()
+            || ($registration->created_by !== null && (int) $registration->created_by !== (int) auth()->id())) {
             abort(403, 'Anda tidak memiliki hak akses untuk mengunggah dokumen pada booking ini.');
         }
 
@@ -247,7 +250,8 @@ class AgenBookingController extends Controller
                 abort(404, 'Pendaftaran tidak ditemukan.');
             }
 
-            if ((int) $lockedRegistration->agent_id !== (int) auth()->id()) {
+            if ((int) $lockedRegistration->agent_id !== (int) auth()->id()
+                || ($lockedRegistration->created_by !== null && (int) $lockedRegistration->created_by !== (int) auth()->id())) {
                 DB::rollBack();
                 return back()->with('error', 'Anda tidak memiliki hak akses untuk mengunggah dokumen pada booking ini.');
             }
@@ -293,7 +297,7 @@ class AgenBookingController extends Controller
                 $hasIjazahSubmitted = $lockedMember->documents()->whereHas('documentType', fn($q) => $q->where('code', DocumentType::CODE_IJAZAH))->whereNotNull('file_path')->exists();
 
                 if ($lockedMember->has_ktp && $hasKtpSubmitted && $documentType->code !== DocumentType::CODE_KTP) {
-                    if (!($lockedMember->relationship === 'anak' && $documentType->code === DocumentType::CODE_AKTA_LAHIR)) {
+                    if (!(($lockedMember->relationship === 'anak' || $lockedMember->requiresAgeBasedBirthCertificate()) && $documentType->code === DocumentType::CODE_AKTA_LAHIR)) {
                         DB::rollBack();
                         return back()->with('warning', 'Pilihan dokumen identitas jamaah ini sudah terkunci pada KTP.');
                     }

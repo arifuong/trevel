@@ -43,12 +43,13 @@ class DocumentRequirementService
         $memberDocs ??= $this->getMemberDocuments($member);
         $hasKtp = (bool) $member->has_ktp;
         $isMarried = $member->isMarried();
+        $requiresBirthCertificate = $member->requiresBirthCertificate();
 
         $result = collect();
 
         foreach ($allDocTypes as $docType) {
             // Tentukan apakah dokumen ini relevan untuk jamaah ini
-            $relevance = $this->getDocumentRelevance($docType, $hasKtp, $isMarried);
+            $relevance = $this->getDocumentRelevance($docType, $hasKtp, $isMarried, $requiresBirthCertificate);
 
             if (!$relevance['visible']) {
                 continue;
@@ -121,6 +122,7 @@ class DocumentRequirementService
     public function isStageOneComplete(RegistrationMember $member, bool $useLoadedRelation = true): bool
     {
         $hasKtp = (bool) $member->has_ktp;
+        $requiresBirthCertificate = $member->requiresBirthCertificate();
         $memberDocs = $this->getMemberDocuments($member, $useLoadedRelation);
 
         // 1. Cek KK wajib valid
@@ -165,6 +167,16 @@ class DocumentRequirementService
             }
         }
 
+        if ($requiresBirthCertificate) {
+            $aktaDocType = $this->findDocumentType(DocumentType::CODE_AKTA_LAHIR);
+            if ($aktaDocType) {
+                $aktaDoc = $this->getOrSyncMemberDocument($member, $aktaDocType, $memberDocs);
+                if (!$aktaDoc || !$aktaDoc->isValid()) {
+                    return false;
+                }
+            }
+        }
+
         return true;
     }
 
@@ -200,6 +212,134 @@ class DocumentRequirementService
         }
 
         return true;
+    }
+
+    /**
+     * Daftar dokumen wajib yang belum valid untuk satu anggota.
+     *
+     * Ini adalah sumber tunggal aturan kelengkapan dokumen (Kelompok A + B),
+     * dipakai oleh laporan kesiapan maupun validasi penyelesaian. Aturan
+     * "salah satu dari Akta/Ijazah" untuk jamaah tanpa KTP tetap dijaga.
+     *
+     * @return Collection<int, array{code:string,name:string,state:string,label:string}>
+     */
+    public function missingRequiredDocuments(
+        RegistrationMember $member,
+        ?Collection $documentTypes = null,
+        ?Collection $memberDocs = null
+    ): Collection {
+        $allDocs = $this->getAllRequiredDocuments($member, $documentTypes, $memberDocs)
+            ->keyBy(fn (array $item) => $item['doc_type']->code);
+
+        $missing = collect();
+
+        // Kelompok A — KK wajib.
+        $this->appendMissingDocument($missing, $allDocs, DocumentType::CODE_KK);
+
+        // Kelompok A — KTP, atau salah satu Akta/Ijazah bila belum punya KTP.
+        $requiresBirthCertificate = $member->requiresBirthCertificate();
+        if ((bool) $member->has_ktp) {
+            $this->appendMissingDocument($missing, $allDocs, DocumentType::CODE_KTP);
+        } elseif (!$requiresBirthCertificate) {
+            $akta = $allDocs->get(DocumentType::CODE_AKTA_LAHIR);
+            $ijazah = $allDocs->get(DocumentType::CODE_IJAZAH);
+            $aktaValid = $akta && $akta['status'] === 'valid';
+            $ijazahValid = $ijazah && $ijazah['status'] === 'valid';
+
+            if (!$aktaValid && !$ijazahValid) {
+                $missing->push([
+                    'code' => 'IDENTITY',
+                    'name' => 'Akta Kelahiran atau Ijazah',
+                    'state' => $this->resolveIdentityState($akta, $ijazah),
+                    'label' => 'Akta Kelahiran atau Ijazah (salah satu harus terverifikasi)',
+                ]);
+            }
+        }
+
+        if ($requiresBirthCertificate) {
+            $this->appendMissingDocument($missing, $allDocs, DocumentType::CODE_AKTA_LAHIR);
+        }
+
+        // Kelompok B — dokumen keberangkatan.
+        $requiredDepartureCodes = [
+            DocumentType::CODE_PASPOR,
+            DocumentType::CODE_VISA,
+            DocumentType::CODE_VAKSIN_MENINGITIS,
+            DocumentType::CODE_PAS_FOTO,
+        ];
+        if ($member->isMarried()) {
+            $requiredDepartureCodes[] = DocumentType::CODE_BUKU_NIKAH;
+        }
+
+        foreach ($requiredDepartureCodes as $code) {
+            $this->appendMissingDocument($missing, $allDocs, $code);
+        }
+
+        return $missing->values();
+    }
+
+    /**
+     * Apakah seluruh dokumen wajib anggota sudah valid/terverifikasi.
+     */
+    public function isMemberReady(
+        RegistrationMember $member,
+        ?Collection $documentTypes = null,
+        ?Collection $memberDocs = null
+    ): bool {
+        return $this->missingRequiredDocuments($member, $documentTypes, $memberDocs)->isEmpty();
+    }
+
+    private function appendMissingDocument(Collection $missing, Collection $allDocs, string $code): void
+    {
+        $item = $allDocs->get($code);
+
+        // Tipe dokumen tidak dikonfigurasi pada sistem; jangan memblokir.
+        if (!$item) {
+            return;
+        }
+
+        if ($item['status'] === 'valid') {
+            return;
+        }
+
+        $name = $item['doc_type']->name ?? $code;
+        $state = match ($item['status']) {
+            'menunggu_verifikasi' => 'pending',
+            'ditolak' => 'rejected',
+            default => 'missing',
+        };
+        $statusLabel = match ($state) {
+            'pending' => 'menunggu verifikasi',
+            'rejected' => 'ditolak',
+            default => 'belum diunggah',
+        };
+
+        $missing->push([
+            'code' => $code,
+            'name' => $name,
+            'state' => $state,
+            'label' => $name . ' (' . $statusLabel . ')',
+        ]);
+    }
+
+    private function resolveIdentityState(?array $akta, ?array $ijazah): string
+    {
+        $states = array_filter([
+            $akta['status'] ?? null,
+            $ijazah['status'] ?? null,
+        ]);
+
+        if (in_array('valid', $states, true)) {
+            return 'valid';
+        }
+        if (in_array('menunggu_verifikasi', $states, true)) {
+            return 'pending';
+        }
+        if (in_array('ditolak', $states, true)) {
+            return 'rejected';
+        }
+
+        return 'missing';
     }
 
     /**
@@ -443,7 +583,7 @@ class DocumentRequirementService
      * Tentukan relevansi (visibility & required) suatu document type
      * berdasarkan status has_ktp dan status pernikahan (marital_status) jamaah.
      */
-    private function getDocumentRelevance(DocumentType $docType, bool $hasKtp, bool $isMarried): array
+    private function getDocumentRelevance(DocumentType $docType, bool $hasKtp, bool $isMarried, bool $requiresBirthCertificate): array
     {
         return match ($docType->code) {
             // KTP — tampil & wajib HANYA jika has_ktp = true
@@ -456,8 +596,8 @@ class DocumentRequirementService
 
             // Akta Kelahiran — tampil & wajib HANYA jika has_ktp = false (prioritas utama)
             DocumentType::CODE_AKTA_LAHIR => [
-                'visible'  => !$hasKtp,
-                'required' => !$hasKtp,
+                'visible'  => !$hasKtp || $requiresBirthCertificate,
+                'required' => (!$hasKtp && !$requiresBirthCertificate) || $requiresBirthCertificate,
                 'group'    => 'identity',
                 'priority' => 1,
             ],

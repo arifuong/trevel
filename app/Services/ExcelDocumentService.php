@@ -99,7 +99,7 @@ class ExcelDocumentService
             '{{TANGGAL}}'        => $invoice->created_at ? $invoice->created_at->format('d/m/Y') : date('d/m/Y'),
             '{{NO_INV}}'         => $invoiceNumber,
             '{{ID_CUST}}'        => $invoice->customer_id,
-            '{{NAMA}}'           => $user?->name ?? 'JAMAAH',
+            '{{NAMA}}'           => $registration->jamaah_name_for_documents,
             '{{PAKET}}'          => $packageName,
             '{{HARGA}}'          => 'Rp ' . number_format($packagePrice, 0, ',', '.'),
             '{{DISKON}}'         => '-',
@@ -121,7 +121,7 @@ class ExcelDocumentService
             $p2 = $verifiedPayments->get(1);
             $cellReplacements['B29'] = ($p2->verified_at ? $p2->verified_at->format('d/m/Y') : $p2->created_at->format('d/m/Y')) . ' - ' . $p2->type_label;
             $cellReplacements['D29'] = $p2->amount_formatted;
-            $cellReplacements['F29'] = $user?->name ?? '';
+            $cellReplacements['F29'] = $registration->jamaah_name_for_documents;
             $cellReplacements['H29'] = $p2->amount_formatted;
         }
 
@@ -130,7 +130,7 @@ class ExcelDocumentService
             $p3 = $verifiedPayments->get(2);
             $cellReplacements['B30'] = ($p3->verified_at ? $p3->verified_at->format('d/m/Y') : $p3->created_at->format('d/m/Y')) . ' - ' . $p3->type_label;
             $cellReplacements['D30'] = $p3->amount_formatted;
-            $cellReplacements['F30'] = $user?->name ?? '';
+            $cellReplacements['F30'] = $registration->jamaah_name_for_documents;
             $cellReplacements['H30'] = $p3->amount_formatted;
         }
 
@@ -139,7 +139,7 @@ class ExcelDocumentService
             $p4 = $verifiedPayments->get(3);
             $cellReplacements['B31'] = ($p4->verified_at ? $p4->verified_at->format('d/m/Y') : $p4->created_at->format('d/m/Y')) . ' - ' . $p4->type_label;
             $cellReplacements['D31'] = $p4->amount_formatted;
-            $cellReplacements['F31'] = $user?->name ?? '';
+            $cellReplacements['F31'] = $registration->jamaah_name_for_documents;
             $cellReplacements['H31'] = $p4->amount_formatted;
         }
 
@@ -183,7 +183,7 @@ class ExcelDocumentService
         $placeholderReplacements = [
             '{{NO_KWT}}'           => $receiptNumber,
             '{{TANGGAL}}'          => $tglVerifikasi,
-            '{{NAMA}}'             => $user?->name ?? 'JAMAAH',
+            '{{NAMA}}'             => $registration?->jamaah_name_for_documents ?? 'JAMAAH',
             '{{TERBILANG_BAYAR}}'  => strtoupper($terbilang) . ' RUPIAH',
             '{{PAKET}}'            => $paketKet,
             '{{PAYMENT}}'          => $nominalFormatted,

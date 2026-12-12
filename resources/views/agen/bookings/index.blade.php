@@ -4,10 +4,117 @@
     @endphp
 
     @if(auth()->user()->agent_code)
-        <div class="mb-4 flex flex-col gap-1 rounded-xl border border-sage-dark bg-white px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
-            <span class="text-text-body">Kode referral Anda: <strong class="font-mono text-ink">{{ auth()->user()->agent_code }}</strong></span>
-            <a class="font-semibold text-primary hover:underline" href="{{ url('/?ref=' . auth()->user()->agent_code) }}">Bagikan tautan pendaftaran jamaah</a>
+        @php
+            $agentCode = auth()->user()->agent_code;
+            $referralUrl = rtrim(config('app.url'), '/') . route('register', ['ref' => $agentCode], false);
+            $shareInvitation = 'Yuk, daftar paket umrah bersama PT. Zein Internasional (Zeintour)!';
+            $shareMessage = $shareInvitation . ' ' . $referralUrl;
+        @endphp
+        <div class="mb-4 flex flex-col gap-3 rounded-xl border border-sage-dark bg-white px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-wrap items-center gap-2 text-text-body">
+                <span>Kode referral Anda: <strong class="font-mono text-ink" id="agent-referral-code">{{ $agentCode }}</strong></span>
+                <button type="button" data-copy-value="{{ $agentCode }}" data-copy-success="Kode disalin" class="rounded-lg border border-border px-3 py-2 font-semibold text-primary hover:bg-sage">Salin kode</button>
+            </div>
+            <div class="relative flex flex-wrap items-center gap-2" data-referral-share>
+                <button type="button" data-share-button class="min-h-10 rounded-lg bg-jade px-4 py-2 font-semibold text-white hover:bg-primary-hover">Bagikan</button>
+                <div data-share-menu class="absolute right-0 top-full z-20 mt-2 hidden w-52 rounded-xl border border-border bg-white p-2 shadow-lg" role="menu" aria-label="Pilihan berbagi">
+                    <a data-share-link="whatsapp" class="block rounded-lg px-3 py-2 hover:bg-sage" target="_blank" rel="noopener">WhatsApp</a>
+                    <a data-share-link="telegram" class="block rounded-lg px-3 py-2 hover:bg-sage" target="_blank" rel="noopener">Telegram</a>
+                    <a data-share-link="facebook" class="block rounded-lg px-3 py-2 hover:bg-sage" target="_blank" rel="noopener">Facebook</a>
+                    <a data-share-link="x" class="block rounded-lg px-3 py-2 hover:bg-sage" target="_blank" rel="noopener">X</a>
+                    <button type="button" data-copy-value="{{ $referralUrl }}" data-copy-success="Link disalin" class="block w-full rounded-lg px-3 py-2 text-left hover:bg-sage">Salin link</button>
+                    <button type="button" data-copy-value="{{ $shareMessage }}" data-copy-success="Pesan disalin" class="block w-full rounded-lg px-3 py-2 text-left hover:bg-sage">Salin pesan untuk TikTok / Instagram</button>
+                </div>
+                <span data-share-feedback class="w-full text-right text-[11px] font-semibold text-jade sm:absolute sm:right-0 sm:top-full sm:mt-1" role="status" aria-live="polite"></span>
+            </div>
         </div>
+        <script>
+            (() => {
+                const shareBox = document.querySelector('[data-referral-share]');
+                if (!shareBox) return;
+
+                const shareButton = shareBox.querySelector('[data-share-button]');
+                const menu = shareBox.querySelector('[data-share-menu]');
+                const feedback = shareBox.querySelector('[data-share-feedback]');
+                const shareTitle = 'Undangan PT. Zein Internasional';
+                const shareText = @json($shareInvitation);
+                const shareUrl = @json($referralUrl);
+                let feedbackTimer;
+
+                const showFeedback = (message) => {
+                    feedback.textContent = message;
+                    window.clearTimeout(feedbackTimer);
+                    feedbackTimer = window.setTimeout(() => feedback.textContent = '', 2500);
+                };
+
+                const fallbackCopy = (value) => {
+                    const field = document.createElement('textarea');
+                    field.value = value;
+                    field.setAttribute('readonly', '');
+                    field.style.position = 'fixed';
+                    field.style.opacity = '0';
+                    document.body.appendChild(field);
+                    field.select();
+                    let copied = false;
+                    try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
+                    field.remove();
+                    return copied;
+                };
+
+                const copyText = async (value, successMessage) => {
+                    try {
+                        if (navigator.clipboard && window.isSecureContext) {
+                            await navigator.clipboard.writeText(value);
+                            showFeedback(successMessage);
+                        } else if (fallbackCopy(value)) {
+                            showFeedback(successMessage);
+                        } else {
+                            showFeedback('Gagal menyalin. Silakan salin manual.');
+                        }
+                    } catch (_) {
+                        showFeedback(fallbackCopy(value) ? successMessage : 'Gagal menyalin. Silakan salin manual.');
+                    }
+                };
+
+                const setShareLinks = () => {
+                    const encodedMessage = encodeURIComponent(`${shareText} ${shareUrl}`);
+                    const encodedUrl = encodeURIComponent(shareUrl);
+                    const links = {
+                        whatsapp: `https://wa.me/?text=${encodedMessage}`,
+                        telegram: `https://t.me/share/url?url=${encodedUrl}&text=${encodeURIComponent('Yuk, daftar paket umrah bersama PT. Zein Internasional (Zeintour)!')}`,
+                        facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+                        x: `https://twitter.com/intent/tweet?text=${encodeURIComponent('Yuk, daftar paket umrah bersama PT. Zein Internasional (Zeintour)!')}&url=${encodedUrl}`,
+                    };
+                    Object.entries(links).forEach(([service, href]) => {
+                        shareBox.querySelector(`[data-share-link="${service}"]`).href = href;
+                    });
+                };
+
+                setShareLinks();
+                shareButton.addEventListener('click', async () => {
+                    if (navigator.share) {
+                        try {
+                            await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+                            return;
+                        } catch (error) {
+                            if (error.name === 'AbortError') return;
+                        }
+                    }
+                    menu.classList.toggle('hidden');
+                });
+
+                document.querySelectorAll('[data-copy-value]').forEach((button) => {
+                    button.addEventListener('click', async () => {
+                        await copyText(button.dataset.copyValue, button.dataset.copySuccess);
+                        menu.classList.add('hidden');
+                    });
+                });
+
+                document.addEventListener('click', (event) => {
+                    if (!shareBox.contains(event.target)) menu.classList.add('hidden');
+                });
+            })();
+        </script>
     @endif
 
     {{-- ═══════════════════════════════════════════════════════════════
@@ -198,7 +305,7 @@
 
                         <div class="min-w-0">
                             <h3 class="font-bold text-text-main text-sm truncate leading-snug">
-                                {{ $reg->user->name }}
+                                {{ $reg->members->first()?->name ?? $reg->user?->name ?? 'Jamaah' }}
                             </h3>
                             <p class="text-xs text-text-body font-medium truncate mt-0.5">
                                 {{ $reg->package->name }}
@@ -405,7 +512,7 @@
                                         {{ $reg->registration_number }}
                                     </span>
                                 </td>
-                                <td class="py-4 px-4 font-bold text-text-main">{{ $reg->user->name }}</td>
+                                <td class="py-4 px-4 font-bold text-text-main">{{ $reg->members->first()?->name ?? $reg->user?->name ?? 'Jamaah' }}</td>
                                 <td class="py-4 px-4 font-semibold text-text-main">
                                     {{ $reg->package->name }}
                                     @if($reg->packageVariant)

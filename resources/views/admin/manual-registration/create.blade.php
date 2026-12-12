@@ -23,43 +23,7 @@
                 @csrf
                 
                 <div class="bg-white rounded-2xl border border-border p-6">
-                    <h3 class="text-lg font-bold text-ink mb-4">1. Data Penanggung Jawab (Akun Jamaah)</h3>
-                    @if(auth()->user()->isAdmin())
-                        <div class="mb-4 max-w-sm">
-                            <label class="block text-xs font-semibold text-text-body uppercase mb-1">Sumber Pendaftaran *</label>
-                            <select name="registration_source" required class="w-full px-4 py-2.5 rounded-xl border border-border">
-                                <option value="walk_in" @selected(old('registration_source', 'walk_in') === 'walk_in')>Datang ke kantor</option>
-                                <option value="whatsapp" @selected(old('registration_source') === 'whatsapp')>WhatsApp</option>
-                                <option value="telepon" @selected(old('registration_source') === 'telepon')>Telepon</option>
-                            </select>
-                        </div>
-                        <div class="max-w-sm">
-                            <label class="block text-xs font-semibold text-text-body uppercase mb-1">Atribusikan ke Agen (opsional)</label>
-                            <select name="agent_id" class="w-full px-4 py-2.5 rounded-xl border border-border">
-                                <option value="">Kantor pusat / langsung</option>
-                                @foreach($agents as $agent)<option value="{{ $agent->id }}" @selected((string) old('agent_id') === (string) $agent->id)>{{ $agent->name }} — {{ $agent->agent_code }}</option>@endforeach
-                            </select>
-                            @error('agent_id')<p class="mt-1 text-xs text-status-danger">{{ $message }}</p>@enderror
-                        </div>
-                    @endif
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-text-body uppercase mb-1">Nama Penanggung Jawab *</label>
-                            <input type="text" name="penanggung_jawab[name]" value="{{ old('penanggung_jawab.name') }}" required class="w-full px-4 py-2.5 rounded-xl border border-border focus:border-primary focus:ring focus:ring-primary/20">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-text-body uppercase mb-1">Email *</label>
-                            <input type="email" name="penanggung_jawab[email]" value="{{ old('penanggung_jawab.email') }}" required class="w-full px-4 py-2.5 rounded-xl border border-border focus:border-primary focus:ring focus:ring-primary/20">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-text-body uppercase mb-1">No. WhatsApp *</label>
-                            <input type="text" name="penanggung_jawab[phone]" value="{{ old('penanggung_jawab.phone') }}" required class="w-full px-4 py-2.5 rounded-xl border border-border focus:border-primary focus:ring focus:ring-primary/20">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-border p-6">
-                    <h3 class="text-lg font-bold text-ink mb-4">2. Pilih Paket & Varian</h3>
+                    <h3 class="text-lg font-bold text-ink mb-4">1. Pilih Paket & Varian</h3>
 
                     <div>
                         <label class="block text-xs font-semibold text-text-body uppercase mb-2">Paket *</label>
@@ -107,16 +71,44 @@
                 </div>
 
                 <div class="bg-white rounded-2xl border border-border p-6">
+                    <h3 class="text-lg font-bold text-ink">2. Kontak Jamaah (Opsional)</h3>
+                    <p class="mt-1 mb-4 text-sm text-text-body">Akun hanya ditautkan jika email dan nomor telepon cocok dengan akun Jamaah yang sama. Form ini tidak membuat akun baru.</p>
+                    @if(auth()->user()->isAdmin())
+                        <div class="mb-4 max-w-sm">
+                            <label class="block text-xs font-semibold text-text-body uppercase mb-1">Sumber Pendaftaran *</label>
+                            <select name="registration_source" required class="w-full px-4 py-2.5 rounded-xl border border-border">
+                                <option value="walk_in" @selected(old('registration_source', 'walk_in') === 'walk_in')>Datang ke kantor</option>
+                                <option value="whatsapp" @selected(old('registration_source') === 'whatsapp')>WhatsApp</option>
+                                <option value="telepon" @selected(old('registration_source') === 'telepon')>Telepon</option>
+                            </select>
+                        </div>
+                    @endif
+                    <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-text-body uppercase mb-1">Email Jamaah</label>
+                            <input type="email" name="penanggung_jawab[email]" value="{{ old('penanggung_jawab.email') }}" x-model="pjEmail" :required="needsContact && !pjPhone" class="w-full px-4 py-2.5 rounded-xl border border-border focus:border-primary focus:ring focus:ring-primary/20">
+                            <p class="mt-1 text-xs text-text-body">Email aktif milik jamaah.</p>
+                            @error('penanggung_jawab.email')<p class="mt-1 text-xs text-status-danger">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-text-body uppercase mb-1">No. WhatsApp Jamaah</label>
+                            <input type="text" name="penanggung_jawab[phone]" value="{{ old('penanggung_jawab.phone') }}" x-model="pjPhone" :required="needsContact && !pjEmail" class="w-full px-4 py-2.5 rounded-xl border border-border focus:border-primary focus:ring focus:ring-primary/20">
+                            <p class="mt-1 text-xs text-text-body">Nomor WhatsApp aktif milik jamaah.</p>
+                            @error('penanggung_jawab.phone')<p class="mt-1 text-xs text-status-danger">{{ $message }}</p>@enderror
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-border p-6">
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-lg font-bold text-ink">3. Data Jamaah</h3>
-                        <button type="button" @click="addDesktopMember()" class="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-lg">+ Tambah Jamaah</button>
+                        <span class="text-xs text-text-body">Satu pendaftaran untuk satu jamaah</span>
                     </div>
                     
                     <template x-for="(m, idx) in members" :key="idx">
                         <div class="p-4 mb-4 border border-border rounded-xl bg-paper">
                             <div class="flex justify-between font-bold mb-3">
                                 <span x-text="'Jamaah ' + (idx + 1)"></span>
-                                <button type="button" x-show="members.length > 1" @click="members.splice(idx, 1)" class="text-status-danger text-xs">Hapus</button>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
@@ -151,17 +143,6 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-text-body uppercase mb-1">Hubungan Keluarga *</label>
-                                    <select :name="'members['+idx+'][relationship]'" x-model="m.relationship" required class="w-full px-3 py-2 rounded-lg border border-border">
-                                        <option value="diri_sendiri">Diri Sendiri</option>
-                                        <option value="suami">Suami</option>
-                                        <option value="istri">Istri</option>
-                                        <option value="anak">Anak</option>
-                                        <option value="orang_tua">Orang Tua</option>
-                                        <option value="saudara">Saudara</option>
-                                    </select>
-                                </div>
-                                <div>
                                     <label class="block text-xs font-semibold text-text-body uppercase mb-1">Status Pernikahan *</label>
                                     <select :name="'members['+idx+'][marital_status]'" x-model="m.marital_status" required class="w-full px-3 py-2 rounded-lg border border-border">
                                         <option value="belum_menikah">Belum Menikah</option>
@@ -181,23 +162,27 @@
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div>
                                             <label class="block text-xs font-semibold text-text-body uppercase mb-1">KTP / Identitas *</label>
-                                            <input type="file" :name="'members['+idx+'][ktp_file]'" required accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs">
+                                            <x-file-input max-size-kb="10240" label="Pilih KTP / Identitas" input-label="KTP / Identitas" error-key="members.0.ktp_file" ::name="'members['+idx+'][ktp_file]'" required accept=".jpg,.jpeg,.png,.pdf" />
                                             <div class="mt-1 flex items-center gap-2">
                                                 <input type="checkbox" :name="'members['+idx+'][has_ktp]'" value="0" class="rounded border-border-strong">
                                                 <span class="text-[10px]">Belum Punya KTP (Gunakan Akta/Ijazah)</span>
                                             </div>
                                         </div>
+                                        <div x-show="isUnder17(m.birth_date)">
+                                            <label class="block text-xs font-semibold text-text-body uppercase mb-1">Akta Kelahiran *</label>
+                                            <x-file-input max-size-kb="10240" label="Pilih Akta Kelahiran" input-label="Akta Kelahiran" error-key="members.0.birth_certificate_file" ::name="'members['+idx+'][birth_certificate_file]'" ::required="isUnder17(m.birth_date)" accept=".jpg,.jpeg,.png,.webp,.pdf" />
+                                        </div>
                                         <div>
                                             <label class="block text-xs font-semibold text-text-body uppercase mb-1">Kartu Keluarga (KK) *</label>
-                                            <input type="file" :name="'members['+idx+'][kk_file]'" required accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs">
+                                            <x-file-input max-size-kb="10240" label="Pilih Kartu Keluarga" input-label="Kartu Keluarga" error-key="members.0.kk_file" ::name="'members['+idx+'][kk_file]'" required accept=".jpg,.jpeg,.png,.pdf" />
                                         </div>
                                         <div>
                                             <label class="block text-xs font-semibold text-text-body uppercase mb-1">Paspor (Opsional)</label>
-                                            <input type="file" :name="'members['+idx+'][passport_file]'" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs">
+                                            <x-file-input max-size-kb="10240" label="Pilih Paspor" input-label="Paspor" error-key="members.0.passport_file" ::name="'members['+idx+'][passport_file]'" accept=".jpg,.jpeg,.png,.pdf" />
                                         </div>
                                         <div>
                                             <label class="block text-xs font-semibold text-text-body uppercase mb-1">Buku Nikah (Opsional)</label>
-                                            <input type="file" :name="'members['+idx+'][marriage_book_file]'" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs">
+                                            <x-file-input max-size-kb="10240" label="Pilih Buku Nikah" input-label="Buku Nikah" error-key="members.0.marriage_book_file" ::name="'members['+idx+'][marriage_book_file]'" accept=".jpg,.jpeg,.png,.pdf" />
                                         </div>
                                     </div>
                                 </div>
@@ -260,8 +245,11 @@
 
                 {{-- CARD 1: Paket yang Dipilih (Checkout Product Hero Card - User Request #11) --}}
                 <div class="bg-white rounded-2xl border border-border p-4 shadow-2xs space-y-3">
-                    <div class="flex items-center justify-between pb-2 border-b border-border">
-                        <span class="text-xs font-bold uppercase tracking-wider text-text-body">Paket yang Dipilih</span>
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-border">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-6 h-6 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-text-body truncate">Paket yang Dipilih</span>
+                        </div>
                         <button type="button" 
                                 @click="changePackageOpen = !changePackageOpen"
                                 class="text-xs font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer">
@@ -346,43 +334,38 @@
                     </div>
                 </div>
 
-                {{-- CARD 2: Data Penanggung Jawab (Akun Jamaah) --}}
+                {{-- CARD 2: Data Akun Jamaah (Penanggung Jawab) --}}
                 <div class="bg-white rounded-2xl border border-border p-4 shadow-2xs space-y-3">
                     <div class="flex items-center gap-2 pb-2 border-b border-border">
-                        <span class="w-6 h-6 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">1</span>
+                        <span class="w-6 h-6 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">2</span>
                         <div>
-                            <h3 class="text-xs font-bold text-ink uppercase tracking-wider">Data Penanggung Jawab</h3>
-                            <p class="text-[10px] text-text-muted">Akun pemesan & penerima kuitansi resmi</p>
+                            <h3 class="text-xs font-bold text-ink uppercase tracking-wider">Kontak Jamaah (Opsional)</h3>
+                            <p class="text-[10px] text-text-muted">Akun hanya ditautkan bila email dan nomor cocok pada akun Jamaah yang sama. Akun baru tidak dibuat.</p>
                         </div>
                     </div>
 
                     <div class="space-y-2.5">
                         <div>
-                            <label class="block text-[11px] font-bold text-text-body uppercase mb-1">Nama Lengkap Penanggung Jawab *</label>
-                            <input type="text" 
-                                   name="penanggung_jawab[name]" 
-                                   x-model="pjName" 
-                                   required 
-                                   placeholder="Contoh: H. Ahmad Subardjo"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-border text-xs focus:border-primary focus:ring-1 focus:ring-primary">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-text-body uppercase mb-1">Email Aktif *</label>
+                            <label class="block text-[11px] font-bold text-text-body uppercase mb-1">Email Jamaah</label>
                             <input type="email" 
                                    name="penanggung_jawab[email]" 
                                    x-model="pjEmail" 
-                                   required 
+                                   :required="needsContact && !pjPhone"
                                    placeholder="email@example.com"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-border text-xs focus:border-primary focus:ring-1 focus:ring-primary">
+                            <p class="mt-1 text-[11px] text-text-body">Email aktif milik jamaah.</p>
+                            @error('penanggung_jawab.email')<p class="mt-1 text-[11px] text-status-danger">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-text-body uppercase mb-1">No. WhatsApp / HP *</label>
+                            <label class="block text-[11px] font-bold text-text-body uppercase mb-1">No. WhatsApp Jamaah</label>
                             <input type="text" 
                                    name="penanggung_jawab[phone]" 
                                    x-model="pjPhone" 
-                                   required 
+                                   :required="needsContact && !pjEmail"
                                    placeholder="08123456789"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-border text-xs focus:border-primary focus:ring-1 focus:ring-primary">
+                            <p class="mt-1 text-[11px] text-text-body">Nomor WhatsApp aktif milik jamaah.</p>
+                            @error('penanggung_jawab.phone')<p class="mt-1 text-[11px] text-status-danger">{{ $message }}</p>@enderror
                         </div>
                     </div>
 
@@ -395,14 +378,6 @@
                                 <option value="telepon" @selected(old('registration_source') === 'telepon')>Telepon</option>
                             </select>
                         </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-text-body uppercase mb-1">Atribusikan ke Agen (opsional)</label>
-                            <select name="agent_id" class="w-full px-3.5 py-2.5 rounded-xl border border-border text-xs">
-                                <option value="">Kantor pusat / langsung</option>
-                                @foreach($agents as $agent)<option value="{{ $agent->id }}" @selected((string) old('agent_id') === (string) $agent->id)>{{ $agent->name }} — {{ $agent->agent_code }}</option>@endforeach
-                            </select>
-                            @error('agent_id')<p class="mt-1 text-xs text-status-danger">{{ $message }}</p>@enderror
-                        </div>
                     @endif
                 </div>
 
@@ -410,24 +385,14 @@
                 <div class="bg-white rounded-2xl border border-border p-4 shadow-2xs space-y-3">
                     <div class="flex items-center justify-between pb-2 border-b border-border">
                         <div class="flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">2</span>
+                            <span class="w-6 h-6 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">3</span>
                             <div>
                                 <h3 class="text-xs font-bold text-ink uppercase tracking-wider">Data Calon Jamaah</h3>
                                 <p class="text-[10px] text-text-muted">Identitas & Berkas Pendaftaran</p>
                             </div>
                         </div>
 
-                        {{-- Quantity Stepper Selector (User Request #6) --}}
-                        <div class="flex items-center gap-1.5 bg-sage p-1 rounded-xl">
-                            <button type="button" 
-                                    @click="removeLastMobileMember()" 
-                                    class="w-7 h-7 rounded-lg bg-white shadow-2xs flex items-center justify-center text-xs font-black text-text-body active:scale-95 disabled:opacity-40 cursor-pointer"
-                                    :disabled="mobileMembers.length <= 1">-</button>
-                            <span class="px-2 text-xs font-bold text-primary" x-text="mobileMembers.length + ' Jamaah'"></span>
-                            <button type="button" 
-                                    @click="addMobileMember()" 
-                                    class="w-7 h-7 rounded-lg bg-primary text-white flex items-center justify-center text-xs font-black active:scale-95 cursor-pointer">+</button>
-                        </div>
+                        <span class="text-[10px] text-text-body">Satu pendaftaran untuk satu jamaah</span>
                     </div>
 
                     {{-- Members List --}}
@@ -446,12 +411,6 @@
                                     </div>
 
                                     <div class="flex items-center gap-2 shrink-0">
-                                        <button type="button" 
-                                                x-show="mobileMembers.length > 1" 
-                                                @click.stop="removeMobileMember(idx)" 
-                                                class="text-status-danger hover:text-status-danger text-[11px] font-semibold p-1 cursor-pointer">
-                                            Hapus
-                                        </button>
                                         <svg class="w-4 h-4 text-text-muted transition-transform duration-200" 
                                              :class="m.expanded ? 'rotate-180' : ''" 
                                              fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -517,23 +476,12 @@
                                         </div>
                                     </div>
 
-                                    <div class="grid grid-cols-2 gap-2">
+                                    <div class="grid grid-cols-1 gap-2">
                                         <div>
                                             <label class="block text-[11px] font-semibold text-text-body uppercase mb-1">Jenis Kelamin *</label>
                                             <select :name="'members['+idx+'][gender]'" x-model="m.gender" required class="w-full px-3 py-2 rounded-lg border border-border text-xs bg-white">
                                                 <option value="laki-laki">Laki-laki</option>
                                                 <option value="perempuan">Perempuan</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label class="block text-[11px] font-semibold text-text-body uppercase mb-1">Hubungan *</label>
-                                            <select :name="'members['+idx+'][relationship]'" x-model="m.relationship" required class="w-full px-3 py-2 rounded-lg border border-border text-xs bg-white">
-                                                <option value="diri_sendiri">Diri Sendiri</option>
-                                                <option value="suami">Suami</option>
-                                                <option value="istri">Istri</option>
-                                                <option value="anak">Anak</option>
-                                                <option value="orang_tua">Orang Tua</option>
-                                                <option value="saudara">Saudara</option>
                                             </select>
                                         </div>
                                     </div>
@@ -569,7 +517,7 @@
                                         
                                         <div class="p-2.5 rounded-lg bg-paper border border-border/70 space-y-1">
                                             <label class="block text-[11px] font-semibold text-text-body">KTP / Identitas *</label>
-                                            <input type="file" :name="'members['+idx+'][ktp_file]'" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs">
+                                            <x-file-input max-size-kb="10240" label="Pilih KTP / Identitas" input-label="KTP / Identitas" error-key="members.0.ktp_file" ::name="'members['+idx+'][ktp_file]'" accept=".jpg,.jpeg,.png,.pdf" />
                                             <div class="flex items-center gap-1.5 mt-1">
                                                 <input type="checkbox" :name="'members['+idx+'][has_ktp]'" value="0" class="rounded border-border-strong">
                                                 <span class="text-[10px] text-text-body">Belum Punya KTP (Gunakan Akta Lahir/Ijazah)</span>
@@ -578,17 +526,22 @@
 
                                         <div class="p-2.5 rounded-lg bg-paper border border-border/70 space-y-1">
                                             <label class="block text-[11px] font-semibold text-text-body">Kartu Keluarga (KK) *</label>
-                                            <input type="file" :name="'members['+idx+'][kk_file]'" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs">
+                                            <x-file-input max-size-kb="10240" label="Pilih Kartu Keluarga" input-label="Kartu Keluarga" error-key="members.0.kk_file" ::name="'members['+idx+'][kk_file]'" accept=".jpg,.jpeg,.png,.pdf" />
+                                        </div>
+
+                                        <div x-show="isUnder17(m.birth_date)" class="p-2.5 rounded-lg bg-paper border border-border/70 space-y-1">
+                                            <label class="block text-[11px] font-semibold text-text-body">Akta Kelahiran *</label>
+                                            <x-file-input max-size-kb="10240" label="Pilih Akta Kelahiran" input-label="Akta Kelahiran" error-key="members.0.birth_certificate_file" ::name="'members['+idx+'][birth_certificate_file]'" ::required="isUnder17(m.birth_date)" accept=".jpg,.jpeg,.png,.webp,.pdf" />
                                         </div>
 
                                         <div class="grid grid-cols-2 gap-2">
                                             <div class="p-2 rounded-lg bg-paper border border-border/70">
                                                 <label class="block text-[10px] font-semibold text-text-body">Paspor (Opsional)</label>
-                                                <input type="file" :name="'members['+idx+'][passport_file]'" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[10px]">
+                                                <x-file-input max-size-kb="10240" label="Pilih Paspor" input-label="Paspor" error-key="members.0.passport_file" ::name="'members['+idx+'][passport_file]'" accept=".jpg,.jpeg,.png,.pdf" />
                                             </div>
                                             <div class="p-2 rounded-lg bg-paper border border-border/70">
                                                 <label class="block text-[10px] font-semibold text-text-body">Buku Nikah (Opsional)</label>
-                                                <input type="file" :name="'members['+idx+'][marriage_book_file]'" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-[10px]">
+                                                <x-file-input max-size-kb="10240" label="Pilih Buku Nikah" input-label="Buku Nikah" error-key="members.0.marriage_book_file" ::name="'members['+idx+'][marriage_book_file]'" accept=".jpg,.jpeg,.png,.pdf" />
                                             </div>
                                         </div>
                                     </div>
@@ -597,15 +550,6 @@
                         </template>
                     </div>
 
-                    {{-- Add Member Button --}}
-                    <button type="button" 
-                            @click="addMobileMember()" 
-                            class="w-full py-2.5 rounded-xl border border-dashed border-primary text-primary bg-sage/50 hover:bg-sage text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.5v15m7.5-7.5h-15"/>
-                        </svg>
-                        <span>+ Tambah Jamaah Berikutnya</span>
-                    </button>
                 </div>
             </form>
 
@@ -650,10 +594,6 @@
                             <div class="flex justify-between">
                                 <span class="text-text-body">Tipe Kamar:</span>
                                 <span class="font-semibold text-text-main capitalize" x-text="selectedRoomType"></span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-text-body">Penanggung Jawab:</span>
-                                <span class="font-semibold text-text-main" x-text="pjName"></span>
                             </div>
                             <div class="flex justify-between">
                                 <span class="text-text-body">Jumlah Jamaah:</span>
@@ -746,13 +686,12 @@
                 birth_place: data.birth_place || '',
                 birth_date: data.birth_date || '',
                 gender: data.gender || 'laki-laki',
-                relationship: data.relationship || 'diri_sendiri',
                 marital_status: data.marital_status || 'belum_menikah',
                 address: data.address || '',
                 has_ktp: !(data.has_ktp === '0' || data.has_ktp === false),
                 expanded: true,
             });
-            const initialMembers = oldMembers.length ? oldMembers.map(makeMember) : [makeMember()];
+            const initialMembers = [makeMember(oldMembers[0] || {})];
 
             return {
                 // Desktop repeater state
@@ -760,9 +699,9 @@
 
                 // Mobile repeater state
                 mobileMembers: initialMembers.map(m => ({ ...m })),
-                pjName: '{{ old("penanggung_jawab.name") }}',
-                pjEmail: '{{ old("penanggung_jawab.email") }}',
-                pjPhone: '{{ old("penanggung_jawab.phone") }}',
+                pjEmail: @js(old('penanggung_jawab.email')),
+                pjPhone: @js(old('penanggung_jawab.phone')),
+                needsContact: @js(!auth()->user()->isAdmin()),
                 reviewModalOpen: false,
                 changePackageOpen: false,
 
@@ -823,6 +762,17 @@
                     return parseFloat(pkg.price || 0);
                 },
 
+                isUnder17(birthDate) {
+                    if (!birthDate) return false;
+                    const birth = new Date(birthDate + 'T00:00:00');
+                    const today = new Date();
+                    let age = today.getFullYear() - birth.getFullYear();
+                    const anniversary = new Date(birth);
+                    anniversary.setFullYear(birth.getFullYear() + age);
+                    if (today < anniversary) age--;
+                    return age < 17;
+                },
+
                 get totalEstimatedPrice() {
                     return this.unitPrice * (this.mobileMembers ? this.mobileMembers.length : 1);
                 },
@@ -832,51 +782,25 @@
                     return 'Rp ' + new Intl.NumberFormat('id-ID').format(this.totalEstimatedPrice);
                 },
 
-                addDesktopMember() {
-                    this.members.push(makeMember());
-                },
-
-                addMobileMember() {
-                    this.mobileMembers.forEach(m => m.expanded = false);
-                    this.mobileMembers.push(makeMember({
-                        relationship: 'anak',
-                        address: this.mobileMembers[0]?.address || '',
-                    }));
-                },
-
-                removeMobileMember(idx) {
-                    if (this.mobileMembers.length > 1) {
-                        this.mobileMembers.splice(idx, 1);
-                    }
-                },
-
-                removeLastMobileMember() {
-                    if (this.mobileMembers.length > 1) {
-                        this.mobileMembers.pop();
-                    }
-                },
-
                 openReviewModal() {
                     if (!this.selectedPackageId) {
                         alert('Silakan pilih paket terlebih dahulu.');
                         return;
                     }
-                    if (!this.pjName || !this.pjEmail || !this.pjPhone) {
-                        alert('Mohon lengkapi Data Penanggung Jawab.');
+                    if (this.needsContact && !this.pjEmail && !this.pjPhone) {
+                        alert('Agen wajib mengisi email atau nomor WhatsApp jamaah.');
                         return;
                     }
-                    for (let i = 0; i < this.mobileMembers.length; i++) {
-                        const m = this.mobileMembers[i];
-                        if (!m.name || !m.nik || !m.no_kk) {
-                            m.expanded = true;
-                            alert('Mohon lengkapi Nama, NIK (16 digit), dan No. KK untuk Jamaah ke-' + (i + 1));
-                            return;
-                        }
-                        if (m.nik.length !== 16 || m.no_kk.length !== 16) {
-                            m.expanded = true;
-                            alert('NIK dan No. KK harus tepat 16 digit angka (Jamaah ke-' + (i + 1) + ')');
-                            return;
-                        }
+                    const m = this.mobileMembers[0];
+                    if (!m.name || !m.nik || !m.no_kk || !m.birth_date) {
+                        m.expanded = true;
+                        alert('Mohon lengkapi nama, NIK, No. KK, dan tanggal lahir jamaah.');
+                        return;
+                    }
+                    if (m.nik.length !== 16 || m.no_kk.length !== 16) {
+                        m.expanded = true;
+                        alert('NIK dan No. KK harus tepat 16 digit angka.');
+                        return;
                     }
                     this.reviewModalOpen = true;
                 },

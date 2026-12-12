@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Contracts\WhatsAppNotificationInterface;
+use App\Services\AgentProfileReadiness;
 use App\Services\ImageUploadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,7 +14,8 @@ class AccountSettingController extends Controller
 {
     public function __construct(
         protected ImageUploadService $imageUploadService,
-        protected WhatsAppNotificationInterface $whatsapp
+        protected WhatsAppNotificationInterface $whatsapp,
+        protected AgentProfileReadiness $agentProfileReadiness
     ) {}
 
     /**
@@ -53,6 +55,13 @@ class AccountSettingController extends Controller
         $phone = $validated['phone'];
         if (str_starts_with($phone, '0')) {
             $phone = '62' . substr($phone, 1);
+        }
+
+        if ($user->isAgen()) {
+            $profileIssues = $this->agentProfileReadiness->issues($user, $validated['name'], $phone);
+            if ($profileIssues) {
+                return back()->withErrors($profileIssues)->withInput();
+            }
         }
 
         $user->update([

@@ -99,9 +99,8 @@
                             $allowsPdf = str_contains($docType->allowed_mimes ?? '', 'pdf');
                             $isPhoto = in_array($docType->code, ['PAS_FOTO', 'FOTO_VISA', \App\Models\DocumentType::CODE_PAS_FOTO]);
                         @endphp
-                        <input type="file" name="file" required
-                               accept="{{ $isPhoto ? '.jpg,.jpeg,.png,.webp' : ($allowsPdf ? '.jpg,.jpeg,.png,.webp,.pdf' : '.jpg,.jpeg,.png,.webp') }}"
-                               class="block w-full text-xs text-text-body file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold {{ $status === 'ditolak' ? 'file:bg-status-danger-bg file:text-status-danger hover:file:bg-status-danger border-status-danger-border' : 'file:bg-white file:text-primary hover:file:bg-border border-border-strong' }} cursor-pointer border rounded-xl p-1 bg-white">
+                        <x-file-input max-size-kb="10240" label="Pilih Dokumen" input-label="Dokumen" error-key="file" name="file" required
+                               accept="{{ $isPhoto ? '.jpg,.jpeg,.png,.webp' : ($allowsPdf ? '.jpg,.jpeg,.png,.webp,.pdf' : '.jpg,.jpeg,.png,.webp') }}" />
                         <span class="text-[10.5px] text-text-body/80 block">
                             {{ $isPhoto ? 'Format JPG/PNG, maks 10MB' : ($allowsPdf ? 'Format PDF/JPG/PNG, maks 10MB' : 'Format JPG/PNG, maks 10MB') }}
                         </span>
@@ -145,9 +144,8 @@
                                 $allowsPdf = str_contains($docType->allowed_mimes ?? '', 'pdf');
                                 $isPhoto = in_array($docType->code, ['PAS_FOTO', 'FOTO_VISA', \App\Models\DocumentType::CODE_PAS_FOTO]);
                             @endphp
-                            <input type="file" name="file" required
-                                   accept="{{ $isPhoto ? '.jpg,.jpeg,.png,.webp' : ($allowsPdf ? '.jpg,.jpeg,.png,.webp,.pdf' : '.jpg,.jpeg,.png,.webp') }}"
-                                   class="block w-full text-xs text-text-body file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-white file:text-primary hover:file:bg-border border-border-strong cursor-pointer border rounded-xl p-1 bg-white">
+                            <x-file-input max-size-kb="10240" label="Pilih Dokumen" input-label="Dokumen" error-key="file" name="file" required
+                                   accept="{{ $isPhoto ? '.jpg,.jpeg,.png,.webp' : ($allowsPdf ? '.jpg,.jpeg,.png,.webp,.pdf' : '.jpg,.jpeg,.png,.webp') }}" />
                             <span class="text-[10.5px] text-text-body/80 block">
                                 {{ $isPhoto ? 'Format JPG/PNG, maks 10MB' : ($allowsPdf ? 'Format PDF/JPG/PNG, maks 10MB' : 'Format JPG/PNG, maks 10MB') }}
                             </span>

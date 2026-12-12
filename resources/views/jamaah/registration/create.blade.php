@@ -534,13 +534,11 @@
                                                 </div>
                                                 <p class="text-[11px] text-text-body">Pastikan foto KTP terlihat jelas dan tidak buram (OCR otomatis akan mengisi data diri di atas).</p>
 
-                                                <input type="file" 
-                                                       :id="'ktp_input_' + index"
-                                                       :name="'members[' + index + '][ktp_file]'" 
-                                                       :required="member.has_ktp" 
+                                                <x-file-input max-size-kb="10240" label="Pilih KTP / Identitas" input-label="KTP / Identitas" error-key="members.*.ktp_file" external-trigger="true" external-preview="true" @file-picker-clear="removeKtpFile(member, index)" ::id="'ktp_input_' + index"
+                                                       ::name="'members[' + index + '][ktp_file]'" 
+                                                       ::required="member.has_ktp" 
                                                        accept=".jpg,.jpeg,.png,.webp"
-                                                       @change="handleKtpFileSelect($event, member)"
-                                                       class="hidden">
+                                                       @change="handleKtpFileSelect($event, member)" />
 
                                                 <div x-show="!member.ktpPreviewUrl" 
                                                      @click="document.getElementById('ktp_input_' + index).click()"
@@ -640,13 +638,11 @@
                                                     </div>
                                                     <p class="text-[11px] text-text-body">Unggah scan atau foto dokumen Akta Kelahiran asli calon jamaah.</p>
 
-                                                    <input type="file" 
-                                                           :id="'birth_input_' + index"
-                                                           :name="'members[' + index + '][birth_certificate_file]'" 
-                                                           :required="!member.has_ktp && member.selectedReplacement === 'AKTA_LAHIR'"
+                                                    <x-file-input max-size-kb="10240" label="Pilih Akta Kelahiran" input-label="Akta Kelahiran" error-key="members.*.birth_certificate_file" external-trigger="true" external-preview="true" @file-picker-clear="removeBirthCertificateFile(member, index)" ::id="'birth_input_' + index"
+                                                           ::name="'members[' + index + '][birth_certificate_file]'" 
+                                                           ::required="!member.has_ktp && member.selectedReplacement === 'AKTA_LAHIR'"
                                                            accept=".jpg,.jpeg,.png,.webp,.pdf"
-                                                           @change="handleBirthCertificateFileSelect($event, member)"
-                                                           class="hidden">
+                                                           @change="handleBirthCertificateFileSelect($event, member)" />
 
                                                     <div x-show="!member.birthCertificatePreviewUrl" 
                                                          @click="document.getElementById('birth_input_' + index).click()"
@@ -695,13 +691,11 @@
                                                     </div>
                                                     <p class="text-[11px] text-text-body">Unggah scan atau foto dokumen Ijazah pendidikan terakhir calon jamaah.</p>
 
-                                                    <input type="file" 
-                                                           :id="'ijazah_input_' + index"
-                                                           :name="'members[' + index + '][ijazah_file]'" 
-                                                           :required="!member.has_ktp && member.selectedReplacement === 'IJAZAH'"
+                                                    <x-file-input max-size-kb="10240" label="Pilih Ijazah" input-label="Ijazah" error-key="members.*.ijazah_file" external-trigger="true" external-preview="true" @file-picker-clear="removeIjazahFile(member, index)" ::id="'ijazah_input_' + index"
+                                                           ::name="'members[' + index + '][ijazah_file]'" 
+                                                           ::required="!member.has_ktp && member.selectedReplacement === 'IJAZAH'"
                                                            accept=".jpg,.jpeg,.png,.webp,.pdf"
-                                                           @change="handleIjazahFileSelect($event, member)"
-                                                           class="hidden">
+                                                           @change="handleIjazahFileSelect($event, member)" />
 
                                                     <div x-show="!member.ijazahPreviewUrl" 
                                                          @click="document.getElementById('ijazah_input_' + index).click()"
@@ -782,13 +776,11 @@
 
                                             {{-- Upload Foto KK --}}
                                             <div class="space-y-2.5">
-                                                <input type="file" 
-                                                       :id="'kk_input_' + index"
-                                                       :name="'members[' + index + '][kk_file]'" 
+                                                <x-file-input max-size-kb="10240" label="Pilih Kartu Keluarga" input-label="Kartu Keluarga" error-key="members.*.kk_file" external-trigger="true" external-preview="true" @file-picker-clear="removeKkFile(member, index)" ::id="'kk_input_' + index"
+                                                       ::name="'members[' + index + '][kk_file]'" 
                                                        required 
                                                        accept=".jpg,.jpeg,.png,.webp"
-                                                       @change="handleKkFileSelect($event, member)"
-                                                       class="hidden">
+                                                       @change="handleKkFileSelect($event, member)" />
 
                                                 <div x-show="!member.kkPreviewUrl" 
                                                      @click="document.getElementById('kk_input_' + index).click()"
@@ -915,12 +907,10 @@
                                                        placeholder="Contoh: A1234567">
                                             </div>
 
-                                            <input type="file" 
-                                                   :id="'passport_input_' + index"
-                                                   :name="'members[' + index + '][passport_file]'" 
+                                            <x-file-input max-size-kb="10240" label="Pilih Paspor" input-label="Paspor" error-key="members.*.passport_file" external-trigger="true" external-preview="true" @file-picker-clear="removePassportFile(member, index)" ::id="'passport_input_' + index"
+                                                   ::name="'members[' + index + '][passport_file]'" 
                                                    accept=".jpg,.jpeg,.png,.webp,.pdf"
-                                                   @change="handlePassportFileSelect($event, member)"
-                                                   class="hidden">
+                                                   @change="handlePassportFileSelect($event, member)" />
 
                                             <div x-show="!member.passportPreviewUrl" 
                                                  @click="document.getElementById('passport_input_' + index).click()"
@@ -979,12 +969,10 @@
                                                 {{ $documentTypes['PAS_FOTO']->description ?? 'Pas foto terbaru dengan ketentuan ukuran dan latar belakang sesuai panduan PT Zein International.' }}
                                             </p>
 
-                                            <input type="file" 
-                                                   :id="'pas_foto_input_' + index"
-                                                   :name="'members[' + index + '][pas_foto_file]'" 
+                                            <x-file-input max-size-kb="10240" label="Pilih Pas Foto" input-label="Pas Foto" error-key="members.*.pas_foto_file" external-trigger="true" external-preview="true" @file-picker-clear="removePasFotoFile(member, index)" ::id="'pas_foto_input_' + index"
+                                                   ::name="'members[' + index + '][pas_foto_file]'" 
                                                    accept=".jpg,.jpeg,.png,.webp"
-                                                   @change="handlePasFotoFileSelect($event, member)"
-                                                   class="hidden">
+                                                   @change="handlePasFotoFileSelect($event, member)" />
 
                                             <div x-show="!member.pasFotoPreviewUrl" 
                                                  @click="document.getElementById('pas_foto_input_' + index).click()"
@@ -1027,12 +1015,10 @@
                                                 Wajib dilengkapi bagi jamaah berstatus menikah sebelum keberangkatan (Tahap 7).
                                             </p>
 
-                                            <input type="file" 
-                                                   :id="'marriage_input_' + index"
-                                                   :name="'members[' + index + '][marriage_book_file]'" 
+                                            <x-file-input max-size-kb="10240" label="Pilih Buku Nikah" input-label="Buku Nikah" error-key="members.*.marriage_book_file" external-trigger="true" external-preview="true" @file-picker-clear="removeMarriageBookFile(member, index)" ::id="'marriage_input_' + index"
+                                                   ::name="'members[' + index + '][marriage_book_file]'" 
                                                    accept=".jpg,.jpeg,.png,.webp,.pdf"
-                                                   @change="handleMarriageBookFileSelect($event, member)"
-                                                   class="hidden">
+                                                   @change="handleMarriageBookFileSelect($event, member)" />
 
                                             <div x-show="!member.marriageBookPreviewUrl" 
                                                  @click="document.getElementById('marriage_input_' + index).click()"
@@ -1082,12 +1068,10 @@
                                                 Dokumen visa umrah resmi jika sudah diterbitkan oleh instansi terkait.
                                             </p>
 
-                                            <input type="file" 
-                                                   :id="'visa_input_' + index"
-                                                   :name="'members[' + index + '][visa_file]'" 
+                                            <x-file-input max-size-kb="10240" label="Pilih Visa" input-label="Visa" error-key="members.*.visa_file" external-trigger="true" external-preview="true" @file-picker-clear="removeVisaFile(member, index)" ::id="'visa_input_' + index"
+                                                   ::name="'members[' + index + '][visa_file]'" 
                                                    accept=".jpg,.jpeg,.png,.webp,.pdf"
-                                                   @change="handleVisaFileSelect($event, member)"
-                                                   class="hidden">
+                                                   @change="handleVisaFileSelect($event, member)" />
 
                                             <div x-show="!member.visaPreviewUrl" 
                                                  @click="document.getElementById('visa_input_' + index).click()"
@@ -1137,12 +1121,10 @@
                                                 Sertifikat atau kartu kuning (ICV) vaksinasi meningitis resmi.
                                             </p>
 
-                                            <input type="file" 
-                                                   :id="'vaccine_input_' + index"
-                                                   :name="'members[' + index + '][vaccine_file]'" 
+                                            <x-file-input max-size-kb="10240" label="Pilih Sertifikat Vaksin" input-label="Sertifikat Vaksin" error-key="members.*.vaccine_file" external-trigger="true" external-preview="true" @file-picker-clear="removeVaccineFile(member, index)" ::id="'vaccine_input_' + index"
+                                                   ::name="'members[' + index + '][vaccine_file]'" 
                                                    accept=".jpg,.jpeg,.png,.webp,.pdf"
-                                                   @change="handleVaccineFileSelect($event, member)"
-                                                   class="hidden">
+                                                   @change="handleVaccineFileSelect($event, member)" />
 
                                             <div x-show="!member.vaccinePreviewUrl" 
                                                  @click="document.getElementById('vaccine_input_' + index).click()"
@@ -2003,7 +1985,7 @@
                     member.ocrKtpStatus = 'idle';
                     member.ocrKtpMessage = '';
                     const el = document.getElementById('ktp_input_' + index);
-                    if (el) el.value = '';
+                    if (el) { el.value = ''; window.refreshFilePicker(el); }
                 },
 
                 // ──────────────────────────────────────────
@@ -2055,7 +2037,7 @@
                     member.kkRawText = '';
                     member.nikCrossCheckStatus = 'none';
                     const el = document.getElementById('kk_input_' + index);
-                    if (el) el.value = '';
+                    if (el) { el.value = ''; window.refreshFilePicker(el); }
                 },
 
                 checkNikCrossMatch(member) {
@@ -2114,7 +2096,7 @@
                     member.ocrPassportStatus = 'idle';
                     member.ocrPassportMessage = '';
                     const el = document.getElementById('passport_input_' + index);
-                    if (el) el.value = '';
+                    if (el) { el.value = ''; window.refreshFilePicker(el); }
                 },
 
                 // ──────────────────────────────────────────
@@ -2134,7 +2116,7 @@
                     member.birthCertificateIsPdf = false;
                     member.birthCertificateFileName = '';
                     const el = document.getElementById('birth_input_' + index);
-                    if (el) el.value = '';
+                    if (el) { el.value = ''; window.refreshFilePicker(el); }
                 },
 
                 handleIjazahFileSelect(event, member) {
@@ -2150,7 +2132,7 @@
                     member.ijazahIsPdf = false;
                     member.ijazahFileName = '';
                     const el = document.getElementById('ijazah_input_' + index);
-                    if (el) el.value = '';
+                    if (el) { el.value = ''; window.refreshFilePicker(el); }
                 },
 
                 // ──────────────────────────────────────────
@@ -2166,7 +2148,7 @@
                 removePasFotoFile(member, index) {
                     member.pasFotoPreviewUrl = null;
                     const el = document.getElementById('pas_foto_input_' + index);
-                    if (el) el.value = '';
+                    if (el) { el.value = ''; window.refreshFilePicker(el); }
                 },
 
                 handleMarriageBookFileSelect(event, member) {
@@ -2182,7 +2164,7 @@
                     member.marriageBookIsPdf = false;
                     member.marriageBookFileName = '';
                     const el = document.getElementById('marriage_input_' + index);
-                    if (el) el.value = '';
+                    if (el) { el.value = ''; window.refreshFilePicker(el); }
                 },
 
                 handleVisaFileSelect(event, member) {
@@ -2198,7 +2180,7 @@
                     member.visaIsPdf = false;
                     member.visaFileName = '';
                     const el = document.getElementById('visa_input_' + index);
-                    if (el) el.value = '';
+                    if (el) { el.value = ''; window.refreshFilePicker(el); }
                 },
 
                 handleVaccineFileSelect(event, member) {
@@ -2214,7 +2196,7 @@
                     member.vaccineIsPdf = false;
                     member.vaccineFileName = '';
                     const el = document.getElementById('vaccine_input_' + index);
-                    if (el) el.value = '';
+                    if (el) { el.value = ''; window.refreshFilePicker(el); }
                 },
             }
         }

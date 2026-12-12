@@ -67,35 +67,23 @@
                             <!-- Foto Utama -->
                             <div class="col-span-1">
                                 <label class="block text-sm font-medium text-dark mb-2">Logo (Upload baru untuk mengganti)</label>
-                                <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-border border-dashed rounded-xl relative overflow-hidden bg-paper" :class="photoPreview ? 'p-2 border-solid' : ''">
-                                    
-                                    <!-- Preview Image -->
-                                    <template x-if="photoPreview">
+                                <div class="mt-1 space-y-3 px-4 py-4 border-2 border-border border-dashed rounded-xl relative overflow-hidden bg-paper" :class="photoPreview ? 'p-2 border-solid' : ''">
+    <template x-if="photoPreview">
                                         <div class="relative w-full max-w-sm mx-auto group flex items-center justify-center min-h-[140px]">
                                             <img :src="photoPreview" class="w-full max-h-40 object-contain rounded-xl" alt="Preview" />
                                             <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-xl">
                                                 <label for="logo" class="cursor-pointer bg-white text-dark rounded-lg px-3 py-1.5 text-xs font-semibold shadow-sm hover:bg-paper">
                                                     Ganti Logo
                                                 </label>
-                                                <input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp,image/jpg" class="sr-only" x-ref="photoInput" @change="updatePreview">
+                                                
                                             </div>
                                         </div>
                                     </template>
-
-                                    <!-- Empty State -->
-                                    <div class="space-y-1 text-center" x-show="!photoPreview">
-                                        <svg class="mx-auto h-12 w-12 text-text-body" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
-                                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                                        </svg>
-                                        <div class="flex text-sm text-text-body justify-center">
-                                            <label for="logo_empty" class="relative cursor-pointer bg-white rounded-md font-medium text-primary hover:text-dark focus-within:outline-none">
-                                                <span>Upload Foto</span>
-                                                <input id="logo_empty" name="logo" type="file" accept="image/jpeg,image/png,image/webp,image/jpg" class="sr-only" @change="updatePreview">
-                                            </label>
-                                        </div>
-                                        <p class="text-xs text-text-body">PNG, JPG, WEBP maks 2MB</p>
-                                    </div>
-                                </div>
+    <p x-show="!photoPreview" class="text-xs text-text-body">Pilih foto menggunakan tombol di bawah.</p>
+    <x-file-input max-size-kb="2048" label="Pilih Logo Maskapai" input-label="Logo Maskapai" error-key="logo" external-preview="true" @file-picker-clear="photoPreview = null" id="logo" name="logo" accept="image/jpeg,image/png,image/webp,image/jpg" x-ref="photoInput" @change="updatePreview" />
+    
+    
+</div>
                             </div>
 
                         </div>

@@ -15,7 +15,7 @@ class StorePaymentRequest extends FormRequest
     {
         return [
             'amount' => ['required', 'numeric', 'min:1000000'],
-            'proof_file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'proof_file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
         ];
     }
 
@@ -26,7 +26,7 @@ class StorePaymentRequest extends FormRequest
             'amount.numeric' => 'Nominal pembayaran harus berupa angka.',
             'amount.min' => 'Nominal pembayaran DP minimal Rp 1.000.000.',
             'proof_file.required' => 'Foto atau scan bukti transfer wajib diunggah.',
-            'proof_file.mimes' => 'Format bukti transfer harus berupa JPG, JPEG, PNG, atau WEBP.',
+            'proof_file.mimes' => 'Format bukti transfer harus berupa JPG, JPEG, PNG, WEBP, atau PDF.',
             'proof_file.max' => 'Ukuran file bukti transfer maksimal 10 MB.',
         ];
     }

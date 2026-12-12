@@ -133,9 +133,8 @@
                                 <label for="proof_file" class="block text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-1.5">
                                     Unggah Bukti Transfer Bank <span class="text-status-danger">*</span>
                                 </label>
-                                <input type="file" id="proof_file" name="proof_file" required accept=".jpg,.jpeg,.png,.pdf"
-                                       class="w-full text-xs text-text-body file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-white hover:file:bg-primary-hover file:cursor-pointer border border-border bg-paper rounded-xl p-2">
-                                <p class="text-[10px] text-text-body mt-1">Format: JPG, PNG, atau PDF (Maksimal 3MB). Pastikan struk atau bukti transfer terbaca jelas.</p>
+                                <x-file-input max-size-kb="10240" label="Pilih Bukti Pembayaran" input-label="Bukti Pembayaran" error-key="proof_file" id="proof_file" name="proof_file" required accept=".jpg,.jpeg,.png,.webp,.pdf" />
+                                <p class="text-[10px] text-text-body mt-1">Format: JPG, JPEG, PNG, WEBP, atau PDF (Maksimal 10 MB). Pastikan struk atau bukti transfer terbaca jelas.</p>
                             </div>
 
                             {{-- Submit Button --}}

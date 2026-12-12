@@ -299,14 +299,14 @@
                         <span class="block text-[10px] font-medium leading-tight text-white/45">{{ auth()->user()->role === 'agen' ? 'Agen' : (auth()->user()->role === 'super_admin' ? 'Super Admin' : 'Pengelola') }}</span>
                     </div>
                 </a>
-                <form method="POST" action="{{ route('admin.logout') }}">
-                    @csrf
-                    <button type="submit" 
-                            title="Keluar dari Panel Admin"
-                            class="p-1.5 rounded-lg text-white/60 hover:text-status-danger-border hover:bg-status-danger/20 transition-colors cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
-                    </button>
-                </form>
+                <x-logout
+                    :action="route('admin.logout')"
+                    label="Keluar dari Panel Admin"
+                    heading="Keluar dari Panel Admin?"
+                    description="Anda akan mengakhiri sesi panel admin ini dan kembali ke halaman masuk."
+                    button-class="p-1.5 rounded-lg text-white/60 hover:text-status-danger-border hover:bg-status-danger/20 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
+                </x-logout>
             </div>
         </div>
 
@@ -364,12 +364,14 @@
                    title="Lihat Website">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
                 </a>
-                <form method="POST" action="{{ route('admin.logout') }}" class="inline">
-                    @csrf
-                    <button type="submit" class="p-2 text-white/70 hover:text-status-danger-border rounded-lg transition-colors cursor-pointer" title="Keluar">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
-                    </button>
-                </form>
+                <x-logout
+                    :action="route('admin.logout')"
+                    label="Keluar"
+                    heading="Keluar dari Panel Admin?"
+                    description="Anda akan mengakhiri sesi panel admin ini dan kembali ke halaman masuk."
+                    button-class="p-2 text-white/70 hover:text-status-danger-border rounded-lg transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
+                </x-logout>
             </div>
         </header>
 

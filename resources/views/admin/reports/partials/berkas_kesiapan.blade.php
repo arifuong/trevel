@@ -4,7 +4,7 @@
         <div>
             <span class="text-[10px] sm:text-[11px] text-primary uppercase tracking-wider block font-bold">Total Jamaah</span>
             <span class="text-2xl font-extrabold text-primary mt-0.5 block leading-tight">{{ $summary['totalMembers'] }}</span>
-            <span class="text-[10px] text-text-body/70 block mt-0.5">Jamaah aktif pada periode ini</span>
+            <span class="text-[10px] text-text-body/70 block mt-0.5">{{ $summary['totalRegistrations'] }} pendaftaran &bull; {{ $summary['totalRegistrationsCompleted'] }} selesai</span>
         </div>
         <div class="w-8 h-8 rounded-xl bg-sage text-primary flex items-center justify-center shrink-0">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" /></svg>
@@ -13,23 +13,23 @@
 
     <div class="bg-white rounded-2xl border border-status-success-border p-4 flex items-center justify-between shadow-2xs">
         <div>
-            <span class="text-[10px] sm:text-[11px] text-status-success uppercase tracking-wider block font-bold">Siap</span>
-            <span class="text-2xl font-extrabold text-status-success mt-0.5 block leading-tight">{{ $summary['totalReady'] }}</span>
-            <span class="text-[10px] text-text-body/70 block mt-0.5">Berkas lengkap &amp; lunas</span>
+            <span class="text-[10px] sm:text-[11px] text-status-success uppercase tracking-wider block font-bold">Anggota Siap</span>
+            <span class="text-2xl font-extrabold text-status-success mt-0.5 block leading-tight">{{ $summary['totalReadyMembers'] }}</span>
+            <span class="text-[10px] text-text-body/70 block mt-0.5">Berkas &amp; pembayaran lengkap</span>
         </div>
         <div class="w-8 h-8 rounded-xl bg-status-success-bg text-status-success flex items-center justify-center shrink-0">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-status-danger-border p-4 flex items-center justify-between shadow-2xs">
+    <div class="bg-white rounded-2xl border border-border-strong p-4 flex items-center justify-between shadow-2xs">
         <div>
-            <span class="text-[10px] sm:text-[11px] text-status-danger uppercase tracking-wider block font-bold">Belum Siap</span>
-            <span class="text-2xl font-extrabold text-status-danger mt-0.5 block leading-tight">{{ $summary['totalNotReady'] }}</span>
-            <span class="text-[10px] text-text-body/70 block mt-0.5">Berkas kurang / belum lunas</span>
+            <span class="text-[10px] sm:text-[11px] text-primary uppercase tracking-wider block font-bold">Pendaftaran Siap</span>
+            <span class="text-2xl font-extrabold text-primary mt-0.5 block leading-tight">{{ $summary['totalRegistrationsReady'] }}</span>
+            <span class="text-[10px] text-text-body/70 block mt-0.5">Semua anggota siap &bull; {{ $summary['totalRegistrationsNotReady'] }} belum</span>
         </div>
-        <div class="w-8 h-8 rounded-xl bg-status-danger-bg text-status-danger flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+        <div class="w-8 h-8 rounded-xl bg-sage text-primary flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>
     </div>
 
@@ -91,31 +91,36 @@
                     class="w-full px-3 py-2 rounded-xl border border-border text-xs text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all bg-white font-medium cursor-pointer">
                 <option value="">Semua Status Kesiapan</option>
                 <option value="belum_siap" {{ request('readiness_status') === 'belum_siap' ? 'selected' : '' }}>Hanya yang belum siap</option>
-                <option value="siap" {{ request('readiness_status') === 'siap' ? 'selected' : '' }}>Siap</option>
+                <option value="siap" {{ request('readiness_status') === 'siap' ? 'selected' : '' }}>Pendaftaran siap</option>
+                <option value="selesai" {{ request('readiness_status') === 'selesai' ? 'selected' : '' }}>Selesai</option>
             </select>
         </div>
     </div>
 
     {{-- Keterangan Simbol --}}
-    <div class="px-4 py-2 bg-sage/50 border-b border-border flex flex-wrap items-center gap-4 text-xs">
+    <div class="px-4 py-2 bg-sage/50 border-b border-border flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
         <span class="font-bold text-primary">Petunjuk:</span>
         <span class="inline-flex items-center gap-1 text-status-success font-bold"><span class="w-4 h-4 rounded-full bg-status-success-bg flex items-center justify-center text-xs">✓</span> Valid</span>
-        <span class="inline-flex items-center gap-1 text-status-warning font-bold"><span class="w-4 h-4 rounded-full bg-status-warning-bg flex items-center justify-center text-xs">—</span> Belum ada / menunggu</span>
+        <span class="inline-flex items-center gap-1 text-status-warning font-bold"><span class="w-4 h-4 rounded-full bg-status-warning-bg flex items-center justify-center text-xs">⏳</span> Menunggu verifikasi</span>
         <span class="inline-flex items-center gap-1 text-status-danger font-bold"><span class="w-4 h-4 rounded-full bg-status-danger-bg flex items-center justify-center text-xs">✕</span> Ditolak</span>
+        <span class="inline-flex items-center gap-1 text-text-body font-bold"><span class="w-4 h-4 rounded-full bg-sage flex items-center justify-center text-xs">—</span> Belum diunggah</span>
         <span class="inline-flex items-center gap-1 text-text-body font-medium">N/A : Tidak wajib (mis. belum menikah)</span>
     </div>
 
+    <div class="px-4 pt-2 text-[10px] text-text-muted sm:hidden">Geser tabel ke samping untuk melihat semua kolom dokumen.</div>
+
     <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs sm:text-sm">
+        <table class="w-full min-w-[980px] text-left text-xs sm:text-sm">
             <thead class="bg-sage text-ink uppercase text-[10px] sm:text-[11px] font-bold tracking-wider border-b border-border">
                 <tr>
                     <th class="py-3 px-3 sm:px-4">Jamaah</th>
                     <th class="py-3 px-3">Paket</th>
                     <th class="py-3 px-3">Agen</th>
-                    <th class="py-3 px-2 text-center">KTP</th>
+                    <th class="py-3 px-2 text-center whitespace-nowrap">Identitas<br><span class="font-normal normal-case text-[9px]">KTP/Akta/Ijazah</span></th>
+                    <th class="py-3 px-2 text-center">KK</th>
                     <th class="py-3 px-2 text-center">Paspor</th>
-                    <th class="py-3 px-2 text-center">Pas Foto</th>
-                    <th class="py-3 px-2 text-center">Buku Nikah</th>
+                    <th class="py-3 px-2 text-center whitespace-nowrap">Pas Foto</th>
+                    <th class="py-3 px-2 text-center whitespace-nowrap">Buku Nikah</th>
                     <th class="py-3 px-2 text-center">Vaksin</th>
                     <th class="py-3 px-2 text-center">Visa</th>
                     <th class="py-3 px-3 text-center">Perlengkapan</th>
@@ -139,7 +144,17 @@
                                 $agentCode = $m->registration->creator->agent_code ?? null;
                             }
                         }
-                        $docCell = fn($key) => $eval[$key] ?? ['symbol' => '-', 'badge_class' => 'bg-sage text-text-body border-border'];
+                        $docCell = fn($key) => $eval[$key] ?? ['symbol' => '—', 'label' => 'Belum diunggah', 'tone' => 'muted'];
+                        $toneClass = function ($tone) {
+                            return match ($tone) {
+                                'success' => 'bg-status-success-bg text-status-success border-status-success-border',
+                                'warning' => 'bg-status-warning-bg text-status-warning border-status-warning-border',
+                                'danger' => 'bg-status-danger-bg text-status-danger border-status-danger-border',
+                                default => 'bg-sage text-text-body border-border',
+                            };
+                        };
+                        $regReady = $m->registration_readiness;
+                        $regStatus = $regReady['display_status'] ?? ($ready['is_ready'] ? 'siap' : 'belum_siap');
                     @endphp
                     <tr class="hover:bg-paper transition-colors align-top">
                         <td class="py-3 px-3 sm:px-4">
@@ -161,10 +176,11 @@
                                 @endif
                             @endif
                         </td>
-                        @foreach(['identity', 'passport', 'foto', 'marriage_book', 'vaksin', 'visa'] as $docKey)
+                        @foreach(['identity', 'kk', 'passport', 'foto', 'marriage_book', 'vaksin', 'visa'] as $docKey)
                             @php $cell = $docCell($docKey); @endphp
-                            <td class="py-3 px-2 text-center">
-                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-bold border {{ $cell['badge_class'] }}">
+                            <td class="py-3 px-2 text-center whitespace-nowrap">
+                                <span class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded-md text-xs font-bold border {{ $toneClass($cell['tone'] ?? 'muted') }}"
+                                      title="{{ $cell['label'] ?? '' }}">
                                     {{ $cell['symbol'] }}
                                 </span>
                             </td>
@@ -174,15 +190,24 @@
                             <div class="text-[10px] text-text-muted">belum dicatat</div>
                         </td>
                         <td class="py-3 px-3">
-                            @if($ready['is_ready'])
+                            @if($regStatus === 'selesai')
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-primary-light text-primary border border-border">
+                                    Selesai
+                                </span>
+                            @elseif($regStatus === 'siap')
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-status-success-bg text-status-success border border-status-success-border">
                                     Siap
                                 </span>
+                                @if($regReady)
+                                    <div class="text-[10px] text-text-muted mt-1 leading-snug max-w-[220px]">
+                                        {{ $regReady['member_ready_count'] }}/{{ $regReady['member_total'] }} anggota siap
+                                    </div>
+                                @endif
                             @else
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-status-danger-bg text-status-danger border border-status-danger-border">
                                     Belum siap
                                 </span>
-                                <div class="text-[10px] text-status-danger mt-1 leading-snug max-w-[220px]">
+                                <div class="text-[10px] text-status-danger mt-1 leading-snug max-w-[240px]">
                                     {{ $m->readiness_reasons ?: 'Berkas belum lengkap' }}
                                 </div>
                             @endif
@@ -197,7 +222,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="12" class="py-12 text-center text-text-body">
+                        <td colspan="13" class="py-12 text-center text-text-body">
                             <div class="w-12 h-12 rounded-2xl bg-sage text-text-body flex items-center justify-center mx-auto mb-3">
                                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z"/></svg>
                             </div>

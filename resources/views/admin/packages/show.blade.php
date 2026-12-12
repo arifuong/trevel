@@ -61,9 +61,12 @@
                     </div>
                     <div class="flex flex-wrap gap-2">
                         @if(isset($readyToDepartCount) && $readyToDepartCount > 0)
-                        <button type="button" @click="completeBulkModalOpen = true" class="px-3.5 py-1.5 bg-status-success hover:bg-status-success text-white border border-status-success-border rounded-xl text-xs font-bold transition-colors flex items-center shadow-2xs cursor-pointer">
+                        @php $canBulkComplete = ($eligibleToCompleteCount ?? 0) > 0; @endphp
+                        <button type="button" @if($canBulkComplete) @click="completeBulkModalOpen = true" @else disabled @endif
+                                title="{{ $canBulkComplete ? '' : 'Belum ada peserta yang memenuhi syarat: lunas, tidak ada pembayaran menunggu verifikasi, dan dokumen wajib terverifikasi.' }}"
+                                class="px-3.5 py-1.5 border rounded-xl text-xs font-bold transition-colors flex items-center shadow-2xs {{ $canBulkComplete ? 'bg-status-success hover:bg-status-success text-white border-status-success-border cursor-pointer' : 'bg-border/40 text-text-muted border-border cursor-not-allowed opacity-60' }}">
                             <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            Tandai Semua Peserta Selesai ({{ $readyToDepartCount }})
+                            Tandai Peserta Memenuhi Syarat Selesai ({{ $eligibleToCompleteCount ?? 0 }}/{{ $readyToDepartCount }})
                         </button>
                         @endif
                         <a href="{{ route('paket.detail', $package->slug) }}" target="_blank" class="px-3 py-1.5 bg-white border border-border text-dark rounded-xl text-xs font-medium hover:bg-paper transition-colors flex items-center shadow-2xs">
@@ -147,10 +150,12 @@
                     <p class="text-xs text-text-body">Kelola penyelesaian perjalanan seluruh jamaah pada paket ini.</p>
                 </div>
                 @if(isset($readyToDepartCount) && $readyToDepartCount > 0)
-                <button type="button" @click="completeBulkModalOpen = true"
-                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-status-success hover:bg-status-success border border-status-success-border transition-all shadow-xs cursor-pointer">
+                @php $canBulkComplete = ($eligibleToCompleteCount ?? 0) > 0; @endphp
+                <button type="button" @if($canBulkComplete) @click="completeBulkModalOpen = true" @else disabled @endif
+                        title="{{ $canBulkComplete ? '' : 'Belum ada peserta yang memenuhi syarat: lunas, tidak ada pembayaran menunggu verifikasi, dan dokumen wajib terverifikasi.' }}"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border transition-all shadow-xs {{ $canBulkComplete ? 'text-white bg-status-success hover:bg-status-success border-status-success-border cursor-pointer' : 'bg-border/40 text-text-muted border-border cursor-not-allowed opacity-60' }}">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>Tandai Semua Peserta Selesai ({{ $readyToDepartCount }} Siap)</span>
+                    <span>Tandai Peserta Memenuhi Syarat Selesai ({{ $eligibleToCompleteCount ?? 0 }}/{{ $readyToDepartCount }})</span>
                 </button>
                 @endif
             </div>
@@ -359,7 +364,7 @@
                                 <h3 class="text-lg font-bold text-dark" id="modal-variant-title">Hapus Sub-Paket</h3>
                                 <div class="mt-2">
                                     <p class="text-sm text-text-body">
-                                        Apakah Anda yakin ingin menghapus sub-paket <span x-text="'\"' + variantNameToDelete + '\"'" class="font-bold text-dark"></span>? Data sub-paket, harga kamar, dan foto terkait akan terhapus.
+                                        Apakah Anda yakin ingin menghapus sub-paket <span x-text="'&quot;' + variantNameToDelete + '&quot;'" class="font-bold text-dark"></span>? Data sub-paket, harga kamar, dan foto terkait akan terhapus.
                                     </p>
                                 </div>
                             </div>
@@ -489,8 +494,18 @@
                                 <h3 class="text-lg font-bold text-dark">Tandai Semua Jamaah Selesai Ibadah</h3>
                                 <div class="mt-2 space-y-2">
                                     <p class="text-sm text-text-body">
-                                        Tindakan ini akan mengubah status seluruh booking yang saat ini berstatus <span class="font-bold text-status-success">"Siap Berangkat"</span> ({{ $readyToDepartCount ?? 0 }} booking) pada keberangkatan <span class="font-bold text-dark">"{{ $package->name }}"</span> menjadi <span class="font-bold text-primary">"Selesai"</span> (Tahap 9).
+                                        Tindakan ini akan menandai booking berstatus <span class="font-bold text-status-success">"Siap Berangkat"</span> yang <span class="font-bold text-dark">memenuhi seluruh syarat</span> ({{ $eligibleToCompleteCount ?? 0 }} dari {{ $readyToDepartCount ?? 0 }} booking) pada keberangkatan <span class="font-bold text-dark">"{{ $package->name }}"</span> menjadi <span class="font-bold text-primary">"Selesai"</span> (Tahap 9).
                                     </p>
+                                    @php $blockedChecks = collect($completionChecks ?? [])->filter(fn ($c) => !($c['eligible'] ?? false)); @endphp
+                                    @if($blockedChecks->isNotEmpty())
+                                        <div class="text-xs text-status-danger bg-status-danger-bg p-3 rounded-xl border border-status-danger-border space-y-1 max-h-48 overflow-y-auto">
+                                            <p class="font-bold">Peserta berikut akan dilewati karena belum memenuhi syarat:</p>
+                                            @foreach($blockedChecks as $registrationId => $check)
+                                                @php $blockedReg = $package->registrations->firstWhere('id', $registrationId); @endphp
+                                                <p class="font-medium">• {{ $blockedReg?->registration_number ?? ('ID ' . $registrationId) }} — {{ implode(' ', $check['blockers'] ?? []) }}</p>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                     <p class="text-xs text-text-body bg-status-success-bg/70 p-3 rounded-xl border border-status-success-border">
                                         Setelah ditandai selesai, status jamaah akan diarsipkan sebagai alumni tuntas dan tidak lagi dihitung sebagai jamaah aktif. Riwayat akan dicatat di audit log.
                                     </p>

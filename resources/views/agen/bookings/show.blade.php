@@ -48,6 +48,11 @@
             </div>
         </div>
 
+        <div class="rounded-2xl border border-border bg-white px-4 py-3 sm:px-5">
+            <p class="text-xs text-text-body">Dicatat atas nama: <strong class="text-ink">{{ $registration->creator?->name ?? '—' }}</strong> (Agen)</p>
+            <p class="mt-1 text-xs text-text-body">Agen terkait: <strong class="text-ink">{{ $registration->agent?->name ?? '—' }}</strong></p>
+        </div>
+
         {{-- ═══════ BANNER PENGAJUAN PEMBATALAN (JIKA PENDING) ═══════ --}}
         @if($registration->hasPendingFullCancellation())
             @php
@@ -183,17 +188,19 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
                     <div>
                         <span class="text-text-body block text-[11px]">Nama Lengkap</span>
-                        <strong class="text-ink block font-semibold text-sm mt-0.5">{{ $registration->user->name }}</strong>
+                        <strong class="text-ink block font-semibold text-sm mt-0.5">{{ $registration->members->first()?->name ?? $registration->user?->name ?? 'Jamaah' }}</strong>
                     </div>
                     <div>
                         <span class="text-text-body block text-[11px]">Email</span>
-                        <span class="text-ink block font-medium mt-0.5 break-all">{{ $registration->user->email }}</span>
+                        <span class="text-ink block font-medium mt-0.5 break-all">{{ $registration->contact_email ?? $registration->user?->email ?? '-' }}</span>
                     </div>
                     <div>
                         <span class="text-text-body block text-[11px]">No. WhatsApp</span>
-                        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $registration->user->phone) }}" target="_blank" class="text-status-success font-semibold inline-flex items-center gap-1 mt-0.5 hover:underline">
-                            {{ $registration->user->phone }}
-                        </a>
+                        @if($phone = ($registration->contact_phone ?? $registration->user?->phone))
+                            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $phone) }}" target="_blank" class="text-status-success font-semibold inline-flex items-center gap-1 mt-0.5 hover:underline">{{ $phone }}</a>
+                        @else
+                            <span class="text-ink block font-medium mt-0.5">-</span>
+                        @endif
                     </div>
                     <div>
                         <span class="text-text-body block text-[11px]">Jumlah Jamaah Terdaftar</span>

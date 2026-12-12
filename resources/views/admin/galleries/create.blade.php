@@ -108,12 +108,10 @@
                         Unggah File Foto <span class="text-status-danger">*</span>
                         <span class="text-xs font-normal text-text-body">(JPG, PNG, WEBP, Maks 5MB)</span>
                     </label>
-                    <input type="file" 
-                           name="image" 
+                    <x-file-input max-size-kb="5120" label="Pilih Foto Galeri" input-label="Foto Galeri" error-key="image" external-preview="true" @file-picker-clear="imagePreview = null" name="image" 
                            id="image" 
                            accept="image/jpeg,image/png,image/webp,image/jpg"
-                           @change="handleImageChange($event)"
-                           class="w-full text-xs text-text-body file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sage file:text-primary hover:file:bg-border file:cursor-pointer cursor-pointer border border-border rounded-xl p-1.5 focus:outline-none">
+                           @change="handleImageChange($event)" />
                     
                     {{-- Pratinjau Foto --}}
                     <template x-if="imagePreview">
@@ -171,12 +169,10 @@
                         <label for="video_thumbnail" class="block text-xs font-bold text-ink mb-1.5">
                             Thumbnail Video Kustom <span class="text-xs font-normal text-text-body">(Opsional)</span>
                         </label>
-                        <input type="file" 
-                               name="video_thumbnail" 
+                        <x-file-input max-size-kb="5120" label="Pilih Thumbnail Video" input-label="Thumbnail Video" error-key="video_thumbnail" external-preview="true" @file-picker-clear="thumbnailPreview = null" name="video_thumbnail" 
                                id="video_thumbnail" 
                                accept="image/jpeg,image/png,image/webp,image/jpg"
-                               @change="handleThumbChange($event)"
-                               class="w-full text-xs text-text-body file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sage file:text-primary hover:file:bg-border file:cursor-pointer cursor-pointer border border-border rounded-xl p-1.5 focus:outline-none">
+                               @change="handleThumbChange($event)" />
                         <p class="text-[11px] text-text-body mt-1">
                             Jika dikosongkan, sistem akan otomatis mengambil thumbnail resmi langsung dari YouTube.
                         </p>

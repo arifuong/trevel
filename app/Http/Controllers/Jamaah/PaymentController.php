@@ -8,6 +8,8 @@ use App\Models\Payment;
 use App\Models\Registration;
 use App\Services\ImageUploadService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class PaymentController extends Controller
 {
@@ -26,6 +28,13 @@ class PaymentController extends Controller
         if (!$registration) {
             return redirect()->route('jamaah.dashboard')
                 ->with('error', 'Anda belum memiliki pendaftaran aktif.');
+        }
+
+        // Jangan tampilkan formulir DP jika sudah ada DP yang menunggu verifikasi
+        // atau sudah disetujui, agar tidak terjadi pencatatan DP ganda.
+        if (Payment::hasActiveDp($registration->id)) {
+            return redirect()->route('jamaah.my-registration')
+                ->with('warning', 'Pembayaran DP Anda sudah tercatat dan sedang menunggu verifikasi atau telah disetujui. Anda tidak dapat mengirim DP baru.');
         }
 
         // Hanya bisa bayar jika status menunggu_pembayaran_dp
@@ -63,29 +72,62 @@ class PaymentController extends Controller
     public function storeDp(StorePaymentRequest $request)
     {
         $user = $request->user();
-        $registration = $user->activeRegistration();
+        $activeRegistration = $user->activeRegistration();
 
-        if (!$registration) {
+        if (!$activeRegistration) {
             return redirect()->route('jamaah.dashboard')
                 ->with('error', 'Pendaftaran aktif tidak ditemukan.');
         }
 
-        // Upload & Kompres bukti transfer DP
-        $proofPath = $this->imageUploadService->uploadDocument($request->file('proof_file'), 'payments/dp');
+        try {
+            DB::transaction(function () use ($request, $user, $activeRegistration) {
+                // Kunci baris pendaftaran agar dua permintaan yang masuk bersamaan
+                // tidak dapat sama-sama membuat pembayaran DP baru.
+                $registration = Registration::whereKey($activeRegistration->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-        Payment::create([
-            'registration_id' => $registration->id,
-            'type' => Payment::TYPE_DP,
-            'amount' => $request->amount,
-            'proof_file' => $proofPath,
-            'status' => Payment::STATUS_MENUNGGU_VERIFIKASI,
-            'uploaded_by' => $user->id,
-        ]);
+                if (Payment::hasActiveDp($registration->id)) {
+                    throw new \DomainException('Pembayaran DP sudah tercatat dan sedang menunggu verifikasi atau telah disetujui. Anda tidak dapat mengirim DP baru.');
+                }
 
-        // Perbarui status pendaftaran ke Tahap 3: Menunggu Verifikasi Pembayaran DP
-        $registration->update([
-            'status' => Registration::STATUS_MENUNGGU_VERIFIKASI_PEMBAYARAN_DP,
-        ]);
+                if (!in_array($registration->status, [Registration::STATUS_MENUNGGU_PEMBAYARAN_DP, Registration::STATUS_MENUNGGU_VERIFIKASI_PEMBAYARAN_DP], true)) {
+                    throw new \DomainException('Pendaftaran Anda saat ini belum berada di tahap pembayaran DP.');
+                }
+
+                // Upload & Kompres bukti transfer DP (PDF disimpan apa adanya seperti Admin/Agen)
+                $proofFile = $request->file('proof_file');
+                if (strtolower($proofFile->getClientOriginalExtension()) === 'pdf') {
+                    $proofPath = $proofFile->storeAs(
+                        'payments/dp',
+                        time() . '_' . Str::random(12) . '.pdf',
+                        'public'
+                    );
+                } else {
+                    $proofPath = $this->imageUploadService->uploadDocument($proofFile, 'payments/dp');
+                }
+
+                Payment::create([
+                    'registration_id' => $registration->id,
+                    'type' => Payment::TYPE_DP,
+                    'amount' => $request->amount,
+                    'proof_file' => $proofPath,
+                    'status' => Payment::STATUS_MENUNGGU_VERIFIKASI,
+                    'uploaded_by' => $user->id,
+                ]);
+
+                // Perbarui status pendaftaran ke Tahap 3: Menunggu Verifikasi Pembayaran DP
+                $registration->update([
+                    'status' => Registration::STATUS_MENUNGGU_VERIFIKASI_PEMBAYARAN_DP,
+                ]);
+            });
+        } catch (\DomainException $e) {
+            return redirect()->route('jamaah.my-registration')
+                ->with('warning', $e->getMessage());
+        } catch (\Throwable $e) {
+            return redirect()->route('jamaah.my-registration')
+                ->with('error', 'Terjadi kesalahan saat mengirim bukti pembayaran DP: ' . $e->getMessage());
+        }
 
         return redirect()->route('jamaah.my-registration')
             ->with('success', 'Bukti transfer DP berhasil dikirim! Tim keuangan kami akan memverifikasi pembayaran Anda.');
@@ -150,18 +192,27 @@ class PaymentController extends Controller
 
         $request->validate([
             'amount' => ['required', 'numeric', 'min:100000', 'max:' . $maxAmount],
-            'proof_file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'proof_file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
         ], [
             'amount.required' => 'Nominal transfer pelunasan wajib diisi.',
             'amount.min' => 'Nominal transfer minimal Rp 100.000.',
             'amount.max' => 'Nominal transfer tidak boleh melebihi sisa tagihan (Rp ' . number_format($maxAmount, 0, ',', '.') . ').',
             'proof_file.required' => 'Foto atau scan bukti transfer pelunasan wajib diunggah.',
-            'proof_file.mimes' => 'Format file harus berupa JPG, JPEG, PNG, atau WEBP.',
+            'proof_file.mimes' => 'Format file harus berupa JPG, JPEG, PNG, WEBP, atau PDF.',
             'proof_file.max' => 'Ukuran file maksimal 10 MB.',
         ]);
 
-        // Upload & Kompres bukti setoran pelunasan
-        $proofPath = $this->imageUploadService->uploadDocument($request->file('proof_file'), 'payments/pelunasan');
+        // Upload & Kompres bukti setoran pelunasan (PDF disimpan apa adanya seperti Admin/Agen)
+        $proofFile = $request->file('proof_file');
+        if (strtolower($proofFile->getClientOriginalExtension()) === 'pdf') {
+            $proofPath = $proofFile->storeAs(
+                'payments/pelunasan',
+                time() . '_' . Str::random(12) . '.pdf',
+                'public'
+            );
+        } else {
+            $proofPath = $this->imageUploadService->uploadDocument($proofFile, 'payments/pelunasan');
+        }
 
         Payment::create([
             'registration_id' => $registration->id,

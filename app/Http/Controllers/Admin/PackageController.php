@@ -7,6 +7,7 @@ use App\Models\Registration;
 use App\Http\Controllers\Controller;
 use App\Services\ImageUploadService;
 use App\Services\PackageQuotaService;
+use App\Services\RegistrationCompletionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -120,7 +121,7 @@ class PackageController extends Controller
             ->with('success', 'Paket berhasil dibuat. Tambahkan sub-paket (VIP/Bisnis/Ekonomi) untuk melengkapi.');
     }
 
-    public function show(Package $package)
+    public function show(Package $package, RegistrationCompletionService $completionService)
     {
         $package->load([
             'includes',
@@ -144,7 +145,23 @@ class PackageController extends Controller
         $readyToDepartCount = $package->registrations->where('status', Registration::STATUS_BERANGKAT)->count();
         $completedCount = $package->registrations->where('status', Registration::STATUS_SELESAI)->count();
 
-        return view('admin.packages.show', compact('package', 'readyToDepartCount', 'completedCount'));
+        // Cek kelayakan setiap peserta berangkat agar tombol massal tidak menandai
+        // peserta yang masih punya tagihan/pembayaran pending/dokumen belum lengkap.
+        $completionChecks = $package->registrations
+            ->where('status', Registration::STATUS_BERANGKAT)
+            ->mapWithKeys(function (Registration $registration) use ($completionService) {
+                return [$registration->getKey() => $completionService->summary($registration)];
+            });
+
+        $eligibleToCompleteCount = $completionChecks->where('eligible', true)->count();
+
+        return view('admin.packages.show', compact(
+            'package',
+            'readyToDepartCount',
+            'completedCount',
+            'completionChecks',
+            'eligibleToCompleteCount'
+        ));
     }
 
     public function edit(Package $package)

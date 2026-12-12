@@ -3,14 +3,11 @@
     $totalPrice = $invoice ? (float) $invoice->total_price : (float) $registration->calculateOfficialTotalPrice();
     $totalPaid = $invoice ? (float) $invoice->total_paid : (float) $registration->payments()->where('status', \App\Models\Payment::STATUS_DISETUJUI)->sum('amount');
     $remainingBalance = max(0, $totalPrice - $totalPaid);
-    $hasApprovedDp = $registration->payments()
-        ->where('type', \App\Models\Payment::TYPE_DP)
-        ->where('status', \App\Models\Payment::STATUS_DISETUJUI)
-        ->exists();
+    $hasActiveDp = \App\Models\Payment::hasActiveDp($registration->id);
     $dpPercentage = $registration->getDpPercentage();
     $calculatedDp = $registration->calculateDpAmount();
     $recommendedDp = min($calculatedDp, (int) $remainingBalance);
-    $defaultType = !$hasApprovedDp ? 'dp' : 'pelunasan';
+    $defaultType = !$hasActiveDp ? 'dp' : 'pelunasan';
     $defaultAmount = $defaultType === 'dp' ? $recommendedDp : (int) $remainingBalance;
 @endphp
 
@@ -81,7 +78,9 @@
             <form action="{{ route('admin.registrations.payments.store', $registration) }}" 
                   method="POST" 
                   enctype="multipart/form-data" 
+                  @submit="submitting = true"
                   x-data="{
+                      submitting: false,
                       paymentType: '{{ $defaultType }}',
                       paymentMethod: 'transfer',
                       amount: '{{ $defaultAmount }}',
@@ -105,6 +104,7 @@
                         Jenis Pembayaran <span class="text-status-danger">*</span>
                     </label>
                     <div class="grid grid-cols-2 gap-2">
+                        @if(!$hasActiveDp)
                         <label class="flex items-center gap-2 p-2.5 rounded-xl border border-border cursor-pointer hover:bg-paper transition-all">
                             <input type="radio" name="type" value="dp" 
                                    x-model="paymentType"
@@ -112,6 +112,11 @@
                                    class="text-primary focus:ring-primary">
                             <span class="font-bold text-ink text-xs">Uang Muka (DP)</span>
                         </label>
+                        @else
+                        <div class="flex items-center gap-2 p-2.5 rounded-xl border border-border bg-paper/60">
+                            <span class="font-bold text-text-body text-xs">DP sudah tercatat (menunggu verifikasi / disetujui)</span>
+                        </div>
+                        @endif
                         <label class="flex items-center gap-2 p-2.5 rounded-xl border border-border cursor-pointer hover:bg-paper transition-all">
                             <input type="radio" name="type" value="pelunasan" 
                                    x-model="paymentType"
@@ -160,12 +165,10 @@
                     <label for="admin_proof_file" class="block text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-1.5">
                         Upload Bukti Transfer <span class="text-status-danger">*</span>
                     </label>
-                    <input type="file" 
-                           id="admin_proof_file" 
+                    <x-file-input max-size-kb="10240" label="Pilih Bukti Pembayaran" input-label="Bukti Pembayaran" error-key="proof_file" id="admin_proof_file" 
                            name="proof_file" 
                            :required="paymentMethod === 'transfer'"
-                           accept="image/jpeg,image/png,image/webp,application/pdf"
-                           class="w-full text-xs text-text-body file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sage file:text-primary hover:file:bg-border file:cursor-pointer border border-border rounded-xl p-1 bg-white">
+                           accept="image/jpeg,image/png,image/webp,application/pdf" />
                     <p class="text-[10px] text-text-body mt-1">Untuk pembayaran tunai, kwitansi dibuat otomatis oleh sistem. Transfer wajib menyertakan bukti (maks. 10MB).</p>
                 </div>
 
@@ -181,9 +184,12 @@
                         Batal
                     </button>
                     <button type="submit" 
-                            class="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold rounded-xl bg-status-success hover:bg-status-success text-white shadow-xs transition-colors cursor-pointer">
+                            :disabled="submitting"
+                            :class="submitting ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'"
+                            class="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold rounded-xl bg-status-success hover:bg-status-success text-white shadow-xs transition-colors">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                        <span>Simpan & Verifikasi Langsung</span>
+                        <span x-show="!submitting">Simpan & Verifikasi Langsung</span>
+                        <span x-show="submitting" x-cloak>Menyimpan...</span>
                     </button>
                 </div>
             </form>

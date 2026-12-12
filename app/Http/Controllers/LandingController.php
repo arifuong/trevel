@@ -350,7 +350,15 @@ class LandingController extends Controller
                 'price_formatted' => $lowestPrice > 0 ? 'Rp ' . number_format((float) $lowestPrice, 0, ',', '.') : '-',
                 'old_price' => $oldPriceFormatted,
                 'duration' => $pkg->duration . ' Hari',
+                'duration_days' => (int) $pkg->duration,
                 'departure_date' => $pkg->departure_date ? $pkg->departure_date->translatedFormat('d F Y') : '-',
+                'departure_date_raw' => $pkg->departure_date?->toDateString(),
+                'return_date_raw' => $pkg->departure_date
+                    ? $pkg->departure_date->copy()->addDays(max(1, (int) $pkg->duration) - 1)->toDateString()
+                    : null,
+                'return_date' => $pkg->departure_date
+                    ? $pkg->departure_date->copy()->addDays(max(1, (int) $pkg->duration) - 1)->translatedFormat('d F Y')
+                    : '-',
                 'hotel_makkah' => !empty($variants[0]['hotel_makkah_name']) ? $variants[0]['hotel_makkah_name'] : 'Pullman Zamzam / Setaraf (★5)',
                 'hotel_madinah' => !empty($variants[0]['hotel_madinah_name']) ? $variants[0]['hotel_madinah_name'] : 'Grand Plaza / Setaraf (★4)',
                 'airline' => !empty($variants[0]['airline']) ? $variants[0]['airline'] : 'Saudia Airlines / Garuda Indonesia (Direct)',
@@ -922,18 +930,63 @@ class LandingController extends Controller
     public function paketDetail($slug)
     {
         $company = $this->getCompanyData();
-        $package = collect($this->getPackagesData())->firstWhere('slug', $slug);
+        $allPackages = collect($this->getPackagesData());
+        $package = $allPackages->firstWhere('slug', $slug);
 
         if (!$package) {
             abort(404, 'Paket Umrah/Haji tidak ditemukan');
         }
 
-        $otherPackages = collect($this->getPackagesData())
+        $otherPackages = $allPackages
             ->where('id', '!=', $package['id'])
             ->take(3)
             ->values();
 
-        return view('pages.paket.detail', compact('company', 'package', 'otherPackages'));
+        // Kalender keberangkatan memakai data paket aktif yang sudah dihitung
+        // kuotanya secara agregat oleh PackageQuotaService (tanpa query per paket).
+        $departureCalendar = $allPackages
+            ->filter(fn ($pkg) => !empty($pkg['departure_date_raw']))
+            ->map(function ($pkg) use ($package) {
+                $totalSeats = (int) ($pkg['seats_total'] ?? 0);
+                $availableSeats = (int) ($pkg['seats_available'] ?? 0);
+                $nearFullThreshold = max(3, (int) ceil($totalSeats * 0.2));
+
+                if ($pkg['is_sold_out'] || $availableSeats <= 0) {
+                    $statusKey = 'penuh';
+                    $statusLabel = 'Penuh / Ditutup';
+                } elseif ($availableSeats <= $nearFullThreshold) {
+                    $statusKey = 'hampir_penuh';
+                    $statusLabel = 'Hampir Penuh';
+                } else {
+                    $statusKey = 'tersedia';
+                    $statusLabel = 'Tersedia';
+                }
+
+                $departure = \Carbon\Carbon::parse($pkg['departure_date_raw']);
+
+                return [
+                    'id' => $pkg['id'],
+                    'name' => $pkg['name'],
+                    'slug' => $pkg['slug'],
+                    'is_current' => $pkg['id'] === $package['id'],
+                    'departure_raw' => $pkg['departure_date_raw'],
+                    'departure_day' => $departure->format('d'),
+                    'departure_month' => $departure->translatedFormat('M'),
+                    'departure_year' => $departure->format('Y'),
+                    'departure_formatted' => $departure->translatedFormat('d F Y'),
+                    'return_formatted' => $pkg['return_date'] ?? '-',
+                    'duration_days' => $pkg['duration_days'] ?? 0,
+                    'seats_available' => $availableSeats,
+                    'seats_total' => $totalSeats,
+                    'status_key' => $statusKey,
+                    'status_label' => $statusLabel,
+                    'variants' => collect($pkg['variants'] ?? [])->pluck('name')->filter()->values()->all(),
+                ];
+            })
+            ->sortBy('departure_raw')
+            ->values();
+
+        return view('pages.paket.detail', compact('company', 'package', 'otherPackages', 'departureCalendar'));
     }
 
     /**

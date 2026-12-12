@@ -9,6 +9,7 @@ use App\Models\Registration;
 use App\Services\ImageUploadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class AgenPaymentController extends Controller
 {
@@ -26,11 +27,9 @@ class AgenPaymentController extends Controller
         $totalPaid = $invoice ? (float) $invoice->total_paid : (float) $registration->payments()->where('status', Payment::STATUS_DISETUJUI)->sum('amount');
         $remainingBalance = max(0, $totalPrice - $totalPaid);
 
-        // Rekomendasi nominal DP jika belum bayar DP
-        $hasApprovedDp = $registration->payments()
-            ->where('type', Payment::TYPE_DP)
-            ->where('status', Payment::STATUS_DISETUJUI)
-            ->exists();
+        // DP dianggap sudah ada jika berstatus menunggu verifikasi atau disetujui.
+        // Opsi DP disembunyikan agar tidak terjadi pencatatan DP ganda.
+        $hasActiveDp = Payment::hasActiveDp($registration->id);
 
         $recommendedDp = min($registration->calculateDpAmount(), (int) $remainingBalance);
 
@@ -40,7 +39,7 @@ class AgenPaymentController extends Controller
             'totalPrice',
             'totalPaid',
             'remainingBalance',
-            'hasApprovedDp',
+            'hasActiveDp',
             'recommendedDp'
         ));
     }
@@ -74,11 +73,33 @@ class AgenPaymentController extends Controller
 
         DB::beginTransaction();
         try {
-            // 1. Upload & Kompresi file bukti pembayaran
-            $folder = $request->type === Payment::TYPE_DP ? 'payments/dp' : 'payments/pelunasan';
-            $proofPath = $imageUploadService->uploadDocument($request->file('proof_file'), $folder);
+            // Kunci baris pendaftaran agar permintaan bersamaan tidak membuat DP ganda.
+            $registration = Registration::whereKey($registration->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-            // 2. Simpan Payment dengan status Menunggu Verifikasi
+            // 1. Tolak DP baru jika sudah ada DP yang menunggu verifikasi / disetujui.
+            if ($request->type === Payment::TYPE_DP && Payment::hasActiveDp($registration->id)) {
+                DB::rollBack();
+                return back()
+                    ->with('error', 'Pembayaran DP sudah tercatat dan sedang menunggu verifikasi atau telah disetujui. DP baru tidak dapat dicatat.')
+                    ->withInput();
+            }
+
+            // 2. Upload & Kompresi file bukti pembayaran (PDF disimpan apa adanya)
+            $folder = $request->type === Payment::TYPE_DP ? 'payments/dp' : 'payments/pelunasan';
+            $proofFile = $request->file('proof_file');
+            if (strtolower($proofFile->getClientOriginalExtension()) === 'pdf') {
+                $proofPath = $proofFile->storeAs(
+                    $folder,
+                    time() . '_' . Str::random(12) . '.pdf',
+                    'public'
+                );
+            } else {
+                $proofPath = $imageUploadService->uploadDocument($proofFile, $folder);
+            }
+
+            // 3. Simpan Payment dengan status Menunggu Verifikasi
             Payment::create([
                 'registration_id' => $registration->id,
                 'type' => $request->type,
@@ -90,7 +111,7 @@ class AgenPaymentController extends Controller
                 'verified_at' => null,
             ]);
 
-            // 3. Jika DP diunggah dan status masih menunggu_pembayaran_dp, perbarui status booking
+            // 4. Jika DP diunggah dan status masih menunggu_pembayaran_dp, perbarui status booking
             if ($request->type === Payment::TYPE_DP && $registration->status === Registration::STATUS_MENUNGGU_PEMBAYARAN_DP) {
                 $registration->update([
                     'status' => Registration::STATUS_MENUNGGU_VERIFIKASI_PEMBAYARAN_DP,

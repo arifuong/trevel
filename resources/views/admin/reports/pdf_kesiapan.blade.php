@@ -40,8 +40,8 @@
     <table class="meta-table">
         <tr>
             <td><strong>Total Jamaah:</strong> {{ $items->count() }} Orang</td>
-            <td><strong>Siap Berangkat:</strong> {{ $items->where('readiness.is_ready', true)->count() }} Orang</td>
-            <td><strong>Belum Siap:</strong> {{ $items->where('readiness.is_ready', false)->count() }} Orang</td>
+            <td><strong>Anggota Siap:</strong> {{ $items->where('readiness.is_ready', true)->where('readiness.is_completed', false)->count() }} Orang</td>
+            <td><strong>Selesai:</strong> {{ $items->where('readiness.is_completed', true)->count() }} &bull; <strong>Belum Siap:</strong> {{ $items->where('readiness.is_ready', false)->count() }}</td>
             <td class="text-right">Dicetak: {{ $generatedAt->translatedFormat('d M Y, H:i') }} WIB</td>
         </tr>
     </table>

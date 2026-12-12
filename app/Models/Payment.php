@@ -134,6 +134,37 @@ class Payment extends Model
         return $generated;
     }
 
+    /**
+     * Cek apakah sebuah pendaftaran sudah memiliki pembayaran DP yang masih aktif,
+     * yaitu berstatus menunggu verifikasi atau sudah disetujui.
+     *
+     * Pembayaran DP yang ditolak TIDAK dianggap aktif sehingga jamaah/agen/admin
+     * boleh mengirim ulang DP setelah penolakan.
+     */
+    public static function hasActiveDp(int $registrationId, ?int $exceptPaymentId = null): bool
+    {
+        return static::query()
+            ->where('registration_id', $registrationId)
+            ->where('type', self::TYPE_DP)
+            ->whereIn('status', [self::STATUS_MENUNGGU_VERIFIKASI, self::STATUS_DISETUJUI])
+            ->when($exceptPaymentId !== null, fn ($query) => $query->where('id', '!=', $exceptPaymentId))
+            ->exists();
+    }
+
+    /**
+     * Cek apakah pendaftaran sudah memiliki DP lain yang sudah disetujui.
+     * Dipakai saat verifikasi agar dua DP tidak pernah sama-sama disetujui.
+     */
+    public static function hasApprovedDp(int $registrationId, ?int $exceptPaymentId = null): bool
+    {
+        return static::query()
+            ->where('registration_id', $registrationId)
+            ->where('type', self::TYPE_DP)
+            ->where('status', self::STATUS_DISETUJUI)
+            ->when($exceptPaymentId !== null, fn ($query) => $query->where('id', '!=', $exceptPaymentId))
+            ->exists();
+    }
+
     public function isApproved(): bool
     {
         return $this->status === self::STATUS_DISETUJUI;

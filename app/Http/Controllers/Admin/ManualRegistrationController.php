@@ -7,7 +7,6 @@ use App\Models\DocumentType;
 use App\Models\DocumentVerificationHistory;
 use App\Models\Invoice;
 use App\Models\AuditLog;
-use App\Contracts\WhatsAppNotificationInterface;
 use App\Models\JamaahDocument;
 use App\Models\Package;
 use App\Models\PackageVariant;
@@ -18,10 +17,10 @@ use App\Services\BookingStatusService;
 use App\Services\DocumentRequirementService;
 use App\Services\ImageUploadService;
 use App\Services\PackageQuotaService;
+use App\Services\AgentProfileReadiness;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class ManualRegistrationController extends Controller
@@ -31,8 +30,16 @@ class ManualRegistrationController extends Controller
         protected PackageQuotaService $packageQuotaService
     ) {}
 
-    public function create(Request $request)
+    public function create(Request $request, AgentProfileReadiness $agentProfileReadiness)
     {
+        if ($request->user()->isAgen()) {
+            $profileIssues = $agentProfileReadiness->issues($request->user());
+            if ($profileIssues) {
+                return redirect()->route('agen.account-settings.index')
+                    ->with('error', $agentProfileReadiness->redirectMessage($profileIssues));
+            }
+        }
+
         $packages = Package::with(['variants' => function($q) {
             $q->where('status', 'aktif')->orderBy('sort_order')->with([
                 'prices' => fn($qp) => $qp->where('is_active', true)->orderBy('sort_order'),
@@ -81,8 +88,6 @@ class ManualRegistrationController extends Controller
         $selectedVariantId = $request->query('variant_id');
         $selectedRoomType = $request->query('room_type', 'quad');
         $documentTypes = DocumentType::all()->keyBy('code');
-        $agents = User::where('role', 'agen')->where('agent_status', 'approved')->where('is_active', true)->orderBy('name')->get();
-
         return view('admin.manual-registration.create', [
             'packages' => $packages,
             'packageOptions' => $packageOptions,
@@ -90,54 +95,95 @@ class ManualRegistrationController extends Controller
             'selectedVariantId' => $selectedVariantId,
             'selectedRoomType' => $selectedRoomType,
             'documentTypes' => $documentTypes,
-            'agents' => $agents,
             'manualRegistrationStoreRoute' => $request->user()->isAgen()
                 ? 'agen.manual-registration.store'
                 : 'admin.manual-registration.store',
         ]);
     }
 
-    public function store(Request $request, \App\Services\RegistrationIdentityGuard $identityGuard)
+    public function store(
+        Request $request,
+        \App\Services\RegistrationIdentityGuard $identityGuard,
+        AgentProfileReadiness $agentProfileReadiness
+    )
     {
+        if ($request->user()->isAgen()) {
+            $profileIssues = $agentProfileReadiness->issues($request->user());
+            if ($profileIssues) {
+                return redirect()->route('agen.account-settings.index')
+                    ->with('error', $agentProfileReadiness->redirectMessage($profileIssues));
+            }
+        }
+
+        $registrationCreatedAt = now();
+        $contactEmailRules = $request->user()->isAdmin() ? [] : ['required_without:penanggung_jawab.phone'];
+        $contactPhoneRules = $request->user()->isAdmin() ? [] : ['required_without:penanggung_jawab.email'];
+
         $request->validate([
-            'penanggung_jawab.name' => 'required|string|max:255',
-            'penanggung_jawab.email' => 'required|email|max:255',
-            'penanggung_jawab.phone' => 'required|string|max:20',
+            'penanggung_jawab.email' => [...$contactEmailRules, 'nullable', 'email', 'max:255'],
+            'penanggung_jawab.phone' => [...$contactPhoneRules, 'nullable', 'string', 'max:32'],
             
             'package_id' => 'required|exists:packages,id',
             'package_variant_id' => 'nullable|exists:package_variants,id',
             'room_type' => 'nullable|string|in:quad,triple,double',
-            'registration_source' => 'nullable|in:walk_in,whatsapp,telepon',
-            'agent_id' => 'nullable|exists:users,id',
+            ...($request->user()->isAdmin() ? [
+                'registration_source' => 'required|in:walk_in,whatsapp,telepon',
+            ] : []),
             
-            'members' => 'required|array|min:1',
+            'members' => 'required|array|size:1',
             'members.*.name' => 'required|string|max:255',
             'members.*.nik' => 'required|string|digits:16',
             'members.*.no_kk' => 'required|string|digits:16',
-            'members.*.relationship' => 'required|string',
+            'members.*.birth_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:' . $registrationCreatedAt->toDateString()],
             'members.*.ktp_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
             'members.*.kk_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
             'members.*.passport_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
             'members.*.marriage_book_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
+            'members.*.birth_certificate_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
+        ], [
+            'penanggung_jawab.email.required_without' => 'Agen wajib mengisi email atau nomor WhatsApp jamaah.',
+            'penanggung_jawab.email.email' => 'Format email akun jamaah tidak valid.',
+            'penanggung_jawab.email.max' => 'Email akun jamaah terlalu panjang.',
+            'penanggung_jawab.phone.required_without' => 'Agen wajib mengisi email atau nomor WhatsApp jamaah.',
+            'penanggung_jawab.phone.max' => 'No. WhatsApp akun jamaah terlalu panjang.',
+            'package_id.required' => 'Paket wajib dipilih.',
+            'package_id.exists' => 'Paket yang dipilih tidak ditemukan.',
+            'members.required' => 'Data satu jamaah wajib diisi.',
+            'members.size' => 'Satu pendaftaran hanya dapat berisi satu jamaah.',
+            'members.*.name.required' => 'Nama lengkap jamaah wajib diisi.',
+            'members.*.nik.required' => 'NIK jamaah wajib diisi.',
+            'members.*.nik.digits' => 'NIK harus tepat 16 digit angka.',
+            'members.*.no_kk.required' => 'No. KK jamaah wajib diisi.',
+            'members.*.no_kk.digits' => 'No. KK harus tepat 16 digit angka.',
+            'members.*.birth_date.required' => 'Tanggal lahir jamaah wajib diisi.',
+            'members.*.birth_date.date_format' => 'Tanggal lahir harus berupa tanggal yang valid.',
+            'members.*.birth_date.before_or_equal' => 'Tanggal lahir tidak boleh di masa depan.',
         ]);
 
         $membersData = $request->input('members', []);
         $memberCount = count($membersData);
+        $memberBirthDate = Carbon::createFromFormat('Y-m-d', $membersData[0]['birth_date'])->startOfDay();
+        $ageAtRegistration = $registrationCreatedAt->year - $memberBirthDate->year;
+        if ($registrationCreatedAt->copy()->startOfDay()->lt($memberBirthDate->copy()->addYears($ageAtRegistration))) {
+            $ageAtRegistration--;
+        }
+        $isUnder17AtRegistration = $ageAtRegistration < 17;
+        if ($isUnder17AtRegistration && !$request->file('members.0.birth_certificate_file')) {
+            return back()->withInput()->withErrors([
+                'members.0.birth_certificate_file' => 'Akta Kelahiran wajib diunggah untuk jamaah yang berumur di bawah 17 tahun pada tanggal pendaftaran.',
+            ]);
+        }
         $identityGuard->assertUniqueForDeparture($membersData, (int) $request->package_id, $request->filled('package_variant_id') ? (int) $request->package_variant_id : null);
         $files = $request->file('members', []);
         $uploadedPaths = [];
 
-        // Otorisasi: Tentukan apakah pengunggah adalah Admin (auto-valid) atau Agen (menunggu verifikasi)
         $currentUser = auth()->user();
         $isAdmin = $currentUser->isAdmin();
-        $createdAccount = false;
 
-        if ($request->filled('agent_id')) {
-            $assignedAgentExists = User::where('id', $request->agent_id)
-                ->where('role', 'agen')->where('agent_status', 'approved')->where('is_active', true)->exists();
-            if (!$currentUser->isAdmin() || !$assignedAgentExists) {
-                return back()->withInput()->withErrors(['agent_id' => 'Agen tidak valid atau Anda tidak berhak memilih agen.']);
-            }
+        if ($isAdmin && $request->exists('agent_id')) {
+            return back()->withInput()->withErrors([
+                'agent_id' => 'Atribusi agen tidak tersedia untuk pendaftaran Admin atau Super Admin.',
+            ]);
         }
 
         DB::beginTransaction();
@@ -176,38 +222,36 @@ class ManualRegistrationController extends Controller
                 return back()->withInput()->with('error', "Sisa kuota paket ({$packageRemaining} kursi) tidak mencukupi untuk mendaftarkan {$memberCount} jamaah.");
             }
 
-            // Cari atau buat akun user penanggung jawab
-            $pjData = $request->input('penanggung_jawab');
-            $user = User::where('email', $pjData['email'])->first();
-
-            if ($user && !$user->isJamaah()) {
-                DB::rollBack();
-                return back()->withInput()->withErrors([
-                    'penanggung_jawab.email' => 'Email ini sudah digunakan oleh akun non-jamaah.',
-                ]);
-            }
-            
-            if (!$user) {
-                $user = User::create([
-                    'name' => $pjData['name'],
-                    'email' => $pjData['email'],
-                    'phone' => $pjData['phone'],
-                    'password' => Hash::make(Str::random(12)),
-                    'role' => 'jamaah',
-                ]);
-                $createdAccount = true;
+            // Simpan kontak yang diberikan. Akun hanya ditautkan jika kedua kontak
+            // cocok pada akun Jamaah yang sama; pendaftaran tidak membuat akun baru.
+            $contact = $request->input('penanggung_jawab', []);
+            $contactEmail = trim((string) ($contact['email'] ?? '')) ?: null;
+            $contactPhone = trim((string) ($contact['phone'] ?? '')) ?: null;
+            $user = null;
+            if ($contactEmail !== null && $contactPhone !== null) {
+                $candidate = User::query()
+                    ->whereRaw('LOWER(email) = ?', [mb_strtolower($contactEmail)])
+                    ->first();
+                if ($candidate?->isJamaah()
+                    && $this->normalizePhone($candidate->phone) === $this->normalizePhone($contactPhone)) {
+                    $user = $candidate;
+                }
             }
 
             // Inisialisasi Pendaftaran
             $registration = Registration::create([
-                'user_id' => $user->id,
+                'user_id' => $user?->id,
+                'contact_email' => $contactEmail,
+                'contact_phone' => $contactPhone,
                 'created_by' => $currentUser->id,
-                'agent_id' => $currentUser->isAgen() ? $currentUser->id : $request->input('agent_id'),
-                'registration_source' => $currentUser->isAgen() || $request->filled('agent_id') ? 'agen' : $request->input('registration_source', 'walk_in'),
+                'agent_id' => $currentUser->isAgen() ? $currentUser->id : null,
+                'registration_source' => $currentUser->isAgen() ? 'agen' : $request->input('registration_source'),
                 'package_id' => $package->id,
                 'package_variant_id' => $variant?->id,
                 'room_type' => $roomType,
                 'status' => Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN,
+                'created_at' => $registrationCreatedAt,
+                'updated_at' => $registrationCreatedAt,
             ]);
 
             foreach ($membersData as $index => $member) {
@@ -235,6 +279,12 @@ class ManualRegistrationController extends Controller
                 if (isset($memberFiles['marriage_book_file'])) {
                     $marriagePath = $this->uploadRegistrationDocument($memberFiles['marriage_book_file'], 'documents/marriage');
                     $uploadedPaths[] = $marriagePath;
+                }
+
+                $birthCertificatePath = null;
+                if (isset($memberFiles['birth_certificate_file'])) {
+                    $birthCertificatePath = $this->uploadRegistrationDocument($memberFiles['birth_certificate_file'], 'documents/birth');
+                    $uploadedPaths[] = $birthCertificatePath;
                 }
 
                 $maritalStatus = $member['marital_status'] ?? null;
@@ -269,7 +319,8 @@ class ManualRegistrationController extends Controller
                     'no_passport' => $member['no_passport'] ?? null,
                     'passport_file' => $passportPath,
                     'marriage_book_file' => $marriagePath,
-                    'relationship' => $member['relationship'],
+                    'birth_certificate_file' => $birthCertificatePath ?: (!$hasKtp ? $ktpPath : null),
+                    'relationship' => null,
                     'has_ktp' => $hasKtp,
                     'document_status' => $docStatus,
                     'verified_at' => $isAdmin ? now() : null,
@@ -284,6 +335,7 @@ class ManualRegistrationController extends Controller
                         kkPath: $kkPath,
                         passportPath: $passportPath,
                         marriagePath: $marriagePath,
+                        birthCertificatePath: $birthCertificatePath,
                         hasKtp: $hasKtp,
                         adminId: $currentUser->id
                     );
@@ -303,6 +355,7 @@ class ManualRegistrationController extends Controller
                         kkPath: $kkPath,
                         passportPath: $passportPath,
                         marriagePath: $marriagePath,
+                        birthCertificatePath: $birthCertificatePath,
                         hasKtp: $hasKtp
                     );
 
@@ -347,22 +400,6 @@ class ManualRegistrationController extends Controller
 
             AuditLog::record('registration_created', "Pendaftaran {$registration->registration_number} dibuat melalui " . $registration->registration_source . '.', $registration);
 
-            if ($createdAccount && $user->phone) {
-                try {
-                    $token = \Illuminate\Support\Facades\Password::createToken($user);
-                    $passwordUrl = route('password.reset', ['token' => $token, 'email' => $user->email]);
-                    app(WhatsAppNotificationInterface::class)->sendMessage(
-                        $user->phone,
-                        "Assalamu'alaikum {$user->name}, akun jamaah Anda untuk pendaftaran {$registration->registration_number} sudah dibuat. Buat password untuk memantau status pendaftaran melalui tautan aman berikut (berlaku sesuai masa reset password): {$passwordUrl}"
-                    );
-                } catch (\Throwable $notificationError) {
-                    \Illuminate\Support\Facades\Log::warning('Gagal menyiapkan tautan akses jamaah via WhatsApp.', [
-                        'registration_id' => $registration->id,
-                        'error' => $notificationError->getMessage(),
-                    ]);
-                }
-            }
-
             if ($currentUser->isAgen()) {
                 return redirect()->route('agen.bookings.show', $registration)
                     ->with('success', 'Pendaftaran manual berhasil dibuat. Berkas sedang menunggu verifikasi Admin.');
@@ -392,6 +429,7 @@ class ManualRegistrationController extends Controller
         ?string $kkPath,
         ?string $passportPath,
         ?string $marriagePath,
+        ?string $birthCertificatePath,
         bool $hasKtp,
         int $adminId
     ): void {
@@ -400,6 +438,7 @@ class ManualRegistrationController extends Controller
             DocumentType::CODE_KK => $kkPath,
             DocumentType::CODE_PASPOR => $passportPath,
             DocumentType::CODE_BUKU_NIKAH => $marriagePath,
+            DocumentType::CODE_AKTA_LAHIR => $birthCertificatePath,
         ];
 
         foreach ($docTypeMap as $code => $filePath) {
@@ -437,6 +476,7 @@ class ManualRegistrationController extends Controller
         ?string $kkPath,
         ?string $passportPath,
         ?string $marriagePath,
+        ?string $birthCertificatePath,
         bool $hasKtp
     ): void {
         $docTypeMap = [
@@ -444,6 +484,7 @@ class ManualRegistrationController extends Controller
             DocumentType::CODE_KK => $kkPath,
             DocumentType::CODE_PASPOR => $passportPath,
             DocumentType::CODE_BUKU_NIKAH => $marriagePath,
+            DocumentType::CODE_AKTA_LAHIR => $birthCertificatePath,
         ];
 
         foreach ($docTypeMap as $code => $filePath) {
@@ -470,6 +511,23 @@ class ManualRegistrationController extends Controller
                 ]
             );
         }
+    }
+
+    private function normalizePhone(?string $phone): ?string
+    {
+        if ($phone === null || trim($phone) === '') {
+            return null;
+        }
+
+        $digits = preg_replace('/\D+/', '', $phone);
+        if (str_starts_with($digits, '0')) {
+            return '62' . substr($digits, 1);
+        }
+        if (str_starts_with($digits, '8')) {
+            return '62' . $digits;
+        }
+
+        return $digits;
     }
 
     protected function uploadRegistrationDocument(\Illuminate\Http\UploadedFile $file, string $directory, bool $isPhoto = false): string

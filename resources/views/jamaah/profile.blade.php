@@ -21,15 +21,6 @@
                             @endif
                         </div>
 
-                        {{-- Tombol Ganti Foto Overlay Cepat --}}
-                        <label for="avatar_input" 
-                               class="absolute -bottom-2 -right-2 p-2 rounded-2xl bg-primary text-white hover:bg-primary-hover transition-transform active:scale-95 shadow-md border-2 border-white cursor-pointer"
-                               title="Pilih & Ganti Foto Profil">
-                            <svg class="w-4 h-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z"/>
-                            </svg>
-                        </label>
                     </div>
 
                     <div class="min-w-0">
@@ -49,26 +40,16 @@
                     </div>
                 </div>
 
-                <form id="photo-upload-form" action="{{ route('jamaah.profile.photo.update') }}" method="POST" enctype="multipart/form-data" class="hidden">
+                <form id="photo-upload-form" action="{{ route('jamaah.profile.photo.update') }}" method="POST" enctype="multipart/form-data" class="w-full sm:w-auto">
                     @csrf
-                    <input type="file"
-                           id="avatar_input"
+                    <x-file-input max-size-kb="10240" label="Pilih Foto Profil" input-label="Foto Profil" error-key="avatar" id="avatar_input"
                            name="avatar"
                            accept="image/jpeg,image/png,image/webp,image/jpg"
-                           onchange="document.getElementById('photo-upload-form').submit();">
+                           onchange="document.getElementById('photo-upload-form').submit();" />
                 </form>
 
                 {{-- Form Aksi Foto Profil --}}
-                <div class="hidden md:flex flex-row md:flex-col items-center md:items-end justify-center gap-2">
-
-                    <label for="avatar_input" 
-                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-primary bg-white hover:border-primary transition-colors border border-border-strong cursor-pointer shadow-2xs">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
-                        </svg>
-                        <span>{{ $user->avatar ? 'Ganti Foto' : 'Unggah Foto' }}</span>
-                    </label>
-
+                <div class="flex flex-row flex-wrap items-center justify-center md:items-end gap-2">
                     @if($user->avatar)
                         <form action="{{ route('jamaah.profile.photo.delete') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus foto profil?');">
                             @csrf
@@ -345,13 +326,13 @@
         <section class="border-t border-border pt-6 md:hidden">
             <h2 class="text-base font-semibold text-ink">Keluar dari akun</h2>
             <p class="mt-1 text-sm text-text-body">Akhiri sesi Anda di perangkat ini.</p>
-            <form method="POST" action="{{ route('logout') }}" class="mt-4">
-                @csrf
-                <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-status-danger-border px-4 text-sm font-semibold text-status-danger transition-colors hover:bg-status-danger-bg">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
-                    Keluar
-                </button>
-            </form>
+            <x-logout
+                :action="route('logout')"
+                heading="Keluar dari akun?"
+                button-class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-status-danger-border px-4 text-sm font-semibold text-status-danger transition-colors hover:bg-status-danger-bg">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
+                Keluar
+            </x-logout>
         </section>
 
     </div>

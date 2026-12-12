@@ -81,15 +81,28 @@ class PaymentController extends Controller
             'rejection_reason.max' => 'Alasan penolakan maksimal 500 karakter.',
         ]);
 
-        $registration = $payment->registration;
-        $wasBerangkat = $registration->status === Registration::STATUS_BERANGKAT;
-        $user = $registration->user;
-        $package = $registration->package;
-
         DB::beginTransaction();
 
         try {
+            // Kunci pembayaran & pendaftaran agar verifikasi ganda/bersamaan tidak
+            // menghasilkan dua DP yang sama-sama disetujui.
+            $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+            $registration = Registration::whereKey($payment->registration_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $wasBerangkat = $registration->status === Registration::STATUS_BERANGKAT;
+            $user = $registration->user;
+            $package = $registration->package;
+            $jamaahName = $registration->members()->value('name') ?? $user?->name ?? 'Jamaah';
+
             if ($request->action === 'approve') {
+                // Tolak persetujuan DP kedua jika sudah ada DP lain yang disetujui.
+                if ($payment->type === Payment::TYPE_DP && Payment::hasApprovedDp($registration->id, $payment->id)) {
+                    DB::rollBack();
+                    return back()->with('error', 'Pembayaran DP lain untuk pendaftaran ini sudah disetujui. DP ganda tidak dapat disetujui.');
+                }
+
                 // 1. Update status pembayaran & audit timestamps
                 $payment->update([
                     'status' => Payment::STATUS_DISETUJUI,
@@ -105,8 +118,8 @@ class PaymentController extends Controller
                     ->where('status', Payment::STATUS_DISETUJUI)
                     ->sum('amount');
 
-                // 3. Update Invoice
-                $invoice = $registration->invoice;
+                // 3. Update Invoice (dikunci agar verifikasi bersamaan tetap konsisten)
+                $invoice = $registration->invoice()->lockForUpdate()->first();
                 if (!$invoice) {
                     $totalPrice = $registration->calculateOfficialTotalPrice();
                     $invoice = Invoice::create([
@@ -166,7 +179,7 @@ class PaymentController extends Controller
 
                 if ($isFullyPaid) {
                     // Pesan WhatsApp Selamat Lunas
-                    $waMessage = "Assalamu'alaikum Wr. Wb. Bapak/Ibu {$user->name},\n\n" .
+                    $waMessage = "Assalamu'alaikum Wr. Wb. {$jamaahName},\n\n" .
                         "Alhamdulillah wa syukurillah, pembayaran paket {$package->name} Anda ({$regId}) telah LUNAS SEPENUHNYA dengan total pembayaran {$formattedTotalPaid}.\n\n" .
                         "Selamat! Anda telah menyelesaikan seluruh administrasi pembayaran ibadah Umrah/Haji bersama PT. Zein Internasional.\n\n" .
                         "Tim kami akan segera menghubungi Anda untuk koordinasi bimbingan manasik dan jadwal persiapan ibadah Anda.\n\n" .
@@ -174,7 +187,7 @@ class PaymentController extends Controller
                         "PT. Zein Internasional";
                 } elseif ($payment->type === Payment::TYPE_DP) {
                     // Pesan WhatsApp DP Disetujui
-                    $waMessage = "Assalamu'alaikum Wr. Wb. Bapak/Ibu {$user->name},\n\n" .
+                    $waMessage = "Assalamu'alaikum Wr. Wb. {$jamaahName},\n\n" .
                         "Alhamdulillah, pembayaran DP Anda sebesar {$formattedAmount} untuk pendaftaran {$package->name} telah BERHASIL DIVERIFIKASI dan DISETUJUI oleh tim PT. Zein Internasional.\n\n" .
                         "📋 Nomor Registrasi: {$regId}\n" .
                         "🕋 Status Anda: Resmi Terdaftar sebagai Jamaah\n" .
@@ -184,7 +197,7 @@ class PaymentController extends Controller
                         "PT. Zein Internasional";
                 } else {
                     // Pesan WhatsApp Cicilan Bertahap Disetujui
-                    $waMessage = "Assalamu'alaikum Wr. Wb. Bapak/Ibu {$user->name},\n\n" .
+                    $waMessage = "Assalamu'alaikum Wr. Wb. {$jamaahName},\n\n" .
                         "Alhamdulillah, setoran cicilan pelunasan Anda sebesar {$formattedAmount} untuk paket {$package->name} ({$regId}) telah BERHASIL DIVERIFIKASI.\n\n" .
                         "💵 Total Terbayar: {$formattedTotalPaid}\n" .
                         "💰 Sisa Tagihan: {$formattedRemaining}\n\n" .
@@ -192,9 +205,7 @@ class PaymentController extends Controller
                         "PT. Zein Internasional";
                 }
 
-                if ($user && !empty($user->phone)) {
-                    $this->whatsapp->sendMessage($user->phone, $waMessage);
-                }
+                $this->sendPaymentNotification($registration, $user, $waMessage);
 
                 DB::commit();
 
@@ -268,12 +279,27 @@ class PaymentController extends Controller
             'proof_file.max' => 'Ukuran file maksimal 10 MB.',
         ]);
 
-        $user = $registration->user;
-        $package = $registration->package;
-        $wasBerangkat = $registration->status === Registration::STATUS_BERANGKAT;
-
         DB::beginTransaction();
         try {
+            // Kunci baris pendaftaran agar pencatatan bersamaan tidak membuat DP ganda.
+            $registration = Registration::whereKey($registration->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Tolak DP baru jika sudah ada DP yang menunggu verifikasi / disetujui.
+            if ($request->type === Payment::TYPE_DP && Payment::hasActiveDp($registration->id)) {
+                DB::rollBack();
+                return back()
+                    ->with('error', 'Pembayaran DP sudah tercatat dan sedang menunggu verifikasi atau telah disetujui. DP baru tidak dapat dicatat.')
+                    ->withInput();
+            }
+
+            $invoice = $registration->invoice()->lockForUpdate()->first();
+            $user = $registration->user;
+            $package = $registration->package;
+            $jamaahName = $registration->members()->value('name') ?? $user?->name ?? 'Jamaah';
+            $wasBerangkat = $registration->status === Registration::STATUS_BERANGKAT;
+
             // 1. Upload Bukti Fisik / Struk
             $proofPath = null;
             if ($file = $request->file('proof_file')) {
@@ -362,14 +388,14 @@ class PaymentController extends Controller
             $regId = $registration->registration_number;
 
             if ($isFullyPaid) {
-                $waMessage = "Assalamu'alaikum Wr. Wb. Bapak/Ibu {$user->name},\n\n" .
+                $waMessage = "Assalamu'alaikum Wr. Wb. {$jamaahName},\n\n" .
                     "Alhamdulillah wa syukurillah, pembayaran paket {$package->name} Anda ({$regId}) sebesar {$formattedAmount} telah dicatat dan diverifikasi langsung oleh Admin kantor. Pembayaran Anda telah LUNAS SEPENUHNYA dengan total pembayaran {$formattedTotalPaid}.\n\n" .
                     "Selamat! Anda telah menyelesaikan seluruh administrasi pembayaran ibadah Umrah/Haji bersama PT. Zein Internasional.\n\n" .
                     "Tim kami akan segera menghubungi Anda untuk koordinasi bimbingan manasik dan jadwal persiapan ibadah Anda.\n\n" .
                     "Jazakumullah khairan katsiran atas kepercayaan Anda.\n" .
                     "PT. Zein Internasional";
             } elseif ($payment->type === Payment::TYPE_DP) {
-                $waMessage = "Assalamu'alaikum Wr. Wb. Bapak/Ibu {$user->name},\n\n" .
+                $waMessage = "Assalamu'alaikum Wr. Wb. {$jamaahName},\n\n" .
                     "Alhamdulillah, pembayaran DP Anda sebesar {$formattedAmount} untuk pendaftaran {$package->name} telah BERHASIL DICATAT & DIVERIFIKASI langsung oleh Admin PT. Zein Internasional.\n\n" .
                     "📋 Nomor Registrasi: {$regId}\n" .
                     "🕋 Status Anda: Resmi Terdaftar sebagai Jamaah\n" .
@@ -378,7 +404,7 @@ class PaymentController extends Controller
                     "Jazakumullah khairan katsiran.\n" .
                     "PT. Zein Internasional";
             } else {
-                $waMessage = "Assalamu'alaikum Wr. Wb. Bapak/Ibu {$user->name},\n\n" .
+                $waMessage = "Assalamu'alaikum Wr. Wb. {$jamaahName},\n\n" .
                     "Alhamdulillah, pembayaran cicilan pelunasan Anda sebesar {$formattedAmount} untuk paket {$package->name} ({$regId}) telah BERHASIL DICATAT & DIVERIFIKASI oleh Admin PT. Zein Internasional.\n\n" .
                     "💵 Total Terbayar: {$formattedTotalPaid}\n" .
                     "💰 Sisa Tagihan: {$formattedRemaining}\n\n" .
@@ -386,9 +412,7 @@ class PaymentController extends Controller
                     "PT. Zein Internasional";
             }
 
-            if ($user && !empty($user->phone)) {
-                $this->whatsapp->sendMessage($user->phone, $waMessage);
-            }
+            $this->sendPaymentNotification($registration, $user, $waMessage);
 
             DB::commit();
 
@@ -399,6 +423,28 @@ class PaymentController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Terjadi kesalahan saat mencatat pembayaran: ' . $e->getMessage());
+        }
+    }
+
+    private function sendPaymentNotification(Registration $registration, ?\App\Models\User $jamaah, string $message): void
+    {
+        $registration->loadMissing('creator');
+        $recipients = collect([$jamaah?->phone, $registration->creator?->phone])
+            ->filter(fn ($phone) => is_string($phone) && trim($phone) !== '')
+            ->map(function (string $phone) {
+                $digits = preg_replace('/\D+/', '', $phone);
+                if (str_starts_with($digits, '0')) {
+                    $digits = '62' . substr($digits, 1);
+                } elseif (str_starts_with($digits, '8')) {
+                    $digits = '62' . $digits;
+                }
+
+                return ['phone' => $phone, 'normalized' => $digits];
+            })
+            ->unique('normalized');
+
+        foreach ($recipients as $recipient) {
+            $this->whatsapp->sendMessage($recipient['phone'], $message);
         }
     }
 }

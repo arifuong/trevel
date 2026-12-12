@@ -61,15 +61,6 @@
                             @endif
                         </div>
 
-                        {{-- Tombol Ganti Foto Overlay --}}
-                        <label for="avatar_input" 
-                               class="absolute -bottom-2 -right-2 p-2 rounded-2xl bg-primary text-white hover:bg-ink transition-transform active:scale-95 shadow-md border-2 border-white cursor-pointer"
-                               title="Pilih & Unggah Foto Baru">
-                            <svg class="w-4 h-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z"/>
-                            </svg>
-                        </label>
                     </div>
 
                     <div>
@@ -89,23 +80,13 @@
 
                 {{-- Aksi Upload / Hapus Foto --}}
                 <div class="flex flex-row sm:flex-col items-center sm:items-end justify-center gap-2">
-                    <form id="photo-upload-form" action="{{ route($routePrefix . 'update-photo') }}" method="POST" enctype="multipart/form-data" class="hidden">
+                    <form id="photo-upload-form" action="{{ route($routePrefix . 'update-photo') }}" method="POST" enctype="multipart/form-data" class="w-full sm:w-auto">
                         @csrf
-                        <input type="file" 
-                               id="avatar_input" 
+                        <x-file-input max-size-kb="10240" label="Pilih Foto Profil" input-label="Foto Profil" error-key="avatar" id="avatar_input" 
                                name="avatar" 
-                               accept="image/jpeg,image/png,image/webp,image/jpg" 
-                               class="hidden"
-                               onchange="document.getElementById('photo-upload-form').submit();">
+                               accept="image/jpeg,image/png,image/webp,image/jpg"
+                               onchange="document.getElementById('photo-upload-form').submit();" />
                     </form>
-
-                    <label for="avatar_input" 
-                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-primary bg-sage hover:bg-border transition-colors border border-border-strong cursor-pointer shadow-2xs">
-                        <svg class="w-4 h-4 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
-                        </svg>
-                        <span>{{ $user->avatar ? 'Ganti Foto' : 'Unggah Foto Profil' }}</span>
-                    </label>
 
                     @if($user->avatar)
                         <form action="{{ route($routePrefix . 'delete-photo') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus foto profil ini?');">
@@ -138,6 +119,9 @@
                     <p class="text-xs text-text-body mt-0.5">
                         Pastikan nama dan nomor WhatsApp Anda akurat agar dapat dihubungi oleh tim pusat dan jamaah.
                     </p>
+                    @if($user->isAgen())
+                        <p class="text-xs text-primary mt-1">Gunakan nama sesuai KTP dan nomor telepon/WhatsApp aktif.</p>
+                    @endif
                 </div>
 
                 <form action="{{ route($routePrefix . 'update-profile') }}" method="POST" class="space-y-5">
@@ -173,7 +157,7 @@
                                    name="phone" 
                                    value="{{ old('phone', $user->phone) }}" 
                                    required
-                                   placeholder="Contoh: 081234567890 atau 6281234567890"
+                                   placeholder="Contoh format: 08xxxxxxxxxx atau 628xxxxxxxxxx"
                                    class="w-full px-4 py-3 rounded-xl bg-paper border border-border-strong text-sm text-ink font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('phone') border-status-danger bg-status-danger-bg/50 @enderror">
                             <p class="text-[11px] text-text-body/80 mt-1">
                                 Digunakan untuk menerima pemberitahuan sistem dan notifikasi keamanan akun.

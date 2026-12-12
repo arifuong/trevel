@@ -25,6 +25,8 @@
         openVariant: null,
         lightboxOpen: false,
         lightboxImage: '',
+        calendarOpen: false,
+        departures: @js($departureCalendar),
         currentPhotoIndex: 0,
         selectedRoomType: 'quad',
         openLightbox(url) {
@@ -174,11 +176,11 @@
                     </h2>
 
                     <div class="mt-4 flex flex-wrap items-stretch gap-2">
-                        <a href="{{ $waHref }}" target="_blank" rel="noopener noreferrer"
+                        <button type="button" @click="calendarOpen = true"
                            class="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-4 py-2.5 text-xs font-medium text-ink transition-colors hover:border-border-strong">
                             <svg class="h-4 w-4 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path stroke-linecap="round" d="M8 3v4M16 3v4M3.5 10h17"/></svg>
                             Lihat Kalender
-                        </a>
+                        </button>
 
                         @if(!empty($package['variants']))
                             <template x-for="(variant, vIdx) in variants" :key="variant.id">
@@ -341,6 +343,68 @@
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
             <img :src="lightboxImage" alt="Foto paket" class="max-h-[90vh] max-w-full rounded-xl object-contain">
+        </div>
+
+        {{-- Kalender Keberangkatan Modal --}}
+        <div x-show="calendarOpen"
+             x-cloak
+             @keydown.escape.window="calendarOpen = false"
+             class="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-6"
+             role="dialog" aria-modal="true" aria-labelledby="departure-calendar-title"
+             style="display: none;">
+            <div @click.outside="calendarOpen = false"
+                 class="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:rounded-2xl">
+                <div class="flex items-start justify-between gap-3 border-b border-border px-4 py-3 sm:px-6 sm:py-4">
+                    <div class="min-w-0">
+                        <h2 id="departure-calendar-title" class="font-display text-base font-semibold text-ink sm:text-lg">Kalender Keberangkatan</h2>
+                        <p class="mt-0.5 text-[11px] text-text-body sm:text-xs">Jadwal paket aktif. Sisa kursi dihitung otomatis dari pendaftaran aktif.</p>
+                    </div>
+                    <button type="button" @click="calendarOpen = false"
+                            class="shrink-0 rounded-lg border border-border p-1.5 text-text-body hover:bg-paper"
+                            aria-label="Tutup kalender">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <div class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-3 sm:px-6 sm:py-4">
+                    <template x-for="d in departures" :key="d.id">
+                        <div class="flex items-start gap-3 rounded-xl border border-border p-3">
+                            <div class="w-14 shrink-0 rounded-lg bg-[#FBF6E9] py-2 text-center">
+                                <span class="block text-base font-bold leading-none text-ink" x-text="d.departure_day"></span>
+                                <span class="mt-0.5 block text-[10px] font-semibold uppercase tracking-wide text-text-muted" x-text="d.departure_month + ' ' + d.departure_year"></span>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-sm font-semibold leading-snug text-ink" x-text="d.name"></span>
+                                    <span x-show="d.is_current" class="rounded-full bg-sage px-2 py-0.5 text-[9px] font-bold text-primary">Paket ini</span>
+                                </div>
+                                <p class="mt-0.5 text-[11px] text-text-body" x-text="'Berangkat ' + d.departure_formatted + ' · Pulang ' + d.return_formatted + ' (' + d.duration_days + ' hari)'"></p>
+                                <p class="mt-0.5 text-[11px] text-text-muted" x-show="d.variants.length > 0" x-text="'Varian: ' + d.variants.join(', ')"></p>
+                                <div class="mt-1.5 flex flex-wrap items-center gap-2">
+                                    <span class="text-[11px] font-semibold" x-text="d.seats_available > 0 ? ('Sisa ' + d.seats_available + ' dari ' + d.seats_total + ' kursi') : 'Kursi habis'"></span>
+                                    <span class="rounded-full border px-2 py-0.5 text-[10px] font-bold"
+                                          :class="d.status_key === 'tersedia' ? 'border-status-success-border bg-status-success-bg text-status-success' : (d.status_key === 'hampir_penuh' ? 'border-status-warning-border bg-status-warning-bg text-status-warning' : 'border-status-danger-border bg-status-danger-bg text-status-danger')"
+                                          x-text="d.status_label"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <div x-show="departures.length === 0" class="rounded-xl border border-dashed border-border px-4 py-8 text-center">
+                        <p class="text-sm font-semibold text-ink">Belum ada jadwal keberangkatan</p>
+                        <p class="mt-1 text-xs text-text-body">Jadwal paket aktif akan tampil di sini begitu dipublikasikan.</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                    <span class="text-[11px] text-text-muted">Status kuota diperbarui otomatis.</span>
+                    <a href="{{ $waHref }}" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D9C688] bg-white px-4 py-2 text-xs font-semibold text-ink hover:border-[#B8912F]">
+                        <svg class="h-4 w-4 text-status-success" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20z"/><path d="M8.5 7.7c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.2-.2.3 0 .6.4.7 1 1.3 1.8 1.7.3.2.5.1.6 0l.6-.7c.2-.2.3-.2.6-.1l1.6.8c.2.1.4.2.4.4 0 .7-.3 1.4-.9 1.8-.5.3-1.2.5-2 .3-1-.2-2.2-.8-3.2-1.7-1-1-1.7-2.2-1.9-3.2-.2-.8 0-1.5.3-2z"/></svg>
+                        Tanya via WhatsApp
+                    </a>
+                </div>
+            </div>
         </div>
 
     </div>

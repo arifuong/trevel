@@ -106,7 +106,7 @@
                     <div class="flex items-center justify-between gap-2 pt-1.5">
                         <span class="font-bold text-text-body tracking-wider w-28 text-right sm:text-left text-[10px]">KEPADA YTH,</span>
                         <div class="flex-1 border border-border-strong rounded px-2.5 py-1 text-center font-bold text-[11px] text-text-main bg-white uppercase shadow-2xs truncate">
-                            {{ $user->name }}
+                            {{ $jamaahName }}
                         </div>
                     </div>
                 </div>
@@ -233,7 +233,7 @@
                                     {{ $vp->amount_formatted }}
                                 </td>
                                 <td class="text-center border border-border-strong uppercase px-2">
-                                    {{ $user->name }}
+                                    {{ $jamaahName }}
                                 </td>
                                 <td class="text-center border border-border-strong font-mono font-medium px-2">
                                     {{ $vp->amount_formatted }}
@@ -246,7 +246,7 @@
                             <tr class="h-6 text-text-body">
                                 <td class="text-center border border-border-strong font-mono">-</td>
                                 <td class="text-center border border-border-strong font-mono">Rp 0</td>
-                                <td class="text-center border border-border-strong uppercase">{{ $user->name }}</td>
+                                <td class="text-center border border-border-strong uppercase">{{ $jamaahName }}</td>
                                 <td class="text-center border border-border-strong font-mono">Rp 0</td>
                             </tr>
                         @endif

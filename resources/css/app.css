@@ -750,6 +750,233 @@ body.ui-shell :where(input, textarea)::placeholder {
     }
 }
 
+/* Accessible shared file picker */
+.file-picker {
+    color: var(--color-text-body, #44524c);
+}
+
+.file-picker-trigger {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    cursor: pointer;
+}
+
+.file-picker-trigger.is-disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.file-picker-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.file-picker-native {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+    border: 0;
+}
+
+.file-picker-native-external {
+    position: absolute;
+}
+
+.file-picker-button {
+    display: inline-flex;
+    min-height: 44px;
+    max-width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--color-border-strong, #cbd5cf);
+    border-radius: 0.75rem;
+    background: var(--color-sage, #edf3ed);
+    padding: 0.625rem 0.875rem;
+    color: var(--color-primary, #176348);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.file-picker-button:hover {
+    border-color: var(--color-primary, #176348);
+    background: var(--color-border, #dfe8e1);
+}
+
+.file-picker-button-icon {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+}
+
+.file-picker-native:focus-visible + .file-picker-button {
+    outline: 3px solid color-mix(in srgb, var(--color-primary, #176348) 35%, transparent);
+    outline-offset: 2px;
+}
+
+.file-picker-button:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-primary, #176348) 35%, transparent);
+    outline-offset: 2px;
+}
+
+.file-picker-details {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.625rem;
+    margin-top: 0.5rem;
+}
+
+.file-picker-items {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 0.5rem;
+}
+
+.file-picker-empty,
+.file-picker-hint,
+.file-picker-reselect {
+    margin: 0;
+    color: var(--color-text-muted, #69756f);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.file-picker-item {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.625rem;
+    border: 1px solid var(--color-border, #dfe5df);
+    border-radius: 0.625rem;
+    background: #fff;
+    padding: 0.375rem;
+}
+
+.file-picker-preview {
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: 0 0 auto;
+    border-radius: 0.375rem;
+    background: var(--color-paper, #f7f8f5);
+    object-fit: cover;
+}
+
+.file-picker-pdf-icon {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    background: var(--color-status-danger-bg, #fff0ed);
+    color: var(--color-status-danger, #b42318);
+    font-size: 0.625rem;
+    font-weight: 800;
+}
+
+.file-picker-file-details {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 0.125rem;
+}
+
+.file-picker-file-name {
+    display: block;
+    max-width: 100%;
+    color: var(--color-ink, #1c2c25);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.125rem;
+    overflow-wrap: anywhere;
+}
+
+.file-picker-file-size {
+    color: var(--color-text-muted, #69756f);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+}
+
+.file-picker-replace,
+.file-picker-remove {
+    min-height: 36px;
+    flex: 0 0 auto;
+    border: 1px solid var(--color-border, #dfe5df);
+    border-radius: 0.5rem;
+    background: #fff;
+    padding: 0.375rem 0.625rem;
+    color: var(--color-primary, #176348);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.file-picker-remove {
+    color: var(--color-status-danger, #b42318);
+}
+
+.file-picker-replace:hover,
+.file-picker-remove:hover {
+    background: var(--color-paper, #f7f8f5);
+}
+
+.file-picker-replace:focus-visible,
+.file-picker-remove:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-primary, #176348) 35%, transparent);
+    outline-offset: 2px;
+}
+
+.file-picker-replace:disabled,
+.file-picker-remove:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.file-picker-hint {
+    margin-top: 0.375rem;
+    font-size: 0.6875rem;
+}
+
+.file-picker-message {
+    margin-top: 0.375rem;
+    color: var(--color-status-danger, #b42318);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.file-picker-server-error {
+    font-weight: 600;
+}
+
+.file-picker-reselect {
+    margin-top: 0.25rem;
+    color: var(--color-status-warning, #8a5a00);
+    font-size: 0.6875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .file-picker-button,
+    .file-picker-button:hover {
+        transition: none;
+    }
+}
+
 /* ==================================================================
    LEGACY NAVBAR RESET (kept so dropdown/pill overrides stay quiet)
    ================================================================== */

@@ -189,7 +189,7 @@
                     <td class="field-label">TELAH TERIMA DARI</td>
                     <td class="field-separator">:</td>
                     <td class="field-content font-bold">
-                        {{ strtoupper($user->name) }}
+                        {{ strtoupper($jamaahName) }}
                     </td>
                 </tr>
                 <tr style="height: 6px;"><td></td><td></td><td></td></tr>

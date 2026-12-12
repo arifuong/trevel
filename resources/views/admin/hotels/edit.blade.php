@@ -129,32 +129,22 @@
                             <!-- Foto Utama -->
                             <div class="col-span-2 md:col-span-1">
                                 <label class="block text-sm font-medium text-dark mb-2">Foto Utama Hotel</label>
-                                <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-border border-dashed rounded-xl relative overflow-hidden bg-paper" :class="photoPreview ? 'p-2 border-solid' : ''">
-                                    
-                                    <template x-if="photoPreview">
+                                <div class="mt-1 space-y-3 px-4 py-4 border-2 border-border border-dashed rounded-xl relative overflow-hidden bg-paper" :class="photoPreview ? 'p-2 border-solid' : ''">
+    <template x-if="photoPreview">
                                         <div class="relative w-full group flex items-center justify-center min-h-[140px]">
                                             <img :src="photoPreview" class="w-full max-h-52 object-contain rounded-xl" alt="Preview" />
                                             <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-xl">
-                                                <button type="button" @click="photoPreview = null; $refs.photoInput.value = ''" class="bg-white text-status-danger rounded-lg px-3 py-1.5 text-xs font-semibold shadow-sm hover:bg-paper">
+                                                <button type="button" @click="photoPreview = null; $refs.photoInput.value = ''; window.refreshFilePicker($refs.photoInput)" class="bg-white text-status-danger rounded-lg px-3 py-1.5 text-xs font-semibold shadow-sm hover:bg-paper">
                                                     Ganti / Hapus
                                                 </button>
                                             </div>
                                         </div>
                                     </template>
-
-                                    <div class="space-y-1 text-center" x-show="!photoPreview">
-                                        <svg class="mx-auto h-12 w-12 text-text-body" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
-                                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                                        </svg>
-                                        <div class="flex text-sm text-text-body justify-center">
-                                            <label for="main_photo" class="relative cursor-pointer bg-white rounded-md font-medium text-primary hover:text-dark focus-within:outline-none">
-                                                <span>Upload Foto Baru</span>
-                                                <input id="main_photo" name="main_photo" type="file" accept="image/jpeg,image/png,image/webp,image/jpg" class="sr-only" x-ref="photoInput" @change="updatePreview">
-                                            </label>
-                                        </div>
-                                        <p class="text-xs text-text-body">Upload akan menggantikan foto lama</p>
-                                    </div>
-                                </div>
+    <p x-show="!photoPreview" class="text-xs text-text-body">Pilih foto menggunakan tombol di bawah.</p>
+    <x-file-input max-size-kb="5120" label="Pilih Foto Utama" input-label="Foto Utama" error-key="main_photo" external-preview="true" @file-picker-clear="photoPreview = null" id="main_photo" name="main_photo" accept="image/jpeg,image/png,image/webp,image/jpg" x-ref="photoInput" @change="updatePreview" />
+    <p class="text-xs text-text-body">Upload akan menggantikan foto lama</p>
+    
+</div>
                             </div>
                             
                             <!-- Galeri Foto -->
@@ -178,8 +168,7 @@
                                 </div>
                                 @endif
                                 
-                                <input type="file" name="gallery_photos[]" id="gallery_photos" multiple accept="image/jpeg,image/png,image/webp,image/jpg"
-                                       class="w-full rounded-xl border border-border text-sm px-4 py-2.5 focus:ring-primary focus:border-primary outline-none transition-colors bg-white">
+                                <x-file-input max-size-kb="5120" label="Pilih Foto Galeri" input-label="Foto Galeri" error-key="" name="gallery_photos[]" id="gallery_photos" multiple accept="image/jpeg,image/png,image/webp,image/jpg" />
                                 <p class="text-xs text-text-body mt-2">Dapat memilih beberapa file sekaligus untuk ditambahkan.</p>
                             </div>
                         </div>

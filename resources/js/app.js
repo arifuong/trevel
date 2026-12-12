@@ -27,6 +27,215 @@ window.parseRupiah = function(val) {
     return digits;
 };
 
+const formatFilePickerSize = (bytes) => {
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.ceil(bytes / 1024))} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, '')} MB`;
+};
+
+window.initFilePicker = function(root) {
+    if (!root || root.dataset.filePickerReady === 'true') return;
+    const input = root.querySelector('[data-file-input-native]');
+    if (!input) return;
+
+    root.dataset.filePickerReady = 'true';
+    const selectedFiles = root.querySelector('[data-file-items]');
+    const message = root.querySelector('[data-file-message]');
+    const replaceButton = root.querySelector('[data-file-replace]');
+    const externalPreview = root.dataset.externalPreview === 'true';
+    let previewUrls = [];
+
+    const form = root.closest('form');
+    if (form && !form._filePickerPostLimitListener) {
+        form._filePickerPostLimitListener = true;
+        form.addEventListener('submit', (event) => {
+            const pickers = Array.from(form.querySelectorAll('[data-file-picker]'));
+            const postMaxBytes = Math.min(...pickers
+                .map((picker) => Number(picker.dataset.postMaxSizeBytes || 0))
+                .filter((size) => size > 0));
+            if (!Number.isFinite(postMaxBytes)) return;
+
+            const files = pickers.flatMap((picker) => Array.from(
+                picker.querySelector('[data-file-input-native]')?.files || []
+            ));
+            const totalBytes = files.reduce((total, file) => total + file.size, 0);
+            if (totalBytes <= postMaxBytes) return;
+
+            event.preventDefault();
+            const firstPicker = pickers.find((picker) => picker.querySelector('[data-file-input-native]')?.files?.length);
+            const message = firstPicker?.querySelector('[data-file-message]');
+            if (message) {
+                message.textContent = `Total ukuran file ${formatFilePickerSize(totalBytes)} melebihi batas PHP ${formatFilePickerSize(postMaxBytes)} untuk satu formulir. Kurangi ukuran atau jumlah file.`;
+                message.hidden = false;
+            }
+        }, true);
+    }
+
+    const triggerInput = () => {
+        if (!input.disabled) input.click();
+    };
+
+    const clearPreviewUrls = () => {
+        previewUrls.forEach((url) => URL.revokeObjectURL(url));
+        previewUrls = [];
+    };
+
+    const render = () => {
+        if (!selectedFiles) return;
+        clearPreviewUrls();
+        selectedFiles.replaceChildren();
+
+        const files = Array.from(input.files || []);
+        if (replaceButton) replaceButton.hidden = files.length === 0;
+        if (files.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'file-picker-empty';
+            empty.textContent = 'Belum ada file';
+            selectedFiles.append(empty);
+            return;
+        }
+
+        files.forEach((file, index) => {
+            const row = document.createElement('div');
+            row.className = 'file-picker-item';
+
+            if (!externalPreview && file.type.startsWith('image/')) {
+                const preview = document.createElement('img');
+                const previewUrl = URL.createObjectURL(file);
+                previewUrls.push(previewUrl);
+                preview.src = previewUrl;
+                preview.alt = `Pratinjau ${file.name}`;
+                preview.className = 'file-picker-preview';
+                row.append(preview);
+            } else if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+                const pdfIcon = document.createElement('span');
+                pdfIcon.className = 'file-picker-pdf-icon';
+                pdfIcon.setAttribute('aria-hidden', 'true');
+                pdfIcon.textContent = 'PDF';
+                row.append(pdfIcon);
+            }
+
+            const details = document.createElement('div');
+            details.className = 'file-picker-file-details';
+            const name = document.createElement('span');
+            name.className = 'file-picker-file-name';
+            name.textContent = file.name;
+            name.title = file.name;
+            const size = document.createElement('span');
+            size.className = 'file-picker-file-size';
+            size.textContent = formatFilePickerSize(file.size);
+            details.append(name, size);
+            row.append(details);
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'file-picker-remove';
+            remove.dataset.fileRemove = String(index);
+            remove.textContent = 'Hapus pilihan';
+            remove.setAttribute('aria-label', `Hapus pilihan ${file.name}`);
+            remove.disabled = input.disabled;
+            row.append(remove);
+            selectedFiles.append(row);
+        });
+    };
+
+    const clearClientMessage = () => {
+        if (!message) return;
+        message.textContent = '';
+        message.hidden = true;
+    };
+
+    window.validateFilePicker = function(event) {
+        const target = event.target;
+        if (!(target instanceof HTMLInputElement) || target.type !== 'file') return;
+        const picker = target.closest('[data-file-picker]');
+        if (!picker) return;
+
+        const files = Array.from(target.files || []);
+        const maxBytes = Number(picker.dataset.maxSizeBytes || 0);
+        const accept = (target.getAttribute('accept') || '').split(',').map((item) => item.trim()).filter(Boolean);
+        const invalidType = files.find((file) => {
+            if (!accept.length) return false;
+            const filename = file.name.toLowerCase();
+            return !accept.some((rawToken) => {
+                const token = rawToken.toLowerCase();
+                if (token.startsWith('.')) return filename.endsWith(token);
+                if (token.endsWith('/*')) return file.type.startsWith(token.slice(0, -1));
+                return file.type.toLowerCase() === token;
+            });
+        });
+        const oversized = files.find((file) => maxBytes > 0 && file.size > maxBytes);
+        const filePickerMessage = picker.querySelector('[data-file-message]');
+
+        if (invalidType || oversized) {
+            target.value = '';
+            target.dispatchEvent(new CustomEvent('file-picker-clear', { bubbles: true }));
+            if (filePickerMessage) {
+                filePickerMessage.textContent = invalidType
+                    ? `Format ${invalidType.name} tidak sesuai. Pilih file ${picker.dataset.accept || 'sesuai petunjuk'}.`
+                    : `${oversized.name} melebihi batas ${formatFilePickerSize(maxBytes)}. Pilih file yang lebih kecil.`;
+                filePickerMessage.hidden = false;
+            }
+            if (picker._renderFilePicker) picker._renderFilePicker();
+            picker.dispatchEvent(new CustomEvent('file-picker-rejected', { bubbles: true }));
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return;
+        }
+
+        if (filePickerMessage) {
+            filePickerMessage.textContent = '';
+            filePickerMessage.hidden = true;
+        }
+        const renderSelected = picker._renderFilePicker;
+        if (renderSelected) renderSelected();
+    };
+
+    root._renderFilePicker = render;
+    root.addEventListener('file-picker-clear', () => {
+        render();
+        clearClientMessage();
+    });
+
+    if (replaceButton) {
+        replaceButton.addEventListener('click', triggerInput);
+    }
+    root.querySelector('[data-file-open]')?.addEventListener('click', triggerInput);
+
+    root.addEventListener('click', (event) => {
+        const removeButton = event.target instanceof Element ? event.target.closest('[data-file-remove]') : null;
+        if (!removeButton || input.disabled) return;
+        const removeIndex = Number(removeButton.dataset.fileRemove);
+        if (input.multiple && typeof DataTransfer !== 'undefined') {
+            const transfer = new DataTransfer();
+            Array.from(input.files || []).forEach((file, index) => {
+                if (index !== removeIndex) transfer.items.add(file);
+            });
+            input.files = transfer.files;
+            render();
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+            input.value = '';
+            render();
+            clearClientMessage();
+            input.dispatchEvent(new CustomEvent('file-picker-clear', { bubbles: true }));
+        }
+    });
+
+    root.addEventListener('keydown', (event) => {
+        if (event.target === root && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            triggerInput();
+        }
+    });
+
+    render();
+};
+
+window.refreshFilePicker = function(input) {
+    const picker = input?.closest?.('[data-file-picker]');
+    if (picker?._renderFilePicker) picker._renderFilePicker();
+};
+
 Alpine.directive('currency', (el, { expression }, { Alpine, effect, cleanup }) => {
     const findHidden = () => {
         if (el.nextElementSibling && el.nextElementSibling.classList.contains('x-currency-raw')) {
@@ -234,6 +443,73 @@ Alpine.data('currencyInput', (config = {}) => ({
         if (digitCount < digitsBefore) newPos = this.displayValue.length;
         input.setSelectionRange(newPos, newPos);
     }
+}));
+
+/**
+ * Dialog konfirmasi keluar (dipakai ulang oleh semua role/portal).
+ *
+ * Menjaga fokus keyboard di dalam popup, mengunci scroll halaman, menutup
+ * dengan Esc/klik luar, dan menonaktifkan tombol setelah form dikirim.
+ */
+Alpine.data('logoutDialog', () => ({
+    open: false,
+    submitting: false,
+    lastFocused: null,
+    previousOverflow: '',
+
+    openDialog() {
+        if (this.open) return;
+
+        this.lastFocused = document.activeElement;
+        this.previousOverflow = document.body.style.overflow;
+        this.open = true;
+        this.submitting = false;
+        document.body.style.overflow = 'hidden';
+
+        this.$nextTick(() => {
+            const panel = this.$refs.panel;
+            const initial = panel?.querySelector('[data-logout-initial]')
+                || panel?.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            initial?.focus();
+        });
+    },
+
+    closeDialog() {
+        if (!this.open || this.submitting) return;
+
+        this.open = false;
+        document.body.style.overflow = this.previousOverflow;
+
+        this.$nextTick(() => {
+            this.lastFocused?.focus?.();
+            this.lastFocused = null;
+        });
+    },
+
+    trapFocus(event) {
+        const panel = this.$refs.panel;
+        if (!panel) return;
+
+        const focusables = Array.from(panel.querySelectorAll(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter((el) => el.offsetWidth > 0 || el.offsetHeight > 0 || el === document.activeElement);
+
+        if (focusables.length === 0) {
+            event.preventDefault();
+            return;
+        }
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    },
 }));
 
 window.Alpine = Alpine;

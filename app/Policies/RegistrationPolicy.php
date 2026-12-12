@@ -8,7 +8,7 @@ use App\Models\User;
 class RegistrationPolicy
 {
     /**
-     * Agen hanya boleh melihat booking yang dia sendiri buat (created_by).
+     * Agen melihat booking yang diatribusikan kepadanya; untuk input manual, pembuatnya juga harus dirinya.
      * Admin boleh melihat semua.
      */
     public function view(User $user, Registration $registration): bool
@@ -18,7 +18,8 @@ class RegistrationPolicy
         }
 
         if ($user->isAgen()) {
-            return (int) $registration->agent_id === (int) $user->id;
+            return (int) $registration->agent_id === (int) $user->id
+                && ($registration->created_by === null || (int) $registration->created_by === (int) $user->id);
         }
 
         // Jamaah: hanya pemilik pendaftaran
@@ -46,7 +47,7 @@ class RegistrationPolicy
     /**
      * Hak akses mencatat / mengunggah bukti pembayaran.
      * Admin: bisa untuk semua booking.
-     * Agen: HANYA untuk booking yang dia buat sendiri (created_by).
+     * Agen: hanya untuk booking yang agent_id-nya menunjuk ke akun Agen tersebut.
      */
     public function recordPayment(User $user, Registration $registration): bool
     {
@@ -64,7 +65,7 @@ class RegistrationPolicy
     /**
      * Hak akses mengunggah / mengunggah ulang dokumen pendaftaran.
      * Admin: bisa untuk semua booking.
-     * Agen: HANYA untuk booking yang dia buat sendiri (created_by).
+     * Agen: hanya untuk booking yang diatribusikan kepadanya dan, jika ada pembuat, dibuat olehnya.
      * Jamaah: HANYA untuk booking miliknya sendiri (user_id).
      */
     public function uploadDocument(User $user, Registration $registration): bool
@@ -74,7 +75,8 @@ class RegistrationPolicy
         }
 
         if ($user->isAgen()) {
-            return (int) $registration->agent_id === (int) $user->id;
+            return (int) $registration->agent_id === (int) $user->id
+                && ($registration->created_by === null || (int) $registration->created_by === (int) $user->id);
         }
 
         return (int) $registration->user_id === (int) $user->id;

@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\AuditLog;
+use App\Models\DocumentType;
+use App\Models\Invoice;
+use App\Models\JamaahDocument;
 use App\Models\Package;
 use App\Models\Registration;
 use App\Models\RegistrationMember;
@@ -59,6 +62,8 @@ class CompletedStatusWorkflowTest extends TestCase
             'package_id' => $package->id,
             'status' => Registration::STATUS_BERANGKAT,
         ]);
+
+        $this->makeCompletionEligible($registration);
 
         $response = $this->actingAs($admin)
             ->post(route('admin.registrations.complete', $registration));
@@ -176,6 +181,9 @@ class CompletedStatusWorkflowTest extends TestCase
             'package_id' => $package->id,
             'status' => Registration::STATUS_MENUNGGU_KELENGKAPAN_KEBERANGKATAN,
         ]);
+
+        $this->makeCompletionEligible($reg1);
+        $this->makeCompletionEligible($reg2);
 
         $response = $this->actingAs($admin)
             ->post(route('admin.departures.complete', $package));
@@ -296,5 +304,42 @@ class CompletedStatusWorkflowTest extends TestCase
         $response->assertViewHas('totalPendaftaran', 1);
         $response->assertViewHas('totalSelesai', 1);
         $response->assertSee('Selesai Ibadah');
+    }
+
+    /**
+     * Lengkapi data agar pendaftaran memenuhi syarat "Selesai":
+     * invoice lunas, tidak ada pembayaran pending, dan seluruh dokumen wajib valid.
+     */
+    private function makeCompletionEligible(Registration $registration, bool $fullyPaid = true): RegistrationMember
+    {
+        Invoice::create([
+            'registration_id' => $registration->id,
+            'total_price' => 35000000,
+            'total_paid' => $fullyPaid ? 35000000 : 0,
+            'remaining_balance' => $fullyPaid ? 0 : 35000000,
+            'due_date' => now()->addDays(7),
+        ]);
+
+        $member = RegistrationMember::create([
+            'registration_id' => $registration->id,
+            'name' => 'Jamaah Eligible ' . uniqid(),
+            'nik' => '320101010190' . str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT),
+            'no_kk' => '3201010101900000',
+            'relationship' => 'diri_sendiri',
+            'has_ktp' => true,
+            'document_status' => RegistrationMember::DOC_STATUS_DISETUJUI,
+        ]);
+
+        foreach (DocumentType::all() as $type) {
+            JamaahDocument::create([
+                'registration_member_id' => $member->id,
+                'document_type_id' => $type->id,
+                'file_path' => 'documents/test_' . strtolower($type->code) . '.pdf',
+                'status' => JamaahDocument::STATUS_VALID,
+                'verified_at' => now(),
+            ]);
+        }
+
+        return $member;
     }
 }

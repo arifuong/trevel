@@ -39,11 +39,19 @@
         </tr>
     </table>
 
+    @php
+        $registrationMap = $items->pluck('registration_readiness', 'registration_id')->filter();
+        $registrationIds = $registrationMap->keys();
+        $registrationReady = $registrationMap
+            ->filter(fn($r) => $r['is_ready'] && !$r['is_completed'])->count();
+        $registrationCompleted = $registrationMap
+            ->filter(fn($r) => $r['is_completed'])->count();
+    @endphp
     <table class="meta-table">
         <tr>
-            <td><strong>Total Jamaah:</strong> {{ $items->count() }} Orang</td>
-            <td><strong>Siap:</strong> {{ $items->filter(fn($m) => $m->readiness['is_ready'])->count() }}</td>
-            <td><strong>Belum Siap:</strong> {{ $items->filter(fn($m) => !$m->readiness['is_ready'])->count() }}</td>
+            <td><strong>Total Jamaah:</strong> {{ $items->count() }} Orang &bull; {{ $registrationIds->count() }} Pendaftaran</td>
+            <td><strong>Anggota Siap:</strong> {{ $items->filter(fn($m) => $m->readiness['is_ready'])->count() }}</td>
+            <td><strong>Pendaftaran Siap:</strong> {{ $registrationReady }} &bull; <strong>Selesai:</strong> {{ $registrationCompleted }}</td>
             <td class="text-right">Dicetak: {{ $generatedAt->translatedFormat('d M Y, H:i') }} WIB</td>
         </tr>
     </table>
@@ -55,14 +63,15 @@
                 <th style="width: 13%;">Jamaah</th>
                 <th style="width: 10%;">Paket</th>
                 <th style="width: 10%;">Agen</th>
-                <th style="width: 3.5%;" class="text-center">KTP</th>
+                <th style="width: 4%;" class="text-center">Identitas<br><span style="font-weight: normal;">KTP/Akta/Ijazah</span></th>
+                <th style="width: 3%;" class="text-center">KK</th>
                 <th style="width: 3.5%;" class="text-center">Paspor</th>
                 <th style="width: 3.5%;" class="text-center">Foto</th>
                 <th style="width: 4%;" class="text-center">Nikah</th>
                 <th style="width: 4%;" class="text-center">Vaksin</th>
                 <th style="width: 3.5%;" class="text-center">Visa</th>
-                <th style="width: 6%;" class="text-center">Perlengkapan</th>
-                <th style="width: 13%;">Status Kesiapan</th>
+                <th style="width: 5.5%;" class="text-center">Perlengkapan</th>
+                <th style="width: 12%;">Status Kesiapan</th>
             </tr>
         </thead>
         <tbody>
@@ -86,7 +95,9 @@
                             <br><small style="color: #526057;">{{ $agentInfo['code'] }}</small>
                         @endif
                     </td>
+                    @php $regReady = $m->registration_readiness; $regStatus = $regReady['display_status'] ?? ($ready['is_ready'] ? 'siap' : 'belum_siap'); @endphp
                     <td class="text-center symbol">{{ $eval['identity']['symbol'] }}</td>
+                    <td class="text-center symbol">{{ $eval['kk']['symbol'] }}</td>
                     <td class="text-center symbol">{{ $eval['passport']['symbol'] }}</td>
                     <td class="text-center symbol">{{ $eval['foto']['symbol'] }}</td>
                     <td class="text-center symbol">{{ $eval['marriage_book']['symbol'] }}</td>
@@ -94,7 +105,9 @@
                     <td class="text-center symbol">{{ $eval['visa']['symbol'] }}</td>
                     <td class="text-center">-<br><small style="color: #718096;">belum dicatat</small></td>
                     <td>
-                        @if($ready['is_ready'])
+                        @if($regStatus === 'selesai')
+                            <span style="color: #1B3B2B; font-weight: bold;">Selesai</span>
+                        @elseif($regStatus === 'siap')
                             <span class="ready">Siap</span>
                         @else
                             <span class="not-ready">Belum siap</span><br>
@@ -104,7 +117,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="12" class="text-center" style="padding: 15px;">Tidak ada data berkas pada periode ini.</td>
+                    <td colspan="13" class="text-center" style="padding: 15px;">Tidak ada data berkas pada periode ini.</td>
                 </tr>
             @endforelse
         </tbody>

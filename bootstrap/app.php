@@ -30,6 +30,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (\Illuminate\Http\Exceptions\PostTooLargeException $e, Request $request) {
+            return \App\Support\PostTooLargeResponse::make($request);
+        });
+
         $exceptions->report(function (\Throwable $e): void {
             $sanitize = function (string $text): string {
                 $secrets = [

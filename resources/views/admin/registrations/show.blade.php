@@ -2,7 +2,8 @@
 
     @php
         $membersJson = $registration->members->map(function($m) use ($registration) {
-            $isOwner = ($m->relationship === 'diri_sendiri');
+            $isOwner = ($m->relationship === 'diri_sendiri')
+                || ($m->relationship === null && $registration->members->count() === 1);
             $ktpDoc = $m->documents->first(fn($d) => $d->documentType?->code === \App\Models\DocumentType::CODE_KTP);
             $kkDoc = $m->documents->first(fn($d) => $d->documentType?->code === \App\Models\DocumentType::CODE_KK);
             $passportDoc = $m->documents->first(fn($d) => $d->documentType?->code === \App\Models\DocumentType::CODE_PASPOR);
@@ -101,11 +102,11 @@
                     'ijazah' => $ijazahDoc?->rejection_reason ?? '',
                     'identity' => $identityDoc?->rejection_reason ?? '',
                 ],
-                'birth_place' => $m->birth_place ?? ($isOwner ? ($registration->user->birth_place ?? '-') : '-'),
-                'birth_date' => $m->birth_date ? $m->birth_date->translatedFormat('d F Y') : ($isOwner && $registration->user->birth_date ? $registration->user->birth_date->translatedFormat('d F Y') : '-'),
-                'gender' => ($m->gender ? ($m->gender === 'laki-laki' ? 'Laki-laki' : ($m->gender === 'perempuan' ? 'Perempuan' : ucfirst($m->gender))) : ($isOwner ? ($registration->user->gender === 'laki-laki' ? 'Laki-laki' : ($registration->user->gender === 'perempuan' ? 'Perempuan' : '-')) : '-')),
-                'address' => $m->address ?? ($isOwner ? ($registration->user->address ?? '-') : '-'),
-                'phone' => $isOwner ? ($registration->user->phone ?? '-') : '-',
+                'birth_place' => $m->birth_place ?? ($isOwner ? ($registration->user?->birth_place ?? '-') : '-'),
+                'birth_date' => $m->birth_date ? $m->birth_date->translatedFormat('d F Y') : ($isOwner && $registration->user?->birth_date ? $registration->user->birth_date->translatedFormat('d F Y') : '-'),
+                'gender' => ($m->gender ? ($m->gender === 'laki-laki' ? 'Laki-laki' : ($m->gender === 'perempuan' ? 'Perempuan' : ucfirst($m->gender))) : ($isOwner ? (match ($registration->user?->gender) { 'laki-laki' => 'Laki-laki', 'perempuan' => 'Perempuan', default => '-' }) : '-')),
+                'address' => $m->address ?? ($isOwner ? ($registration->user?->address ?? '-') : '-'),
+                'phone' => $isOwner ? ($registration->contact_phone ?? $registration->user?->phone ?? '-') : '-',
             ];
         })->values()->toJson();
     @endphp    <div x-data="{
@@ -319,8 +320,11 @@
                             @endif
                         </div>
                         <p class="text-xs text-text-body">
-                            Pemesan Akun: <strong class="text-ink">{{ $registration->user->name }}</strong> &bull; Email: {{ $registration->user->email }} &bull; WhatsApp: {{ $registration->user->phone }}
+                            Jamaah: <strong class="text-ink">{{ $registration->members->first()?->name ?? $registration->user?->name ?? 'Jamaah' }}</strong> &bull; Email: {{ $registration->contact_email ?? $registration->user?->email ?? '-' }} &bull; WhatsApp: {{ $registration->contact_phone ?? $registration->user?->phone ?? '-' }}
                         </p>
+                        @if($registration->agent)
+                            <p class="mt-1 text-xs text-text-body">Agen terkait: <strong class="text-ink">{{ $registration->agent->name }}</strong></p>
+                        @endif
                     </div>
 
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
@@ -389,11 +393,13 @@
                         @endif
 
                         @if($registration->status === \App\Models\Registration::STATUS_BERANGKAT)
-                        <button type="button" @click="completeModal = true"
-                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary-hover border border-primary transition-all shadow-2xs cursor-pointer">
-                            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            <span>Tandai Perjalanan Selesai</span>
-                        </button>
+                            @php $canComplete = $completionCheck['eligible'] ?? false; @endphp
+                            <button type="button"
+                                    @if($canComplete) @click="completeModal = true" @else disabled title="{{ implode(' ', $completionCheck['blockers'] ?? []) }}" @endif
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all shadow-2xs {{ $canComplete ? 'text-white bg-primary hover:bg-primary-hover border-primary cursor-pointer' : 'text-text-muted bg-border/40 border-border cursor-not-allowed opacity-60' }}">
+                                <svg class="w-4 h-4 {{ $canComplete ? 'text-white' : 'text-text-muted' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>Tandai Perjalanan Selesai</span>
+                            </button>
                         @elseif($registration->status === \App\Models\Registration::STATUS_SELESAI)
                         <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-primary bg-sage border border-border">
                             <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -420,6 +426,16 @@
                         <div class="p-2.5 rounded-xl bg-status-success-bg text-status-success text-[11px] font-semibold border border-status-success-border leading-snug">
                             ✓ Siap berangkat / Dalam pelaksanaan ibadah
                         </div>
+                        @if(!($completionCheck['eligible'] ?? false))
+                            <div class="p-2.5 rounded-xl bg-status-danger-bg text-status-danger text-[11px] font-semibold border border-status-danger-border leading-snug text-left">
+                                Belum dapat ditandai Selesai:
+                                <ul class="list-disc ml-4 mt-1 space-y-0.5 font-medium">
+                                    @foreach($completionCheck['blockers'] ?? [] as $blocker)
+                                        <li>{{ $blocker }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
                     @elseif($approvedMembers === $totalMembers)
                         <div class="p-2.5 rounded-xl bg-status-success-bg text-status-success text-[11px] font-semibold border border-status-success-border leading-snug">
                             ✓ Seluruh dokumen disetujui (Menunggu Pembayaran DP)
@@ -571,7 +587,7 @@
                     // Compute Tahap 1 (Stage 1) completion: identity + KK + required supplements
                     $tahap1Complete = ($identityStatus === 'valid') && ($kkStatus === 'valid');
                     if ($tahap1Complete && $member->isMarried() && $marriageStatus !== 'valid') $tahap1Complete = false;
-                    if ($tahap1Complete && $member->has_ktp && $member->relationship === 'anak' && $birthStatus !== 'valid') $tahap1Complete = false;
+                    if ($tahap1Complete && $member->has_ktp && ($member->relationship === 'anak' || $member->requiresAgeBasedBirthCertificate()) && $birthStatus !== 'valid') $tahap1Complete = false;
 
                     // Compute Tahap 7 (Stage 7) completion from departure summary
                     $tahap7Complete = false;
@@ -587,7 +603,7 @@
                     // Count Tahap 1 docs stats for section badge
                     $tahap1Statuses = [$identityStatus, $kkStatus];
                     if ($member->isMarried()) $tahap1Statuses[] = $marriageStatus;
-                    if ($member->has_ktp && $member->relationship === 'anak') $tahap1Statuses[] = $birthStatus;
+                    if ($member->has_ktp && ($member->relationship === 'anak' || $member->requiresAgeBasedBirthCertificate())) $tahap1Statuses[] = $birthStatus;
                     $tahap1ValidCount = count(array_filter($tahap1Statuses, fn($s) => $s === 'valid'));
                     $tahap1TotalCount = count($tahap1Statuses);
                 @endphp
@@ -944,7 +960,7 @@
                                 $activeAddStatus = $marriageStatus;
                                 $activeAddType = 'marriage';
                                 $hasActiveAdditional = true;
-                            } elseif ($member->has_ktp && $member->relationship === 'anak') {
+                            } elseif ($member->has_ktp && ($member->relationship === 'anak' || $member->requiresAgeBasedBirthCertificate())) {
                                 $activeAddTitle = '4. Akta Kelahiran';
                                 $activeAddSubtitle = 'Persyaratan Anak';
                                 $activeAddDoc = $birthDoc;
@@ -2051,7 +2067,7 @@
 
                     <div class="space-y-2 text-xs text-text-body">
                         <p>
-                            Apakah Anda yakin ingin menandai pendaftaran jamaah <span class="font-bold text-ink">{{ $registration->user->name }}</span> ({{ $registration->members->count() }} orang) sebagai <strong class="text-primary">"Selesai"</strong> (Tahap 9)?
+                            Apakah Anda yakin ingin menandai pendaftaran jamaah <span class="font-bold text-ink">{{ $registration->members->first()?->name ?? $registration->user?->name ?? 'Jamaah' }}</span> ({{ $registration->members->count() }} orang) sebagai <strong class="text-primary">"Selesai"</strong> (Tahap 9)?
                         </p>
                         <p class="bg-sage p-3 rounded-xl border border-border text-ink">
                             Status pendaftaran akan diarsipkan sebagai tuntas. Jamaah tidak lagi dihitung sebagai jamaah aktif di dashboard operasional, dan riwayat penyelesaian akan dicatat pada audit log.

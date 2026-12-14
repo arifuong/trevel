@@ -30,7 +30,7 @@
     </style>
     @stack('styles')
 </head>
-<body x-data="{ showMobileNav: false, mobileSidebarOpen: false }" @keydown.escape.window="mobileSidebarOpen = false" :class="{ 'overflow-hidden': mobileSidebarOpen }" class="ui-shell ui-admin font-sans antialiased bg-canvas text-text-body min-h-screen flex flex-col selection:bg-primary selection:text-white">
+<body x-data="{ showMobileNav: false, mobileSidebarOpen: false }" @keydown.escape.window="mobileSidebarOpen = false" :class="{ 'overflow-hidden': mobileSidebarOpen }" class="ui-shell ui-admin font-sans antialiased {{ request()->is('admin/*') ? 'ui-admin-white bg-white' : (request()->routeIs('admin.account-settings.*', 'agen.account-settings.*') ? 'ui-profile-white bg-white' : 'bg-canvas') }} text-text-body min-h-screen flex flex-col selection:bg-primary selection:text-white">
 
     @php
         $adminNavItems = [

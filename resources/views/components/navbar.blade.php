@@ -14,9 +14,9 @@
 
     $navItems = [
         ['title' => 'Beranda', 'url' => $isHome ? '#hero' : route('home'), 'is_active' => $isHome],
-        ['title' => 'Profil', 'url' => $isHome ? '#profil' : route('profil'), 'is_active' => $isProfil],
-        ['title' => 'Legalitas', 'url' => $isHome ? '#legalitas' : route('legalitas'), 'is_active' => $isLegalitas],
-        ['title' => 'Paket', 'url' => $isHome ? '#paket' : route('paket'), 'is_active' => $isPaket],
+        ['title' => 'Profil', 'url' => route('profil'), 'is_active' => $isProfil],
+        ['title' => 'Legalitas', 'url' => route('legalitas'), 'is_active' => $isLegalitas],
+        ['title' => 'Paket', 'url' => route('paket'), 'is_active' => $isPaket],
         ['title' => 'Galeri', 'url' => route('galeri'), 'is_active' => $isGaleri],
         [
             'title' => 'Layanan',
@@ -28,7 +28,7 @@
                 ['title' => 'Hak & syarat jamaah', 'url' => $isHome ? '#hak-jamaah' : route('home') . '#hak-jamaah', 'is_active' => false],
             ],
         ],
-        ['title' => 'Kontak', 'url' => $isHome ? '#kontak' : route('kontak'), 'is_active' => $isKontak],
+        ['title' => 'Kontak', 'url' => route('kontak'), 'is_active' => $isKontak],
     ];
 @endphp
 

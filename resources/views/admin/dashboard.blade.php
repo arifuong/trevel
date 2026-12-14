@@ -404,27 +404,46 @@
          2. KHUSUS TAMPILAN DESKTOP & TABLET LEBAR (>= 1024px)
          Mempertahankan Desain Desktop yang Sudah Ada Tanpa Perubahan
          ═══════════════════════════════════════════════════════════════ --}}
-    <div class="space-y-6 sm:space-y-8">
+    <div class="admin-dashboard-surface space-y-6 sm:space-y-8">
 
         {{-- 1. Header & Tombol Aksi --}}
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <span class="text-[10px] font-bold uppercase tracking-widest text-primary bg-sage px-2.5 py-1 rounded-full border border-border inline-block mb-1.5">
-                    Pusat Kendali
-                </span>
-                <h1 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
-                    Ringkasan Hari Ini
+        <div class="admin-dashboard-hero">
+            <div class="admin-hero-content">
+                <span class="admin-hero-role">Pusat Kendali · {{ auth()->user()->role === 'super_admin' ? 'Super Admin' : 'Admin' }}</span>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+                    Selamat datang, {{ auth()->user()->role === 'super_admin' ? 'Super Admin' : auth()->user()->name }}!
                 </h1>
-                <p class="text-xs sm:text-sm text-text-body mt-0.5">
-                    Pantau pendaftaran jamaah, verifikasi berkas, dan validasi pembayaran.
-                </p>
-            </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('admin.packages.create') }}" 
-                   class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary-hover active:scale-[0.98] transition-all shadow-xs">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                <p class="text-xs sm:text-sm mt-1">Pantau jamaah, pendaftaran, dan paket perjalanan dalam satu halaman.</p>
+
+                <div class="admin-hero-metrics" aria-label="Ringkasan operasional">
+                    <div><span>Jamaah</span><strong>{{ $totalJamaah }}</strong></div>
+                    <div><span>Booking Aktif</span><strong>{{ $totalPendaftaran }}</strong></div>
+                    <div><span>Paket Aktif</span><strong>{{ $totalPaketAktif }}</strong></div>
+                </div>
+                <div class="admin-hero-note"><span aria-hidden="true">“</span><p>Ringkasan operasional harian untuk membantu memantau data dan perjalanan jamaah.</p></div>
+
+                <a href="{{ route('admin.packages.create') }}" class="admin-hero-action">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                     <span>Tambah Paket Baru</span>
                 </a>
+            </div>
+
+            <div class="admin-hero-art" aria-hidden="true">
+                <div class="admin-hero-art-card">
+                    <svg viewBox="0 0 220 190" fill="none">
+                        <rect x="25" y="27" width="170" height="128" rx="18" fill="#F4FAF6"/>
+                        <rect x="42" y="44" width="54" height="9" rx="4.5" fill="#B7D7C6"/>
+                        <rect x="42" y="62" width="80" height="6" rx="3" fill="#D9E7DF"/>
+                        <rect x="42" y="83" width="38" height="54" rx="9" fill="#D9F2E6"/>
+                        <rect x="88" y="101" width="38" height="36" rx="9" fill="#B9E5CF"/>
+                        <rect x="134" y="73" width="38" height="64" rx="9" fill="#94D6B5"/>
+                        <path d="M45 92l14 11 17-17" stroke="#176447" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="171" cy="46" r="22" fill="#C7EFDA"/>
+                        <path d="M162 46l6 6 12-13" stroke="#104A36" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M32 166h156" stroke="#B7D7C6" stroke-width="6" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span class="admin-hero-art-caption">Operasional terpantau</span>
             </div>
         </div>
 
@@ -433,9 +452,11 @@
             <h2 class="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
                 Perlu Tindakan
             </h2>
+            @if(($pendingDocsCount + $pendingPaymentsCount + $pendingCancellationsCount) > 0)
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
                 
                 {{-- Verifikasi Dokumen --}}
+                @if($pendingDocsCount > 0)
                 <a href="{{ route('admin.registrations.index') }}" 
                    class="p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex items-center justify-between shadow-2xs group {{ $pendingDocsCount > 0 ? 'bg-status-warning-bg/70 border-status-warning-border hover:border-status-warning-border' : 'bg-white border-border hover:border-primary/30' }}">
                     <div class="flex items-center gap-3.5">
@@ -453,8 +474,10 @@
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
                     </div>
                 </a>
+                @endif
 
                 {{-- Verifikasi Pembayaran --}}
+                @if($pendingPaymentsCount > 0)
                 <a href="{{ route('admin.payments.index') }}" 
                    class="p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex items-center justify-between shadow-2xs group {{ $pendingPaymentsCount > 0 ? 'bg-sage/70 border-border hover:border-border-strong' : 'bg-white border-border hover:border-primary/30' }}">
                     <div class="flex items-center gap-3.5">
@@ -472,8 +495,10 @@
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
                     </div>
                 </a>
+                @endif
 
                 {{-- Validasi Pembatalan --}}
+                @if($pendingCancellationsCount > 0)
                 <a href="{{ route('admin.cancellations.index') }}" 
                    class="p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex items-center justify-between shadow-2xs group {{ $pendingCancellationsCount > 0 ? 'bg-status-warning-bg/70 border-status-warning-border hover:border-status-warning-border' : 'bg-white border-border hover:border-primary/30' }}">
                     <div class="flex items-center gap-3.5">
@@ -491,236 +516,24 @@
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
                     </div>
                 </a>
+                @endif
 
             </div>
-        </div>
-
-        {{-- 3. Kartu Ringkasan Data --}}
-        <div>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
-                Ringkasan Data
-            </h2>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
-                
-                <div class="bg-white rounded-2xl border border-border p-4 sm:p-5 shadow-xs hover:border-primary/30 transition-all">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[10px] sm:text-[11px] font-bold text-text-muted uppercase tracking-wider">Total Jamaah</span>
-                        <div class="w-8 h-8 rounded-xl bg-sage text-primary flex items-center justify-center border border-border-strong">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
-                        </div>
-                    </div>
-                    <span class="text-2xl sm:text-3xl font-extrabold text-ink block">{{ $totalJamaah }}</span>
-                    <span class="text-[11px] text-text-body mt-1 block">Akun Terdaftar</span>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-border p-4 sm:p-5 shadow-xs hover:border-primary/30 transition-all">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[10px] sm:text-[11px] font-bold text-text-muted uppercase tracking-wider">Booking Aktif</span>
-                        <div class="w-8 h-8 rounded-xl bg-sage text-primary flex items-center justify-center border border-border-strong">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z"/></svg>
-                        </div>
-                    </div>
-                    <span class="text-2xl sm:text-3xl font-extrabold text-ink block">{{ $totalPendaftaran }}</span>
-                    <span class="text-[11px] text-text-body mt-1 block">{{ $totalPaketAktif }} Paket Aktif</span>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-gold/40 p-4 sm:p-5 shadow-xs hover:border-gold transition-all">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[10px] sm:text-[11px] font-bold text-primary uppercase tracking-wider">Selesai Ibadah</span>
-                        <div class="w-8 h-8 rounded-xl bg-primary text-gold-light flex items-center justify-center border border-gold/30 shadow-2xs">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </div>
-                    </div>
-                    <span class="text-2xl sm:text-3xl font-extrabold text-ink block">{{ $totalSelesai ?? 0 }}</span>
-                    <span class="text-[11px] text-gold mt-1 block font-bold">Tahap 9 &bull; Tuntas</span>
-                </div>
-
-                <div class="bg-status-success-bg rounded-2xl border border-status-success-border p-4 sm:p-5 shadow-xs hover:border-status-success-border transition-all">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[10px] sm:text-[11px] font-bold text-status-success uppercase tracking-wider">Dana Masuk</span>
-                        <div class="w-8 h-8 rounded-xl bg-status-success-bg text-status-success flex items-center justify-center font-bold text-xs border border-status-success-border">
-                            Rp
-                        </div>
-                    </div>
-                    <span class="text-xl sm:text-2xl font-extrabold text-ink block truncate">
-                        Rp {{ number_format($totalIncome, 0, ',', '.') }}
-                    </span>
-                    <span class="text-[11px] text-status-success mt-1 block font-medium">Sudah diverifikasi</span>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-border p-4 sm:p-5 shadow-xs hover:border-primary/30 transition-all">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[10px] sm:text-[11px] font-bold text-text-muted uppercase tracking-wider">Sisa Pembayaran</span>
-                        <div class="w-8 h-8 rounded-xl bg-sage text-text-body flex items-center justify-center font-bold text-xs border border-border-strong">
-                            Rp
-                        </div>
-                    </div>
-                    <span class="text-xl sm:text-2xl font-extrabold text-gold block truncate">
-                        Rp {{ number_format($totalOutstanding, 0, ',', '.') }}
-                    </span>
-                    <span class="text-[11px] text-text-body mt-1 block">Menunggu pelunasan</span>
-                </div>
-
-            </div>
-        </div>
-
-        {{-- 4. Grafik & Analitik Kinerja Berdasarkan Periode (PRD Bagian 15) --}}
-        <div class="space-y-4">
-            <div>
-                <h2 class="text-xs font-bold uppercase tracking-wider text-text-muted">
-                    Tren &amp; Analitik Kinerja
-                </h2>
-                <p class="text-xs text-text-body mt-0.5">
-                    Visualisasi pendaftaran jamaah dan arus kas pembayaran untuk periode: <span class="font-bold text-primary">{{ $periodData['label'] }}</span>
-                </p>
-            </div>
-
-            {{-- Komponen Filter Periode --}}
-            <x-period-filter :filterData="$periodData" />
-
-            {{-- 2 Grid Grafik --}}
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                
-                {{-- Grafik Pendaftaran --}}
-                <div class="bg-white rounded-3xl border border-border p-5 sm:p-6 shadow-xs flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between gap-3 pb-4 border-b border-border">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-9 h-9 rounded-xl bg-sage text-primary flex items-center justify-center border border-border-strong">
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg>
-                                </div>
-                                <div>
-                                    <h3 class="text-sm font-bold text-ink">Grafik Tren Pendaftaran</h3>
-                                    <p class="text-[11px] text-text-body">Jumlah pendaftaran baru per interval</p>
-                                </div>
-                            </div>
-                            <div class="text-right">
-                                <span class="text-[10px] uppercase font-bold text-text-body block">Total Periode</span>
-                                <span class="text-base font-extrabold text-primary">{{ number_format($totalPeriodRegistrations) }} Jamaah</span>
-                            </div>
-                        </div>
-
-                        <div class="mt-4 relative h-64 sm:h-72 w-full">
-                            <canvas id="registrationChartDesktop"></canvas>
-                        </div>
-                    </div>
-                    <div class="pt-3 border-t border-border/60 flex items-center justify-between text-[11px] text-text-body">
-                        <span>Sumbu X: {{ $periodData['granularity_label'] ?? 'Interval Periode' }}</span>
-                        <a href="{{ route('admin.reports.jamaah', request()->query()) }}" class="font-bold text-primary hover:underline">
-                            Buka Laporan Jamaah &rarr;
-                        </a>
-                    </div>
-                </div>
-
-                {{-- Grafik Pembayaran --}}
-                <div class="bg-white rounded-3xl border border-border p-5 sm:p-6 shadow-xs flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between gap-3 pb-4 border-b border-border">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-9 h-9 rounded-xl bg-status-warning-bg text-status-warning flex items-center justify-center border border-status-warning-border">
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                </div>
-                                <div>
-                                    <h3 class="text-sm font-bold text-ink">Grafik Arus Kas Masuk</h3>
-                                    <p class="text-[11px] text-text-body">Nominal pembayaran tervalidasi per interval</p>
-                                </div>
-                            </div>
-                            <div class="text-right">
-                                <span class="text-[10px] uppercase font-bold text-text-body block">Total Periode</span>
-                                <span class="text-base font-extrabold text-gold">Rp {{ number_format($totalPeriodIncome, 0, ',', '.') }}</span>
-                            </div>
-                        </div>
-
-                        <div class="mt-4 relative h-64 sm:h-72 w-full">
-                            <canvas id="paymentChartDesktop"></canvas>
-                        </div>
-                    </div>
-                    <div class="pt-3 border-t border-border/60 flex items-center justify-between text-[11px] text-text-body">
-                        <span>Sumbu X: {{ $periodData['granularity_label'] ?? 'Interval Periode' }}</span>
-                        <a href="{{ route('admin.reports.payments', request()->query()) }}" class="font-bold text-primary hover:underline">
-                            Buka Laporan Pembayaran &rarr;
-                        </a>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-        {{-- 5. Tabel Ringkasan Pendaftar per Paket Umrah --}}
-        <div class="bg-white rounded-3xl border border-border shadow-xs overflow-hidden">
-            <div class="px-6 py-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-sage/30">
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-ink">
-                        Ringkasan Pendaftar per Paket Umrah
-                    </h2>
-                    <p class="text-xs text-text-body mt-0.5">Pantau jumlah pendaftar, sisa kuota kursi, dan dana masuk untuk setiap jadwal keberangkatan.</p>
-                </div>
-                <a href="{{ route('admin.packages.index') }}" class="text-xs font-bold text-primary hover:underline self-start sm:self-auto">
-                    Lihat Semua Paket &rarr;
-                </a>
-            </div>
-
-            @if($packagesSummary->count() > 0)
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
-                        <thead>
-                            <tr class="bg-sage/50 border-b border-border text-text-muted uppercase text-[10px] font-bold tracking-wider">
-                                <th class="py-3.5 px-6">Nama Paket</th>
-                                <th class="py-3.5 px-4 text-center">Tanggal Berangkat</th>
-                                <th class="py-3.5 px-4 text-center">Kuota & Terisi</th>
-                                <th class="py-3.5 px-4 text-center">Status</th>
-                                <th class="py-3.5 px-6 text-right">Dana Terkumpul</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-border">
-                            @foreach($packagesSummary as $pkg)
-                                <tr class="hover:bg-sage/30 transition-colors">
-                                    <td class="py-4 px-6">
-                                        <span class="font-bold text-ink block text-sm">{{ $pkg->name }}</span>
-                                        <span class="text-[11px] text-text-body">{{ $pkg->registrations_count }} Pendaftaran ({{ $pkg->pax_count }} Jamaah)</span>
-                                    </td>
-                                    <td class="py-4 px-4 text-center text-text-body">
-                                        {{ $pkg->departure_date ? \Carbon\Carbon::parse($pkg->departure_date)->translatedFormat('d M Y') : '-' }}
-                                    </td>
-                                    <td class="py-4 px-4 text-center">
-                                        <div class="inline-flex items-center gap-1.5 font-bold {{ $pkg->pax_count >= $pkg->quota ? 'text-status-danger' : 'text-ink' }}">
-                                            <span>{{ $pkg->pax_count }}</span>
-                                            <span class="text-text-muted">/</span>
-                                            <span>{{ $pkg->quota }} Kursi</span>
-                                        </div>
-                                    </td>
-                                    <td class="py-4 px-4 text-center">
-                                        @if($pkg->status === 'sold_out' || $pkg->pax_count >= $pkg->quota)
-                                            <x-status-badge status="sold_out" size="xs" label="Penuh / Habis" />
-                                        @elseif($pkg->status === 'aktif')
-                                            <x-status-badge status="aktif" size="xs" label="Tersedia" />
-                                        @else
-                                            <x-status-badge :status="$pkg->status" size="xs" />
-                                        @endif
-                                    </td>
-                                    <td class="py-4 px-6 text-right font-bold text-ink">
-                                        Rp {{ number_format($pkg->total_paid, 0, ',', '.') }}
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
             @else
-                <div class="py-12 text-center text-xs text-text-body">
-                    <div class="w-12 h-12 rounded-2xl bg-sage text-text-body flex items-center justify-center mx-auto mb-3">
-                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
-                    </div>
-                    <p class="font-semibold text-sm text-ink">Belum Ada Paket Umrah</p>
-                    <p class="mt-1">Silakan tambahkan paket umrah atau haji pertama Anda.</p>
+                <div class="rounded-2xl border border-status-success-border bg-status-success-bg/50 px-4 py-3 text-sm text-status-success">
+                    Tidak ada antrean verifikasi yang perlu ditangani.
                 </div>
             @endif
         </div>
 
-        {{-- 6. Tabel Peringatan Batas Pembayaran & Pendaftaran Terbaru --}}
+        {{-- Grafik dan ringkasan paket tersedia melalui menu Laporan dan Paket. --}}
+
+        {{-- Tampilkan daftar operasional hanya saat ada data yang perlu dilihat. --}}
+        @if($upcomingDueInvoices->isNotEmpty() || $recentRegistrations->isNotEmpty())
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
 
             {{-- Peringatan Batas Pembayaran --}}
+            @if($upcomingDueInvoices->isNotEmpty())
             <div class="bg-white rounded-3xl border border-border shadow-xs overflow-hidden flex flex-col justify-between">
                 <div>
                     <div class="px-6 py-5 border-b border-border bg-sage/30">
@@ -763,8 +576,10 @@
                     @endif
                 </div>
             </div>
+            @endif
 
             {{-- Pendaftaran Terbaru --}}
+            @if($recentRegistrations->isNotEmpty())
             <div class="bg-white rounded-3xl border border-border shadow-xs overflow-hidden flex flex-col justify-between">
                 <div>
                     <div class="px-6 py-5 border-b border-border flex items-center justify-between bg-sage/30">
@@ -809,159 +624,98 @@
                     @endif
                 </div>
             </div>
+            @endif
 
         </div>
+        @endif
 
     </div>
 
-    @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-    <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const labels = @json($chartLabels);
-        const regData = @json($registrationChartData);
-        const payData = @json($paymentChartData);
-
-        const formatRupiah = (val) => {
-            return 'Rp ' + new Intl.NumberFormat('id-ID').format(val);
-        };
-
-        function initChart(id, config) {
-            const el = document.getElementById(id);
-            if (el) {
-                return new Chart(el.getContext('2d'), config);
-            }
-            return null;
+    @push('styles')
+    <style>
+        body:has(.admin-dashboard-surface),
+        main:has(.admin-dashboard-surface) { background: #fff !important; }
+        .admin-dashboard-surface { color: #17372a; }
+        .admin-dashboard-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 290px;
+            align-items: center;
+            gap: 1.5rem;
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            padding: 1.6rem 1.8rem;
+            border: 0;
+            border-radius: 26px;
+            color: #f5faf5;
+            background: #104a36;
+            box-shadow: 0 14px 30px rgb(9 42 31 / .14);
         }
-
-        // Config for Registration Chart (Line Chart with smooth tension)
-        const regChartConfig = {
-            type: 'line',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Jumlah Pendaftaran',
-                    data: regData,
-                    borderColor: '#1B3B2B',
-                    backgroundColor: 'rgba(27, 59, 43, 0.12)',
-                    fill: true,
-                    tension: 0.35,
-                    borderWidth: 2.5,
-                    pointBackgroundColor: '#1B3B2B',
-                    pointBorderColor: '#ffffff',
-                    pointBorderWidth: 2,
-                    pointRadius: 4,
-                    pointHoverRadius: 6,
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: '#12271E',
-                        titleFont: { size: 12, weight: 'bold' },
-                        bodyFont: { size: 12 },
-                        padding: 10,
-                        cornerRadius: 8,
-                        callbacks: {
-                            label: function(ctx) {
-                                return ` ${ctx.parsed.y} Jamaah Terdaftar`;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: {
-                        grid: { display: false },
-                        ticks: {
-                            color: '#526057',
-                            font: { size: 11, weight: '500' }
-                        }
-                    },
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            stepSize: 1,
-                            precision: 0,
-                            color: '#526057',
-                            font: { size: 11 }
-                        },
-                        grid: {
-                            color: 'rgba(224, 231, 220, 0.6)'
-                        }
-                    }
-                }
-            }
-        };
-
-        // Config for Payment Chart (Bar Chart with rounded bars)
-        const payChartConfig = {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Pemasukan Kas',
-                    data: payData,
-                    backgroundColor: '#C2A264',
-                    hoverBackgroundColor: '#A88748',
-                    borderRadius: 6,
-                    borderSkipped: false,
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: '#12271E',
-                        titleFont: { size: 12, weight: 'bold' },
-                        bodyFont: { size: 12 },
-                        padding: 10,
-                        cornerRadius: 8,
-                        callbacks: {
-                            label: function(ctx) {
-                                return ` Total: ${formatRupiah(ctx.parsed.y)}`;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: {
-                        grid: { display: false },
-                        ticks: {
-                            color: '#526057',
-                            font: { size: 11, weight: '500' }
-                        }
-                    },
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            color: '#526057',
-                            font: { size: 11 },
-                            callback: function(value) {
-                                if (value >= 1000000000) return (value / 1000000000).toFixed(1) + 'M';
-                                if (value >= 1000000) return (value / 1000000).toFixed(0) + 'Jt';
-                                if (value >= 1000) return (value / 1000).toFixed(0) + 'Rb';
-                                return value;
-                            }
-                        },
-                        grid: {
-                            color: 'rgba(224, 231, 220, 0.6)'
-                        }
-                    }
-                }
-            }
-        };
-
-        initChart('registrationChartDesktop', regChartConfig);
-        initChart('paymentChartDesktop', payChartConfig);
-        initChart('registrationChartMobile', JSON.parse(JSON.stringify(regChartConfig)));
-        initChart('paymentChartMobile', JSON.parse(JSON.stringify(payChartConfig)));
-    });
-    </script>
+        .admin-hero-content { position: relative; z-index: 1; min-width: 0; }
+        .admin-hero-role {
+            display: inline-flex;
+            align-items: center;
+            margin-bottom: .75rem;
+            padding: .38rem .8rem;
+            border: 1px solid rgb(255 255 255 / .2);
+            border-radius: 999px;
+            background: rgb(255 255 255 / .1);
+            color: #d8f1e3;
+            font-size: .68rem;
+            font-weight: 750;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+        .admin-hero-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; max-width: 720px; margin-top: 1.1rem; }
+        .admin-hero-metrics > div { min-width: 0; padding: .7rem .85rem; border: 1px solid rgb(255 255 255 / .12); border-radius: 15px; background: rgb(255 255 255 / .09); }
+        .admin-hero-metrics span, .admin-hero-metrics strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .admin-hero-metrics span { color: #c6ded1; font-size: .66rem; font-weight: 600; }
+        .admin-hero-metrics strong { margin-top: .18rem; color: #fff; font-size: 1.08rem; font-weight: 800; }
+        .admin-hero-note { display: flex; align-items: flex-start; gap: .65rem; max-width: 720px; margin-top: .65rem; padding: .68rem .85rem; border: 1px solid rgb(255 255 255 / .12); border-radius: 15px; background: rgb(255 255 255 / .08); }
+        .admin-hero-note > span { color: #c7efda; font-family: Georgia, serif; font-size: 1.6rem; font-weight: 700; line-height: 1; }
+        .admin-hero-note p { color: #d9e8df !important; font-size: .72rem; line-height: 1.45; }
+        .admin-hero-action { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; margin-top: .9rem; padding: .72rem 1rem; border: 1px solid #c7efda; border-radius: 13px; background: #c7efda; color: #173a2b !important; font-size: .78rem; font-weight: 750; box-shadow: 0 8px 18px rgb(0 0 0 / .12); transition: background .18s, transform .18s; }
+        .admin-hero-action:hover { background: #aee2c8 !important; transform: translateY(-1px); }
+        .admin-hero-art { position: relative; z-index: 1; display: grid; justify-items: center; gap: .55rem; }
+        .admin-hero-art-card { width: min(100%, 250px); padding: .65rem; border: 1px solid rgb(255 255 255 / .12); border-radius: 24px; background: rgb(255 255 255 / .08); }
+        .admin-hero-art svg { display: block; width: 100%; height: auto; }
+        .admin-hero-art-caption { color: #c6ded1; font-size: .68rem; font-weight: 650; letter-spacing: .02em; }
+        .admin-dashboard-hero::before {
+            content: "";
+            position: absolute;
+            z-index: 0;
+            top: -300px;
+            right: -12%;
+            width: 500px;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: transparent;
+            border: 1px solid rgb(255 255 255 / .06);
+            outline: 1px solid rgb(255 255 255 / .05);
+            outline-offset: 40px;
+            pointer-events: none;
+        }
+        .admin-dashboard-hero > :not(.absolute) { position: relative; z-index: 1; }
+        .admin-dashboard-hero h1 { color: #fff !important; font-family: var(--font-display); letter-spacing: -.025em; }
+        .admin-dashboard-hero p { color: #d6e4da !important; }
+        .admin-dashboard-surface .rounded-2xl.border,
+        .admin-dashboard-surface .rounded-3xl.border {
+            border-color: #e1e7df;
+            box-shadow: 0 5px 18px rgb(15 45 32 / .045);
+        }
+        .admin-dashboard-surface .bg-paper { background: #fff !important; }
+        @media (max-width: 639px) {
+            .admin-dashboard-hero { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1.25rem; border-radius: 20px; }
+            .admin-dashboard-hero::before { right: -48%; top: -330px; width: 420px; }
+            .admin-hero-metrics { grid-template-columns: minmax(0, 1fr); gap: .45rem; margin-top: .9rem; }
+            .admin-hero-metrics > div { padding: .6rem .65rem; }
+            .admin-hero-metrics strong { font-size: .95rem; }
+            .admin-hero-art { display: none; }
+        }
+        @media (min-width: 640px) and (max-width: 899px) { .admin-dashboard-hero { grid-template-columns: minmax(0, 1fr) 190px; } .admin-hero-art-card { width: 190px; } }
+    </style>
     @endpush
+
+
 
 </x-layouts.admin>

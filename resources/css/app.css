@@ -226,6 +226,38 @@ body.ui-public {
     background: #fff;
 }
 
+body.ui-shell.ui-profile-white {
+    background: #fff !important;
+}
+
+body.ui-shell.ui-admin-white {
+    background: #fff !important;
+}
+
+body.ui-shell.ui-profile-white::after {
+    opacity: 0;
+}
+
+body.ui-shell.ui-admin-white::after {
+    opacity: 0;
+}
+
+.ui-admin-white main [class*="bg-canvas"],
+.ui-admin-white main [class*="bg-paper"],
+.ui-admin-white main [class*="bg-sage"],
+.ui-admin-white main [class*="bg-status-success-bg"],
+.ui-admin-white main [class*="bg-status-warning-bg"],
+.ui-admin-white main [class*="bg-status-danger-bg"],
+.ui-admin-white main [class*="bg-status-neutral-bg"],
+.ui-admin-white main [class*="bg-primary-light"] {
+    background-color: #fff !important;
+}
+
+.ui-admin-white main .rounded-2xl.border,
+.ui-admin-white main .rounded-3xl.border {
+    box-shadow: 0 10px 28px rgb(16 42 31 / 0.045);
+}
+
 body.ui-public main {
     min-height: 60vh;
 }
@@ -968,6 +1000,82 @@ body.ui-shell :where(input, textarea)::placeholder {
     margin-top: 0.25rem;
     color: var(--color-status-warning, #8a5a00);
     font-size: 0.6875rem;
+}
+
+/* White, calm surfaces across every role's profile page. */
+.profile-settings-page > .bg-white.rounded-2xl,
+.profile-settings-page > .bg-white.rounded-3xl {
+    border-color: #e5ebe7;
+    box-shadow: 0 12px 32px rgb(16 42 31 / 0.045);
+}
+
+.profile-settings-page [class~="bg-paper"],
+.profile-settings-page [class~="bg-canvas"],
+.profile-settings-page [class~="bg-sage/60"],
+.profile-settings-page [class*="bg-status-success-bg"],
+.profile-settings-page [class*="bg-status-danger-bg"],
+.profile-settings-page [class*="bg-status-warning-bg"],
+.profile-settings-page [class*="bg-primary-light"] {
+    background-color: #fff !important;
+}
+
+.profile-photo-card__identity,
+.profile-photo-card__details,
+.profile-photo-card__actions,
+.profile-photo-card__upload {
+    min-width: 0;
+}
+
+.profile-photo-card__details > * {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+    .profile-photo-card {
+        padding: 1rem !important;
+        border-radius: 1.25rem !important;
+    }
+
+    .profile-photo-card__header {
+        align-items: stretch !important;
+        gap: 1rem !important;
+        padding-bottom: 1rem !important;
+        border-bottom: 1px solid var(--color-border, #dfe8e1);
+    }
+
+    .profile-photo-card__identity {
+        width: 100%;
+        align-items: center;
+        gap: 0.875rem;
+    }
+
+    .profile-photo-card__details {
+        flex: 1 1 0%;
+    }
+
+    .profile-photo-card__actions {
+        width: 100%;
+        align-items: stretch !important;
+        gap: 0.625rem;
+    }
+
+    .profile-photo-card__upload {
+        width: 100% !important;
+    }
+
+    .profile-photo-card__upload .file-picker-trigger,
+    .profile-photo-card__upload .file-picker-button,
+    .profile-photo-card__delete {
+        width: 100%;
+        min-height: 2.875rem;
+        justify-content: center;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .profile-photo-card__delete {
+        border-color: var(--color-status-danger-border, #f3c7c4);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

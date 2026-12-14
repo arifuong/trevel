@@ -36,7 +36,7 @@ class ClearDummyData extends Command
             ]
         );
 
-        $this->info('✅ Selesai. Data asli dan tabel agent_commissions tidak disentuh.');
+        $this->info('✅ Selesai membersihkan data dummy.');
 
         return self::SUCCESS;
     }

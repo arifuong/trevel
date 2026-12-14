@@ -1,5 +1,5 @@
 <x-layouts.admin title="Daftarkan Jamaah Baru">
-    <div class="max-w-4xl mx-auto" x-data="manualRegistrationForm()">
+    <div class="manual-reg-page mx-auto max-w-7xl" x-data="manualRegistrationForm()">
         @if ($errors->any())
             <div class="p-4 rounded-xl bg-status-danger-bg text-status-danger mb-6">
                 <ul class="list-disc pl-5 text-sm">
@@ -10,31 +10,57 @@
             </div>
         @endif
 
-        {{-- ═══════════════════════════════════════════════════════════════
-             DESKTOP LAYOUT (LOCKED — PRESERVED 100% UNCHANGED)
-        ═══════════════════════════════════════════════════════════════ --}}
-        <div class="hidden lg:block space-y-6">
-            <div>
-                <h1 class="text-2xl font-bold text-ink">Daftarkan Jamaah Baru</h1>
-                <p class="text-sm text-text-body">Buat pendaftaran jamaah baru secara manual.</p>
-            </div>
+        @php
+            $registrationRoleLabel = auth()->user()->isAgen()
+                ? 'Agen'
+                : (auth()->user()->role === 'super_admin' ? 'Super Admin' : 'Admin');
+            $registrationBackRoute = auth()->user()->isAgen()
+                ? route('agen.bookings.index')
+                : route('admin.registrations.index');
+        @endphp
 
-            <form action="{{ route($manualRegistrationStoreRoute) }}" method="POST" enctype="multipart/form-data" id="desktop-manual-reg-form" class="space-y-6">
+        <header class="manual-reg-hero">
+            <div class="manual-reg-hero-main">
+                <a class="manual-reg-back" href="{{ $registrationBackRoute }}" aria-label="Kembali ke daftar pendaftaran">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/><path stroke-linecap="round" d="M9 12h11"/></svg>
+                    <span>Kembali</span>
+                </a>
+                <span class="manual-reg-role">{{ $registrationRoleLabel }}</span>
+                <h1>Daftarkan jamaah baru</h1>
+                <p>Lengkapi paket, kontak, dan identitas jamaah dalam satu alur.</p>
+            </div>
+            <ol class="manual-reg-steps" aria-label="Tahapan pendaftaran">
+                <li><span>1</span><div><b>Paket</b><small>Pilih perjalanan</small></div></li>
+                <li><span>2</span><div><b>Kontak</b><small>Info jamaah</small></div></li>
+                <li><span>3</span><div><b>Identitas</b><small>Data & dokumen</small></div></li>
+            </ol>
+        </header>
+
+        {{-- Desktop form --}}
+        <div class="manual-reg-desktop hidden lg:block">
+
+            <form action="{{ route($manualRegistrationStoreRoute) }}" method="POST" enctype="multipart/form-data" id="desktop-manual-reg-form" class="manual-reg-desktop-form">
                 @csrf
                 
-                <div class="bg-white rounded-2xl border border-border p-6">
+                <div class="manual-reg-panel manual-reg-panel--package bg-white rounded-2xl border border-border p-6">
                     <h3 class="text-lg font-bold text-ink mb-4">1. Pilih Paket & Varian</h3>
 
                     <div>
                         <label class="block text-xs font-semibold text-text-body uppercase mb-2">Paket *</label>
                         <input type="hidden" name="package_id" :value="selectedPackageId">
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                            @foreach($packages as $pkg)
+                            @forelse($packages as $pkg)
                                 <x-package-pick-card
                                     :package="$pkg"
                                     @click="selectedPackageId = {{ $pkg->id }}; onPackageChange()"
                                     x-bind:class="selectedPackageId == {{ $pkg->id }} ? 'ring-2 ring-primary border-primary shadow-md' : ''" />
-                            @endforeach
+                            @empty
+                                <div class="manual-reg-empty-package sm:col-span-2 lg:col-span-3">
+                                    <span class="manual-reg-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m3.5 7.75 8.5 4.5 8.5-4.5M12 12.5V21"/></svg></span>
+                                    <div><b>Belum ada paket aktif</b><p>Aktifkan paket perjalanan agar pendaftaran jamaah dapat dimulai.</p></div>
+                                    @if(auth()->user()->isAdmin())<a href="{{ route('admin.packages.index') }}">Kelola paket</a>@endif
+                                </div>
+                            @endforelse
                         </div>
                         @error('package_id')<p class="mt-1 text-xs text-status-danger">{{ $message }}</p>@enderror
                     </div>
@@ -70,7 +96,7 @@
                     </template>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-border p-6">
+                <div class="manual-reg-panel manual-reg-panel--contact bg-white rounded-2xl border border-border p-6">
                     <h3 class="text-lg font-bold text-ink">2. Kontak Jamaah (Opsional)</h3>
                     <p class="mt-1 mb-4 text-sm text-text-body">Akun hanya ditautkan jika email dan nomor telepon cocok dengan akun Jamaah yang sama. Form ini tidak membuat akun baru.</p>
                     @if(auth()->user()->isAdmin())
@@ -99,7 +125,7 @@
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-border p-6">
+                <div class="manual-reg-panel manual-reg-panel--passenger bg-white rounded-2xl border border-border p-6">
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-lg font-bold text-ink">3. Data Jamaah</h3>
                         <span class="text-xs text-text-body">Satu pendaftaran untuk satu jamaah</span>
@@ -191,7 +217,7 @@
                     </template>
                 </div>
 
-                <div class="flex justify-end">
+                <div class="manual-reg-submit flex justify-end">
                     <button type="submit" class="px-6 py-3 bg-primary text-white font-bold rounded-xl">Daftarkan Jamaah</button>
                 </div>
             </form>
@@ -200,35 +226,7 @@
         {{-- ═══════════════════════════════════════════════════════════════
              MOBILE LAYOUT (MARKETPLACE CHECKOUT FLOW — lg:hidden)
         ═══════════════════════════════════════════════════════════════ --}}
-        <div class="lg:hidden space-y-4 pb-36">
-
-            {{-- Mobile Header with Role Indicator --}}
-            <div class="bg-white rounded-2xl border border-border p-3.5 flex items-center justify-between shadow-2xs">
-                <div class="flex items-center gap-2.5">
-                    <a href="{{ auth()->user()->isAgen() ? route('agen.bookings.index') : route('admin.registrations.index') }}"
-                       class="w-8 h-8 rounded-xl bg-sage flex items-center justify-center text-text-body hover:text-ink active:scale-95 transition-all">
-                        <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
-                        </svg>
-                    </a>
-                    <div>
-                        <h1 class="text-sm font-bold text-ink">Tambah Jamaah</h1>
-                        <p class="text-[10px] text-text-body">Alur Pendaftaran Cepat</p>
-                    </div>
-                </div>
-
-                @if(auth()->user()->isAgen())
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-status-warning-bg text-status-warning text-[10px] font-bold border border-status-warning-border">
-                        <span class="w-1.5 h-1.5 rounded-full bg-status-warning"></span>
-                        Agen
-                    </span>
-                @else
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-status-success-bg text-status-success text-[10px] font-bold border border-status-success-border">
-                        <span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
-                        Admin
-                    </span>
-                @endif
-            </div>
+        <div class="manual-reg-mobile lg:hidden space-y-4 pb-36">
 
             {{-- Form Pendaftaran Mobile --}}
             <form action="{{ route($manualRegistrationStoreRoute) }}"
@@ -293,12 +291,18 @@
                         <div>
                             <label class="block text-xs font-semibold text-text-body mb-2">Pilih Paket:</label>
                             <div class="grid grid-cols-1 gap-3">
-                                @foreach($packages as $pkg)
+                            @forelse($packages as $pkg)
                                     <x-package-pick-card
                                         :package="$pkg"
                                         @click="selectedPackageId = {{ $pkg->id }}; onPackageChange(); changePackageOpen = false"
                                         x-bind:class="selectedPackageId == {{ $pkg->id }} ? 'ring-2 ring-primary border-primary shadow-md' : ''" />
-                                @endforeach
+                            @empty
+                                <div class="manual-reg-empty-package">
+                                    <span class="manual-reg-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m3.5 7.75 8.5 4.5 8.5-4.5M12 12.5V21"/></svg></span>
+                                    <div><b>Belum ada paket aktif</b><p>{{ auth()->user()->isAdmin() ? 'Aktifkan paket perjalanan agar pendaftaran dapat dimulai.' : 'Hubungi admin untuk mengaktifkan paket perjalanan.' }}</p></div>
+                                    @if(auth()->user()->isAdmin())<a href="{{ route('admin.packages.index') }}">Kelola paket</a>@endif
+                                </div>
+                            @endforelse
                             </div>
                         </div>
 
@@ -672,6 +676,280 @@
 
         </div> {{-- End Mobile Layout (lg:hidden) --}}
     </div>
+
+    @push('styles')
+    <style>
+        body:has(.manual-reg-page),
+        main:has(.manual-reg-page) { background-color: #fff !important; }
+        .manual-reg-page { width: 100%; background-color: #fff; }
+        .manual-reg-page .bg-paper { background-color: #fff !important; }
+        .manual-reg-hero {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(340px, .8fr);
+            align-items: end;
+            gap: 2.5rem;
+            min-height: 244px;
+            margin: 0 auto 1.5rem;
+            padding: 2.1rem 2.5rem;
+            border-radius: 24px;
+            color: #f5faf5;
+            background: linear-gradient(118deg, #0b2f23 0%, #14523c 58%, #1d6a4e 100%);
+            box-shadow: 0 16px 34px rgb(9 42 31 / .16);
+        }
+        .manual-reg-hero::after {
+            position: absolute;
+            z-index: -1;
+            right: 11%;
+            top: -154px;
+            width: 350px;
+            height: 350px;
+            border: 1px solid rgb(233 245 221 / .14);
+            border-radius: 50%;
+            box-shadow: 0 0 0 34px rgb(233 245 221 / .035), 0 0 0 72px rgb(233 245 221 / .025);
+            content: "";
+        }
+        .manual-reg-hero-main { position: relative; z-index: 1; }
+        .manual-reg-back {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            margin-bottom: 1.4rem;
+            color: rgb(245 250 245 / .82);
+            font-size: .78rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color .18s ease;
+        }
+        .manual-reg-back:hover { color: #fff; }
+        .manual-reg-back:focus-visible { outline: 2px solid #d9e7ac; outline-offset: 4px; border-radius: 4px; }
+        .manual-reg-back svg { width: 17px; height: 17px; }
+        .manual-reg-role {
+            display: inline-flex;
+            align-items: center;
+            min-height: 26px;
+            margin-left: .75rem;
+            padding: .25rem .65rem;
+            border: 1px solid rgb(233 245 221 / .24);
+            border-radius: 999px;
+            color: #e3efcf;
+            background: rgb(255 255 255 / .07);
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: .02em;
+            vertical-align: middle;
+        }
+        .manual-reg-hero h1 {
+            max-width: 14ch;
+            margin: 0;
+            color: #fff;
+            font-family: var(--font-display);
+            font-size: 2.25rem;
+            font-weight: 700;
+            letter-spacing: -.025em;
+            line-height: 1.08;
+        }
+        .manual-reg-hero-main > p {
+            max-width: 54ch;
+            margin: .7rem 0 0;
+            color: #d6e4da;
+            font-size: .95rem;
+            line-height: 1.55;
+        }
+        .manual-reg-steps {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-self: end;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .manual-reg-steps li {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+            min-width: 0;
+            padding: .6rem .55rem;
+            color: #e7f0e9;
+        }
+        .manual-reg-steps li + li::before {
+            position: absolute;
+            top: 50%;
+            left: -.25rem;
+            width: .5rem;
+            height: 1px;
+            background: rgb(233 245 221 / .32);
+            content: "";
+        }
+        .manual-reg-steps li > span {
+            display: grid;
+            flex: 0 0 32px;
+            width: 32px;
+            height: 32px;
+            place-items: center;
+            border: 1px solid rgb(233 245 221 / .36);
+            border-radius: 50%;
+            color: #fff;
+            background: rgb(255 255 255 / .08);
+            font-size: .78rem;
+            font-weight: 700;
+        }
+        .manual-reg-steps li:first-child > span { color: #183a2b; border-color: #d9e7ac; background: #d9e7ac; }
+        .manual-reg-steps b, .manual-reg-steps small { display: block; white-space: nowrap; }
+        .manual-reg-steps b { color: #fff; font-size: .76rem; font-weight: 700; }
+        .manual-reg-steps small { margin-top: .14rem; color: #c6d9cd; font-size: .64rem; }
+
+        .manual-reg-desktop-form {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            align-items: start;
+            gap: 1.1rem;
+        }
+        .manual-reg-panel {
+            min-width: 0;
+            border-color: #dfe6dc !important;
+            border-radius: 16px !important;
+            box-shadow: 0 5px 18px rgb(15 45 32 / .045);
+        }
+        .manual-reg-panel--package { grid-column: 1 / -1; }
+        .manual-reg-panel--contact { grid-column: span 5; }
+        .manual-reg-panel--passenger { grid-column: span 7; }
+        .manual-reg-panel h3 { letter-spacing: -.015em; }
+        .manual-reg-panel--passenger > template + div,
+        .manual-reg-panel--passenger > div > template + div { border-color: #e4e9e1; }
+        .manual-reg-submit { grid-column: 1 / -1; }
+        .manual-reg-submit button {
+            min-height: 48px;
+            padding-inline: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 7px 16px rgb(20 82 60 / .16);
+            transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease;
+        }
+        .manual-reg-submit button:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgb(20 82 60 / .2); }
+        .manual-reg-submit button:focus-visible { outline: 3px solid rgb(20 82 60 / .3); outline-offset: 3px; }
+        .manual-reg-page input:not([type="checkbox"]):not([type="file"]),
+        .manual-reg-page select,
+        .manual-reg-page textarea {
+            min-height: 44px;
+            border-color: #cfd9cc;
+            border-radius: 10px;
+            background-color: #fff;
+            transition: border-color .16s ease, box-shadow .16s ease;
+        }
+        .manual-reg-page textarea { min-height: 88px; }
+        .manual-reg-page input:focus,
+        .manual-reg-page select:focus,
+        .manual-reg-page textarea:focus {
+            border-color: #1d6a4e;
+            outline: none;
+            box-shadow: 0 0 0 3px rgb(29 106 78 / .13);
+        }
+        .manual-reg-page input[type="checkbox"] { accent-color: #14523c; }
+        .manual-reg-page [role="button"] { border-radius: 14px; }
+        .manual-reg-page [role="button"]:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgb(15 45 32 / .1); }
+        .manual-reg-empty-package {
+            display: flex;
+            align-items: center;
+            gap: .9rem;
+            min-height: 104px;
+            padding: 1.1rem;
+            border: 1px dashed #b9c9b7;
+            border-radius: 14px;
+            background: #fff;
+            color: #173b2c;
+        }
+        .manual-reg-empty-icon {
+            display: grid;
+            flex: 0 0 42px;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+            border-radius: 12px;
+            color: #14523c;
+            border: 1px solid #dfe6dc;
+            background: #fff;
+        }
+        .manual-reg-empty-icon svg { width: 22px; height: 22px; }
+        .manual-reg-empty-package b { display: block; font-size: .88rem; }
+        .manual-reg-empty-package p { margin: .2rem 0 0; color: #52655a; font-size: .76rem; line-height: 1.45; }
+        .manual-reg-empty-package a {
+            flex: 0 0 auto;
+            margin-left: auto;
+            padding: .65rem .85rem;
+            border-radius: 9px;
+            color: #fff;
+            background: #14523c;
+            font-size: .74rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .manual-reg-empty-package a:hover { background: #0d3f2e; }
+        .manual-reg-mobile { padding-top: .25rem; }
+        .manual-reg-mobile form > div {
+            border-color: #dfe6dc !important;
+            border-radius: 15px !important;
+            box-shadow: 0 5px 18px rgb(15 45 32 / .045);
+        }
+        .manual-reg-mobile .mobile-sticky-action { box-shadow: 0 -8px 20px rgb(15 45 32 / .07); }
+
+        @media (max-width: 1279px) {
+            .manual-reg-panel--contact { grid-column: span 5; }
+            .manual-reg-panel--passenger { grid-column: span 7; }
+            .manual-reg-hero { grid-template-columns: minmax(0, 1fr) minmax(320px, .9fr); padding-inline: 2rem; }
+        }
+        @media (max-width: 1023px) {
+            .manual-reg-hero {
+                grid-template-columns: 1fr;
+                gap: 1.4rem;
+                min-height: 0;
+                padding: 1.5rem;
+                border-radius: 20px;
+            }
+            .manual-reg-hero::after { right: -170px; top: -220px; }
+            .manual-reg-back { margin-bottom: 1rem; }
+            .manual-reg-hero h1 { max-width: 18ch; font-size: 1.8rem; }
+            .manual-reg-hero-main > p { margin-top: .45rem; font-size: .86rem; }
+            .manual-reg-steps { max-width: 560px; }
+            .manual-reg-desktop-form { grid-template-columns: 1fr; }
+            .manual-reg-panel--package,
+            .manual-reg-panel--contact,
+            .manual-reg-panel--passenger,
+            .manual-reg-submit { grid-column: 1; }
+        }
+        @media (max-width: 639px) {
+            .manual-reg-hero { gap: 1rem; margin-bottom: 1rem; padding: 1.1rem; border-radius: 16px; }
+            .manual-reg-back { margin-bottom: .75rem; font-size: .72rem; }
+            .manual-reg-role { min-height: 23px; margin-left: .35rem; padding: .2rem .5rem; font-size: .63rem; }
+            .manual-reg-hero h1 { max-width: 15ch; font-size: 1.65rem; }
+            .manual-reg-hero-main > p { max-width: 34ch; font-size: .79rem; }
+            .manual-reg-steps li { gap: .4rem; padding: .45rem .2rem; }
+            .manual-reg-steps li > span { flex-basis: 28px; width: 28px; height: 28px; font-size: .7rem; }
+            .manual-reg-steps b { font-size: .66rem; }
+            .manual-reg-steps small { display: none; }
+            .manual-reg-mobile { padding-top: 0; }
+            .manual-reg-mobile form > div { padding: .95rem !important; }
+            .manual-reg-empty-package { align-items: flex-start; gap: .65rem; padding: .8rem; }
+            .manual-reg-empty-icon { flex-basis: 36px; width: 36px; height: 36px; }
+            .manual-reg-empty-package a { align-self: center; padding: .55rem .65rem; font-size: .67rem; }
+        }
+        @media (min-width: 1024px) and (max-width: 1359px) {
+            .manual-reg-panel--contact,
+            .manual-reg-panel--passenger { grid-column: 1 / -1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .manual-reg-back,
+            .manual-reg-submit button,
+            .manual-reg-page [role="button"] { transition: none; }
+            .manual-reg-page [role="button"]:hover,
+            .manual-reg-submit button:hover { transform: none; }
+        }
+    </style>
+    @endpush
 
     @push('scripts')
     <script>

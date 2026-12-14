@@ -479,11 +479,6 @@ class Registration extends Model
         return $this->hasMany(Payment::class);
     }
 
-    public function commission()
-    {
-        return $this->hasOne(AgentCommission::class);
-    }
-
     /**
      * Satu pendaftaran punya satu invoice.
      */

@@ -598,13 +598,12 @@
          2. KHUSUS TAMPILAN DESKTOP & TABLET LEBAR (>= 1024px)
          Mempertahankan Desain Desktop yang Sudah Ada Tanpa Perubahan
          ═══════════════════════════════════════════════════════════════ --}}
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10 space-y-8">
+    <div class="jamaah-dashboard-surface max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10 space-y-8">
 
         {{-- 1. Kartu Sambutan & Profil Jamaah --}}
-        <div class="bg-white rounded-2xl border border-border p-6 sm:p-8 shadow-xs relative overflow-hidden">
-            <div class="absolute top-0 right-0 -mt-10 -mr-10 w-52 h-52 bg-white rounded-full blur-2xl pointer-events-none"></div>
-
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+        <div class="jamaah-dashboard-hero bg-white rounded-2xl border border-border p-6 sm:p-8 shadow-xs relative overflow-hidden">
+            <div class="jamaah-hero-layout">
+                <div class="jamaah-hero-content">
                 
                 {{-- Avatar & Informasi Profil --}}
                 <div class="flex items-center gap-4 sm:gap-5 min-w-0">
@@ -624,25 +623,18 @@
                             <span class="block md:inline md:ml-1">{{ explode(' ', $user->name)[0] }}</span>
                         </h1>
 
-                        {{-- LEVEL 2: Contact Info --}}
-                        <p class="text-xs sm:text-sm text-text-body flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                            <span class="truncate">{{ $user->email }}</span>
-                            <span class="text-border-strong hidden sm:inline">&bull;</span>
-                            <span class="font-medium text-primary">{{ $user->phone_formatted }}</span>
-                        </p>
-
-                        {{-- LEVEL 3: Badge Status Akun --}}
-                        <div class="pt-1">
-                            <span class="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-status-success bg-status-success-bg/80 px-3 py-0.5 rounded-full border border-status-success-border">
-                                <svg class="w-3 h-3 text-status-success shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                Akun Terverifikasi
-                            </span>
-                        </div>
                     </div>
                 </div>
 
+                <div class="jamaah-hero-metrics" aria-label="Informasi akun jamaah">
+                    <div><span>Status Akun</span><strong>Terverifikasi</strong></div>
+                    <div><span>Email</span><strong>{{ $user->email }}</strong></div>
+                    <div><span>No. WhatsApp</span><strong>{{ $user->phone_formatted }}</strong></div>
+                </div>
+                <div class="jamaah-hero-note"><span aria-hidden="true">“</span><p>Informasi kontak dan status akun Anda tersimpan di ringkasan ini.</p></div>
+
                 {{-- Tautan Cepat / Action Buttons --}}
-                <div class="hidden md:flex items-center gap-3 self-stretch sm:self-start lg:self-center shrink-0 flex-wrap sm:flex-nowrap">
+                <div class="jamaah-hero-actions hidden md:flex items-center gap-3 self-stretch sm:self-start lg:self-center shrink-0 flex-wrap sm:flex-nowrap">
                     <a href="{{ route('jamaah.profile') }}" 
                        class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-primary bg-white hover:border-primary transition-colors border border-border-strong shadow-2xs">
                         <svg class="w-4 h-4 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
@@ -667,6 +659,25 @@
                         <svg class="w-4 h-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
                         <span>Pilihan Paket</span>
                     </a>
+                </div>
+                </div>
+
+                <div class="jamaah-hero-art" aria-hidden="true">
+                    <div class="jamaah-hero-art-card">
+                        <svg viewBox="0 0 220 190" fill="none">
+                            <circle cx="110" cy="94" r="82" fill="rgb(255 255 255 / .06)"/>
+                            <path d="M48 82h124v82H48z" fill="#F4FAF6"/>
+                            <path d="M40 78h140v18H40z" fill="#C7EFDA"/>
+                            <path d="M55 98h110v66H55z" fill="#E7F4EC"/>
+                            <path d="M100 112h20v52h-20z" fill="#176447"/>
+                            <path d="M52 116h35v30H52zm81 0h35v30h-35z" fill="#B9E5CF"/>
+                            <path d="M110 29c-11 12-17 24-17 36h34c0-12-6-24-17-36Z" fill="#C7EFDA"/>
+                            <path d="M81 64h58v13H81z" fill="#D9F2E6"/>
+                            <path d="M30 170h160" stroke="#B7D7C6" stroke-width="6" stroke-linecap="round"/>
+                            <path d="m46 45 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Zm131 10 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#D9F2E6"/>
+                        </svg>
+                    </div>
+                    <span class="jamaah-hero-art-caption">Perjalanan ibadah Anda</span>
                 </div>
             </div>
         </div>
@@ -1199,4 +1210,86 @@
 
     </div>
 
+    @push('styles')
+    <style>
+        body:has(.jamaah-dashboard-surface),
+        main:has(.jamaah-dashboard-surface) { background: #fff !important; }
+        .jamaah-dashboard-surface .jamaah-dashboard-hero {
+            position: relative;
+            isolation: isolate;
+            border-color: rgb(255 255 255 / .14) !important;
+            border-radius: 26px !important;
+            color: #f5faf5;
+            background: #104a36 !important;
+            box-shadow: 0 14px 30px rgb(9 42 31 / .14) !important;
+        }
+        .jamaah-hero-layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; align-items: center; gap: 1.8rem; position: relative; z-index: 1; }
+        .jamaah-hero-content { min-width: 0; }
+        .jamaah-hero-actions { margin-top: .85rem; }
+        .jamaah-hero-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-top: 1.15rem; }
+        .jamaah-hero-metrics > div { min-width: 0; padding: .7rem .8rem; border: 1px solid rgb(255 255 255 / .12); border-radius: 15px; background: rgb(255 255 255 / .09); }
+        .jamaah-hero-metrics span, .jamaah-hero-metrics strong { display: block; }
+        .jamaah-hero-metrics span { color: #c6ded1; font-size: .66rem; font-weight: 600; }
+        .jamaah-hero-metrics strong { margin-top: .18rem; color: #fff; font-size: .85rem; font-weight: 800; overflow-wrap: anywhere; }
+        .jamaah-hero-note { display: flex; align-items: flex-start; gap: .65rem; margin-top: .65rem; padding: .68rem .85rem; border: 1px solid rgb(255 255 255 / .12); border-radius: 15px; background: rgb(255 255 255 / .08); }
+        .jamaah-hero-note > span { color: #c7efda; font-family: Georgia, serif; font-size: 1.6rem; font-weight: 700; line-height: 1; }
+        .jamaah-hero-note p { color: #d9e8df !important; font-size: .72rem; line-height: 1.45; }
+        .jamaah-hero-art { position: relative; display: grid; justify-items: center; gap: .55rem; }
+        .jamaah-hero-art-card { width: min(100%, 235px); padding: .65rem; border: 1px solid rgb(255 255 255 / .12); border-radius: 24px; background: rgb(255 255 255 / .08); }
+        .jamaah-hero-art svg { display: block; width: 100%; height: auto; }
+        .jamaah-hero-art-caption { color: #c6ded1; font-size: .68rem; font-weight: 650; letter-spacing: .02em; }
+        .jamaah-dashboard-hero::before {
+            content: "";
+            position: absolute;
+            z-index: 0;
+            top: -430px;
+            right: -14%;
+            width: 500px;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: transparent;
+            border: 1px solid rgb(255 255 255 / .06);
+            outline: 1px solid rgb(255 255 255 / .05);
+            outline-offset: 40px;
+            pointer-events: none;
+        }
+        .jamaah-dashboard-hero > :not(.absolute) { position: relative; z-index: 1; }
+        .jamaah-dashboard-hero > .absolute { display: none !important; }
+        .jamaah-dashboard-hero h1 { color: #fff !important; font-family: var(--font-display); letter-spacing: -.025em; }
+        .jamaah-dashboard-hero p { color: #d6e4da !important; }
+        .jamaah-dashboard-hero p .text-primary { color: #e3efcf !important; }
+        .jamaah-dashboard-hero .ring-sage { --tw-ring-color: rgb(233 245 221 / .22); }
+        .jamaah-dashboard-hero a:not([href*="pendaftaran"]) {
+            color: #fff !important;
+            border-color: rgb(255 255 255 / .28) !important;
+            background: rgb(255 255 255 / .1) !important;
+            box-shadow: none !important;
+            backdrop-filter: blur(10px);
+        }
+        .jamaah-dashboard-hero a:not([href*="pendaftaran"]) svg { color: #c7efda !important; }
+        .jamaah-dashboard-hero a[href*="pendaftaran"] {
+            color: #173a2b !important;
+            border-color: #c7efda !important;
+            background: #c7efda !important;
+        }
+        .jamaah-dashboard-hero a[href*="pendaftaran"] svg { color: #173a2b !important; }
+        .jamaah-dashboard-hero a[href*="pendaftaran"]:hover { background: #aee2c8 !important; }
+        .jamaah-dashboard-surface .bg-paper { background: #fff !important; }
+        .jamaah-dashboard-surface > div:not(.jamaah-dashboard-hero) .rounded-2xl.border,
+        .jamaah-dashboard-surface > div:not(.jamaah-dashboard-hero) .rounded-3xl.border {
+            border-color: #e1e7df;
+        }
+        @media (max-width: 639px) {
+            .jamaah-dashboard-surface { padding-top: 1rem; }
+            .jamaah-dashboard-surface .jamaah-dashboard-hero { border-radius: 20px !important; }
+            .jamaah-dashboard-hero::before { right: -48%; top: -330px; width: 420px; }
+            .jamaah-hero-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+            .jamaah-hero-metrics { grid-template-columns: minmax(0, 1fr); gap: .45rem; margin-top: .9rem; }
+            .jamaah-hero-metrics > div { padding: .6rem .65rem; }
+            .jamaah-hero-metrics strong { font-size: .82rem; }
+            .jamaah-hero-art { display: none; }
+        }
+        @media (min-width: 640px) and (max-width: 899px) { .jamaah-hero-layout { grid-template-columns: minmax(0, 1fr) 190px; gap: 1rem; } .jamaah-hero-art-card { width: 190px; } }
+    </style>
+    @endpush
 </x-layouts.jamaah>

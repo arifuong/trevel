@@ -1,6 +1,6 @@
 <x-layouts.admin :title="'Pengaturan Akun — ' . ($user->isAgen() ? 'Agen' : 'Admin')">
 
-    <div class="max-w-4xl mx-auto w-full space-y-6 sm:space-y-8 pb-12">
+    <div class="profile-settings-page max-w-4xl mx-auto w-full space-y-6 sm:space-y-8 pb-12">
         
         {{-- ═══════ 1. HEADER HALAMAN & IDENTITAS ═══════ --}}
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-border">
@@ -45,9 +45,9 @@
         </div>
 
         {{-- ═══════ 2. KARTU PROFIL & FOTO ═══════ --}}
-        <div class="bg-white rounded-3xl border border-border p-6 sm:p-8 shadow-xs relative overflow-hidden">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-border">
-                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+        <div class="profile-photo-card bg-white rounded-3xl border border-border p-6 sm:p-8 shadow-xs relative overflow-hidden">
+            <div class="profile-photo-card__header flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6 pb-6 border-b border-border">
+                <div class="profile-photo-card__identity flex flex-row items-center gap-4 sm:gap-5 text-left min-w-0">
                     
                     {{-- Avatar Foto Profil --}}
                     <div class="relative group shrink-0">
@@ -63,24 +63,21 @@
 
                     </div>
 
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-bold text-ink tracking-tight">
+                    <div class="profile-photo-card__details min-w-0">
+                        <h2 class="text-lg sm:text-2xl font-bold text-ink tracking-tight leading-tight break-words">
                             {{ $user->name }}
                         </h2>
-                        <p class="text-xs sm:text-sm text-text-body mt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                            <span class="font-medium text-primary">{{ $user->email }}</span>
-                            <span class="text-border-strong">&bull;</span>
-                            <span>{{ $user->phone_formatted }}</span>
-                        </p>
-                        <p class="text-[11px] text-text-body/70 mt-1">
-                            Format foto yang didukung: JPG, PNG, WEBP (maks. 10 MB)
+                        <p class="text-xs sm:text-sm text-text-body mt-1 flex flex-wrap items-center justify-start gap-x-2 gap-y-1 break-words">
+                            <span class="font-medium text-primary break-words">{{ $user->email }}</span>
+                            <span class="text-border-strong hidden sm:inline">&bull;</span>
+                            <span class="break-words">{{ $user->phone_formatted }}</span>
                         </p>
                     </div>
                 </div>
 
                 {{-- Aksi Upload / Hapus Foto --}}
-                <div class="flex flex-row sm:flex-col items-center sm:items-end justify-center gap-2">
-                    <form id="photo-upload-form" action="{{ route($routePrefix . 'update-photo') }}" method="POST" enctype="multipart/form-data" class="w-full sm:w-auto">
+                <div class="profile-photo-card__actions flex flex-col items-stretch sm:items-end gap-2">
+                    <form id="photo-upload-form" action="{{ route($routePrefix . 'update-photo') }}" method="POST" enctype="multipart/form-data" class="profile-photo-card__upload w-full sm:w-auto">
                         @csrf
                         <x-file-input max-size-kb="10240" label="Pilih Foto Profil" input-label="Foto Profil" error-key="avatar" id="avatar_input" 
                                name="avatar" 
@@ -93,7 +90,7 @@
                             @csrf
                             @method('DELETE')
                             <button type="submit" 
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-status-danger hover:text-status-danger hover:bg-status-danger-bg transition-colors border border-transparent hover:border-status-danger-border cursor-pointer">
+                                    class="profile-photo-card__delete inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-status-danger hover:text-status-danger hover:bg-status-danger-bg transition-colors border border-transparent hover:border-status-danger-border cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
                                 </svg>

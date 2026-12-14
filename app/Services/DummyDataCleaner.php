@@ -18,7 +18,6 @@ use Illuminate\Support\Facades\Storage;
  * - packages.name berawalan [DUMMY]
  * - file fisik berada di folder dummy-report pada disk public
  *
- * Tabel agent_commissions TIDAK disentuh sama sekali.
  */
 class DummyDataCleaner
 {

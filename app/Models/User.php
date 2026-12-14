@@ -229,11 +229,6 @@ class User extends Authenticatable
         return $this->hasMany(self::class, 'agent_approved_by');
     }
 
-    public function agentCommissions(): HasMany
-    {
-        return $this->hasMany(AgentCommission::class, 'agent_id');
-    }
-
     /**
      * Dapatkan pendaftaran yang sedang aktif (belum berangkat, belum selesai, dan belum dibatalkan).
      */

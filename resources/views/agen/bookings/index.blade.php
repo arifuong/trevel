@@ -10,7 +10,7 @@
             $shareInvitation = 'Yuk, daftar paket umrah bersama PT. Zein Internasional (Zeintour)!';
             $shareMessage = $shareInvitation . ' ' . $referralUrl;
         @endphp
-        <div class="mb-4 flex flex-col gap-3 rounded-xl border border-sage-dark bg-white px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+        <div class="agent-referral-strip mb-4 flex flex-col gap-3 rounded-xl border border-sage-dark bg-white px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
             <div class="flex flex-wrap items-center gap-2 text-text-body">
                 <span>Kode referral Anda: <strong class="font-mono text-ink" id="agent-referral-code">{{ $agentCode }}</strong></span>
                 <button type="button" data-copy-value="{{ $agentCode }}" data-copy-success="Kode disalin" class="rounded-lg border border-border px-3 py-2 font-semibold text-primary hover:bg-sage">Salin kode</button>
@@ -347,96 +347,52 @@
          2. KHUSUS TAMPILAN DESKTOP & TABLET LEBAR (>= 1024px)
          Mempertahankan Desain Desktop yang Sudah Ada Tanpa Perubahan
          ═══════════════════════════════════════════════════════════════ --}}
-    <div class="max-w-[1600px] mx-auto w-full space-y-6 pb-12">
+    <div class="agent-dashboard-surface max-w-[1600px] mx-auto w-full space-y-6 pb-12">
         
         {{-- Header Desktop Khusus Agen --}}
-        <div class="bg-primary text-white rounded-2xl p-6 sm:p-7 shadow-sm border border-white/10 relative overflow-hidden">
-            <div class="absolute -top-12 -right-12 w-52 h-52 bg-gold/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="agent-dashboard-hero">
+            <div class="agent-hero-content">
+                <span class="agent-hero-role">Konsultan &amp; Mitra Keagenan</span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                    Selamat datang, {{ explode(' ', auth()->user()->name)[0] }}!
+                </h1>
+                <p class="text-xs sm:text-sm leading-relaxed">Pantau pendaftaran dan perjalanan jamaah binaan Anda dalam satu halaman.</p>
 
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 relative z-10">
-                <div class="space-y-1">
-                    <span class="text-xs uppercase font-bold tracking-wider text-accent bg-white/10 px-3 py-0.5 rounded-full border border-white/15 inline-block">
-                        Konsultan &amp; Mitra Keagenan
-                    </span>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                        Booking Saya
-                    </h1>
-                    <p class="text-xs sm:text-sm text-status-success/80 leading-relaxed">
-                        Pantau status pendaftaran, berkas dokumen, dan pembayaran seluruh jamaah binaan Anda.
-                    </p>
+                <div class="agent-hero-metrics" aria-label="Ringkasan jamaah binaan">
+                    <div><span>Jamaah Binaan</span><strong>{{ $totalMembersCount ?? $totalCount }}</strong></div>
+                    <div><span>Booking Aktif</span><strong>{{ $activeCount ?? 0 }}</strong></div>
+                    <div><span>Riwayat Selesai</span><strong>{{ $historyCount ?? 0 }}</strong></div>
+                    <div><span>Perlu Tindakan</span><strong>{{ $totalActionCount }}</strong></div>
                 </div>
-                
-                <a href="{{ route('agen.manual-registration.create') }}"
-                   class="self-start sm:self-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-ink bg-gold hover:bg-gold transition-all shadow-xs shrink-0 cursor-pointer active:scale-95">
-                    <svg class="w-4 h-4 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                <div class="agent-hero-note"><span aria-hidden="true">“</span><p>Periksa status dokumen dan pembayaran jamaah binaan Anda secara berkala.</p></div>
+
+                <a href="{{ route('agen.manual-registration.create') }}" class="agent-hero-action">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                     <span>Daftarkan Jamaah Baru</span>
                 </a>
             </div>
-        </div>
 
-        {{-- Stat Cards Desktop (4 Kolom) --}}
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            
-            {{-- Card 1: Total Jamaah Binaan --}}
-            <div class="bg-white rounded-2xl border border-sand p-4 sm:p-5 flex items-center justify-between shadow-xs hover:border-jade/40 transition-all">
-                <div class="min-w-0 pr-2">
-                    <span class="text-xs font-semibold text-text-body block truncate">Total Jamaah Binaan</span>
-                    <span class="text-2xl sm:text-3xl font-black tracking-tight text-text-main mt-1 block">
-                        {{ $totalMembersCount ?? $totalCount }}
-                    </span>
-                    <span class="text-[10px] text-text-muted block mt-0.5">{{ $totalCount }} Booking Terdaftar</span>
+            <div class="agent-hero-art" aria-hidden="true">
+                <div class="agent-hero-art-card">
+                    <svg viewBox="0 0 220 190" fill="none">
+                        <path d="M48 82h124v82H48z" fill="#F4FAF6"/>
+                        <path d="M40 78h140v18H40z" fill="#C7EFDA"/>
+                        <path d="M55 98h110v66H55z" fill="#E7F4EC"/>
+                        <path d="M100 112h20v52h-20z" fill="#176447"/>
+                        <path d="M52 116h35v30H52zm81 0h35v30h-35z" fill="#B9E5CF"/>
+                        <path d="M110 29c-11 12-17 24-17 36h34c0-12-6-24-17-36Z" fill="#C7EFDA"/>
+                        <path d="M81 64h58v13H81z" fill="#D9F2E6"/>
+                        <circle cx="44" cy="50" r="4" fill="#D9F2E6"/><circle cx="174" cy="46" r="5" fill="#D9F2E6"/>
+                        <path d="M30 170h160" stroke="#B7D7C6" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M55 108h29m49 0h29" stroke="#176447" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
                 </div>
-                <div class="w-11 h-11 rounded-2xl bg-sage text-jade flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
-                </div>
+                <span class="agent-hero-art-caption">Perjalanan menuju Baitullah</span>
             </div>
-
-            {{-- Card 2: Booking Aktif --}}
-            <div class="bg-white rounded-2xl border border-sand p-4 sm:p-5 flex items-center justify-between shadow-xs hover:border-jade/40 transition-all">
-                <div class="min-w-0 pr-2">
-                    <span class="text-xs font-semibold text-text-body block truncate">Booking Aktif</span>
-                    <span class="text-2xl sm:text-3xl font-black tracking-tight text-jade mt-1 block">
-                        {{ $activeCount ?? 0 }}
-                    </span>
-                    <span class="text-[10px] text-status-success block mt-0.5">Sedang Berjalan</span>
-                </div>
-                <div class="w-11 h-11 rounded-2xl bg-status-success-bg text-status-success flex items-center justify-center shrink-0 border border-status-success-border">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-            </div>
-
-            {{-- Card 3: Riwayat Selesai --}}
-            <div class="bg-white rounded-2xl border border-sand p-4 sm:p-5 flex items-center justify-between shadow-xs hover:border-jade/40 transition-all">
-                <div class="min-w-0 pr-2">
-                    <span class="text-xs font-semibold text-text-body block truncate">Riwayat Selesai</span>
-                    <span class="text-2xl sm:text-3xl font-black tracking-tight text-text-main mt-1 block">
-                        {{ $historyCount ?? 0 }}
-                    </span>
-                    <span class="text-[10px] text-text-muted block mt-0.5">Ibadah Tuntas &bull; Mabrur</span>
-                </div>
-                <div class="w-11 h-11 rounded-2xl bg-sage text-primary flex items-center justify-center shrink-0 border border-border">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-            </div>
-
-            {{-- Card 4: Perlu Tindakan --}}
-            <div class="bg-white rounded-2xl border border-sand p-4 sm:p-5 flex items-center justify-between shadow-xs hover:border-jade/40 transition-all">
-                <div class="min-w-0 pr-2">
-                    <span class="text-xs font-semibold text-text-body block truncate">Perlu Tindakan</span>
-                    <span class="text-2xl sm:text-3xl font-black tracking-tight {{ $totalActionCount > 0 ? 'text-status-warning' : 'text-status-success' }} mt-1 block">
-                        {{ $totalActionCount }}
-                    </span>
-                    <span class="text-[10px] text-text-muted block mt-0.5">Dokumen &amp; Tagihan</span>
-                </div>
-                <div class="w-11 h-11 rounded-2xl {{ $totalActionCount > 0 ? 'bg-status-warning-bg text-status-warning border border-status-warning-border' : 'bg-status-success-bg text-status-success border border-status-success-border' }} flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
-                </div>
-            </div>
-
         </div>
 
         {{-- Desktop Tab Navigasi & Pencarian --}}
-        <div class="bg-white rounded-3xl border border-sand shadow-xs overflow-hidden">
+        <div class="agent-dashboard-list bg-white rounded-3xl border border-sand shadow-xs overflow-hidden">
             
             {{-- Header Tab & Search Bar --}}
             <div class="p-4 sm:p-6 border-b border-sand bg-paper/60 space-y-4">
@@ -555,4 +511,83 @@
         </div>
 
     </div>
+    @push('styles')
+    <style>
+        body:has(.agent-dashboard-surface),
+        main:has(.agent-dashboard-surface) { background: #fff !important; }
+        .agent-referral-strip {
+            border-color: #dfe6dc !important;
+            border-radius: 14px !important;
+            box-shadow: 0 4px 14px rgb(15 45 32 / .04);
+        }
+        .agent-dashboard-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 290px;
+            align-items: center;
+            gap: 1.5rem;
+            position: relative;
+            isolation: isolate;
+            padding: 1.6rem 1.8rem;
+            border: 0 !important;
+            border-radius: 26px !important;
+            background: #104a36 !important;
+            box-shadow: 0 14px 30px rgb(9 42 31 / .14) !important;
+        }
+        .agent-hero-content { position: relative; z-index: 1; min-width: 0; }
+        .agent-hero-role { display: inline-flex; align-items: center; margin-bottom: .75rem; padding: .38rem .8rem; border: 1px solid rgb(255 255 255 / .2); border-radius: 999px; background: rgb(255 255 255 / .1); color: #d8f1e3; font-size: .68rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+        .agent-hero-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; max-width: 800px; margin-top: 1.1rem; }
+        .agent-hero-metrics > div { min-width: 0; padding: .7rem .75rem; border: 1px solid rgb(255 255 255 / .12); border-radius: 15px; background: rgb(255 255 255 / .09); }
+        .agent-hero-metrics span, .agent-hero-metrics strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .agent-hero-metrics span { color: #c6ded1; font-size: .64rem; font-weight: 600; }
+        .agent-hero-metrics strong { margin-top: .18rem; color: #fff; font-size: 1.05rem; font-weight: 800; }
+        .agent-hero-note { display: flex; align-items: flex-start; gap: .65rem; max-width: 800px; margin-top: .65rem; padding: .68rem .85rem; border: 1px solid rgb(255 255 255 / .12); border-radius: 15px; background: rgb(255 255 255 / .08); }
+        .agent-hero-note > span { color: #c7efda; font-family: Georgia, serif; font-size: 1.6rem; font-weight: 700; line-height: 1; }
+        .agent-hero-note p { color: #d9e8df !important; font-size: .72rem; line-height: 1.45; }
+        .agent-hero-action { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; margin-top: .9rem; padding: .72rem 1rem; border: 1px solid #c7efda; border-radius: 13px; background: #c7efda; color: #173a2b !important; font-size: .78rem; font-weight: 750; box-shadow: 0 8px 18px rgb(0 0 0 / .12); transition: background .18s, transform .18s; }
+        .agent-hero-action:hover { background: #aee2c8 !important; transform: translateY(-1px); }
+        .agent-hero-art { position: relative; z-index: 1; display: grid; justify-items: center; gap: .55rem; }
+        .agent-hero-art-card { width: min(100%, 250px); padding: .65rem; border: 1px solid rgb(255 255 255 / .12); border-radius: 24px; background: rgb(255 255 255 / .08); }
+        .agent-hero-art svg { display: block; width: 100%; height: auto; }
+        .agent-hero-art-caption { color: #c6ded1; font-size: .68rem; font-weight: 650; letter-spacing: .02em; }
+        .agent-dashboard-hero::before {
+            content: "";
+            position: absolute;
+            z-index: 0;
+            top: -300px;
+            right: -12%;
+            width: 500px;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: transparent;
+            border: 1px solid rgb(255 255 255 / .06);
+            outline: 1px solid rgb(255 255 255 / .05);
+            outline-offset: 40px;
+            pointer-events: none;
+        }
+        .agent-dashboard-hero > :not(.absolute) { position: relative; z-index: 1; }
+        .agent-dashboard-hero > .absolute { display: none !important; }
+        .agent-dashboard-hero p { color: #d6e4da !important; }
+        .agent-dashboard-hero h1 { color: #fff !important; font-family: var(--font-display); letter-spacing: -.025em; }
+        .agent-dashboard-hero .text-accent { color: #e3efcf !important; }
+        .agent-dashboard-hero .bg-white\/10 { background: rgb(255 255 255 / .08) !important; }
+        .agent-dashboard-hero .border-white\/15 { border-color: rgb(233 245 221 / .24) !important; }
+        .agent-dashboard-list {
+            border-color: #e1e7df !important;
+            border-radius: 18px !important;
+            box-shadow: 0 6px 20px rgb(15 45 32 / .05) !important;
+        }
+        .agent-dashboard-list .bg-paper { background: #fff !important; }
+        @media (max-width: 639px) {
+            .agent-dashboard-hero { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1.2rem !important; border-radius: 20px !important; }
+            .agent-dashboard-hero::before { right: -48%; top: -330px; width: 420px; }
+            .agent-hero-metrics { grid-template-columns: minmax(0, 1fr); gap: .45rem; margin-top: .9rem; }
+            .agent-hero-metrics > div { padding: .6rem .65rem; }
+            .agent-hero-metrics strong { font-size: .95rem; }
+            .agent-hero-art { display: none; }
+            .agent-dashboard-list { border-radius: 15px !important; }
+        }
+        @media (min-width: 640px) and (max-width: 1199px) { .agent-hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (min-width: 640px) and (max-width: 899px) { .agent-dashboard-hero { grid-template-columns: minmax(0, 1fr) 190px; } .agent-hero-art-card { width: 190px; } }
+    </style>
+    @endpush
 </x-layouts.admin>

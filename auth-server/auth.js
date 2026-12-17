@@ -21,28 +21,31 @@ import bcrypt from "bcryptjs";
 // The server loads ../../.env (Laravel) and ./.env in src/server.js before
 // this module is imported, so process.env is ready here.
 
-const googleRedirectURI = process.env.GOOGLE_REDIRECT_URI || "";
 const GOOGLE_CALLBACK_PATH = "/api/auth/callback/google";
+const baseURL = (process.env.BETTER_AUTH_URL || "http://localhost:3001")
+    .trim()
+    .replace(/\/+$/, "");
+const expectedGoogleRedirectURI = `${baseURL}${GOOGLE_CALLBACK_PATH}`;
+const googleRedirectURI = (process.env.GOOGLE_REDIRECT_URI || expectedGoogleRedirectURI).trim();
 
-/**
- * Derive the service base URL. GOOGLE_REDIRECT_URI is the source of truth for
- * the OAuth callback, so the base URL must line up with it exactly.
- */
-function resolveBaseURL() {
-    if (googleRedirectURI) {
-        if (!googleRedirectURI.endsWith(GOOGLE_CALLBACK_PATH)) {
-            throw new Error(
-                `GOOGLE_REDIRECT_URI must end with "${GOOGLE_CALLBACK_PATH}" ` +
-                    `(received "${googleRedirectURI}").`
-            );
-        }
-        return googleRedirectURI.slice(0, -GOOGLE_CALLBACK_PATH.length);
+try {
+    const parsedBaseURL = new URL(baseURL);
+    if (!['http:', 'https:'].includes(parsedBaseURL.protocol) || parsedBaseURL.pathname !== '/') {
+        throw new Error();
     }
-
-    return process.env.BETTER_AUTH_URL || "http://localhost:3001";
+} catch {
+    throw new Error("BETTER_AUTH_URL must be an absolute http(s) origin, such as http://localhost:3001.");
 }
 
-const baseURL = resolveBaseURL();
+if (googleRedirectURI !== expectedGoogleRedirectURI) {
+    throw new Error(
+        `GOOGLE_REDIRECT_URI must exactly match BETTER_AUTH_URL plus "${GOOGLE_CALLBACK_PATH}".`
+    );
+}
+
+if (!process.env.GOOGLE_CLIENT_ID?.trim() || !process.env.GOOGLE_CLIENT_SECRET?.trim()) {
+    throw new Error("GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must both be configured.");
+}
 const appURL = process.env.APP_URL || "http://localhost:8000";
 const cookieDomain = process.env.COOKIE_DOMAIN || "";
 const isHttps = baseURL.startsWith("https://");
@@ -157,6 +160,7 @@ export const passwordHasher = {
 export const auth = betterAuth({
     appName: "Zein Tour",
     baseURL,
+    basePath: "/api/auth",
     secret: process.env.BETTER_AUTH_SECRET,
     database: pool,
     trustedOrigins,

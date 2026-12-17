@@ -51,6 +51,10 @@
             lightboxOpen: false,
             lightboxImage: '',
             booking: { name: '', phone: '', email: '' },
+            flightDates: @js([
+                'departure' => $package['departure_date'] ?? 'Jadwal menyusul',
+                'return' => $package['return_date'] ?? 'Jadwal menyusul',
+            ]),
 
             init() {
                 this.onVariantChange();
@@ -99,6 +103,14 @@
 
             get airlineList() {
                 return (this.activeVariant && this.activeVariant.airlines) ? this.activeVariant.airlines : [];
+            },
+
+            get departureAirline() {
+                return this.airlineList[0] || null;
+            },
+
+            get returnAirline() {
+                return this.airlineList[this.airlineList.length - 1] || this.departureAirline;
             },
 
             get itineraryLines() {
@@ -241,7 +253,7 @@
                             <div class="pkg-hero-badges">
                                 @if(!empty($package['airline']))
                                     <span class="pkg-hero-badge glass">
-                                        <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                                        <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
                                         {{ $package['airline'] }}
                                     </span>
                                 @endif
@@ -249,11 +261,11 @@
                             <h1>{{ $package['name'] }}</h1>
                             <div class="pkg-hero-meta">
                                 <div class="pkg-hero-meta-item">
-                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5V12l3 1.5"/></svg>
+                                    <svg class="clock-icon clock-icon--inverse" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                     {{ $package['duration'] }}
                                 </div>
                                 <div class="pkg-hero-meta-item">
-                                    <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                                    <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
                                     {{ $package['airline'] ?? 'Maskapai Terpercaya' }}
                                 </div>
                                 <div class="pkg-hero-meta-item">
@@ -287,7 +299,7 @@
                             <div class="pkg-highlights">
                                 <div class="pkg-hl-item">
                                     <div class="pkg-hl-icon">
-                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5V12l3 1.5"/></svg>
+                                        <svg class="clock-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                     </div>
                                     <span class="pkg-hl-val">{{ $package['duration'] }}</span>
                                     <span class="pkg-hl-lbl">Durasi Trip</span>
@@ -297,9 +309,9 @@
                                         @if(!empty($package['airline_departure_logo']))
                                             <img src="{{ $package['airline_departure_logo'] }}" alt="Logo {{ $package['airline'] }}" loading="lazy"
                                                  onerror="this.style.display='none'; if (this.nextElementSibling) { this.nextElementSibling.style.display='block'; }">
-                                            <svg style="display:none" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                                            <svg style="display:none" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
                                         @else
-                                            <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                                            <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
                                         @endif
                                     </div>
                                     <span class="pkg-hl-val">{{ $package['airline'] ?? 'Maskapai Terpercaya' }}</span>
@@ -307,7 +319,11 @@
                                 </div>
                                 <div class="pkg-hl-item">
                                     <div class="pkg-hl-icon">
-                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v13M15 21V12h2a2 2 0 0 1 2 2v7M8 10h1M8 14h1M8 18h1"/></svg>
+                                        <svg viewBox="0 0 48 48" aria-hidden="true">
+                                            <path fill="currentColor" d="M8.5 8h31A2.5 2.5 0 0 1 42 10.5V13H6v-2.5A2.5 2.5 0 0 1 8.5 8ZM9 15h30v22H9zM5.5 37h37a1.5 1.5 0 0 1 0 3h-37a1.5 1.5 0 0 1 0-3Z"/>
+                                            <path fill="#ffffff" d="M14 18h6v5h-6zM22 18h6v5h-6zM30 18h5v5h-5zM14 26h6v5h-6zM22 26h6v5h-6zM30 26h5v5h-5z"/>
+                                            <path fill="#ffffff" d="M20.5 37v-4a3.5 3.5 0 0 1 7 0v4z"/>
+                                        </svg>
                                     </div>
                                     <span class="pkg-hl-val">Makkah &amp; Madinah</span>
                                     <span class="pkg-hl-lbl">Hotel &amp; Akomodasi</span>
@@ -319,7 +335,11 @@
                         <div class="detail-block" id="sec-hotel">
                             <div class="detail-block-title">
                                 <span class="dbt-icon">
-                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v13M15 21V12h2a2 2 0 0 1 2 2v7M8 10h1M8 14h1M8 18h1"/></svg>
+                                    <svg viewBox="0 0 48 48" aria-hidden="true">
+                                        <path fill="currentColor" d="M8.5 8h31A2.5 2.5 0 0 1 42 10.5V13H6v-2.5A2.5 2.5 0 0 1 8.5 8ZM9 15h30v22H9zM5.5 37h37a1.5 1.5 0 0 1 0 3h-37a1.5 1.5 0 0 1 0-3Z"/>
+                                        <path fill="#eef1f5" d="M14 18h6v5h-6zM22 18h6v5h-6zM30 18h5v5h-5zM14 26h6v5h-6zM22 26h6v5h-6zM30 26h5v5h-5z"/>
+                                        <path fill="#eef1f5" d="M20.5 37v-4a3.5 3.5 0 0 1 7 0v4z"/>
+                                    </svg>
                                 </span>
                                 Hotel &amp; Akomodasi
                             </div>
@@ -393,42 +413,57 @@
                         <div class="detail-block" id="sec-jadwal-pesawat">
                             <div class="detail-block-title">
                                 <span class="dbt-icon">
-                                    <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                                    <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
                                 </span>
                                 Informasi Penerbangan
                             </div>
-                            <p class="detail-block-sub">Maskapai Penerbangan yang digunakan pada paket ini.</p>
-
-                            <template x-for="(airline, aIdx) in airlineList" :key="airline.id || aIdx">
-                                <div class="airline-row">
-                                    <div class="airline-logo-box">
-                                        <template x-if="airline.logo">
-                                            <img :src="airline.logo" :alt="'Logo ' + airline.name" loading="lazy"
-                                                 x-on:error="$el.style.display='none'; if ($el.parentElement.querySelector('.airline-logo-txt')) { $el.parentElement.querySelector('.airline-logo-txt').style.display='flex'; }">
+                            <div class="flight-itinerary">
+                                <template x-if="airlineList.length > 0">
+                                    <div>
+                                        <template x-for="flight in [
+                                            { direction: 'Berangkat', from: 'Indonesia', to: 'Arab Saudi', airline: departureAirline, date: flightDates.departure },
+                                            { direction: 'Pulang', from: 'Arab Saudi', to: 'Indonesia', airline: returnAirline, date: flightDates.return }
+                                        ]" :key="flight.direction">
+                                            <div class="flight-leg">
+                                                <div class="airline-logo-box flight-leg-logo">
+                                                    <template x-if="flight.airline && flight.airline.logo">
+                                                        <img :src="flight.airline.logo" :alt="'Logo ' + flight.airline.name" loading="lazy"
+                                                             x-on:error="$el.style.display='none'; if ($el.parentElement.querySelector('.airline-logo-txt')) { $el.parentElement.querySelector('.airline-logo-txt').style.display='flex'; }">
+                                                    </template>
+                                                    <span class="airline-logo-txt" x-show="!flight.airline || !flight.airline.logo" x-text="flight.airline?.code || 'PESAWAT'"></span>
+                                                </div>
+                                                <div class="flight-leg-content">
+                                                    <div class="flight-route-line">
+                                                        <div class="flight-route-point">
+                                                            <strong x-text="flight.from"></strong>
+                                                            <span class="flight-number" x-text="flight.airline ? flight.airline.name + ' · Nomor penerbangan menyusul' : 'Nomor penerbangan menyusul'"></span>
+                                                        </div>
+                                                        <span class="flight-route-arrow" aria-hidden="true">→</span>
+                                                        <div class="flight-route-point flight-route-destination">
+                                                            <strong x-text="flight.to"></strong>
+                                                            <span x-text="flight.direction === 'Berangkat' ? 'Tujuan perjalanan' : 'Kepulangan'"></span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="flight-times">
+                                                        <span>
+                                                            <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
+                                                            <span x-text="flight.direction + ' ' + (flight.date || 'tanggal menyusul')"></span>
+                                                        </span>
+                                                        <span>
+                                                            <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
+                                                            Waktu penerbangan dikonfirmasi maskapai
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </template>
-                                        <span class="airline-logo-txt" :style="airline.logo ? 'display:none' : ''" x-text="airline.code || 'PESAWAT'"></span>
                                     </div>
-                                    <div class="airline-info">
-                                        <h5 x-text="airline.name"></h5>
-                                        <div class="airline-detail">
-                                            <span>
-                                                <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
-                                                Maskapai Penerbangan
-                                            </span>
-                                            <template x-if="airline.code">
-                                                <span>
-                                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h10M4 17h7"/></svg>
-                                                    Kode <span x-text="airline.code"></span>
-                                                </span>
-                                            </template>
-                                        </div>
-                                    </div>
-                                </div>
-                            </template>
+                                </template>
 
-                            <template x-if="airlineList.length === 0">
-                                <p class="airline-empty">Informasi maskapai akan diinformasikan oleh tim kami saat konfirmasi keberangkatan.</p>
-                            </template>
+                                <template x-if="airlineList.length === 0">
+                                    <p class="airline-empty">Informasi maskapai akan diinformasikan oleh tim kami saat konfirmasi keberangkatan.</p>
+                                </template>
+                            </div>
                         </div>
 
                         {{-- JADWAL KEBERANGKATAN --}}
@@ -436,9 +471,9 @@
                             <div class="detail-block-head">
                                 <div class="detail-block-title">
                                     <span class="dbt-icon">
-                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path stroke-linecap="round" d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v1H2V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Z"/><path fill="currentColor" d="M2 10h20v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9Z"/><path fill="#fff" d="M7 12.5h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2zM7 16.3h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2z"/></svg>
                                     </span>
-                                    Jadwal Keberangkatan
+                                    Jadwal Keberangkatan {{ !empty($package['departure_date_raw']) ? \Carbon\Carbon::parse($package['departure_date_raw'])->format('Y') : now()->format('Y') }}
                                 </div>
                                 <button type="button" class="sched-btn" @click="calendarOpen = true">
                                     Lihat Kalender
@@ -459,18 +494,18 @@
                                     <tbody>
                                         @forelse($packageSchedules as $dep)
                                             <tr>
-                                                <td>
+                                                <td data-label="Tgl. Berangkat">
                                                     <strong>{{ $dep['departure_formatted'] }}</strong><br>
                                                     <small>{{ $dep['day_name'] ?? '' }}</small>
                                                 </td>
-                                                <td>{{ $dep['duration_days'] }} Hari</td>
-                                                <td>{{ $dep['airline'] ?? '-' }}</td>
-                                                <td>
+                                                <td data-label="Durasi"><span class="schedule-duration"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ $dep['duration_days'] }} Hari</span></td>
+                                                <td data-label="Maskapai"><span class="schedule-airline">{{ $dep['airline'] ?? '-' }}</span></td>
+                                                <td data-label="Ketersediaan">
                                                     <span class="sched-avail {{ $dep['status_key'] }}">
                                                         <span class="sched-dot"></span>{{ $dep['status_label'] }}
                                                     </span>
                                                 </td>
-                                                <td>
+                                                <td data-label="Aksi">
                                                     @if($dep['status_key'] === 'penuh')
                                                         <button type="button" class="sched-btn disabled" disabled>Penuh</button>
                                                     @else
@@ -494,7 +529,11 @@
                         <div class="detail-block" id="sec-tentang">
                             <div class="detail-block-title">
                                 <span class="dbt-icon">
-                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3v18M6 6h9l-1.5 3L15 12H6"/></svg>
+                                    <svg fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path fill="currentColor" d="M16 2.5c-2.2 0-4 1.8-4 4 0 2.9 4 7 4 7s4-4.1 4-7c0-2.2-1.8-4-4-4zm0 5.6a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2z"/>
+                                        <path fill="currentColor" d="M7.5 10.5c-2.2 0-4 1.8-4 4 0 2.9 4 7 4 7s4-4.1 4-7c0-2.2-1.8-4-4-4zm0 5.6a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2z"/>
+                                        <path d="M16 12.5c0 1.7-4.6.9-4.6 2.8 0 1.8 4.6.9 4.6 2.7 0 .7-.6 1.2-1.3 1.2H8.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
                                 </span>
                                 Itinerari Perjalanan
                             </div>
@@ -526,7 +565,14 @@
                         <div class="detail-block" id="sec-fasilitas">
                             <div class="detail-block-title">
                                 <span class="dbt-icon">
-                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <path d="M2.8 6.2l1.7 1.7 3.2-3.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M2.8 12.2l1.7 1.7 3.2-3.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <circle cx="4.6" cy="18" r="1.7" fill="currentColor"/>
+                                        <rect x="10" y="4.9" width="11" height="2.3" rx="1.15" fill="currentColor"/>
+                                        <rect x="10" y="10.9" width="11" height="2.3" rx="1.15" fill="currentColor"/>
+                                        <rect x="10" y="16.9" width="11" height="2.3" rx="1.15" fill="currentColor"/>
+                                    </svg>
                                 </span>
                                 Sudah Termasuk &amp; Tidak Termasuk
                             </div>
@@ -567,7 +613,12 @@
                         <div class="detail-block">
                             <div class="detail-block-title">
                                 <span class="dbt-icon">
-                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l1 12H5L6 8zM9 8V6a3 3 0 0 1 6 0v2"/></svg>
+                                    <svg fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M8 9V7a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                                        <path fill="currentColor" d="M7 8.5h10a3 3 0 0 1 3 3V18a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6.5a3 3 0 0 1 3-3Z"/>
+                                        <circle cx="9" cy="12" r="1.1" fill="#fff"/>
+                                        <circle cx="15" cy="12" r="1.1" fill="#fff"/>
+                                    </svg>
                                 </span>
                                 Yang Perlu Dibawa
                             </div>

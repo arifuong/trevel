@@ -69,7 +69,7 @@
                     @click="switchTab('manifest')"
                     :class="activeTab === 'manifest' ? 'bg-primary text-white shadow-xs' : 'text-text-body hover:text-ink hover:bg-white/70'"
                     class="px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
                 <span>5. Manifest</span>
             </button>
         </div>

@@ -83,6 +83,7 @@ Route::middleware(['auth', 'jamaah'])->group(function () {
         Route::get('/dashboard', [JamaahDashboardController::class, 'index'])->name('dashboard');
         Route::get('/riwayat', [\App\Http\Controllers\Jamaah\HistoryController::class, 'index'])->name('history');
         Route::get('/pendaftaran', [\App\Http\Controllers\Jamaah\RegistrationController::class, 'create'])->name('registration.create');
+        Route::get('/pendaftaran/paket/{slug}', [\App\Http\Controllers\Jamaah\RegistrationController::class, 'showPackageDetail'])->name('registration.package-detail');
         Route::post('/pendaftaran', [\App\Http\Controllers\Jamaah\RegistrationController::class, 'store'])->name('registration.store');
         Route::get('/status-pendaftaran', [\App\Http\Controllers\Jamaah\RegistrationController::class, 'show'])->name('registration.status');
 
@@ -232,16 +233,6 @@ Route::prefix('admin')->group(function () {
         Route::post('/settings', [\App\Http\Controllers\Admin\SystemSettingController::class, 'update'])->name('admin.settings.update');
         Route::get('/audit-log', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('admin.audit-logs.index');
 
-        // Developer Tools: Generate Data Dummy (khusus admin)
-        Route::prefix('developer-tools/dummy-data')->name('admin.dummy-data.')->group(function () {
-            Route::get('/', [\App\Http\Controllers\Admin\DummyDataController::class, 'index'])->name('index');
-            Route::post('/packages', [\App\Http\Controllers\Admin\DummyDataController::class, 'generatePackages'])->name('packages.generate');
-            Route::post('/jamaah', [\App\Http\Controllers\Admin\DummyDataController::class, 'generateJamaah'])->name('jamaah.generate');
-            Route::delete('/packages', [\App\Http\Controllers\Admin\DummyDataController::class, 'destroyPackages'])->name('packages.destroy');
-            Route::delete('/jamaah', [\App\Http\Controllers\Admin\DummyDataController::class, 'destroyJamaah'])->name('jamaah.destroy');
-            Route::delete('/all', [\App\Http\Controllers\Admin\DummyDataController::class, 'destroyAll'])->name('all.destroy');
-        });
-
         // ── Pengaturan Akun Admin & Super Admin ──
         Route::get('/pengaturan-akun', [\App\Http\Controllers\AccountSettingController::class, 'index'])->name('admin.account-settings.index');
         Route::put('/pengaturan-akun/profil', [\App\Http\Controllers\AccountSettingController::class, 'updateProfile'])->name('admin.account-settings.update-profile');
@@ -256,6 +247,7 @@ Route::prefix('admin')->group(function () {
     // ═══════════════════════════════════════════════════════
     Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('/pendaftaran-manual', [ManualRegistrationController::class, 'create'])->name('admin.manual-registration.create');
+        Route::get('/pendaftaran-manual/paket/{slug}', [ManualRegistrationController::class, 'showPackageDetail'])->name('admin.manual-registration.package-detail');
         Route::post('/pendaftaran-manual', [ManualRegistrationController::class, 'store'])->name('admin.manual-registration.store');
     });
 
@@ -275,6 +267,7 @@ Route::middleware(['auth', 'agen'])->prefix('agen')->name('agen.')->group(functi
 
     // Pendaftaran baru milik Agen memakai alur UI dan URL Agen.
     Route::get('/pendaftaran-manual', [ManualRegistrationController::class, 'create'])->name('manual-registration.create');
+    Route::get('/pendaftaran-manual/paket/{slug}', [ManualRegistrationController::class, 'showPackageDetail'])->name('manual-registration.package-detail');
     Route::post('/pendaftaran-manual', [ManualRegistrationController::class, 'store'])->name('manual-registration.store');
 
     // Pengaturan Akun Agen
@@ -308,6 +301,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/documents/receipt/{payment}', [\App\Http\Controllers\DocumentController::class, 'receipt'])->name('documents.receipt');
     Route::get('/documents/receipt/{payment}/download', [\App\Http\Controllers\DocumentController::class, 'downloadReceipt'])->name('documents.receipt.download');
     Route::get('/documents/receipt/{payment}/pdf', [\App\Http\Controllers\DocumentController::class, 'downloadReceiptPdf'])->name('documents.receipt.pdf');
+    Route::get('/documents/registration/{registration}/member/{member}/form', [\App\Http\Controllers\DocumentController::class, 'registrationFormPreview'])->name('documents.registration-form');
+    Route::get('/documents/registration/{registration}/member/{member}/form-pdf', [\App\Http\Controllers\DocumentController::class, 'downloadRegistrationFormPdf'])->name('documents.registration-form.pdf');
     Route::get('/documents/file/{document}', [\App\Http\Controllers\DocumentController::class, 'viewJamaahDocument'])->name('documents.file.show');
     Route::get('/documents/member-file/{member}/{type}', [\App\Http\Controllers\DocumentController::class, 'viewMemberDocument'])->name('documents.member-file.show');
 });

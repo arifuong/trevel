@@ -172,37 +172,98 @@
     <section id="paket" class="section bg-white border-b border-border">
         <div class="container-page">
 
-            <!-- Judul Section Rata Tengah -->
-            <div data-reveal class="text-center max-w-2xl mx-auto mb-14">
-                <p class="eyebrow">Paket pilihan</p>
-                <h2 class="display-2 mt-3">Paket umrah yang sedang dibuka.</h2>
-                <p class="mt-4 text-sm leading-relaxed text-text-body">
-                    Bandingkan jadwal, durasi, dan akomodasi sebelum memilih keberangkatan.
-                </p>
-            </div>
-
-            @php
-                $desktopPackageLimit = 6;
-                $mobilePackageLimit = 3;
-                $totalPackages = $packages->count();
-                $landingPackages = $packages->take($desktopPackageLimit);
-            @endphp
-
-            <!-- Grid Kartu Paket Compact (Mobile maks. 3, Desktop maks. 6) -->
-            <div data-reveal-stagger="80" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">
-                @foreach($landingPackages as $package)
-                    <x-package-card :package="$package" :company="$company" :hide-on-mobile="$loop->index >= $mobilePackageLimit" />
-                @endforeach
-            </div>
-
-            @if($totalPackages > $mobilePackageLimit)
-                <div data-reveal class="mt-12 flex justify-center {{ $totalPackages > $desktopPackageLimit ? '' : 'lg:hidden' }}">
-                    <a href="{{ route('paket') }}" class="btn btn-outline btn-lg">
-                        Lihat semua paket
-                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                    </a>
+            <div class="landing-packages" data-package-carousel data-reveal>
+                <div class="landing-packages-heading">
+                    <div class="text-center">
+                        <p class="eyebrow">Program terbaru</p>
+                        <h2 class="display-2 mt-3">Paket Umroh</h2>
+                        <p class="mt-3 text-sm leading-relaxed text-text-body">
+                            Pilih jadwal keberangkatan terdekat bersama PT. Zein Internasional.
+                        </p>
+                    </div>
+                    <div class="landing-carousel-controls" aria-label="Kontrol paket">
+                        <button type="button" data-carousel-prev aria-label="Paket sebelumnya">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/></svg>
+                        </button>
+                        <button type="button" data-carousel-next aria-label="Paket berikutnya">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
+                        </button>
+                    </div>
                 </div>
-            @endif
+
+                <div class="landing-packages-track" data-carousel-track tabindex="0" aria-label="Daftar paket umroh. Geser untuk melihat paket lainnya.">
+                    @forelse($packages as $package)
+                        @php
+                            $landingAirline = $package['airlines'][0] ?? null;
+                            $landingLogo = $landingAirline['logo'] ?? $package['airline_departure_logo'] ?? null;
+                            $landingAirlineName = $landingAirline['name'] ?? $package['airline'] ?? 'Maskapai pilihan';
+                            $landingDeparture = !empty($package['departure_date_raw'])
+                                ? \Carbon\Carbon::parse($package['departure_date_raw'])->translatedFormat('d M')
+                                : ($package['departure_date'] ?? null);
+                            $landingDuration = $package['duration'] ?? null;
+                            $landingHotelMakkah = $package['hotel_makkah'] ?? null;
+                            $landingHotelMadinah = $package['hotel_madinah'] ?? null;
+                            $landingHotelStars = $package['variants'][0]['hotel_makkah_star'] ?? null;
+                        @endphp
+                        <article class="landing-package-card" data-carousel-card>
+                            <a href="{{ route('paket.detail', $package['slug']) }}" class="landing-package-image" aria-label="Lihat {{ $package['name'] }}">
+                                <img src="{{ $package['thumbnail'] }}" alt="{{ $package['name'] }}" loading="lazy" decoding="async">
+                                <span class="landing-package-image-shade" aria-hidden="true"></span>
+                                @if(!empty($package['is_sold_out']))
+                                    <span class="landing-package-status">Seat habis</span>
+                                @endif
+                                <span class="landing-package-image-meta">
+                                    @if($landingDeparture && $landingDeparture !== '-')
+                                        <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v1H2V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Z"/><path fill="currentColor" d="M2 10h20v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9Z"/><path fill="#fff" d="M7 12.5h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2zM7 16.3h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2z"/></svg>{{ $landingDeparture }}</span>
+                                    @endif
+                                    @if($landingDuration)
+                                        <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ $landingDuration }}</span>
+                                    @endif
+                                </span>
+                            </a>
+                            <div class="landing-package-content">
+                                <h3>{{ $package['name'] }}</h3>
+                                <div class="landing-package-badges">
+                                    <span class="landing-package-badge">
+                                        @if($landingLogo)<img src="{{ $landingLogo }}" alt="" loading="lazy">@else<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>@endif
+                                        {{ $landingAirlineName }}
+                                    </span>
+                                    @if($landingHotelStars)
+                                        <span class="landing-package-badge"><span class="landing-package-star">★</span> Bintang {{ $landingHotelStars }}</span>
+                                    @endif
+                                </div>
+                                <div class="landing-package-hotels">
+                                    @foreach([$landingHotelMakkah, $landingHotelMadinah] as $hotelName)
+                                        @if($hotelName)
+                                            <p><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 21h18v-2H3v2zm2-4h14V5H5v12zm3-9h2v2H8V8zm0 4h2v2H8v-2zm6-4h2v2h-2V8zm0 4h2v2h-2v-2zM2 3h20v2H2V3z"/></svg>{{ $hotelName }}</p>
+                                        @endif
+                                    @endforeach
+                                </div>
+                                <div class="landing-package-footer">
+                                    <div>
+                                        <span>Mulai dari</span>
+                                        @if(!empty($package['old_price']))
+                                            <del class="landing-package-old-price">{{ $package['old_price'] }}</del>
+                                        @endif
+                                        <strong>{{ $package['price_formatted'] }} <small>/ orang</small></strong>
+                                    </div>
+                                    <a href="{{ route('paket.detail', $package['slug']) }}">Detail <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+                                </div>
+                            </div>
+                        </article>
+                    @empty
+                        <div class="landing-packages-empty">Paket keberangkatan akan segera tersedia.</div>
+                    @endforelse
+                </div>
+
+                @if($packages->count() > 1)
+                    <div class="landing-carousel-pagination" data-carousel-pagination aria-label="Pilih posisi paket"></div>
+                @endif
+
+                <div class="landing-packages-cta">
+                    <a href="{{ route('paket') }}">Lihat Semua Paket Umroh <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+                </div>
+            </div>
 
         </div>
     </section>
@@ -511,87 +572,91 @@
         <section id="skema-perjalanan" class="section relative z-10 scroll-mt-24">
             <div class="container-page">
 
-            <div data-reveal class="text-center max-w-2xl mx-auto mb-14">
-                <h2 class="display-2 text-white">Udara dan darat, satu standar layanan</h2>
-                <p class="text-sm text-white/70 mt-4 leading-relaxed max-w-xl mx-auto">
-                    Standar layanan transportasi lengkap mulai dari bandara keberangkatan dan kedatangan hingga armada di Tanah Suci.
-                </p>
+            <div data-reveal class="journey-head">
+                <img class="journey-watermark" src="{{ asset('images/logo-zein-white.webp') }}" alt="" aria-hidden="true" loading="lazy">
+                <div class="journey-icon">
+                    <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
+                </div>
+                <div class="journey-head-text">
+                    <h2>Udara dan darat, satu standar layanan</h2>
+                    <p>Standar layanan transportasi lengkap mulai dari bandara keberangkatan dan kedatangan hingga armada di Tanah Suci.</p>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
                 <!-- TRANSPORTASI UDARA -->
-                <div data-reveal class="bg-white rounded-2xl p-6 sm:p-8 border border-border shadow-lg flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center gap-3 mb-5">
-                            <div class="w-11 h-11 rounded-2xl bg-primary-light text-primary flex items-center justify-center shrink-0">
-                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" /></svg>
-                            </div>
-                            <div>
-                                <h3 class="font-display text-lg font-semibold text-text-main">Transportasi udara</h3>
-                            </div>
+                <article data-reveal class="journey-card">
+                    <div class="journey-card-head">
+                        <img class="journey-watermark" src="{{ asset('images/logo-zein-white.webp') }}" alt="" aria-hidden="true" loading="lazy">
+                        <div class="journey-icon">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
+                        </div>
+                        <div>
+                            <span class="journey-kicker">Transportasi</span>
+                            <h3 class="font-display text-lg font-semibold text-text-main">Transportasi udara</h3>
+                        </div>
+                    </div>
+
+                    <div class="journey-body">
+                        <div class="journey-sub">
+                            <h4>Di Bandara Keberangkatan dan Kedatangan</h4>
                         </div>
 
-                        <div class="mb-5 pb-3 border-b border-border">
-                            <h4 class="text-[13px] font-semibold text-primary">
-                                Di Bandara Keberangkatan dan Kedatangan
-                            </h4>
-                        </div>
-
-                        <ul class="space-y-3.5 text-xs sm:text-sm text-ink">
-                            <li class="flex items-start gap-3">
-                                <span class="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0"></span>
-                                <span class="leading-relaxed">Jamaah didampingi oleh tour leader dari Indonesia.</span>
+                        <ul class="journey-list">
+                            <li class="journey-item">
+                                <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                <span class="journey-item-text">Jamaah didampingi oleh tour leader dari Indonesia.</span>
                             </li>
-                            <li class="flex items-start gap-3">
-                                <span class="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0"></span>
-                                <span class="leading-relaxed">Jamaah dijemput oleh petugas handling di bandara Jeddah atau Madinah.</span>
+                            <li class="journey-item">
+                                <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                <span class="journey-item-text">Jamaah dijemput oleh petugas handling di bandara Jeddah atau Madinah.</span>
                             </li>
-                            <li class="flex items-start gap-3">
-                                <span class="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0"></span>
-                                <span class="leading-relaxed">Bagasi diangkut oleh porter yang telah disiapkan oleh petugas handling.</span>
+                            <li class="journey-item">
+                                <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                <span class="journey-item-text">Bagasi diangkut oleh porter yang telah disiapkan oleh petugas handling.</span>
                             </li>
-                            <li class="flex items-start gap-3">
-                                <span class="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0"></span>
-                                <span class="leading-relaxed">Jamaah diberikan makanan berupa catering/snack.</span>
+                            <li class="journey-item">
+                                <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                <span class="journey-item-text">Jamaah diberikan makanan berupa catering/snack.</span>
                             </li>
                         </ul>
                     </div>
-                </div>
+                </article>
 
                 <!-- TRANSPORTASI DARAT -->
-                <div data-reveal class="bg-white rounded-2xl p-6 sm:p-8 border border-border shadow-lg flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center gap-3 mb-5">
-                            <div class="w-11 h-11 rounded-2xl bg-primary-light text-primary flex items-center justify-center shrink-0">
-                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" /></svg>
-                            </div>
-                            <div>
-                                <h3 class="font-display text-lg font-semibold text-text-main">Transportasi darat</h3>
-                            </div>
+                <article data-reveal class="journey-card">
+                    <div class="journey-card-head">
+                        <img class="journey-watermark" src="{{ asset('images/logo-zein-white.webp') }}" alt="" aria-hidden="true" loading="lazy">
+                        <div class="journey-icon">
+                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" /></svg>
+                        </div>
+                        <div>
+                            <span class="journey-kicker">Transportasi</span>
+                            <h3 class="font-display text-lg font-semibold text-text-main">Transportasi darat</h3>
+                        </div>
+                    </div>
+
+                    <div class="journey-body">
+                        <div class="journey-sub">
+                            <h4>Bus Syariah Kinglong &amp; Mercedes Benz (49 Seat)</h4>
                         </div>
 
-                        <div class="mb-5 pb-3 border-b border-border">
-                            <h4 class="text-[13px] font-semibold text-primary">
-                                Bus Syariah Kinglong & Mercedes Benz (49 Seat)
-                            </h4>
-                        </div>
-
-                        <ul class="space-y-3.5 text-xs sm:text-sm text-ink">
-                            <li class="flex items-start gap-3">
-                                <span class="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0"></span>
-                                <span class="leading-relaxed">Disediakan Bus Syariah jenis <strong>Kinglong & Mercedes Benz</strong> dengan kapasitas <strong>49 seat</strong>, full AC dan memiliki toilet di dalamnya untuk mengantar jamaah ke hotel, tempat ibadah dan tempat-tempat ziarah.</span>
+                        <ul class="journey-list">
+                            <li class="journey-item">
+                                <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                <span class="journey-item-text">Disediakan Bus Syariah jenis <strong>Kinglong &amp; Mercedes Benz</strong> dengan kapasitas <strong>49 seat</strong>, full AC dan memiliki toilet di dalamnya untuk mengantar jamaah ke hotel, tempat ibadah dan tempat-tempat ziarah.</span>
                             </li>
-                            <li class="flex items-start gap-3">
-                                <span class="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0"></span>
-                                <span class="leading-relaxed">Disediakan snack pada setiap perjalanan.</span>
+                            <li class="journey-item">
+                                <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                <span class="journey-item-text">Disediakan snack pada setiap perjalanan.</span>
                             </li>
-                            <li class="flex items-start gap-3">
-                                <span class="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0"></span>
-                                <span class="leading-relaxed">Didampingi Muthawif / Guide yang berpengalaman.</span>
+                            <li class="journey-item">
+                                <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                <span class="journey-item-text">Didampingi Muthawif / Guide yang berpengalaman.</span>
                             </li>
                         </ul>
                     </div>
-                </div>
+                </article>
             </div>
 
         </div>
@@ -604,79 +669,83 @@
     <section id="layanan-saudi" class="section relative z-10 scroll-mt-24">
         <div class="container-page">
 
-            <div data-reveal class="text-center max-w-2xl mx-auto mb-14">
-                <h2 class="display-2 text-white">Hotel, bimbingan, dan ziarah</h2>
-                <p class="text-sm text-white/70 mt-4 leading-relaxed max-w-xl mx-auto">
-                    Standar pelayanan hotel, bimbingan ibadah & ziarah, serta destinasi tempat ziarah bersejarah yang dikunjungi di Madinah, Makkah, dan Jeddah.
-                </p>
+            <div data-reveal class="journey-head">
+                <img class="journey-watermark" src="{{ asset('images/logo-zein-white.webp') }}" alt="" aria-hidden="true" loading="lazy">
+                <div class="journey-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" /></svg>
+                </div>
+                <div class="journey-head-text">
+                    <h2>Hotel, bimbingan, dan ziarah</h2>
+                    <p>Standar pelayanan hotel, bimbingan ibadah &amp; ziarah, serta destinasi tempat ziarah bersejarah yang dikunjungi di Madinah, Makkah, dan Jeddah.</p>
+                </div>
             </div>
 
             <!-- Baris 1: Pelayanan di Hotel & Ibadah dan Ziarah (2 Kolom) -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch mb-10">
-                
+
                 <!-- PELAYANAN DI HOTEL -->
-                <div data-reveal class="bg-white rounded-2xl p-6 sm:p-8 border border-border shadow-lg flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center gap-3 mb-5">
-                            <div class="w-11 h-11 rounded-2xl bg-primary-light text-primary flex items-center justify-center shrink-0">
-                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" /></svg>
-                            </div>
-                            <div>
-                                <h3 class="font-display text-lg font-semibold text-text-main">Pelayanan di hotel</h3>
-                            </div>
+                <article data-reveal class="journey-card">
+                    <div class="journey-card-head">
+                        <img class="journey-watermark" src="{{ asset('images/logo-zein-white.webp') }}" alt="" aria-hidden="true" loading="lazy">
+                        <div class="journey-icon">
+                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" /></svg>
+                        </div>
+                        <div>
+                            <span class="journey-kicker">Akomodasi</span>
+                            <h3 class="font-display text-lg font-semibold text-text-main">Pelayanan di hotel</h3>
+                        </div>
+                    </div>
+
+                    <div class="journey-body">
+                        <div class="journey-sub">
+                            <h4>Kenyamanan &amp; Fasilitas Akomodasi</h4>
                         </div>
 
-                        <div class="mb-5 pb-3 border-b border-border">
-                            <h4 class="text-[13px] font-semibold text-primary">
-                                Kenyamanan & Fasilitas Akomodasi
-                            </h4>
-                        </div>
-
-                        <ul class="space-y-3.5 text-xs sm:text-sm text-ink">
+                        <ul class="journey-list">
                             @foreach($saudiServices['hotel']['points'] as $pt)
-                                <li class="flex items-start gap-3">
-                                    <span class="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0"></span>
-                                    <span class="leading-relaxed">{{ $pt }}</span>
+                                <li class="journey-item">
+                                    <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                    <span class="journey-item-text">{{ $pt }}</span>
                                 </li>
                             @endforeach
                         </ul>
                     </div>
-                </div>
+                </article>
 
                 <!-- IBADAH DAN ZIARAH -->
-                <div data-reveal class="bg-white rounded-2xl p-6 sm:p-8 border border-border shadow-lg flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center gap-3 mb-5">
-                            <div class="w-11 h-11 rounded-2xl bg-primary-light text-primary flex items-center justify-center shrink-0">
-                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg>
-                            </div>
-                            <div>
-                                <h3 class="font-display text-lg font-semibold text-text-main">Ibadah dan ziarah</h3>
-                            </div>
+                <article data-reveal class="journey-card">
+                    <div class="journey-card-head">
+                        <img class="journey-watermark" src="{{ asset('images/logo-zein-white.webp') }}" alt="" aria-hidden="true" loading="lazy">
+                        <div class="journey-icon">
+                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg>
+                        </div>
+                        <div>
+                            <span class="journey-kicker">Bimbingan</span>
+                            <h3 class="font-display text-lg font-semibold text-text-main">Ibadah dan ziarah</h3>
+                        </div>
+                    </div>
+
+                    <div class="journey-body">
+                        <div class="journey-sub">
+                            <h4>Bimbingan &amp; Pendampingan Ibadah</h4>
                         </div>
 
-                        <div class="mb-5 pb-3 border-b border-border">
-                            <h4 class="text-[13px] font-semibold text-primary">
-                                Bimbingan & Pendampingan Ibadah
-                            </h4>
-                        </div>
-
-                        <ul class="space-y-3.5 text-xs sm:text-sm text-ink">
+                        <ul class="journey-list">
                             @foreach($saudiServices['ibadah_ziarah']['points'] as $pt)
-                                <li class="flex items-start gap-3">
-                                    <span class="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0"></span>
-                                    <span class="leading-relaxed">{{ $pt }}</span>
+                                <li class="journey-item">
+                                    <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                    <span class="journey-item-text">{{ $pt }}</span>
                                 </li>
                             @endforeach
                         </ul>
                     </div>
-                </div>
+                </article>
 
             </div>
 
             <!-- Baris 2: TEMPAT-TEMPAT ZIARAH YANG DIKUNJUNGI -->
             <div data-reveal class="bg-white rounded-2xl p-6 sm:p-8 lg:p-10 border border-border shadow-lg">
-                
+
                 {{-- HEADER SECTION --}}
                 <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 mb-7 sm:mb-9 pb-5 sm:pb-6 border-b border-border">
                     <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-paper border border-border text-primary flex items-center justify-center shrink-0 shadow-2xs">
@@ -695,7 +764,7 @@
 
                 {{-- CARD MADINAH, MAKKAH, JEDDAH --}}
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7 items-stretch">
-                    
+
                     {{-- 1. Madinah --}}
                     <div class="group flex h-full flex-col rounded-2xl border border-border bg-white p-6 transition-colors duration-200 hover:border-primary/30 sm:p-7">
                         <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-border">
@@ -703,14 +772,12 @@
                                 Madinah
                             </h4>
                             <span class="inline-flex items-center gap-1.5 rounded-md border border-border bg-paper px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-primary">
-                                <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
                                 6 Tempat
                             </span>
                         </div>
                         <ul class="space-y-3 text-xs sm:text-sm text-ink flex-1">
                             @foreach($saudiServices['tempat_ziarah']['locations']['Madinah'] as $loc)
                                 <li class="flex items-center gap-2.5 group/item">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0 group-hover/item:scale-125 group-hover/item:bg-primary transition-all"></span>
                                     <span class="font-medium text-ink leading-relaxed">{{ $loc }}</span>
                                 </li>
                             @endforeach
@@ -724,14 +791,12 @@
                                 Makkah
                             </h4>
                             <span class="inline-flex items-center gap-1.5 rounded-md border border-border bg-paper px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-primary">
-                                <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
                                 11 Tempat
                             </span>
                         </div>
                         <ul class="space-y-3 text-xs sm:text-sm text-ink flex-1">
                             @foreach($saudiServices['tempat_ziarah']['locations']['Makkah'] as $loc)
                                 <li class="flex items-center gap-2.5 group/item">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0 group-hover/item:scale-125 group-hover/item:bg-primary transition-all"></span>
                                     <span class="font-medium text-ink leading-relaxed">{{ $loc }}</span>
                                 </li>
                             @endforeach
@@ -745,14 +810,12 @@
                                 Jeddah
                             </h4>
                             <span class="inline-flex items-center gap-1.5 rounded-md border border-border bg-paper px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-primary">
-                                <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
                                 4 Tempat
                             </span>
                         </div>
                         <ul class="space-y-3 text-xs sm:text-sm text-ink flex-1">
                             @foreach($saudiServices['tempat_ziarah']['locations']['Jeddah'] as $loc)
                                 <li class="flex items-center gap-2.5 group/item">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0 group-hover/item:scale-125 group-hover/item:bg-primary transition-all"></span>
                                     <span class="font-medium text-ink leading-relaxed">{{ $loc }}</span>
                                 </li>
                             @endforeach
@@ -1672,5 +1735,198 @@
 
         </div>
     </section>
+
+@push('styles')
+<style>
+    /* Skema perjalanan & layanan Saudi */
+    .journey-head { position: relative; display: flex; align-items: center; gap: 16px; overflow: hidden; margin-bottom: 2.5rem; padding: 22px 24px; border-radius: 20px; background: linear-gradient(135deg, #08241a 0%, #14523c 55%, #1d6a4e 100%); box-shadow: 0 16px 38px rgba(8, 36, 26, .18); }
+    .journey-head::after { content: ''; position: absolute; top: -70px; right: -50px; width: 200px; height: 200px; border: 32px solid rgba(217, 231, 172, .07); border-radius: 50%; pointer-events: none; }
+    .journey-head .journey-icon { width: 54px; height: 54px; border-radius: 16px; }
+    .journey-head .journey-icon svg { width: 26px; height: 26px; }
+    .journey-head-text { position: relative; z-index: 1; min-width: 0; }
+    .journey-head h2 { color: #fff; font-family: var(--font-display); font-size: clamp(1.25rem, 2.4vw, 1.65rem); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+    .journey-head p { max-width: 720px; margin: 6px 0 0; color: rgba(255, 255, 255, .76); font-size: 13px; line-height: 1.6; }
+    @media (min-width: 768px) { .journey-head { gap: 18px; padding: 26px 30px; } .journey-head p { font-size: 13.5px; } }
+    .journey-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #dce3d8; border-radius: 20px; background: #fff; box-shadow: 0 16px 38px rgba(8, 36, 26, .18); transition: transform .28s ease, box-shadow .28s ease; }
+    .journey-card:hover { transform: translateY(-4px); box-shadow: 0 22px 48px rgba(8, 36, 26, .24); }
+    .journey-card-head { position: relative; display: flex; align-items: center; gap: 14px; overflow: hidden; padding: 22px 24px; background: linear-gradient(135deg, #08241a 0%, #14523c 55%, #1d6a4e 100%); }
+    .journey-card-head::after { content: ''; position: absolute; top: -70px; right: -55px; width: 190px; height: 190px; border: 30px solid rgba(217, 231, 172, .07); border-radius: 50%; pointer-events: none; }
+    .journey-watermark { position: absolute; top: 50%; right: 12px; width: 150px; max-width: 32%; height: auto; transform: translateY(-50%); opacity: .08; filter: brightness(0) invert(1); pointer-events: none; user-select: none; }
+    .journey-head > .journey-watermark { right: 24px; width: 190px; max-width: 26%; opacity: .09; }
+    .journey-icon { position: relative; z-index: 1; display: flex; width: 48px; height: 48px; flex-shrink: 0; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, .24); border-radius: 14px; background: rgba(255, 255, 255, .12); color: #e6f0b8; }
+    .journey-icon svg { width: 24px; height: 24px; }
+    .journey-card-head h3 { position: relative; z-index: 1; color: #fff; }
+    .journey-kicker { position: relative; z-index: 1; display: block; margin-bottom: 1px; color: #c9dc8a; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .journey-body { display: flex; flex: 1; flex-direction: column; padding: 20px 24px 22px; }
+    .journey-sub { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); }
+    .journey-sub::before { content: ''; width: 4px; height: 15px; flex-shrink: 0; border-radius: 999px; background: var(--color-accent); }
+    .journey-sub h4 { color: var(--color-primary); font-size: 12.5px; font-weight: 700; line-height: 1.45; }
+    .journey-list { display: flex; flex-direction: column; }
+    .journey-item { display: flex; align-items: flex-start; gap: 12px; border-bottom: 1px solid #eef1ea; padding: 12px 8px; transition: background .2s ease; }
+    .journey-item:last-child { border-bottom: 0; }
+    .journey-item:hover { background: #f7faf5; }
+    .journey-check { display: inline-flex; width: 22px; height: 22px; flex: 0 0 auto; align-items: center; justify-content: center; margin-top: 1px; border-radius: 7px; background: var(--color-primary-light); color: var(--color-primary); }
+    .journey-check svg { width: 13px; height: 13px; }
+    .journey-item-text { color: var(--color-text-body); font-size: 13px; line-height: 1.65; }
+    .journey-item-text strong { color: var(--color-ink); font-weight: 600; }
+    @media (min-width: 640px) { .journey-item-text { font-size: 13.5px; } }
+    .landing-packages { position: relative; max-width: 1010px; margin: 0 auto; }
+    .landing-packages-heading { margin: 0 auto 24px; }
+    .landing-packages-heading .eyebrow { display: inline-flex; align-items: center; padding: 5px 12px; border: 1px solid var(--color-sage-dark); border-radius: 999px; background: var(--color-sage); color: var(--color-primary); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .landing-packages-heading .display-2 { color: var(--color-ink); }
+    .landing-packages-heading p:last-child { color: var(--color-text-body); }
+    .landing-packages-track { display: flex; gap: 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; cursor: grab; padding: 2px 3px 8px; touch-action: pan-y; }
+    .landing-packages-track::-webkit-scrollbar { display: none; }
+    .landing-packages-track.is-dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
+    .landing-package-card { display: flex; flex: 0 0 calc((100% - 36px) / 3); min-width: 0; flex-direction: column; overflow: hidden; scroll-snap-align: start; border: 1px solid var(--color-sage-dark); border-radius: 17px; background: #fff; box-shadow: 0 5px 18px rgba(8, 36, 26, .08); transition: box-shadow .2s ease, transform .2s ease; }
+    .landing-package-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(8, 36, 26, .12); }
+    .landing-package-image { position: relative; display: block; overflow: hidden; aspect-ratio: 1 / 1; background: #f1f3f6; }
+    .landing-package-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+    .landing-package-card:hover .landing-package-image img { transform: scale(1.035); }
+    .landing-package-image-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 36, 26, .18) 0%, rgba(8, 36, 26, 0) 32%, rgba(8, 36, 26, 0) 54%, rgba(8, 36, 26, .62) 100%); pointer-events: none; }
+    .landing-package-status { position: absolute; top: 12px; left: 12px; border-radius: 999px; background: #b42318; padding: 5px 10px; color: #fff; font-size: 10px; font-weight: 700; }
+    .landing-package-image-meta { position: absolute; right: 9px; bottom: 9px; left: 9px; z-index: 2; display: flex; flex-wrap: wrap; gap: 5px; color: #fff; }
+    .landing-package-image-meta span { display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255, 255, 255, .38); border-radius: 999px; background: linear-gradient(120deg, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, 0) 45%), rgba(86, 98, 106, .5); padding: 5px 11px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -1px 1px rgba(0, 0, 0, .12), 0 4px 12px rgba(8, 36, 26, .2); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 1.2; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); -webkit-backdrop-filter: blur(10px) saturate(150%); backdrop-filter: blur(10px) saturate(150%); }
+    .landing-package-image-meta svg { width: 13px; height: 13px; flex-shrink: 0; color: #f4c552; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .2)); }
+    .landing-package-content { display: flex; flex: 1; flex-direction: column; padding: 14px 15px 15px; }
+    .landing-package-content h3 { min-height: 40px; margin: 0 0 8px; color: var(--color-primary); font-size: 14px; font-weight: 700; line-height: 1.4; }
+    .landing-package-badges { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
+    .landing-package-badge { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; border: 1px solid #dce4f2; border-radius: 999px; background: #f6f8fc; padding: 4px 8px; color: #526985; font-size: 10px; line-height: 1.2; }
+    .landing-package-badge img { width: 18px; height: 14px; object-fit: contain; }
+    .landing-package-badge svg { width: 13px; height: 13px; color: var(--color-primary); }
+    .landing-package-star { color: var(--color-accent-ink); }
+    .landing-package-hotels { display: grid; gap: 7px; margin: 12px 0 10px; }
+    .landing-package-hotels p { display: flex; align-items: center; gap: 7px; overflow: hidden; margin: 0; color: var(--color-text-body); font-size: 10.5px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+    .landing-package-hotels svg { width: 13px; height: 13px; flex: 0 0 auto; color: var(--color-accent-ink); }
+    .landing-package-footer { display: flex; align-items: end; justify-content: space-between; gap: 8px; margin-top: auto; border-top: 1px solid var(--color-sage-dark); padding-top: 12px; }
+    .landing-package-footer div { min-width: 0; }
+    .landing-package-footer div > span { display: block; margin-bottom: 4px; color: var(--color-text-muted); font-size: 10px; }
+    .landing-package-old-price { display: block; margin: 0 0 3px; color: var(--color-text-muted); font-size: 10px; line-height: 1.1; text-decoration: line-through; }
+    .landing-package-footer strong { display: block; color: var(--color-ink); font-size: 15px; font-weight: 700; white-space: nowrap; }
+    .landing-package-footer small { color: var(--color-text-muted); font-size: 10px; font-weight: 400; }
+    .landing-package-footer a { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 6px; min-height: 34px; border-radius: 11px; background: var(--color-primary); padding: 0 15px; color: #fff; font-size: 11px; font-weight: 700; transition: background .2s ease; }
+    .landing-package-footer a:hover { background: var(--color-primary-hover); }
+    .landing-package-footer a svg { width: 14px; height: 14px; }
+    .landing-carousel-controls { position: absolute; top: 50%; left: -19px; right: -19px; z-index: 2; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+    .landing-carousel-controls button { display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center; border: 1px solid var(--color-sage-dark); border-radius: 50%; background: #fff; color: var(--color-primary); box-shadow: 0 3px 12px rgba(8, 36, 26, .13); cursor: pointer; pointer-events: auto; transition: opacity .2s ease, transform .2s ease; }
+    .landing-carousel-controls button:hover { transform: scale(1.06); }
+    .landing-carousel-controls button:disabled { opacity: .38; cursor: default; }
+    .landing-carousel-controls button svg { width: 18px; height: 18px; }
+    .landing-carousel-pagination { display: flex; min-height: 20px; align-items: center; justify-content: center; gap: 7px; margin-top: 17px; }
+    .landing-carousel-pagination button { width: 8px; height: 5px; border: 0; border-radius: 999px; background: var(--color-sage-dark); padding: 0; cursor: pointer; transition: width .2s ease, background .2s ease; }
+    .landing-carousel-pagination button.is-active { width: 19px; background: var(--color-accent); }
+    .landing-packages-cta { display: flex; justify-content: center; margin-top: 28px; }
+    .landing-packages-cta a { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; border-radius: 999px; background: var(--color-primary); padding: 0 24px; color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 5px 14px rgba(20, 82, 60, .22); transition: background .2s ease, transform .2s ease; }
+    .landing-packages-cta a:hover { transform: translateY(-1px); background: var(--color-primary-hover); }
+    .landing-packages-cta svg { width: 16px; height: 16px; }
+    .landing-packages-empty { width: 100%; padding: 45px 20px; text-align: center; color: #748198; }
+    @media (max-width: 900px) { .landing-package-card { flex-basis: calc((100% - 18px) / 2); } }
+    @media (max-width: 600px) {
+        .landing-packages { max-width: 100%; }
+        .landing-packages-heading { margin-bottom: 19px; }
+        .landing-packages-heading .display-2 { font-size: clamp(28px, 8vw, 36px); }
+        .landing-packages-track { gap: 13px; margin-right: -1rem; padding-right: 1rem; }
+        .landing-package-card { flex-basis: min(82vw, 350px); border-radius: 15px; }
+        .landing-package-image { aspect-ratio: 1 / .94; }
+        .landing-package-content { padding: 12px; }
+        .landing-package-content h3 { min-height: 38px; font-size: 13px; }
+        .landing-package-footer strong { font-size: 14px; }
+        .landing-package-footer a { min-height: 32px; padding: 0 12px; }
+        .landing-carousel-controls { left: -7px; right: -7px; }
+        .landing-carousel-controls button { width: 32px; height: 32px; }
+        .landing-carousel-pagination { justify-content: flex-start; padding-right: 82px; margin-top: 12px; }
+        .landing-packages-cta { margin-top: 23px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .landing-packages-track { scroll-behavior: auto; } .landing-package-card, .landing-package-image img, .landing-carousel-controls button, .landing-packages-cta a { transition: none; } }
+</style>
+@endpush
+
+@push('scripts')
+<script>
+    (() => {
+        const root = document.querySelector('[data-package-carousel]');
+        if (!root) return;
+        const track = root.querySelector('[data-carousel-track]');
+        const cards = [...root.querySelectorAll('[data-carousel-card]')];
+        const prev = root.querySelector('[data-carousel-prev]');
+        const next = root.querySelector('[data-carousel-next]');
+        const pagination = root.querySelector('[data-carousel-pagination]');
+        if (!track || cards.length < 1) return;
+
+        let activeIndex = 0;
+        let dots = [];
+        const getStep = () => cards[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).gap || 0);
+        const getMaxIndex = () => Math.max(0, Math.round((track.scrollWidth - track.clientWidth) / getStep()));
+        const update = () => {
+            const step = getStep();
+            activeIndex = Math.min(getMaxIndex(), Math.max(0, Math.round(track.scrollLeft / step)));
+            if (prev) prev.disabled = track.scrollLeft <= 2;
+            if (next) next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+            dots.forEach((dot, index) => {
+                const active = index === activeIndex;
+                dot.classList.toggle('is-active', active);
+                dot.setAttribute('aria-current', active ? 'true' : 'false');
+            });
+        };
+        const buildDots = () => {
+            if (!pagination) return;
+            const count = getMaxIndex() + 1;
+            pagination.replaceChildren();
+            dots = Array.from({ length: count }, (_, index) => {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.setAttribute('aria-label', `Tampilkan posisi paket ${index + 1}`);
+                dot.addEventListener('click', () => track.scrollTo({ left: index * getStep(), behavior: 'smooth' }));
+                pagination.append(dot);
+                return dot;
+            });
+            update();
+        };
+        prev?.addEventListener('click', () => track.scrollBy({ left: -getStep(), behavior: 'smooth' }));
+        next?.addEventListener('click', () => track.scrollBy({ left: getStep(), behavior: 'smooth' }));
+        track.addEventListener('scroll', update, { passive: true });
+
+        let pointerStart = null;
+        let startScroll = 0;
+        let dragged = false;
+        track.addEventListener('pointerdown', (event) => {
+            if (event.pointerType !== 'mouse' || event.button !== 0) return;
+            pointerStart = event.clientX;
+            startScroll = track.scrollLeft;
+            dragged = false;
+        });
+        track.addEventListener('pointermove', (event) => {
+            if (pointerStart === null) return;
+            const distance = event.clientX - pointerStart;
+            if (Math.abs(distance) > 5) {
+                dragged = true;
+                track.classList.add('is-dragging');
+                track.scrollLeft = startScroll - distance;
+            }
+        });
+        const stopDrag = () => {
+            if (pointerStart === null) return;
+            pointerStart = null;
+            track.classList.remove('is-dragging');
+            if (dragged) {
+                const preventClick = (event) => { event.preventDefault(); event.stopPropagation(); };
+                track.addEventListener('click', preventClick, { capture: true, once: true });
+                window.setTimeout(() => track.removeEventListener('click', preventClick, true), 0);
+            }
+        };
+        track.addEventListener('pointerup', stopDrag);
+        track.addEventListener('pointercancel', stopDrag);
+        track.addEventListener('pointerleave', stopDrag);
+        track.addEventListener('dragstart', (event) => event.preventDefault());
+
+        buildDots();
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            window.clearTimeout(resizeTimer);
+            resizeTimer = window.setTimeout(buildDots, 120);
+        }, { passive: true });
+    })();
+</script>
+@endpush
 
 </x-layouts.main>

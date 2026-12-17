@@ -100,6 +100,36 @@ class RegistrationController extends Controller
     }
 
     /**
+     * Tampilkan detail paket di dalam portal Jamaah (tetap di dalam akun, bukan landing page).
+     */
+    public function showPackageDetail(string $slug, \App\Services\PackageQuotaService $packageQuotaService)
+    {
+        $packageModel = Package::where('slug', $slug)
+            ->where('status', 'aktif')
+            ->with([
+                'includes',
+                'excludes',
+                'variants' => function ($q) {
+                    $q->where('status', 'aktif')->orderBy('sort_order')->with([
+                        'prices' => fn($qp) => $qp->where('is_active', true)->orderBy('sort_order'),
+                        'airlines',
+                        'hotelMakkah',
+                        'hotelMadinah',
+                    ]);
+                },
+            ])
+            ->firstOrFail();
+
+        $packageQuotaService->applyToPackages(collect([$packageModel]));
+
+        return view('shared.package-detail', [
+            'packageModel' => $packageModel,
+            'layoutComponent' => 'layouts.jamaah',
+            'backRoute' => route('jamaah.registration.create'),
+        ]);
+    }
+
+    /**
      * Simpan pendaftaran paket dan seluruh anggota keluarga + upload & kompresi dokumen.
      * PRD Section 6.3, 6.4, 9, 10, 11
      */
@@ -163,6 +193,7 @@ class RegistrationController extends Controller
                 'package_variant_id' => $variant?->id,
                 'room_type' => $roomType,
                 'status' => Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN,
+                'agreement_accepted_at' => $request->boolean('agreement') ? now() : null,
             ]);
 
             // 2. Simpan Anggota Keluarga & Upload Dokumen dengan Kompresi Otomatis
@@ -237,6 +268,17 @@ class RegistrationController extends Controller
                     $maritalStatus = in_array($member['relationship'] ?? '', ['suami', 'istri']) ? 'menikah' : 'belum_menikah';
                 }
 
+                $medicalConditions = array_values(array_filter(
+                    (array) ($member['medical_conditions'] ?? []),
+                    fn ($condition) => is_string($condition) && array_key_exists($condition, RegistrationMember::MEDICAL_CONDITION_OPTIONS)
+                ));
+
+                $occupation = $member['occupation'] ?? null;
+                if ($occupation === 'Lainnya') {
+                    $occupationDetail = trim((string) ($member['occupation_other'] ?? ''));
+                    $occupation = $occupationDetail !== '' ? 'Lainnya: ' . $occupationDetail : 'Lainnya';
+                }
+
                 $regMember = RegistrationMember::create([
                     'registration_id' => $registration->id,
                     'name' => $member['name'],
@@ -244,6 +286,10 @@ class RegistrationController extends Controller
                     'birth_date' => $member['birth_date'] ?? null,
                     'gender' => $member['gender'] ?? null,
                     'marital_status' => $maritalStatus,
+                    'last_education' => $member['last_education'] ?? null,
+                    'occupation' => $occupation,
+                    'medical_conditions' => $medicalConditions ?: null,
+                    'covid_vaccine_dose' => $member['covid_vaccine_dose'] ?? null,
                     'nik' => $member['nik'],
                     'address' => $member['address'] ?? null,
                     'ktp_file' => $ktpPath,

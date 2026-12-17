@@ -1,6 +1,6 @@
 <x-layouts.admin :title="'Galeri Media — Admin Panel'">
 
-    <div class="space-y-6">
+    <div class="space-y-6" x-data="{ deleteModalOpen: false, deleteTarget: null, deleteTitle: '' }" @keydown.escape.window="deleteModalOpen = false">
 
         {{-- Breadcrumb & Header --}}
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -177,10 +177,11 @@
                                        title="Edit Item">
                                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
                                     </a>
-                                    <form action="{{ route('admin.galleries.destroy', $gallery) }}" method="POST" onsubmit="return confirm('Hapus item galeri ini?');" class="inline">
+                                    <form action="{{ route('admin.galleries.destroy', $gallery) }}" method="POST" class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" 
+                                        <button type="button" 
+                                                @click="deleteModalOpen = true; deleteTarget = $el.closest('form'); deleteTitle = @js($gallery->title);"
                                                 class="p-1.5 rounded-lg text-status-danger hover:text-status-danger hover:bg-status-danger-bg transition-colors cursor-pointer"
                                                 title="Hapus">
                                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
@@ -199,6 +200,46 @@
                 {{ $galleries->links() }}
             </div>
         @endif
+
+        {{-- Modal Konfirmasi Hapus Galeri --}}
+        <template x-teleport="body">
+        <div x-show="deleteModalOpen" x-cloak
+             class="fixed inset-0 z-[100] flex items-center justify-center p-4"
+             role="dialog" aria-modal="true" aria-labelledby="delete-gallery-title">
+            <div class="absolute inset-0 bg-ink/50 backdrop-blur-[2px]" @click="deleteModalOpen = false"></div>
+            <div x-show="deleteModalOpen"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 scale-100"
+                 x-transition:leave-end="opacity-0 scale-95"
+                 class="relative w-full max-w-sm rounded-2xl border border-border bg-white p-6 shadow-2xl">
+                <div class="flex items-start gap-4">
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-status-danger-bg text-status-danger">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h3 id="delete-gallery-title" class="font-display text-base font-bold text-ink">Hapus item galeri?</h3>
+                        <p class="mt-1.5 text-xs leading-relaxed text-text-body">
+                            Item <span class="font-semibold text-ink" x-text="'“' + deleteTitle + '”'"></span> akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-6 flex items-center justify-end gap-2.5">
+                    <button type="button" @click="deleteModalOpen = false"
+                            class="inline-flex items-center justify-center rounded-xl border border-border bg-white px-4 py-2 text-xs font-semibold text-text-body transition-colors hover:bg-sage cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button" @click="if (deleteTarget) { deleteTarget.submit(); } deleteModalOpen = false;"
+                            class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-status-danger px-4 py-2 text-xs font-bold text-white shadow-xs transition-opacity hover:opacity-90 cursor-pointer">
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        Ya, Hapus
+                    </button>
+                </div>
+            </div>
+        </div>
+        </template>
 
     </div>
 

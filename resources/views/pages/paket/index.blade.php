@@ -112,7 +112,7 @@
                         <strong>{{ $totalPackages }}</strong> Paket Tersedia
                     </div>
                     <div class="pl-hero-stat">
-                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
                         <strong>{{ $airlineCounts->count() }}</strong> Maskapai Penerbangan
                     </div>
                     @if($lowestPrice > 0)
@@ -217,11 +217,11 @@
 
                                                 <div class="pl-info-bar">
                                                     <span class="pl-pill">
-                                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path stroke-linecap="round" d="M8 3.5V6m8-2.5V6M3.5 10h17"/></svg>
+                                                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v1H2V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Z"/><path fill="currentColor" d="M2 10h20v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9Z"/><path fill="#fff" d="M7 12.5h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2zM7 16.3h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2z"/></svg>
                                                         {{ $depShort }}
                                                     </span>
                                                     <span class="pl-pill">
-                                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5V12l3 1.75"/></svg>
+                                                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                                         {{ $package['duration'] ?? '-' }}
                                                     </span>
                                                 </div>
@@ -232,7 +232,7 @@
 
                                                 <div class="pl-chips">
                                                     @if($cardAirline !== '')
-                                                        <span class="pl-chip">
+                                                        <span class="pl-chip is-airline">
                                                             @if(!empty($cardAirlineLogo))
                                                                 <span class="pl-chip-logo">
                                                                     <img src="{{ $cardAirlineLogo }}" alt="" loading="lazy">
@@ -291,7 +291,10 @@
         <div class="pl-drawer-overlay" :class="{ 'is-open': filterOpen }" @click="filterOpen = false" aria-hidden="true"></div>
         <div class="pl-drawer" :class="{ 'is-open': filterOpen }" role="dialog" aria-modal="true" aria-label="Filter paket">
             <div class="pl-drawer-head">
-                <h5>Filter Paket</h5>
+                <h5>
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M7 12h10M10 18h4"/></svg>
+                    Filter Paket
+                </h5>
                 <div class="pl-drawer-head-actions">
                     <button type="button" class="pl-filter-reset" @click="resetFilters()">Reset</button>
                     <button type="button" class="pl-drawer-close" @click="filterOpen = false" aria-label="Tutup filter">
@@ -299,7 +302,8 @@
                     </button>
                 </div>
             </div>
-            @include('pages.paket.partials.filter-panel', ['showHead' => false])
+            <p class="pl-drawer-intro">Pilih filter paket yang ingin ditampilkan.</p>
+            @include('pages.paket.partials.filter-panel', ['showHead' => false, 'isDrawer' => true])
             <div class="pl-drawer-apply">
                 <button type="button" @click="filterOpen = false">
                     Tampilkan <span x-text="count">{{ $totalPackages }}</span> Paket
@@ -323,7 +327,7 @@
                     sort: 'default',
                     view: 'view-grid3',
                     filterOpen: false,
-                    open: { kategori: true, maskapai: true, durasi: true, harga: true },
+                    open: { kategori: false, maskapai: false, durasi: false, harga: false },
 
                     get filtered() {
                         var category = this.category;

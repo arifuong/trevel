@@ -38,6 +38,10 @@
                 'relationship_label' => $m->relationship_label,
                 'marital_status' => $m->marital_status ?? 'belum_menikah',
                 'marital_status_label' => $m->marital_status_label ?? 'Belum Menikah',
+                'last_education_label' => $m->last_education_label ?? '-',
+                'occupation' => $m->occupation ?: '-',
+                'medical_conditions_label' => !empty($m->medical_conditions_labels) ? implode(', ', $m->medical_conditions_labels) : 'Tidak ada',
+                'covid_vaccine_dose_label' => $m->covid_vaccine_dose_label ?? '-',
                 'nik' => $m->nik,
                 'no_kk' => $m->no_kk,
                 'no_passport' => $m->no_passport ?? '',
@@ -57,6 +61,8 @@
                 'verified_at' => $m->verified_at ? $m->verified_at->translatedFormat('d M Y, H:i') . ' WIB' : '',
                 'verified_by_name' => $m->verifiedByAdmin->name ?? '',
                 'verify_url' => route('admin.members.verify', $m),
+                'form_download_url' => route('documents.registration-form.pdf', [$registration, $m]),
+                'form_preview_url' => route('documents.registration-form', ['registration' => $registration, 'member' => $m]),
                 'doc_verify_urls' => [
                     'ktp' => $ktpDoc ? route('admin.documents.verify', $ktpDoc) : null,
                     'kk' => $kkDoc ? route('admin.documents.verify', $kkDoc) : null,
@@ -475,7 +481,7 @@
             <button type="button" @click="currentPhaseTab = 'keberangkatan'"
                     class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shrink-0 shadow-2xs"
                     :class="currentPhaseTab === 'keberangkatan' ? 'bg-primary text-white' : 'bg-white text-text-body hover:bg-sage border border-border'">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
                 <span>Tahap 7: Verifikasi Keberangkatan</span>
                 @if(isset($departureSummary) && $departureSummary['total_pending'] > 0)
                     <span class="px-2 py-0.5 rounded-full text-[10px] bg-status-warning text-status-warning font-bold animate-pulse">
@@ -636,6 +642,9 @@
                                 <h3 class="text-sm font-bold text-ink uppercase tracking-wide">{{ $member->name }}</h3>
                                 <p class="text-xs text-text-body mt-0.5 truncate">
                                     {{ $member->relationship_label }} &bull; Status: {{ $member->marital_status_label ?? 'Belum Menikah' }} &bull; NIK: <strong class="font-mono text-ink">{{ $member->nik }}</strong>
+                                    @if($member->last_education || $member->occupation)
+                                        &bull; {{ $member->last_education_label }}{{ $member->occupation ? ' / ' . $member->occupation : '' }}
+                                    @endif
                                 </p>
                             </div>
                         </div>
@@ -656,6 +665,14 @@
                             @else
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-text-body border border-border">○ Tahap 7 Keberangkatan</span>
                             @endif
+
+                            <a href="{{ route('documents.registration-form', ['registration' => $registration, 'member' => $member]) }}"
+                               target="_blank" rel="noopener"
+                               title="Lihat preview Formulir Pendaftaran Umrah yang sudah terisi data peserta"
+                               class="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-sage px-3 py-1.5 text-[11px] font-bold text-primary hover:bg-border transition-colors">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <span>Lihat Formulir</span>
+                            </a>
 
                             <form method="POST" action="{{ route('admin.members.seat.update', $member) }}"
                                   class="flex items-center gap-1.5 rounded-full border border-border bg-paper px-2 py-1">
@@ -762,7 +779,7 @@
                                         </span>
                                     @elseif($identityStatus === 'menunggu_verifikasi')
                                         <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-status-warning-bg text-status-warning border border-status-warning-border animate-pulse">
-                                            <svg class="w-3.5 h-3.5 text-status-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                            <svg class="w-3.5 h-3.5 text-status-warning" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                             <span>Menunggu Verifikasi</span>
                                         </span>
                                     @else
@@ -844,7 +861,7 @@
                                         </span>
                                     @elseif($kkStatus === 'menunggu_verifikasi')
                                         <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-status-warning-bg text-status-warning border border-status-warning-border animate-pulse">
-                                            <svg class="w-3.5 h-3.5 text-status-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                            <svg class="w-3.5 h-3.5 text-status-warning" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                             <span>Menunggu Verifikasi</span>
                                         </span>
                                     @else
@@ -926,7 +943,7 @@
                                         </span>
                                     @elseif($passportStatus === 'menunggu_verifikasi')
                                         <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-status-warning-bg text-status-warning border border-status-warning-border animate-pulse">
-                                            <svg class="w-3.5 h-3.5 text-status-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                            <svg class="w-3.5 h-3.5 text-status-warning" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                             <span>Menunggu Verifikasi</span>
                                         </span>
                                     @else
@@ -1038,7 +1055,7 @@
                                             </span>
                                         @elseif($activeAddStatus === 'menunggu_verifikasi')
                                             <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-status-warning-bg text-status-warning border border-status-warning-border animate-pulse">
-                                                <svg class="w-3.5 h-3.5 text-status-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                <svg class="w-3.5 h-3.5 text-status-warning" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                                 <span>Menunggu Verifikasi</span>
                                             </span>
                                         @else
@@ -1129,7 +1146,7 @@
                                 class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 bg-white hover:bg-paper transition-colors cursor-pointer text-left">
                             <div class="flex items-center gap-3.5 min-w-0">
                                 <div class="w-8 h-8 rounded-full bg-ink text-white flex items-center justify-center shrink-0 shadow-2xs">
-                                    <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+                                    <svg class="w-4 h-4 text-white" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v1H2V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Z"/><path fill="currentColor" d="M2 10h20v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9Z"/><path fill="#fff" d="M7 12.5h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2zM7 16.3h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2z"/></svg>
                                 </div>
                                 <div class="min-w-0">
                                     <h4 class="text-xs font-bold text-ink uppercase tracking-wider">DOKUMEN PERSIAPAN KEBERANGKATAN</h4>
@@ -1200,7 +1217,7 @@
                                                             </span>
                                                         @elseif($docStatus === 'menunggu_verifikasi')
                                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-status-warning-bg text-status-warning border border-status-warning-border animate-pulse">
-                                                                <svg class="w-3.5 h-3.5 text-status-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                                <svg class="w-3.5 h-3.5 text-status-warning" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                                                 <span>Menunggu Verifikasi</span>
                                                             </span>
                                                         @else
@@ -1425,7 +1442,7 @@
                                                 </span>
                                             @elseif($status === 'menunggu_verifikasi')
                                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-status-warning-bg text-status-warning border border-status-warning-border animate-pulse">
-                                                    <svg class="w-3.5 h-3.5 text-status-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                    <svg class="w-3.5 h-3.5 text-status-warning" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                                     <span>Menunggu Verifikasi</span>
                                                 </span>
                                             @else
@@ -1629,6 +1646,12 @@
                                 </template>
                             </select>
                         </template>
+
+                        <a :href="activeMember.form_preview_url" target="_blank" rel="noopener" title="Lihat preview Formulir Pendaftaran Umrah peserta aktif"
+                           class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-accent text-ink hover:bg-white text-xs font-bold transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span class="hidden sm:inline">Lihat Formulir</span>
+                        </a>
 
                         <button type="button" @click="closeSplitViewer()" 
                                 class="p-1.5 rounded-lg bg-white/10 text-white/80 hover:text-white hover:bg-white/20 transition-colors cursor-pointer">
@@ -1849,6 +1872,30 @@
                                         <div class="p-3.5 rounded-xl bg-white border border-border">
                                             <span class="text-[10px] font-bold uppercase tracking-wider text-text-body block">Hubungan Keluarga</span>
                                             <span class="text-xs font-semibold text-primary block mt-0.5" x-text="activeMember.relationship_label"></span>
+                                        </div>
+                                    </div>
+
+                                    {{-- Pendidikan & Pekerjaan --}}
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div class="p-3.5 rounded-xl bg-white border border-border">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-text-body block">Pendidikan Terakhir</span>
+                                            <span class="text-xs font-semibold text-ink block mt-0.5" x-text="activeMember.last_education_label || '-'"></span>
+                                        </div>
+                                        <div class="p-3.5 rounded-xl bg-white border border-border">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-text-body block">Pekerjaan</span>
+                                            <span class="text-xs font-semibold text-ink block mt-0.5" x-text="activeMember.occupation || '-'"></span>
+                                        </div>
+                                    </div>
+
+                                    {{-- Vaksin COVID & Kondisi Kesehatan --}}
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div class="p-3.5 rounded-xl bg-white border border-border">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-text-body block">Vaksin COVID-19</span>
+                                            <span class="text-xs font-semibold text-ink block mt-0.5" x-text="activeMember.covid_vaccine_dose_label || '-'"></span>
+                                        </div>
+                                        <div class="p-3.5 rounded-xl bg-white border border-border">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-text-body block">Kondisi Kesehatan</span>
+                                            <span class="text-xs font-semibold text-ink block mt-0.5" x-text="activeMember.medical_conditions_label || 'Tidak ada'"></span>
                                         </div>
                                     </div>
 

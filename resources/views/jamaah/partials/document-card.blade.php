@@ -118,7 +118,7 @@
             </div>
         @elseif($status === 'menunggu_verifikasi')
             <div class="p-3 rounded-xl bg-status-warning-bg border border-status-warning-border text-xs text-status-warning flex items-start gap-2">
-                <svg class="w-4 h-4 text-status-warning shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <svg class="w-4 h-4 text-status-warning shrink-0 mt-0.5" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span class="leading-relaxed">Dokumen telah dikirim dan sedang dalam proses peninjauan oleh tim admin.</span>
             </div>
         @elseif($status === 'valid')

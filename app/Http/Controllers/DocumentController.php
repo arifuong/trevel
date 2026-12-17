@@ -7,6 +7,7 @@ use App\Models\JamaahDocument;
 use App\Models\Payment;
 use App\Models\Registration;
 use App\Models\RegistrationMember;
+use App\Services\RegistrationFormPdfService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -212,6 +213,87 @@ class DocumentController extends Controller
 
         $cleanNumber = str_replace(['/', '\\', ' '], '-', $payment->receipt_number);
         $filename = "Kwitansi-{$cleanNumber}.pdf";
+
+        if ($request->boolean('stream')) {
+            return $pdf->stream($filename);
+        }
+
+        return $pdf->download($filename);
+    }
+
+    /**
+     * Tampilkan halaman preview Formulir Pendaftaran Umrah ZEINTOUR
+     * (seperti preview invoice, tidak langsung mengunduh).
+     */
+    public function registrationFormPreview(Registration $registration, RegistrationMember $member)
+    {
+        $this->authorize('view', $registration);
+
+        if ((int) $member->registration_id !== (int) $registration->id) {
+            abort(404, 'Peserta tidak ditemukan pada pendaftaran ini.');
+        }
+
+        $registration->loadMissing(['user', 'package', 'members']);
+
+        return view('documents.registration-form', [
+            'registration' => $registration,
+            'member' => $member,
+            'streamUrl' => route('documents.registration-form.pdf', [
+                'registration' => $registration,
+                'member' => $member,
+                'stream' => 1,
+            ]),
+            'downloadUrl' => route('documents.registration-form.pdf', [
+                'registration' => $registration,
+                'member' => $member,
+            ]),
+        ]);
+    }
+
+    /**
+     * Unduh atau stream PDF Formulir Pendaftaran Umrah ZEINTOUR
+     * yang sudah terisi data peserta terpilih (template asli sebagai latar).
+     */
+    public function downloadRegistrationFormPdf(
+        Request $request,
+        Registration $registration,
+        RegistrationMember $member,
+        RegistrationFormPdfService $formService
+    ) {
+        $this->authorize('view', $registration);
+
+        if ((int) $member->registration_id !== (int) $registration->id) {
+            abort(404, 'Peserta tidak ditemukan pada pendaftaran ini.');
+        }
+
+        $registration->loadMissing([
+            'user',
+            'package',
+            'packageVariant',
+            'members',
+            'agent',
+            'creator',
+        ]);
+
+        $elements = $formService->buildElements($registration, $member);
+
+        $backgroundSrc = 'data:image/jpeg;base64,' . base64_encode(
+            file_get_contents(public_path('images/form-pendaftaran-umrah-zein.jpg'))
+        );
+        $checkSrc = 'data:image/png;base64,' . base64_encode(
+            file_get_contents(public_path('images/form-check.png'))
+        );
+
+        $pdf = Pdf::loadView('documents.pdf.registration-form', [
+            'registration' => $registration,
+            'member' => $member,
+            'elements' => $elements,
+            'backgroundSrc' => $backgroundSrc,
+            'checkSrc' => $checkSrc,
+        ])->setPaper([0, 0, 595.2756, 935.4331], 'portrait');
+
+        $safeName = trim(preg_replace('/[^A-Za-z0-9]+/', '-', (string) $member->name), '-') ?: 'Peserta';
+        $filename = "Formulir-Pendaftaran-Umrah-{$safeName}.pdf";
 
         if ($request->boolean('stream')) {
             return $pdf->stream($filename);

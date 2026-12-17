@@ -12,7 +12,7 @@
     --pkg-accent-dark: #3e5a18;
     --pkg-accent-light: #d9e7ac;
     --pkg-accent-pale: #f0f3ea;
-    --pkg-off-white: #fbfaf6;
+    --pkg-off-white: #ffffff;
     --pkg-white: #ffffff;
     --pkg-border: #e2e6db;
     --pkg-muted: #62706a;
@@ -369,6 +369,26 @@
     height: 42px;
     object-fit: contain;
     margin: 0 auto;
+}
+
+.pkg-page .clock-icon circle {
+    fill: var(--pkg-primary);
+}
+
+.pkg-page .clock-icon path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pkg-page .pkg-hero-meta-item .clock-icon--inverse circle {
+    fill: var(--pkg-primary);
+}
+
+.pkg-page .pkg-hero-meta-item .clock-icon--inverse path {
+    stroke: #fff;
 }
 
 .pkg-page .pkg-hl-val {
@@ -1001,7 +1021,7 @@ body:has(.pkg-page) aside[aria-label="Layanan konsultasi WhatsApp"] {
 .pkg-page .price-display {
     text-align: center;
     padding: 14px;
-    background: var(--pkg-accent-pale);
+    background: #fff;
     border-radius: var(--pkg-radius);
     margin-bottom: 16px;
     border: 1px solid rgba(107, 129, 47, .18);
@@ -1186,7 +1206,12 @@ body:has(.pkg-page) aside[aria-label="Layanan konsultasi WhatsApp"] {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 8px;
+    }
+
+    .pkg-page .mbb-price {
+        flex: 1 1 auto;
+        min-width: 0;
     }
 
     .pkg-page .mbb-price .p-lbl {
@@ -1198,16 +1223,19 @@ body:has(.pkg-page) aside[aria-label="Layanan konsultasi WhatsApp"] {
 
     .pkg-page .mbb-price .p-val {
         display: block;
-        font-size: 19px;
+        overflow: hidden;
+        font-size: clamp(14px, 4.2vw, 18px);
         font-weight: 700;
         color: var(--pkg-primary);
         line-height: 1.25;
+        white-space: nowrap;
+        text-overflow: ellipsis;
     }
 
     .pkg-page .mbb-actions {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 7px;
         flex-shrink: 0;
     }
 
@@ -1241,7 +1269,7 @@ body:has(.pkg-page) aside[aria-label="Layanan konsultasi WhatsApp"] {
         font-family: var(--pkg-font);
         font-size: 14px;
         font-weight: 700;
-        padding: 11px 18px;
+        padding: 11px clamp(10px, 3vw, 18px);
         cursor: pointer;
         white-space: nowrap;
         box-shadow: 0 4px 16px rgba(107, 129, 47, .35);
@@ -1250,6 +1278,34 @@ body:has(.pkg-page) aside[aria-label="Layanan konsultasi WhatsApp"] {
     .pkg-page .mbb-btn svg {
         width: 15px;
         height: 15px;
+    }
+}
+
+@media (max-width: 380px) {
+    .pkg-page .mobile-booking-bar {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .pkg-page .mbb-price .p-val {
+        font-size: 14px;
+    }
+
+    .pkg-page .mbb-wa {
+        width: 38px;
+        height: 38px;
+    }
+
+    .pkg-page .mbb-btn {
+        gap: 5px;
+        padding-right: 10px;
+        padding-left: 10px;
+        font-size: 12px;
+    }
+
+    .pkg-page .mbb-btn svg {
+        width: 13px;
+        height: 13px;
     }
 }
 
@@ -1660,4 +1716,326 @@ body:has(.pkg-page) aside[aria-label="Layanan konsultasi WhatsApp"] {
 .pkg-page .pkg-lightbox-close svg {
     width: 22px;
     height: 22px;
+}
+
+/* Samakan wadah ikon pada seluruh judul detail seperti Hotel & Akomodasi. */
+.pkg-page .detail-block-title .dbt-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 12px;
+    background: #eef1f5;
+    color: var(--pkg-primary);
+}
+
+.pkg-page .detail-block-title .dbt-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+/* Informasi penerbangan mengikuti susunan rute pada referensi, dengan data
+   nomor dan waktu yang tetap menunggu konfirmasi maskapai. */
+.pkg-page .flight-itinerary {
+    --flight-ink: var(--pkg-primary);
+    --flight-muted: var(--pkg-muted);
+    --flight-border: var(--pkg-border);
+    --flight-accent: var(--pkg-accent);
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+}
+
+.pkg-page .flight-leg {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 0;
+}
+
+.pkg-page .flight-leg + .flight-leg {
+    border-top: 1px solid var(--flight-border);
+}
+
+.pkg-page .flight-leg-logo {
+    width: 72px;
+    height: 52px;
+    border-radius: 11px;
+}
+
+.pkg-page .flight-leg-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.pkg-page .flight-route-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+}
+
+.pkg-page .flight-route-point {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.pkg-page .flight-route-point strong {
+    color: var(--flight-ink);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 18px;
+    line-height: 1.25;
+}
+
+.pkg-page .flight-route-point span {
+    color: var(--flight-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.pkg-page .flight-route-point .flight-number {
+    color: var(--flight-ink);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.pkg-page .flight-route-destination {
+    text-align: right;
+}
+
+.pkg-page .flight-route-arrow {
+    color: var(--flight-accent);
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+}
+
+.pkg-page .flight-times {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    margin-top: 6px;
+}
+
+.pkg-page .flight-times span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--flight-muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.pkg-page .flight-times svg {
+    width: 16px;
+    height: 16px;
+    color: var(--flight-accent);
+    flex-shrink: 0;
+}
+
+/* Jadwal desktop menyerupai tabel referensi; di layar kecil tiap baris
+   berubah menjadi kartu agar kolom tetap terbaca tanpa scroll horizontal. */
+.pkg-page .schedule-wrap {
+    border-radius: 13px;
+    border-color: var(--pkg-border);
+    background: #fff;
+}
+
+.pkg-page .schedule-table {
+    min-width: 0;
+}
+
+.pkg-page .schedule-table th {
+    background: var(--pkg-primary);
+    padding: 12px 14px;
+    font-size: 11px;
+}
+
+.pkg-page .schedule-table th:first-child {
+    border-top-left-radius: 11px;
+}
+
+.pkg-page .schedule-table th:last-child {
+    border-top-right-radius: 11px;
+}
+
+.pkg-page .schedule-table td {
+    padding: 13px 14px;
+    background: #fff;
+}
+
+.pkg-page .detail-block:has(.flight-itinerary) .detail-block-title,
+.pkg-page .detail-block:has(.schedule-table) .detail-block-title {
+    color: var(--pkg-primary);
+}
+
+.pkg-page .detail-block:has(.flight-itinerary),
+.pkg-page .detail-block:has(.schedule-table) {
+    border-color: var(--pkg-border);
+    border-radius: 20px;
+}
+
+.pkg-page .detail-block:has(.flight-itinerary) .dbt-icon,
+.pkg-page .detail-block:has(.schedule-table) .dbt-icon {
+    color: var(--pkg-primary);
+    background: #eef1f5;
+    border-radius: 10px;
+}
+
+.pkg-page .schedule-table td strong {
+    color: var(--pkg-primary);
+}
+
+.pkg-page .schedule-table td small {
+    color: var(--pkg-muted);
+}
+
+.pkg-page .schedule-table .sched-btn {
+    background: var(--pkg-primary);
+}
+
+.pkg-page .schedule-table .sched-btn.disabled,
+.pkg-page .schedule-table .sched-btn:disabled {
+    background: #788780;
+}
+
+.pkg-page .schedule-duration,
+.pkg-page .schedule-airline {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.pkg-page .schedule-duration svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: var(--pkg-primary);
+}
+
+.pkg-page .schedule-airline::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    background-color: var(--pkg-accent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.5%2019h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92%2010l-6.9-6.43-1.93.51%204.14%207.17-4.97%201.33-1.97-1.54-1.45.39%202.59%204.49c.15.26.42.42.7.42.08%200%20.16-.01.24-.03l5.66-1.53%204.35-1.16%203.93-1.06c.81-.23%201.28-1.05%201.07-1.85z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.5%2019h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92%2010l-6.9-6.43-1.93.51%204.14%207.17-4.97%201.33-1.97-1.54-1.45.39%202.59%204.49c.15.26.42.42.7.42.08%200%20.16-.01.24-.03l5.66-1.53%204.35-1.16%203.93-1.06c.81-.23%201.28-1.05%201.07-1.85z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@media (max-width: 640px) {
+    .pkg-page .flight-itinerary {
+        padding: 0;
+        border-radius: 0;
+    }
+
+    .pkg-page .flight-leg {
+        align-items: flex-start;
+        gap: 12px;
+        padding: 15px 0;
+    }
+
+    .pkg-page .flight-leg-logo {
+        width: 60px;
+        height: 46px;
+    }
+
+    .pkg-page .flight-route-line {
+        grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+        gap: 6px;
+    }
+
+    .pkg-page .flight-route-point strong {
+        font-size: 15px;
+    }
+
+    .pkg-page .flight-route-point span {
+        font-size: 11.5px;
+    }
+
+    .pkg-page .flight-route-point .flight-number {
+        font-size: 12px;
+    }
+
+    .pkg-page .flight-route-arrow {
+        font-size: 18px;
+    }
+
+    .pkg-page .flight-times {
+        gap: 5px 10px;
+    }
+
+    .pkg-page .flight-times span {
+        font-size: 10.5px;
+    }
+
+    .pkg-page .schedule-wrap {
+        overflow: visible;
+        border: 0;
+        background: transparent;
+    }
+
+    .pkg-page .schedule-table,
+    .pkg-page .schedule-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .pkg-page .schedule-table thead {
+        display: none;
+    }
+
+    .pkg-page .schedule-table tbody tr:not(:has(td[colspan])) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 12px;
+        padding: 5px 14px;
+        margin-bottom: 10px;
+        border: 1px solid var(--pkg-border);
+        border-radius: 13px;
+        background: var(--pkg-white);
+    }
+
+    .pkg-page .schedule-table tbody tr:not(:has(td[colspan])) td {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        padding: 10px 0;
+        border: 0;
+        background: transparent;
+        font-size: 12px;
+    }
+
+    .pkg-page .schedule-table tbody tr:not(:has(td[colspan])) td::before {
+        content: attr(data-label);
+        color: var(--pkg-muted);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+
+    .pkg-page .schedule-table tbody tr:not(:has(td[colspan])) td:first-child,
+    .pkg-page .schedule-table tbody tr:not(:has(td[colspan])) td:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .pkg-page .schedule-table tbody tr:not(:has(td[colspan])) td:last-child {
+        border-top: 1px solid var(--pkg-border);
+    }
+
+    .pkg-page .schedule-table td[colspan] {
+        display: block;
+        min-width: 0;
+        padding: 18px 12px;
+        text-align: center;
+        border: 1px dashed var(--pkg-border);
+        border-radius: 12px;
+        background: var(--pkg-white);
+    }
 }

@@ -82,9 +82,24 @@
                         <span class="text-xs text-text-body block truncate mt-0.5">
                             {{ $mem->relationship_label }} &bull; Status: {{ $mem->marital_status_label }} &bull; NIK: <span class="font-mono font-bold text-ink">{{ $mem->nik ?? '-' }}</span>
                         </span>
+                        @if($mem->last_education || $mem->occupation || $mem->covid_vaccine_dose || !empty($mem->medical_conditions_labels))
+                            <span class="text-[11px] text-text-body block mt-0.5">
+                                @if($mem->last_education) Pendidikan: <strong class="text-ink">{{ $mem->last_education_label }}</strong> &bull; @endif
+                                @if($mem->occupation) Pekerjaan: <strong class="text-ink">{{ $mem->occupation }}</strong> &bull; @endif
+                                @if($mem->covid_vaccine_dose) Vaksin COVID: <strong class="text-ink">{{ $mem->covid_vaccine_dose_label }}</strong> &bull; @endif
+                                @if(!empty($mem->medical_conditions_labels)) Kondisi: <strong class="text-ink">{{ implode(', ', $mem->medical_conditions_labels) }}</strong> @else Kondisi: <strong class="text-ink">Tidak ada</strong> @endif
+                            </span>
+                        @endif
                     </div>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
+                    <a href="{{ route('documents.registration-form', ['registration' => $registration, 'member' => $mem]) }}"
+                       target="_blank" rel="noopener"
+                       title="Lihat preview Formulir Pendaftaran Umrah yang sudah terisi data peserta"
+                       class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold text-primary bg-sage border border-primary/30 hover:bg-border transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <span>Lihat Formulir</span>
+                    </a>
                     @if($mem->hasPendingCancellation())
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-status-warning-bg text-status-warning border border-status-warning-border">
                             <span class="w-1.5 h-1.5 rounded-full bg-status-warning animate-pulse"></span>
@@ -117,7 +132,7 @@
                                 @if($stageOneComplete)
                                     <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                                 @else
-                                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <svg class="w-4.5 h-4.5" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                 @endif
                             </span>
                             <div class="text-left">
@@ -471,7 +486,7 @@
                                 @if($stageSevenComplete)
                                     <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                                 @else
-                                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+                                    <svg class="w-4.5 h-4.5" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v1H2V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Z"/><path fill="currentColor" d="M2 10h20v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9Z"/><path fill="#fff" d="M7 12.5h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2zM7 16.3h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2z"/></svg>
                                 @endif
                             </span>
                             <div class="text-left">

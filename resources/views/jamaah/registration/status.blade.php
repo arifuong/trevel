@@ -95,7 +95,7 @@
                 @if($registration->hasPendingCancellation() || ($latestCancel && $latestCancel->isPending()))
                     <div class="p-4 md:p-6 rounded-2xl bg-status-warning-bg/90 border border-status-warning-border text-xs text-status-warning space-y-3 shadow-2xs" style="animation: fadeSlideUp 0.4s ease 0.12s both">
                         <div class="flex items-center gap-2 text-status-warning font-bold text-sm">
-                            <svg class="w-5 h-5 text-status-warning shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <svg class="w-5 h-5 text-status-warning shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             <span>⏳ Pengajuan Pembatalan Sedang Menunggu Validasi Admin</span>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-white border border-status-warning-border space-y-1.5 shadow-2xs">
@@ -347,11 +347,11 @@
                             </h4>
                             <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-text-body">
                                 <span class="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl font-semibold text-ink border border-border-strong">
-                                    <svg class="w-4 h-4 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <svg class="w-4 h-4 text-status-success" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                     <span>Durasi: {{ $registration->package->duration }} Hari</span>
                                 </span>
                                 <span class="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl font-semibold text-ink border border-border-strong">
-                                    <svg class="w-4 h-4 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 9v7.5"/></svg>
+                                    <svg class="w-4 h-4 text-status-success" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v1H2V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Z"/><path fill="currentColor" d="M2 10h20v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9Z"/><path fill="#fff" d="M7 12.5h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2zM7 16.3h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2z"/></svg>
                                     <span>Keberangkatan: {{ $registration->package->departure_date ? $registration->package->departure_date->translatedFormat('d F Y') : 'Jadwal Menyesuaikan' }}</span>
                                 </span>
                                 @if($registration->room_type)
@@ -495,7 +495,7 @@
                                 @elseif($registration->status === 'menunggu_verifikasi_pembayaran_dp')
                                     <div class="p-4 rounded-xl bg-status-warning-bg/90 border border-status-warning-border text-xs text-status-warning space-y-1.5">
                                         <div class="flex items-center gap-2 text-status-warning font-bold">
-                                            <svg class="w-4 h-4 text-status-warning shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                            <svg class="w-4 h-4 text-status-warning shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                             <span>Menunggu Verifikasi DP</span>
                                         </div>
                                         <p class="text-[11px] text-status-warning leading-relaxed">Tim keuangan kami sedang memeriksa bukti setoran DP Anda. Pembayaran sedang menunggu verifikasi Admin. Status akan otomatis diperbarui.</p>
@@ -520,7 +520,7 @@
                                     @elseif($hasPendingPayment)
                                         <div class="p-4 rounded-xl bg-status-warning-bg/90 border border-status-warning-border text-xs text-status-warning space-y-1.5">
                                             <div class="flex items-center gap-2 text-status-warning font-bold">
-                                                <svg class="w-4 h-4 text-status-warning shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                <svg class="w-4 h-4 text-status-warning shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                                 <span>Verifikasi Pelunasan Diproses</span>
                                             </div>
                                             <p class="text-[11px] text-status-warning leading-relaxed">Setoran pelunasan terbaru Anda sedang diverifikasi. Total saldo akan bertambah setelah disetujui.</p>
@@ -623,6 +623,14 @@
                                                             &bull; {{ $member->gender_label }}
                                                         @endif
                                                     </span>
+                                                    @if($member->last_education || $member->occupation || $member->covid_vaccine_dose || !empty($member->medical_conditions_labels))
+                                                        <span class="text-[11px] text-text-body block mt-1">
+                                                            @if($member->last_education) Pendidikan: <strong class="text-ink">{{ $member->last_education_label }}</strong> &bull; @endif
+                                                            @if($member->occupation) Pekerjaan: <strong class="text-ink">{{ $member->occupation }}</strong> &bull; @endif
+                                                            @if($member->covid_vaccine_dose) Vaksin COVID: <strong class="text-ink">{{ $member->covid_vaccine_dose_label }}</strong> &bull; @endif
+                                                            @if(!empty($member->medical_conditions_labels)) Kondisi: <strong class="text-ink">{{ implode(', ', $member->medical_conditions_labels) }}</strong> @else Kondisi: <strong class="text-ink">Tidak ada</strong> @endif
+                                                        </span>
+                                                    @endif
                                                 </div>
                                             </div>
 
@@ -640,7 +648,7 @@
                                                     </span>
                                                 @else
                                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-status-warning-bg text-status-warning border border-status-warning-border">
-                                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                        <svg class="w-3.5 h-3.5" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                                         <span>Menunggu Verifikasi</span>
                                                     </span>
                                                 @endif
@@ -677,7 +685,7 @@
                                         @elseif($member->document_status === 'menunggu_verifikasi')
                                             <div class="p-4 rounded-xl bg-status-warning-bg/70 border border-status-warning-border text-xs text-status-warning space-y-1">
                                                 <p class="font-bold flex items-center gap-1.5">
-                                                    <svg class="w-4 h-4 text-status-warning shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                    <svg class="w-4 h-4 text-status-warning shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                                     <span>Sedang Diperiksa oleh Admin</span>
                                                 </p>
                                                 <p class="text-status-warning leading-relaxed">
@@ -808,7 +816,7 @@
                             <div class="bg-white rounded-2xl border border-border p-4 md:p-7 shadow-xs space-y-4">
                                 <div class="flex items-center justify-between pb-3 border-b border-border">
                                     <h4 class="text-sm font-bold text-ink flex items-center gap-2">
-                                        <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        <svg class="w-4 h-4 text-primary" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                         <span>Riwayat Pembayaran</span>
                                     </h4>
                                     <span class="text-[11px] font-semibold text-text-body">
@@ -918,7 +926,7 @@
                 {{-- Empty State --}}
                 <div class="bg-white rounded-2xl border border-border p-4 md:p-12 text-center shadow-xs max-w-2xl mx-auto" style="animation: fadeSlideUp 0.4s ease 0.1s both">
                     <div class="w-18 h-18 rounded-2xl bg-white text-primary flex items-center justify-center mx-auto mb-5 shadow-xs border border-border-strong">
-                        <svg class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+                        <svg class="w-9 h-9" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
                     </div>
                     <h2 class="text-xl sm:text-2xl font-bold text-ink mb-2">Belum Ada Pendaftaran</h2>
                     <p class="text-xs sm:text-sm text-text-body max-w-md mx-auto mb-7 leading-relaxed">

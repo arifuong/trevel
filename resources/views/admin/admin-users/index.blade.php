@@ -168,6 +168,7 @@
         {{-- ═══════════════════════════════════════════════════════════════
              MODAL: Konfirmasi Nonaktifkan / Aktifkan Akun
              ═══════════════════════════════════════════════════════════════ --}}
+        <template x-teleport="body">
         <div x-show="showToggleModal"
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0"
@@ -232,10 +233,12 @@
                 </div>
             </div>
         </div>
+        </template>
 
         {{-- ═══════════════════════════════════════════════════════════════
              MODAL: Konfirmasi Hapus Permanen Akun
              ═══════════════════════════════════════════════════════════════ --}}
+        <template x-teleport="body">
         <div x-show="showDeleteModal"
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0"
@@ -289,5 +292,6 @@
                 </div>
             </div>
         </div>
+        </template>
     </div>
 </x-layouts.admin>

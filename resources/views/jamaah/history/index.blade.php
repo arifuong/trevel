@@ -126,9 +126,7 @@
             {{-- Empty State Riwayat --}}
             <div class="bg-white rounded-2xl border border-border p-8 sm:p-12 text-center shadow-xs space-y-4">
                 <div class="w-16 h-16 rounded-2xl bg-white text-primary flex items-center justify-center mx-auto border border-border-strong">
-                    <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+                    <svg class="w-8 h-8" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </div>
                 <div class="space-y-1.5">
                     <h2 class="text-xl font-bold text-ink">Belum Ada Riwayat Perjalanan</h2>

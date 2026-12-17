@@ -27,12 +27,12 @@
 
     <style>
         @keyframes pageFadeIn {
-            0% { opacity: 0; transform: translateY(8px); }
-            100% { opacity: 1; transform: none; }
+            0% { opacity: 0; }
+            100% { opacity: 1; }
         }
 
         .animate-pageIn {
-            animation: pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+            animation: pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
         /* Portal navigation on the ink header: underline, never a pill. */
@@ -73,7 +73,6 @@
         @media (prefers-reduced-motion: reduce) {
             .animate-pageIn {
                 animation: none !important;
-                transform: none !important;
             }
         }
     </style>
@@ -132,7 +131,7 @@
                     <a href="{{ route('jamaah.profile') }}"
                        title="Buka profil saya"
                        class="flex items-center gap-2.5 rounded-lg border border-white/15 bg-white/5 pl-1 pr-3 py-1 hover:bg-white/10 transition-colors">
-                        <span class="w-7 h-7 rounded-md bg-white/10 text-white flex items-center justify-center font-semibold text-[11px] overflow-hidden shrink-0">
+                        <span class="w-7 h-7 rounded-full bg-white/10 text-white flex items-center justify-center font-semibold text-[11px] overflow-hidden shrink-0">
                             @if($currentUser?->avatar_url)
                                 <img src="{{ $currentUser->avatar_url }}" alt="{{ $currentUser->name }}" class="w-full h-full object-cover">
                             @else

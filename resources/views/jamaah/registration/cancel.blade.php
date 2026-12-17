@@ -138,7 +138,7 @@
                 {{-- State Sedang Menunggu Validasi Admin --}}
                 <div class="bg-white rounded-2xl border border-status-warning-border p-4 md:p-8 shadow-xs space-y-4 text-center">
                     <div class="w-14 h-14 rounded-2xl bg-status-warning-bg text-status-warning flex items-center justify-center mx-auto">
-                        <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <svg class="w-7 h-7" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </div>
                     <div>
                         <h3 class="text-base sm:text-lg font-bold text-ink">Pengajuan Pembatalan Sedang Diproses</h3>

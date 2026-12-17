@@ -44,6 +44,7 @@ class Registration extends Model
         'registration_number',
         'status',
         'cancellation_status',
+        'agreement_accepted_at',
         'is_dummy',
     ];
 

@@ -16,7 +16,7 @@
     </span>
 @elseif($status === 'menunggu_verifikasi')
     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-status-warning-bg text-status-warning border border-status-warning-border">
-        <svg class="w-3.5 h-3.5 text-status-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <svg class="w-3.5 h-3.5 text-status-warning" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>Menunggu Verifikasi Admin</span>
     </span>
 @else

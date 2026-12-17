@@ -412,9 +412,7 @@
 
                     <a href="{{ route('agen.bookings.index', ['tab' => 'riwayat']) }}"
                        class="inline-flex items-center gap-2.5 min-h-[44px] px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all shrink-0 cursor-pointer {{ $currentTab === 'riwayat' ? 'bg-jade text-white shadow-xs' : 'bg-white text-text-body border border-sand hover:text-text-main hover:border-border-strong' }}">
-                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
+                        <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         <span>Riwayat Selesai</span>
                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold {{ $currentTab === 'riwayat' ? 'bg-white/20 text-white' : 'bg-sage text-text-body' }}">
                             {{ $historyCount ?? 0 }}

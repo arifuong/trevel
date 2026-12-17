@@ -41,7 +41,10 @@ class RegistrationMember extends Model
         'passport_file',
         'relationship',
         'marital_status',
+        'last_education',
         'occupation',
+        'medical_conditions',
+        'covid_vaccine_dose',
         'heir_name',
         'heir_relationship',
         'heir_phone',
@@ -62,6 +65,47 @@ class RegistrationMember extends Model
         'marital_status_label',
         'document_status_label',
         'gender_label',
+        'last_education_label',
+        'medical_conditions_labels',
+        'covid_vaccine_dose_label',
+    ];
+
+    public const LAST_EDUCATION_OPTIONS = [
+        'tidak_sekolah' => 'Tidak / Belum Sekolah',
+        'sd' => 'SD / MI',
+        'smp' => 'SMP / MTs',
+        'sma' => 'SMA / SMK / MA',
+        'd3' => 'D3 / Diploma',
+        's1' => 'S1 / Sarjana',
+        's2' => 'S2 / Magister',
+        's3' => 'S3 / Doktor',
+    ];
+
+    public const OCCUPATION_OPTIONS = [
+        'pns' => 'PNS',
+        'wirausaha' => 'Wirausaha',
+        'tni_polri' => 'TNI/POLRI',
+        'tidak_bekerja' => 'Tidak Bekerja',
+        'karyawan_swasta' => 'Karyawan Swasta',
+        'petani' => 'Petani',
+        'nelayan' => 'Nelayan',
+        'lainnya' => 'Lainnya',
+    ];
+
+    public const MEDICAL_CONDITION_OPTIONS = [
+        'perokok' => 'Perokok',
+        'tidak_tahan_ac' => 'Tidak Tahan AC',
+        'mendengkur' => 'Mendengkur',
+        'asma' => 'Asma',
+        'takut_ketinggian' => 'Takut Ketinggian',
+        'tidak_tahan_bising' => 'Tidak Tahan Bising',
+    ];
+
+    public const COVID_VACCINE_DOSE_OPTIONS = [
+        'belum' => 'Belum Vaksin',
+        'dosis_1' => 'Dosis 1',
+        'dosis_2' => 'Dosis 2',
+        'dosis_3' => 'Dosis 3 (Booster)',
     ];
 
     /**
@@ -84,6 +128,7 @@ class RegistrationMember extends Model
         return [
             'birth_date' => 'date',
             'has_ktp' => 'boolean',
+            'medical_conditions' => 'array',
             'verified_at' => 'datetime',
             'rejected_at' => 'datetime',
         ];
@@ -115,6 +160,47 @@ class RegistrationMember extends Model
                 'cerai_hidup' => 'Cerai Hidup',
                 'cerai_mati' => 'Cerai Mati',
                 default => $this->marital_status ? ucwords(str_replace('_', ' ', $this->marital_status)) : 'Belum Menikah',
+            },
+        );
+    }
+
+    protected function lastEducationLabel(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => self::LAST_EDUCATION_OPTIONS[$this->last_education] ?? ($this->last_education ? ucwords(str_replace('_', ' ', $this->last_education)) : '-'),
+        );
+    }
+
+    protected function medicalConditionsLabels(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                $conditions = $this->medical_conditions;
+                if (is_string($conditions)) {
+                    $decoded = json_decode($conditions, true);
+                    $conditions = is_array($decoded) ? $decoded : [];
+                }
+                if (!is_array($conditions) || empty($conditions)) {
+                    return [];
+                }
+
+                return array_values(array_map(
+                    fn ($condition) => self::MEDICAL_CONDITION_OPTIONS[$condition] ?? ucwords(str_replace('_', ' ', (string) $condition)),
+                    array_filter($conditions, fn ($condition) => is_string($condition) && $condition !== '')
+                ));
+            },
+        );
+    }
+
+    protected function covidVaccineDoseLabel(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                // Kompatibilitas data lama: 'booster' disamakan dengan Dosis 3 (Booster).
+                $dose = $this->covid_vaccine_dose === 'booster' ? 'dosis_3' : $this->covid_vaccine_dose;
+
+                return self::COVID_VACCINE_DOSE_OPTIONS[$dose]
+                    ?? ($dose ? ucwords(str_replace('_', ' ', $dose)) : '-');
             },
         );
     }

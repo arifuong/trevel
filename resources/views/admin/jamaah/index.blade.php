@@ -185,6 +185,11 @@
                                 {{-- Status Pernikahan --}}
                                 <td class="py-4 px-4 text-[11px] font-medium text-ink">
                                     {{ $member->marital_status_label }}
+                                    @if($member->last_education || $member->occupation)
+                                        <span class="block text-[10px] font-normal text-text-body mt-0.5">
+                                            {{ $member->last_education_label }}{{ $member->occupation ? ' • ' . $member->occupation : '' }}
+                                        </span>
+                                    @endif
                                 </td>
 
                                 {{-- Paket / Booking --}}
@@ -330,6 +335,22 @@
                         <div class="flex justify-between">
                             <span class="text-text-body">Status Nikah:</span>
                             <span class="font-semibold text-ink">{{ $member->marital_status_label }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-text-body">Pendidikan:</span>
+                            <span class="font-semibold text-ink">{{ $member->last_education_label }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-text-body">Pekerjaan:</span>
+                            <span class="font-semibold text-ink">{{ $member->occupation ?: '-' }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-text-body">Vaksin COVID:</span>
+                            <span class="font-semibold text-ink">{{ $member->covid_vaccine_dose_label }}</span>
+                        </div>
+                        <div class="flex justify-between gap-3">
+                            <span class="text-text-body shrink-0">Kondisi Kesehatan:</span>
+                            <span class="font-semibold text-ink text-right">{{ !empty($member->medical_conditions_labels) ? implode(', ', $member->medical_conditions_labels) : 'Tidak ada' }}</span>
                         </div>
                         <div class="flex justify-between">
                             <span class="text-text-body">Paket:</span>

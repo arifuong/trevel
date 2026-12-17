@@ -51,7 +51,7 @@
                     
                     {{-- Avatar Foto Profil --}}
                     <div class="relative group shrink-0">
-                        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden bg-primary text-white flex items-center justify-center text-3xl font-bold shadow-lg shadow-[#1B3B2B]/20 ring-4 ring-sage border border-border-strong">
+                        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-primary text-white flex items-center justify-center text-3xl font-bold shadow-lg shadow-[#1B3B2B]/20 ring-4 ring-sage border border-border-strong">
                             @if($user->avatar_url)
                                 <img src="{{ $user->avatar_url }}" 
                                      alt="Foto Profil {{ $user->name }}" 

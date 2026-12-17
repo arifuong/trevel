@@ -40,7 +40,10 @@ class ManualRegistrationController extends Controller
             }
         }
 
-        $packages = Package::with(['variants' => function($q) {
+        $packages = Package::with([
+            'includes',
+            'excludes',
+            'variants' => function($q) {
             $q->where('status', 'aktif')->orderBy('sort_order')->with([
                 'prices' => fn($qp) => $qp->where('is_active', true)->orderBy('sort_order'),
                 'airlines',
@@ -101,6 +104,40 @@ class ManualRegistrationController extends Controller
         ]);
     }
 
+    /**
+     * Tampilkan detail paket di dalam portal Admin / Super Admin / Agen.
+     */
+    public function showPackageDetail(string $slug)
+    {
+        $packageModel = Package::where('slug', $slug)
+            ->where('status', 'aktif')
+            ->with([
+                'includes',
+                'excludes',
+                'variants' => function ($q) {
+                    $q->where('status', 'aktif')->orderBy('sort_order')->with([
+                        'prices' => fn($qp) => $qp->where('is_active', true)->orderBy('sort_order'),
+                        'airlines',
+                        'hotelMakkah',
+                        'hotelMadinah',
+                    ]);
+                },
+            ])
+            ->firstOrFail();
+
+        $this->packageQuotaService->applyToPackages(collect([$packageModel]));
+
+        $backRoute = auth()->user()->isAgen()
+            ? route('agen.manual-registration.create')
+            : route('admin.manual-registration.create');
+
+        return view('shared.package-detail', [
+            'packageModel' => $packageModel,
+            'layoutComponent' => 'layouts.admin',
+            'backRoute' => $backRoute,
+        ]);
+    }
+
     public function store(
         Request $request,
         \App\Services\RegistrationIdentityGuard $identityGuard,
@@ -140,6 +177,13 @@ class ManualRegistrationController extends Controller
             'members.*.passport_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
             'members.*.marriage_book_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
             'members.*.birth_certificate_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
+            'members.*.last_education' => 'nullable|string|in:' . implode(',', array_keys(RegistrationMember::LAST_EDUCATION_OPTIONS)),
+            'members.*.occupation' => 'nullable|string|max:100',
+            'members.*.occupation_other' => 'nullable|string|max:100',
+            'members.*.medical_conditions' => 'nullable|array',
+            'members.*.medical_conditions.*' => 'nullable|string|in:' . implode(',', array_keys(RegistrationMember::MEDICAL_CONDITION_OPTIONS)),
+            'members.*.covid_vaccine_dose' => 'nullable|string|in:' . implode(',', array_keys(RegistrationMember::COVID_VACCINE_DOSE_OPTIONS)),
+            'agreement' => 'sometimes|accepted',
         ], [
             'penanggung_jawab.email.required_without' => 'Agen wajib mengisi email atau nomor WhatsApp jamaah.',
             'penanggung_jawab.email.email' => 'Format email akun jamaah tidak valid.',
@@ -250,6 +294,7 @@ class ManualRegistrationController extends Controller
                 'package_variant_id' => $variant?->id,
                 'room_type' => $roomType,
                 'status' => Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN,
+                'agreement_accepted_at' => $request->boolean('agreement') ? now() : null,
                 'created_at' => $registrationCreatedAt,
                 'updated_at' => $registrationCreatedAt,
             ]);
@@ -303,6 +348,17 @@ class ManualRegistrationController extends Controller
                     ? RegistrationMember::DOC_STATUS_DISETUJUI
                     : RegistrationMember::DOC_STATUS_MENUNGGU_VERIFIKASI;
 
+                $medicalConditions = array_values(array_filter(
+                    (array) ($member['medical_conditions'] ?? []),
+                    fn ($condition) => is_string($condition) && array_key_exists($condition, RegistrationMember::MEDICAL_CONDITION_OPTIONS)
+                ));
+
+                $occupation = $member['occupation'] ?? null;
+                if ($occupation === 'Lainnya') {
+                    $occupationDetail = trim((string) ($member['occupation_other'] ?? ''));
+                    $occupation = $occupationDetail !== '' ? 'Lainnya: ' . $occupationDetail : 'Lainnya';
+                }
+
                 $regMember = RegistrationMember::create([
                     'registration_id' => $registration->id,
                     'name' => $member['name'],
@@ -310,6 +366,10 @@ class ManualRegistrationController extends Controller
                     'birth_date' => $member['birth_date'] ?? null,
                     'gender' => $member['gender'] ?? null,
                     'marital_status' => $maritalStatus,
+                    'last_education' => $member['last_education'] ?? null,
+                    'occupation' => $occupation,
+                    'medical_conditions' => $medicalConditions ?: null,
+                    'covid_vaccine_dose' => $member['covid_vaccine_dose'] ?? null,
                     'nik' => $member['nik'],
                     'address' => $member['address'] ?? null,
                     'ktp_file' => $hasKtp ? $ktpPath : null,

@@ -55,32 +55,12 @@
                 @csrf
 
                 <input type="hidden" name="package_id" :value="selectedPackageId">
-
-                {{-- Indikator Langkah Pendaftaran --}}
-                <div class="bg-white rounded-2xl border border-border p-3 sm:p-4">
-                    <div class="flex items-center gap-1 sm:gap-2">
-                        <template x-for="(label, idx) in ['Paket', 'Kamar', 'Jamaah', 'Dokumen']" :key="idx">
-                            <div class="flex items-center gap-1 sm:gap-2" :class="idx < 3 ? 'flex-1' : ''">
-                                <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                                    <span class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[10px] sm:text-xs font-bold border transition-colors"
-                                          :class="currentStep === idx + 1
-                                              ? 'bg-primary text-white border-primary'
-                                              : (currentStep > idx + 1 ? 'bg-white text-primary border-primary' : 'bg-white text-text-muted border-border')"
-                                          x-text="idx + 1"></span>
-                                    <span class="text-[10px] sm:text-xs font-semibold truncate transition-colors"
-                                          :class="currentStep === idx + 1 ? 'text-ink' : 'text-text-muted'"
-                                          x-text="label"></span>
-                                </div>
-                                <div x-show="idx < 3" class="flex-1 h-px bg-border min-w-2"></div>
-                            </div>
-                        </template>
-                    </div>
-                </div>
+                <input type="hidden" name="agreement" :value="agreement ? '1' : ''">
 
                 {{-- ═══════════════════════════════════════════════════════════════
                      A. PAKET YANG DIPILIH (Marketplace Card Experience)
                      ═══════════════════════════════════════════════════════════════ --}}
-                <div x-show="currentStep === 1" class="bg-white rounded-2xl sm:rounded-2xl border border-border p-5 sm:p-7 shadow-xs space-y-4" style="animation: fadeSlideUp 0.4s ease 0.05s both">
+                <div x-show="currentStep === 1" class="space-y-4" style="animation: fadeSlideUp 0.4s ease 0.05s both">
                     <div class="flex items-start gap-2.5 pb-3 border-b border-border">
                         <div class="w-7 h-7 rounded-xl bg-white text-primary flex items-center justify-center font-bold text-xs shrink-0">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
@@ -98,15 +78,11 @@
                             </label>
                             <span class="text-[10px] text-text-muted">Klik kartu untuk memilih paket</span>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                            @foreach($packages as $pkg)
-                                <x-package-pick-card
-                                    :package="$pkg"
-                                    detail-action="openPackageDetail({{ $pkg->id }})"
-                                    @click="selectedPackageId = {{ $pkg->id }}; onPackageChange()"
-                                    x-bind:class="selectedPackageId == {{ $pkg->id }} ? 'ring-2 ring-primary border-primary shadow-md' : ''" />
-                            @endforeach
-                        </div>
+                        <x-package-catalog-picker
+                            :packages="$packages"
+                            selected-expr="selectedPackageId"
+                            on-select="selectedPackageId = __ID__; onPackageChange()"
+                            detail-route-name="jamaah.registration.package-detail" />
                     </div>
                 </div>
 
@@ -174,12 +150,12 @@
                                 </template>
                                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-text-body">
                                     <span class="flex items-center gap-1">
-                                        <svg class="w-3.5 h-3.5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        <svg class="w-3.5 h-3.5 text-primary" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                         <span x-text="getSelectedPackage()?.duration ? getSelectedPackage().duration + ' Hari' : '-'"></span>
                                     </span>
                                     <span class="text-text-muted">•</span>
                                     <span class="flex items-center gap-1">
-                                        <svg class="w-3.5 h-3.5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+                                        <svg class="w-3.5 h-3.5 text-primary" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v1H2V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Z"/><path fill="currentColor" d="M2 10h20v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9Z"/><path fill="#fff" d="M7 12.5h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2zM7 16.3h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2z"/></svg>
                                         <span x-text="getSelectedPackage()?.departure_date_formatted || getSelectedPackage()?.departure_date || 'Segera Diumumkan'"></span>
                                     </span>
                                 </div>
@@ -469,6 +445,76 @@
                                                 <option value="orang_tua">Orang Tua</option>
                                                 <option value="saudara">Saudara Kandung</option>
                                             </select>
+                                        </div>
+
+                                        {{-- Pendidikan Terakhir --}}
+                                        <div class="sm:col-span-6">
+                                            <label class="block text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-1">
+                                                Pendidikan Terakhir <span class="text-status-danger">*</span>
+                                            </label>
+                                            <select :name="'members[' + index + '][last_education]'" x-model="member.last_education" required
+                                                    class="w-full px-3.5 py-2.5 rounded-xl border border-border bg-white text-xs sm:text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                                <option value="">-- Pilih Pendidikan Terakhir --</option>
+                                                @foreach(\App\Models\RegistrationMember::LAST_EDUCATION_OPTIONS as $value => $label)
+                                                    <option value="{{ $value }}">{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+
+                                        {{-- Pekerjaan --}}
+                                        <div class="sm:col-span-6">
+                                            <label class="block text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-1">
+                                                Pekerjaan <span class="text-status-danger">*</span>
+                                            </label>
+                                            <select :name="'members[' + index + '][occupation]'" x-model="member.occupation" required
+                                                    class="w-full px-3.5 py-2.5 rounded-xl border border-border bg-white text-xs sm:text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                                <option value="">-- Pilih Pekerjaan --</option>
+                                                @foreach(\App\Models\RegistrationMember::OCCUPATION_OPTIONS as $label)
+                                                    <option value="{{ $label }}">{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+
+                                        {{-- Pekerjaan Lainnya (jika memilih Lainnya) --}}
+                                        <div class="sm:col-span-6" x-show="member.occupation === 'Lainnya'" x-cloak>
+                                            <label class="block text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-1">
+                                                Sebutkan Pekerjaan Lainnya <span class="text-status-danger">*</span>
+                                            </label>
+                                            <input type="text" :name="'members[' + index + '][occupation_other]'" x-model="member.occupation_other" maxlength="100"
+                                                   :required="member.occupation === 'Lainnya'"
+                                                   class="w-full px-3.5 py-2.5 rounded-xl border border-border bg-white text-xs sm:text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                                   placeholder="Contoh: Guru, Ibu Rumah Tangga">
+                                        </div>
+
+                                        {{-- Vaksin COVID-19 --}}
+                                        <div class="sm:col-span-6">
+                                            <label class="block text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-1">
+                                                Vaksin COVID-19 <span class="text-status-danger">*</span>
+                                            </label>
+                                            <select :name="'members[' + index + '][covid_vaccine_dose]'" x-model="member.covid_vaccine_dose" required
+                                                    class="w-full px-3.5 py-2.5 rounded-xl border border-border bg-white text-xs sm:text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                                <option value="">-- Pilih Dosis Vaksin COVID-19 --</option>
+                                                @foreach(\App\Models\RegistrationMember::COVID_VACCINE_DOSE_OPTIONS as $value => $label)
+                                                    <option value="{{ $value }}">{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+
+                                        {{-- Riwayat Kesehatan / Kondisi Khusus --}}
+                                        <div class="sm:col-span-12">
+                                            <label class="block text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-1">
+                                                Riwayat Kesehatan / Kondisi Khusus
+                                            </label>
+                                            <p class="text-[10px] text-text-body mb-2">Centang kondisi yang dialami jamaah (boleh lebih dari satu). Kosongkan jika tidak ada.</p>
+                                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                                @foreach(\App\Models\RegistrationMember::MEDICAL_CONDITION_OPTIONS as $value => $label)
+                                                    <label class="flex items-center gap-2 rounded-xl border border-border bg-white px-3 py-2 text-xs cursor-pointer hover:border-primary transition-colors">
+                                                        <input type="checkbox" :name="'members[' + index + '][medical_conditions][]'" value="{{ $value }}" x-model="member.medical_conditions"
+                                                               class="rounded border-border-strong text-primary focus:ring-primary h-4 w-4 shrink-0">
+                                                        <span class="font-medium text-ink">{{ $label }}</span>
+                                                    </label>
+                                                @endforeach
+                                            </div>
                                         </div>
 
                                         {{-- Alamat Tinggal --}}
@@ -1216,9 +1262,10 @@
                                 <span>Preview</span>
                             </button>
 
-                            <button type="submit" x-show="currentStep === 4"
+                            <button type="button" x-show="currentStep === 4"
+                                    @click="openAgreementSubmitModal()"
                                     class="inline-flex flex-1 items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-8 py-2.5 sm:py-3.5 rounded-xl text-[11px] sm:text-sm font-bold text-white bg-primary hover:bg-primary-hover active:scale-[0.98] transition-all shadow-md cursor-pointer sm:flex-none whitespace-nowrap">
-                                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+                                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
                                 <span class="sm:hidden">Kirim</span>
                                 <span class="hidden sm:inline">Kirim Pendaftaran</span>
                             </button>
@@ -1229,13 +1276,57 @@
                     <p x-show="stepWarning" x-text="stepWarning" class="mt-2 text-[11px] sm:text-xs font-semibold text-status-danger text-center sm:text-right"></p>
                 </div>
 
+                {{-- POPUP PERNYATAAN PERSETUJUAN SAAT MEMBUKA PENDAFTARAN BARU --}}
+                <template x-teleport="body">
+                <div x-show="showAgreementModal"
+                     x-cloak
+                     class="fixed inset-0 z-[100] overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+                    <div class="my-auto max-h-[90vh] overflow-y-auto bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl border border-border space-y-4 sm:space-y-5">
+                        <div class="flex items-start gap-3 pb-3 border-b border-border">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-sage text-primary flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+                            </div>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-ink">Pernyataan Persetujuan</h2>
+                                <p class="text-[11px] sm:text-xs text-text-body mt-0.5">Bacalah pernyataan berikut dengan saksama sebelum mendaftarkan jamaah.</p>
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl bg-sage/60 border border-border p-4 text-xs sm:text-sm leading-relaxed text-ink max-h-[45vh] overflow-y-auto">
+                            Dengan ini saya akan menyerahkan dokumen serta pembiayaan 25% dari harga paket sebelum booking fee serta menyatakan akan turut dalam rombongan kafilah umrah/haji dan saya akan mematuhi semua ketentuan umum dalam perjalanan yang berlaku di dalam negeri maupun luar negeri, serta ketentuan umum dan kondisi paket umrah haji. Saya tidak akan melarikan diri dan akan ikut kembali pulang ke Indonesia sesuai dengan jadwal perjalanan umrah.
+                        </div>
+
+                        <label class="flex items-start gap-2.5 cursor-pointer select-none rounded-xl border border-border bg-white p-3">
+                            <input type="checkbox" x-model="agreement" id="agreement-modal-checkbox"
+                                   class="mt-0.5 rounded border-border-strong text-primary focus:ring-primary h-4 w-4 shrink-0">
+                            <span class="text-[11px] sm:text-xs font-semibold text-ink">Saya telah membaca, memahami, dan menyetujui pernyataan persetujuan di atas.</span>
+                        </label>
+
+                        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-3 pt-1">
+                            <button type="button" @click="showAgreementModal = false"
+                                    class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-bold text-text-body bg-white hover:bg-paper border border-border-strong transition-all">
+                                Batal
+                            </button>
+                            <button type="button"
+                                    :disabled="!agreement"
+                                    @click="confirmAgreementAndSubmit()"
+                                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                <span>Setuju &amp; Daftar</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                </template>
+
                 {{-- MODAL PREVIEW & RINGKASAN PENDAFTARAN --}}
+                <template x-teleport="body">
                 <div x-show="showReviewModal" 
                      x-cloak
-                     class="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+                     class="fixed inset-0 z-[100] overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
                      @keydown.escape.window="showReviewModal = false">
                     
-                    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl border border-border"
+                    <div class="my-auto bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl border border-border"
                          @click.outside="showReviewModal = false">
                         
                         <div class="flex items-center justify-between pb-4 border-b border-border">
@@ -1415,6 +1506,22 @@
                                                     <span class="text-text-body text-[11px]">Paspor:</span>
                                                     <span class="font-mono font-bold text-ink" x-text="m.no_passport"></span>
                                                 </div>
+                                                <div class="flex justify-between">
+                                                    <span class="text-text-body text-[11px]">Pendidikan Terakhir:</span>
+                                                    <span class="font-semibold text-ink text-right" x-text="lastEducationLabels[m.last_education] || '-'"></span>
+                                                </div>
+                                                <div class="flex justify-between">
+                                                    <span class="text-text-body text-[11px]">Pekerjaan:</span>
+                                                    <span class="font-semibold text-ink text-right" x-text="m.occupation === 'Lainnya' ? (m.occupation_other ? 'Lainnya: ' + m.occupation_other : 'Lainnya') : (m.occupation || '-')"></span>
+                                                </div>
+                                                <div class="flex justify-between">
+                                                    <span class="text-text-body text-[11px]">Vaksin COVID-19:</span>
+                                                    <span class="font-semibold text-ink text-right" x-text="covidVaccineLabels[m.covid_vaccine_dose] || '-'"></span>
+                                                </div>
+                                                <div class="flex justify-between gap-3">
+                                                    <span class="text-text-body text-[11px] shrink-0">Kondisi Kesehatan:</span>
+                                                    <span class="font-semibold text-ink text-right" x-text="(m.medical_conditions || []).map(c => medicalConditionLabels[c] || c).join(', ') || 'Tidak ada'"></span>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -1438,107 +1545,6 @@
 
                     </div>
                 </div>
-
-                {{-- Modal Detail Paket --}}
-                <template x-teleport="body">
-                <div x-show="showPackageDetail" x-cloak
-                     class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
-                     @keydown.escape.window="showPackageDetail = false">
-                    <div class="fixed inset-0 bg-black/50" @click="showPackageDetail = false"></div>
-
-                    <div class="relative z-10 w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
-                         style="max-height: 90vh;"
-                         @click.stop>
-                        <template x-if="detailPackage">
-                            <div>
-                                <div class="flex items-start justify-between gap-3 border-b border-border p-5 sm:p-6">
-                                    <div class="min-w-0">
-                                        <span class="inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary"
-                                              x-text="detailPackage.type ? detailPackage.type.toUpperCase() : 'UMRAH'"></span>
-                                        <h3 class="mt-1 text-lg font-bold leading-snug text-ink" x-text="detailPackage.name"></h3>
-                                        <p class="mt-0.5 text-[11px] text-text-body" x-text="detailPackage.departure_date_formatted || 'Segera Diumumkan'"></p>
-                                    </div>
-                                    <button type="button" @click="showPackageDetail = false"
-                                            class="shrink-0 rounded-lg p-1 text-lg font-bold text-text-muted hover:text-ink"
-                                            aria-label="Tutup">&times;</button>
-                                </div>
-
-                                <div class="space-y-5 p-5 sm:p-6">
-                                    <template x-if="detailPackage.thumbnail">
-                                        <img :src="detailPackage.thumbnail" :alt="detailPackage.name"
-                                             class="w-full rounded-xl border border-border object-cover"
-                                             style="height: 176px;">
-                                    </template>
-
-                                    <div class="grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
-                                        <div class="rounded-lg border border-border p-2.5">
-                                            <span class="block text-text-muted">Durasi</span>
-                                            <span class="font-semibold text-ink" x-text="(detailPackage.duration || '-') + ' Hari'"></span>
-                                        </div>
-                                        <div class="rounded-lg border border-border p-2.5">
-                                            <span class="block text-text-muted">Maskapai</span>
-                                            <span class="block truncate font-semibold text-ink" x-text="detailPackage.variants?.[0]?.airlines_display || '-'"></span>
-                                        </div>
-                                        <div class="rounded-lg border border-border p-2.5">
-                                            <span class="block text-text-muted">Hotel</span>
-                                            <span class="block truncate font-semibold text-ink" x-text="detailPackage.variants?.[0]?.hotel_makkah_name || '-'"></span>
-                                        </div>
-                                        <div class="rounded-lg border border-border p-2.5">
-                                            <span class="block text-text-muted">Mulai dari</span>
-                                            <template x-if="detailPackage.lowest_normal_price_formatted">
-                                                <span class="block text-[10px] text-text-muted line-through" x-text="detailPackage.lowest_normal_price_formatted"></span>
-                                            </template>
-                                            <span class="block font-semibold text-primary" x-text="detailPackage.lowest_price_formatted || '-'"></span>
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <h4 class="mb-1.5 text-xs font-bold uppercase tracking-wider text-ink">Itineraries</h4>
-                                        <p class="text-xs leading-relaxed text-text-body"
-                                           x-text="detailPackage.description || 'Perjalanan ibadah penuh kekhusyukan bersama PT. Zein Internasional dengan fasilitas terbaik, kepastian seat, dan pembimbing berpengalaman.'"></p>
-                                    </div>
-
-                                    <div class="grid gap-4 sm:grid-cols-2">
-                                        <div>
-                                            <h4 class="mb-2 text-xs font-bold uppercase tracking-wider text-ink">Fasilitas yang didapatkan</h4>
-                                            <ul class="space-y-1.5">
-                                                <template x-for="(item, idx) in (detailPackage.includes_list || [])" :key="'inc-' + idx">
-                                                    <li class="flex items-start gap-1.5 text-[11px] text-text-body">
-                                                        <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                                                        <span x-text="item"></span>
-                                                    </li>
-                                                </template>
-                                            </ul>
-                                        </div>
-                                        <div>
-                                            <h4 class="mb-2 text-xs font-bold uppercase tracking-wider text-ink">Biaya Tidak Termasuk</h4>
-                                            <ul class="space-y-1.5">
-                                                <template x-for="(item, idx) in (detailPackage.excludes_list || [])" :key="'exc-' + idx">
-                                                    <li class="flex items-start gap-1.5 text-[11px] text-text-body">
-                                                        <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                                        <span x-text="item"></span>
-                                                    </li>
-                                                </template>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-center justify-end gap-2 border-t border-border p-4 sm:p-5">
-                                    <button type="button" @click="showPackageDetail = false"
-                                            class="rounded-xl border border-border-strong bg-white px-4 py-2.5 text-xs font-bold text-ink hover:border-primary">
-                                        Tutup
-                                    </button>
-                                    <button type="button"
-                                            @click="selectedPackageId = detailPackage.id; onPackageChange(); showPackageDetail = false"
-                                            class="rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white hover:bg-primary-hover">
-                                        Pilih paket ini
-                                    </button>
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-                </div>
                 </template>
 
             </form>
@@ -1556,10 +1562,15 @@
                 selectedVariantId: initialVariantId,
                 selectedRoomType: initialRoomType || 'quad',
                 showReviewModal: false,
+                showAgreementModal: false,
                 showPackageDetail: false,
                 detailPackageId: null,
                 currentStep: 1,
                 stepWarning: '',
+                agreement: false,
+                lastEducationLabels: @js(\App\Models\RegistrationMember::LAST_EDUCATION_OPTIONS),
+                medicalConditionLabels: @js(\App\Models\RegistrationMember::MEDICAL_CONDITION_OPTIONS),
+                covidVaccineLabels: @js(\App\Models\RegistrationMember::COVID_VACCINE_DOSE_OPTIONS),
 
                 init() {
                     const currentPkg = this.getSelectedPackage();
@@ -1705,6 +1716,11 @@
                         name: userName,
                         relationship: 'diri_sendiri',
                         marital_status: 'belum_menikah',
+                        last_education: '',
+                        occupation: '',
+                        occupation_other: '',
+                        medical_conditions: [],
+                        covid_vaccine_dose: '',
                         has_ktp: true,
                         selectedReplacement: '',
                         previousChoice: '',
@@ -1754,6 +1770,11 @@
                         name: '',
                         relationship: 'istri',
                         marital_status: 'menikah',
+                        last_education: '',
+                        occupation: '',
+                        occupation_other: '',
+                        medical_conditions: [],
+                        covid_vaccine_dose: '',
                         has_ktp: true,
                         selectedReplacement: '',
                         previousChoice: '',
@@ -1860,9 +1881,24 @@
                     this.showPackageDetail = true;
                 },
 
+                openAgreementSubmitModal() {
+                    this.stepWarning = '';
+                    this.showAgreementModal = true;
+                },
+
+                confirmAgreementAndSubmit() {
+                    this.agreement = true;
+                    this.showAgreementModal = false;
+                    this.showReviewModal = false;
+                    this.$nextTick(() => {
+                        const form = document.getElementById('registrationFormElement');
+                        if (form) form.requestSubmit();
+                    });
+                },
+
                 submitDirectly() {
                     this.showReviewModal = false;
-                    document.getElementById('registrationFormElement').requestSubmit();
+                    this.openAgreementSubmitModal();
                 },
 
                 // ──────────────────────────────────────────

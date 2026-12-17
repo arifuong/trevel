@@ -22,7 +22,7 @@
              x-cloak
              x-id="['logout-title', 'logout-desc']"
              x-transition.opacity.duration.150ms
-             class="fixed inset-0 z-[120] flex items-end justify-center p-4 sm:items-center sm:p-6"
+             class="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-6"
              @keydown.tab="trapFocus($event)"
              @keydown.escape.prevent="closeDialog">
             {{-- Latar gelap: klik di luar popup menutup dialog --}}

@@ -6,7 +6,7 @@
         $whatsapp = $company['whatsapp'] ?? '6281222222562';
         $whatsappFormatted = $company['whatsapp_formatted'] ?? '+62812 2222 2562';
         $address = $company['address'] ?? 'Jl. Cihanjuang Kp. Karangsari No.15, Parongpong Bandung Barat 40559';
-        $mapsUrl = $company['maps_url'] ?? 'https://maps.app.goo.gl/mbTWxdHMtDLWKu9k7';
+        $mapsUrl = $company['maps_url'] ?? 'https://maps.app.goo.gl/tD2WzyGmeYhGFivSA';
         $officeHours = $company['office_hours'] ?? 'Senin - Sabtu: 08.30 - 17.00 WIB';
     @endphp
 
@@ -90,7 +90,7 @@
                     <div class="bg-white rounded-3xl p-6 sm:p-7 border border-border shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
                         <div class="flex items-start gap-3.5">
                             <div class="w-10 h-10 rounded-2xl bg-primary-light text-primary flex items-center justify-center shrink-0 mt-0.5">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                <svg class="w-5 h-5" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </div>
                             <div>
                                 <span class="text-[10px] uppercase font-bold tracking-wider text-text-muted block mb-1">Jam Layanan Kantor</span>
@@ -183,7 +183,7 @@
                         class="w-full h-full border-0"
                         width="600"
                         height="380"
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.052601930777!2d106.9715!3d-6.2568!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMTUnMjQuNSJTIDEwNsKwNTgnMTcuNCJF!5e0!3m2!1sid!2sid!4v1620000000000!5m2!1sid!2sid" 
+                        src="https://www.google.com/maps?q=-6.8522932,107.5689498&z=17&output=embed"
                         allowfullscreen="" 
                         loading="lazy" 
                         referrerpolicy="no-referrer-when-downgrade"

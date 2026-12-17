@@ -24,7 +24,7 @@
         @endif
 
         <a href="{{ $profileUrl }}" class="inline-flex h-11 w-11 items-center justify-center rounded-md text-white" aria-label="Buka profil">
-            <span class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-md border border-white/15 bg-white/10 text-[11px] font-semibold">
+            <span class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-white/10 text-[11px] font-semibold">
                 @if($avatarUrl)
                     <img src="{{ $avatarUrl }}" alt="Foto profil" class="h-full w-full object-cover">
                 @else

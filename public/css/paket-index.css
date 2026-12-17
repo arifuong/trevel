@@ -23,7 +23,7 @@
     --pl-amber: #b45309;
     --pl-font: 'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
     --pl-heading: 'Bricolage Grotesque', 'Instrument Sans', 'Segoe UI', sans-serif;
-    background: var(--pl-off);
+    background: #fff;
     color: var(--pl-text);
     font-family: var(--pl-font);
 }
@@ -280,7 +280,7 @@
 }
 
 .pkg-list-page .pl-filter-trigger:hover {
-    background: var(--pl-off);
+    background: #fff;
 }
 
 .pkg-list-page .pl-filter-trigger-title {
@@ -299,7 +299,7 @@
     width: 24px;
     height: 24px;
     border-radius: 7px;
-    background: var(--pl-sage);
+    background: #fff;
     color: var(--pl-primary);
     flex-shrink: 0;
 }
@@ -389,7 +389,7 @@
     padding: 1px 7px;
     border: 1px solid var(--pl-border);
     border-radius: 999px;
-    background: var(--pl-off);
+    background: #fff;
     font-size: 10.5px;
     font-weight: 600;
     color: var(--pl-muted);
@@ -559,7 +559,7 @@
     padding: 3px;
     border: 1px solid var(--pl-border);
     border-radius: 9px;
-    background: var(--pl-sage);
+    background: #fff;
 }
 
 .pkg-list-page .pl-view-btn {
@@ -763,16 +763,22 @@
 .pkg-list-page .pl-chip {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     max-width: 100%;
-    padding: 3px 9px 3px 4px;
-    border: 1px solid var(--pl-border);
+    padding: 5px 12px 5px 7px;
+    border: 1px solid #dce4f2;
     border-radius: 999px;
-    background: var(--pl-sage);
-    font-size: 10.5px;
-    font-weight: 600;
-    color: var(--pl-text);
+    background: #f6f8fc;
+    font-size: 12px;
+    font-weight: 500;
+    color: #526985;
     line-height: 1.2;
+}
+
+.pkg-list-page .pl-chip.is-airline {
+    border-color: #dce4f2;
+    background: #f6f8fc;
+    color: #526985;
 }
 
 .pkg-list-page .pl-chip.is-plain {
@@ -789,10 +795,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: #fff;
+    width: 28px;
+    height: 18px;
+    border-radius: 2px;
+    background: transparent;
     overflow: hidden;
     flex-shrink: 0;
 }
@@ -801,7 +807,7 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
-    padding: 2px;
+    padding: 0;
 }
 
 .pkg-list-page .pl-chip-text {
@@ -987,7 +993,7 @@
     position: fixed;
     inset: 0;
     z-index: 1060;
-    background: rgba(8, 36, 26, .52);
+    background: rgba(22, 28, 36, .5);
     -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
 }
@@ -1123,6 +1129,137 @@
         display: inline-flex;
     }
 
+    .pkg-list-page .pl-drawer {
+        top: auto;
+        bottom: 0;
+        height: min(90vh, 760px);
+        height: min(90dvh, 760px);
+        max-height: 90vh;
+        max-height: 90dvh;
+        border-radius: 20px 20px 0 0;
+        background: #fff;
+        padding-bottom: env(safe-area-inset-bottom);
+        transform: translateY(102%);
+    }
+
+    .pkg-list-page .pl-drawer.is-open {
+        transform: translateY(0);
+    }
+
+    .pkg-list-page .pl-drawer-head {
+        min-height: 54px;
+        padding: 10px 14px;
+    }
+
+    .pkg-list-page .pl-drawer-head h5 {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 16px;
+    }
+
+    .pkg-list-page .pl-drawer-head h5 svg {
+        width: 18px;
+        height: 18px;
+        color: #344054;
+    }
+
+    .pkg-list-page .pl-drawer-intro {
+        margin: 0;
+        padding: 14px 16px 8px;
+        color: #7b8797;
+        font-size: 12px;
+    }
+
+    .pkg-list-page .pl-drawer-head-actions .pl-filter-reset {
+        display: none;
+    }
+
+    .pkg-list-page .pl-drawer-close {
+        width: 32px;
+        height: 32px;
+        background: #f3f4f6;
+    }
+
+    .pkg-list-page .pl-drawer .pl-filter-drawer {
+        padding: 8px 10px 12px;
+    }
+
+    .pkg-list-page .pl-drawer .pl-filter-group {
+        margin: 0 0 13px;
+        padding: 0;
+        border: 0;
+    }
+
+    .pkg-list-page .pl-drawer .pl-filter-trigger {
+        width: auto;
+        padding: 0 0 8px;
+        border: 0;
+        background: #fff;
+        cursor: default;
+        opacity: 1;
+    }
+
+    .pkg-list-page .pl-drawer .pl-filter-trigger-title {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #344054;
+    }
+
+    .pkg-list-page .pl-drawer .pl-filter-trigger-icon,
+    .pkg-list-page .pl-drawer .pl-filter-chevron {
+        display: none;
+    }
+
+    .pkg-list-page .pl-drawer .pl-filter-body {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 0;
+    }
+
+    .pkg-list-page .pl-drawer .pl-option {
+        flex: 0 0 auto;
+        width: auto;
+        gap: 0;
+        padding: 7px 12px;
+        border: 1px solid #d9dee5;
+        border-radius: 999px;
+        background: #eff1f4;
+        color: #344054;
+    }
+
+    .pkg-list-page .pl-drawer .pl-option:hover {
+        background: #e8ebef;
+    }
+
+    .pkg-list-page .pl-drawer .pl-option.is-checked {
+        border-color: #cbd3dc;
+        background: #e5e9ee;
+    }
+
+    .pkg-list-page .pl-drawer .pl-option-label {
+        flex: 0 1 auto;
+        max-width: min(78vw, 320px);
+        color: inherit;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .pkg-list-page .pl-drawer .pl-radio,
+    .pkg-list-page .pl-drawer .pl-option-count {
+        display: none;
+    }
+
+    .pkg-list-page .pl-drawer .pl-price-range {
+        width: 100%;
+    }
+
+    .pkg-list-page .pl-drawer-apply {
+        background: #fff;
+    }
+
     .pkg-list-page .pl-grid.view-list .pl-card-img {
         width: clamp(150px, 28vw, 200px);
     }
@@ -1194,9 +1331,9 @@
     }
 
     .pkg-list-page .pl-grid.view-grid3 .pl-chip {
-        padding: 2px 7px 2px 3px;
-        font-size: 9.5px;
-        gap: 4px;
+        padding: 3px 8px 3px 6px;
+        font-size: 10.5px;
+        gap: 5px;
     }
 
     .pkg-list-page .pl-grid.view-grid3 .pl-chip.is-plain {
@@ -1204,7 +1341,7 @@
     }
 
     .pkg-list-page .pl-grid.view-grid3 .pl-chip-logo {
-        width: 16px;
+        width: 24px;
         height: 16px;
     }
 

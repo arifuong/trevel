@@ -13,8 +13,8 @@
 
     <style>
         @keyframes pageFadeIn {
-            0% { opacity: 0; transform: translateY(8px); }
-            100% { opacity: 1; transform: translateY(0); }
+            0% { opacity: 0; }
+            100% { opacity: 1; }
         }
 
         .animate-pageIn {
@@ -24,7 +24,6 @@
         @media (prefers-reduced-motion: reduce) {
             .animate-pageIn {
                 animation: none !important;
-                transform: none !important;
             }
         }
     </style>
@@ -81,7 +80,7 @@
                 'route' => 'admin.airlines.index',
                 'pattern' => 'admin.airlines.*',
                 'desc' => 'Kelola maskapai penerbangan & logo',
-                'icon_svg' => 'M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5',
+                'icon_svg' => 'M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z',
                 'is_bottom_tab' => false,
             ],
             [
@@ -197,17 +196,6 @@
                 'section' => 'Pengaturan',
             ];
 
-            // Developer Tools: Generate Data Dummy (khusus admin & super admin)
-            $adminNavItems[] = [
-                'name' => 'Generate Data Dummy',
-                'route' => 'admin.dummy-data.index',
-                'pattern' => 'admin.dummy-data.*',
-                'desc' => 'Buat dan hapus data dummy paket & jamaah untuk pengujian',
-                'icon_svg' => 'M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125',
-                'is_bottom_tab' => false,
-                'section' => 'Pengaturan',
-            ];
-
             // Tambahkan "Pengaturan Akun" di section Pengaturan
             $adminNavItems[] = [
                 'name' => 'Pengaturan Akun',
@@ -225,7 +213,7 @@
                     'route' => 'admin.audit-logs.index',
                     'pattern' => 'admin.audit-logs.*',
                     'desc' => 'Lihat riwayat tindakan penting pengguna',
-                    'icon_svg' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+                    'icon_svg' => '__clock__',
                     'is_bottom_tab' => false,
                     'section' => 'Pengaturan',
                 ];
@@ -275,9 +263,13 @@
                 <a href="{{ route($nav['route']) }}" 
                    data-active="{{ $isActive ? 'true' : 'false' }}"
                    class="admin-nav-item">
-                    <svg class="h-4 w-4 shrink-0 {{ $isActive ? 'text-accent' : 'text-white/40' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $nav['icon_svg'] }}"/>
-                    </svg>
+                    @if($nav['icon_svg'] === '__clock__')
+                        <svg class="h-4 w-4 shrink-0 {{ $isActive ? 'text-accent' : 'text-white/40' }}" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    @else
+                        <svg class="h-4 w-4 shrink-0 {{ $isActive ? 'text-accent' : 'text-white/40' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="{{ $nav['icon_svg'] }}"/>
+                        </svg>
+                    @endif
                     <span class="truncate">{{ $nav['name'] }}</span>
                 </a>
             @endforeach
@@ -298,7 +290,7 @@
                 <a href="{{ auth()->user()->role === 'agen' ? route('agen.account-settings.index') : route('admin.account-settings.index') }}" 
                    class="flex items-center gap-2.5 flex-1 min-w-0 group hover:opacity-90 transition-opacity"
                    title="Buka Pengaturan Akun">
-                    <div class="h-8 w-8 shrink-0 overflow-hidden rounded-md border border-white/15 bg-white/10 text-[11px] font-semibold text-accent flex items-center justify-center">
+                    <div class="h-8 w-8 shrink-0 overflow-hidden rounded-full border border-white/15 bg-white/10 text-[11px] font-semibold text-accent flex items-center justify-center">
                         @if(auth()->user()->avatar_url)
                             <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-full h-full object-cover">
                         @else
@@ -358,7 +350,7 @@
                 <a href="{{ auth()->user()->role === 'agen' ? route('agen.account-settings.index') : route('admin.account-settings.index') }}" 
                    class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 rounded-full py-1 pl-1.5 pr-2.5 border border-white/10 transition-colors"
                    title="Buka Pengaturan Akun">
-                    <div class="h-6 w-6 shrink-0 overflow-hidden rounded-md border border-white/15 bg-white/10 text-[10px] font-semibold text-accent flex items-center justify-center">
+                    <div class="h-6 w-6 shrink-0 overflow-hidden rounded-full border border-white/15 bg-white/10 text-[10px] font-semibold text-accent flex items-center justify-center">
                         @if(auth()->user()->avatar_url)
                             <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-full h-full object-cover">
                         @else
@@ -391,7 +383,11 @@
                 @foreach($adminNavItems as $nav)
                     @php $isMobileActive = request()->routeIs($nav['pattern']); @endphp
                     <a href="{{ route($nav['route']) }}" @click="showMobileNav = false" class="flex items-center gap-2 rounded-md px-3 py-2.5 text-xs font-medium {{ $isMobileActive ? 'bg-primary-light text-primary' : 'text-ink hover:bg-sage' }}">
-                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $nav['icon_svg'] }}"/></svg>
+                        @if($nav['icon_svg'] === '__clock__')
+                            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        @else
+                            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $nav['icon_svg'] }}"/></svg>
+                        @endif
                         <span class="truncate">{{ $nav['name'] }}</span>
                     </a>
                 @endforeach
@@ -407,9 +403,7 @@
             </div>
             <div class="flex items-center gap-3">
                 <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-canvas border border-border text-xs font-semibold text-primary">
-                    <svg class="w-3.5 h-3.5 text-primary/80 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.253M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 9v7.5" />
-                    </svg>
+                    <svg class="w-3.5 h-3.5 text-primary/80 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v1H2V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Z"/><path fill="currentColor" d="M2 10h20v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9Z"/><path fill="#fff" d="M7 12.5h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2zM7 16.3h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2z"/></svg>
                     <span>{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span>
                 </div>
             </div>
@@ -545,9 +539,13 @@
                            @click="showMoreMenu = false" 
                            class="flex items-center gap-3 rounded-lg p-2.5 transition-colors {{ $isItemActive ? 'bg-primary-light text-ink' : 'text-ink hover:bg-canvas' }}">
                             <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md {{ $isItemActive ? 'bg-primary text-white' : 'bg-sage text-primary' }}">
-                                <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="{{ $nav['icon_svg'] }}"/>
-                                </svg>
+                                @if($nav['icon_svg'] === '__clock__')
+                                    <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                @else
+                                    <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $nav['icon_svg'] }}"/>
+                                    </svg>
+                                @endif
                             </div>
                             <div class="flex-grow">
                                 <div class="text-[13px] font-semibold leading-tight">{{ $nav['name'] }}</div>
@@ -577,9 +575,13 @@
                            class="group relative flex h-full min-h-[44px] flex-col items-center justify-center py-1 text-center transition-colors {{ $isTabActive ? 'text-primary' : 'text-text-body hover:text-ink' }}"
                            aria-label="{{ $nav['tab_label'] ?? $nav['name'] }}">
                             <div class="relative p-1">
-                                <svg class="h-5 w-5 {{ $isTabActive ? 'stroke-[2]' : 'stroke-[1.7]' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="{{ $nav['icon_svg'] }}"/>
-                                </svg>
+                                @if($nav['icon_svg'] === '__clock__')
+                                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                @else
+                                    <svg class="h-5 w-5 {{ $isTabActive ? 'stroke-[2]' : 'stroke-[1.7]' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $nav['icon_svg'] }}"/>
+                                    </svg>
+                                @endif
                                 @if($isTabActive)
                                     <span class="absolute -top-1 left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-primary"></span>
                                 @endif

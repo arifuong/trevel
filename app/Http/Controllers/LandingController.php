@@ -101,7 +101,7 @@ class LandingController extends Controller
             'address' => 'Jl. Cihanjuang Kp. Karangsari No.15, Parongpong Bandung Barat 40559',
             'address_line1' => 'Jl. Cihanjuang Kp. Karangsari No.15',
             'address_line2' => 'Parongpong Bandung Barat 40559',
-            'maps_url' => 'https://maps.app.goo.gl/mbTWxdHMtDLWKu9k7',
+            'maps_url' => 'https://maps.app.goo.gl/tD2WzyGmeYhGFivSA',
             'office_hours' => 'Senin - Sabtu: 08.30 - 17.00 WIB',
             'social_media' => [
                 'instagram' => 'https://www.instagram.com/zeintour_official/',
@@ -500,7 +500,7 @@ class LandingController extends Controller
                 'step' => '07',
                 'title' => 'Berangkat Menuju Baitullah',
                 'desc' => 'Mendapatkan pelayanan di airport berupa lounge umrah sebagai tempat istirahat untuk menunggu take off, serta pendamping dalam perjalanan / Tour Leader.',
-                'icon' => 'paper-airplane',
+                'icon' => 'plane-takeoff',
             ],
         ];
     }

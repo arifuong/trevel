@@ -28,7 +28,7 @@
         </div>
 
         <a href="{{ $profileUrl }}" @click="mobileSidebarOpen = false" class="flex items-center gap-3 border-b border-white/10 px-5 py-5 transition-colors hover:bg-white/5">
-            <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/10 text-sm font-semibold">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 text-sm font-semibold">
                 @if($avatarUrl)
                     <img src="{{ $avatarUrl }}" alt="Foto profil" class="h-full w-full object-cover">
                 @else
@@ -44,7 +44,11 @@
         <nav class="flex-1 space-y-1 px-3 py-4" aria-label="Navigasi portal">
             @foreach($items as $item)
                 <a href="{{ $item['url'] }}" @click="mobileSidebarOpen = false" class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors {{ !empty($item['active']) ? 'bg-white/12 text-white' : 'text-white/70 hover:bg-white/8 hover:text-white' }}" @if(!empty($item['active'])) aria-current="page" @endif>
-                    <svg class="h-5 w-5 shrink-0 {{ !empty($item['active']) ? 'text-accent' : 'text-white/50' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/></svg>
+                    @if(in_array(trim($item['icon']), ['__clock__', 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z', 'M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z'], true))
+                        <svg class="h-5 w-5 shrink-0 {{ !empty($item['active']) ? 'text-accent' : 'text-white/50' }}" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    @else
+                        <svg class="h-5 w-5 shrink-0 {{ !empty($item['active']) ? 'text-accent' : 'text-white/50' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/></svg>
+                    @endif
                     <span>{{ $item['label'] }}</span>
                 </a>
             @endforeach

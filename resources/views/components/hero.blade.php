@@ -68,14 +68,18 @@
 
         <div class="grid border-t border-white/15 sm:grid-cols-3">
             <div class="flex items-start gap-3 py-5 sm:pr-8">
-                <svg class="mt-0.5 h-4 w-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.3 3.1A60 60 0 0 1 21.5 12 60 60 0 0 1 3.3 20.9L6 12Zm0 0h7.5"/></svg>
+                <svg class="mt-0.5 h-4 w-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
                 <div>
                     <p class="text-[13px] font-medium text-white">Penerbangan langsung</p>
                     <p class="mt-0.5 text-[12px] text-white/55">Tanpa transit, jadwal terkonfirmasi</p>
                 </div>
             </div>
             <div class="flex items-start gap-3 border-t border-white/10 py-5 sm:border-l sm:border-t-0 sm:px-8">
-                <svg class="mt-0.5 h-4 w-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M9 7h2M9 11h2M9 15h2"/></svg>
+                <svg class="mt-0.5 h-4 w-4 shrink-0 text-accent" viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="currentColor" d="M8.5 8h31A2.5 2.5 0 0 1 42 10.5V13H6v-2.5A2.5 2.5 0 0 1 8.5 8ZM9 15h30v22H9zM5.5 37h37a1.5 1.5 0 0 1 0 3h-37a1.5 1.5 0 0 1 0-3Z"/>
+                    <path fill="#fff" d="M14 18h6v5h-6zM22 18h6v5h-6zM30 18h5v5h-5zM14 26h6v5h-6zM22 26h6v5h-6zM30 26h5v5h-5z"/>
+                    <path fill="#fff" d="M20.5 37v-4a3.5 3.5 0 0 1 7 0v4z"/>
+                </svg>
                 <div>
                     <p class="text-[13px] font-medium text-white">Hotel ring 1</p>
                     <p class="mt-0.5 text-[12px] text-white/55">Makkah dan Madinah</p>

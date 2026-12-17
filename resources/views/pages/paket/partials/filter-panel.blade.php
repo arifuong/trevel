@@ -1,7 +1,8 @@
     {{-- Panel filter katalog paket (dipakai di sidebar desktop & drawer mobile) --}}
     @php($showFilterHead = $showHead ?? true)
+@php($isDrawer = $isDrawer ?? false)
 
-<div class="pl-filter">
+<div class="pl-filter{{ $isDrawer ? ' pl-filter-drawer' : '' }}">
     @if($showFilterHead)
         <div class="pl-filter-head">
             <h5>
@@ -13,8 +14,8 @@
     @endif
 
     {{-- Kategori --}}
-    <div class="pl-filter-group" :class="{ 'is-open': open.kategori }">
-        <button type="button" class="pl-filter-trigger" @click="open.kategori = !open.kategori" :aria-expanded="open.kategori ? 'true' : 'false'">
+    <div class="pl-filter-group{{ $isDrawer ? ' is-open' : '' }}" @if(!$isDrawer) :class="{ 'is-open': open.kategori }" @endif>
+        <button type="button" class="pl-filter-trigger" @if(!$isDrawer) @click="open.kategori = !open.kategori" :aria-expanded="open.kategori ? 'true' : 'false'" @else disabled aria-expanded="true" @endif>
             <span class="pl-filter-trigger-title">
                 <span class="pl-filter-trigger-icon">
                     <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
@@ -23,7 +24,7 @@
             </span>
             <svg class="pl-filter-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
         </button>
-        <div class="pl-filter-body" x-show="open.kategori" x-collapse>
+        <div class="pl-filter-body" @if(!$isDrawer) x-show="open.kategori" x-collapse @endif>
             <button type="button" class="pl-option" :class="{ 'is-checked': category === 'all' }" @click="category = 'all'">
                 <span class="pl-radio"></span>
                 <span class="pl-option-label">Semua Paket</span>
@@ -44,17 +45,17 @@
 
     {{-- Maskapai --}}
     @if($airlineCounts->isNotEmpty())
-        <div class="pl-filter-group" :class="{ 'is-open': open.maskapai }">
-            <button type="button" class="pl-filter-trigger" @click="open.maskapai = !open.maskapai" :aria-expanded="open.maskapai ? 'true' : 'false'">
+        <div class="pl-filter-group{{ $isDrawer ? ' is-open' : '' }}" @if(!$isDrawer) :class="{ 'is-open': open.maskapai }" @endif>
+            <button type="button" class="pl-filter-trigger" @if(!$isDrawer) @click="open.maskapai = !open.maskapai" :aria-expanded="open.maskapai ? 'true' : 'false'" @else disabled aria-expanded="true" @endif>
                 <span class="pl-filter-trigger-title">
                     <span class="pl-filter-trigger-icon">
-                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
                     </span>
                     Maskapai
                 </span>
                 <svg class="pl-filter-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
             </button>
-            <div class="pl-filter-body" x-show="open.maskapai" x-collapse>
+            <div class="pl-filter-body" @if(!$isDrawer) x-show="open.maskapai" x-collapse @endif>
                 <button type="button" class="pl-option" :class="{ 'is-checked': airline === 'all' }" @click="airline = 'all'">
                     <span class="pl-radio"></span>
                     <span class="pl-option-label">Semua Maskapai</span>
@@ -73,17 +74,17 @@
 
     {{-- Durasi --}}
     @if($durationCounts->isNotEmpty())
-        <div class="pl-filter-group" :class="{ 'is-open': open.durasi }">
-            <button type="button" class="pl-filter-trigger" @click="open.durasi = !open.durasi" :aria-expanded="open.durasi ? 'true' : 'false'">
+        <div class="pl-filter-group{{ $isDrawer ? ' is-open' : '' }}" @if(!$isDrawer) :class="{ 'is-open': open.durasi }" @endif>
+            <button type="button" class="pl-filter-trigger" @if(!$isDrawer) @click="open.durasi = !open.durasi" :aria-expanded="open.durasi ? 'true' : 'false'" @else disabled aria-expanded="true" @endif>
                 <span class="pl-filter-trigger-title">
                     <span class="pl-filter-trigger-icon">
-                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5V12l3 1.75"/></svg>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </span>
                     Durasi
                 </span>
                 <svg class="pl-filter-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
             </button>
-            <div class="pl-filter-body" x-show="open.durasi" x-collapse>
+            <div class="pl-filter-body" @if(!$isDrawer) x-show="open.durasi" x-collapse @endif>
                 <button type="button" class="pl-option" :class="{ 'is-checked': duration === 'all' }" @click="duration = 'all'">
                     <span class="pl-radio"></span>
                     <span class="pl-option-label">Semua Durasi</span>
@@ -101,8 +102,8 @@
     @endif
 
     {{-- Harga --}}
-    <div class="pl-filter-group" :class="{ 'is-open': open.harga }">
-        <button type="button" class="pl-filter-trigger" @click="open.harga = !open.harga" :aria-expanded="open.harga ? 'true' : 'false'">
+    <div class="pl-filter-group{{ $isDrawer ? ' is-open' : '' }}" @if(!$isDrawer) :class="{ 'is-open': open.harga }" @endif>
+        <button type="button" class="pl-filter-trigger" @if(!$isDrawer) @click="open.harga = !open.harga" :aria-expanded="open.harga ? 'true' : 'false'" @else disabled aria-expanded="true" @endif>
             <span class="pl-filter-trigger-title">
                 <span class="pl-filter-trigger-icon">
                     <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 14.25 14.5 9.25M9.25 9.5h.01M14.75 14.5h.01"/></svg>
@@ -111,7 +112,7 @@
             </span>
             <svg class="pl-filter-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
         </button>
-        <div class="pl-filter-body" x-show="open.harga" x-collapse>
+        <div class="pl-filter-body" @if(!$isDrawer) x-show="open.harga" x-collapse @endif>
             <div class="pl-price-range">
                 <div class="pl-price-vals">
                     <span>{{ $lowestPriceLabel }}</span>

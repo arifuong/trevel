@@ -40,7 +40,7 @@
             <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative z-10 text-center sm:text-left">
                 
                 {{-- Foto Profil --}}
-                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden bg-primary text-white flex items-center justify-center text-3xl font-bold shadow-lg shadow-[#1B3B2B]/20 ring-4 ring-sage shrink-0 border border-border-strong">
+                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-primary text-white flex items-center justify-center text-3xl font-bold shadow-lg shadow-[#1B3B2B]/20 ring-4 ring-sage shrink-0 border border-border-strong">
                     @if($user->avatar_url)
                         <img src="{{ $user->avatar_url }}" alt="Foto Profil {{ $user->name }}" class="w-full h-full object-cover">
                     @else

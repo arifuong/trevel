@@ -36,32 +36,80 @@
             </ol>
         </header>
 
+        {{-- POPUP PERNYATAAN PERSETUJUAN SAAT MEMBUKA PENDAFTARAN BARU --}}
+        <template x-teleport="body">
+        <div x-show="showAgreementModal"
+             x-cloak
+             class="fixed inset-0 z-[100] overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="my-auto max-h-[90vh] overflow-y-auto bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl border border-border space-y-4 sm:space-y-5">
+                <div class="flex items-start gap-3 pb-3 border-b border-border">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-sage text-primary flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-ink">Pernyataan Persetujuan</h2>
+                        <p class="text-[11px] sm:text-xs text-text-body mt-0.5">Bacalah pernyataan berikut dengan saksama sebelum mendaftarkan jamaah.</p>
+                    </div>
+                </div>
+
+                <div class="rounded-xl bg-sage/60 border border-border p-4 text-xs sm:text-sm leading-relaxed text-ink max-h-[45vh] overflow-y-auto">
+                    Dengan ini saya akan menyerahkan dokumen serta pembiayaan 25% dari harga paket sebelum booking fee serta menyatakan akan turut dalam rombongan kafilah umrah/haji dan saya akan mematuhi semua ketentuan umum dalam perjalanan yang berlaku di dalam negeri maupun luar negeri, serta ketentuan umum dan kondisi paket umrah haji. Saya tidak akan melarikan diri dan akan ikut kembali pulang ke Indonesia sesuai dengan jadwal perjalanan umrah.
+                </div>
+
+                <label class="flex items-start gap-2.5 cursor-pointer select-none rounded-xl border border-border bg-white p-3">
+                    <input type="checkbox" x-model="agreement"
+                           class="mt-0.5 rounded border-border-strong text-primary focus:ring-primary h-4 w-4 shrink-0">
+                    <span class="text-[11px] sm:text-xs font-semibold text-ink">Saya telah membaca, memahami, dan menyetujui pernyataan persetujuan di atas.</span>
+                </label>
+
+                <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-3 pt-1">
+                    <button type="button" @click="showAgreementModal = false"
+                            class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-bold text-text-body bg-white hover:bg-paper border border-border-strong transition-all">
+                        Batal
+                    </button>
+                    <button type="button"
+                            :disabled="!agreement"
+                            @click="confirmAgreementAndSubmit()"
+                            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                        <span>Setuju &amp; Daftar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        </template>
+
         {{-- Desktop form --}}
         <div class="manual-reg-desktop hidden lg:block">
 
             <form action="{{ route($manualRegistrationStoreRoute) }}" method="POST" enctype="multipart/form-data" id="desktop-manual-reg-form" class="manual-reg-desktop-form">
                 @csrf
+                <input type="hidden" name="agreement" :value="agreement ? '1' : ''">
                 
-                <div class="manual-reg-panel manual-reg-panel--package bg-white rounded-2xl border border-border p-6">
+                <div class="manual-reg-panel--package bg-transparent border-0 p-0 shadow-none">
                     <h3 class="text-lg font-bold text-ink mb-4">1. Pilih Paket & Varian</h3>
 
                     <div>
                         <label class="block text-xs font-semibold text-text-body uppercase mb-2">Paket *</label>
                         <input type="hidden" name="package_id" :value="selectedPackageId">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                            @forelse($packages as $pkg)
-                                <x-package-pick-card
-                                    :package="$pkg"
-                                    @click="selectedPackageId = {{ $pkg->id }}; onPackageChange()"
-                                    x-bind:class="selectedPackageId == {{ $pkg->id }} ? 'ring-2 ring-primary border-primary shadow-md' : ''" />
-                            @empty
-                                <div class="manual-reg-empty-package sm:col-span-2 lg:col-span-3">
-                                    <span class="manual-reg-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m3.5 7.75 8.5 4.5 8.5-4.5M12 12.5V21"/></svg></span>
-                                    <div><b>Belum ada paket aktif</b><p>Aktifkan paket perjalanan agar pendaftaran jamaah dapat dimulai.</p></div>
-                                    @if(auth()->user()->isAdmin())<a href="{{ route('admin.packages.index') }}">Kelola paket</a>@endif
-                                </div>
-                            @endforelse
-                        </div>
+                        @php
+                            $detailRouteName = auth()->user()->isAgen()
+                                ? 'agen.manual-registration.package-detail'
+                                : 'admin.manual-registration.package-detail';
+                        @endphp
+                        @if($packages->isNotEmpty())
+                            <x-package-catalog-picker
+                                :packages="$packages"
+                                selected-expr="selectedPackageId"
+                                on-select="selectedPackageId = __ID__; onPackageChange()"
+                                :detail-route-name="$detailRouteName" />
+                        @else
+                            <div class="manual-reg-empty-package">
+                                <span class="manual-reg-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m3.5 7.75 8.5 4.5 8.5-4.5M12 12.5V21"/></svg></span>
+                                <div><b>Belum ada paket aktif</b><p>Aktifkan paket perjalanan agar pendaftaran jamaah dapat dimulai.</p></div>
+                                @if(auth()->user()->isAdmin())<a href="{{ route('admin.packages.index') }}">Kelola paket</a>@endif
+                            </div>
+                        @endif
                         @error('package_id')<p class="mt-1 text-xs text-status-danger">{{ $message }}</p>@enderror
                     </div>
 
@@ -177,6 +225,48 @@
                                         <option value="cerai_mati">Cerai Mati</option>
                                     </select>
                                 </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-text-body uppercase mb-1">Pendidikan Terakhir *</label>
+                                    <select :name="'members['+idx+'][last_education]'" x-model="m.last_education" required class="w-full px-3 py-2 rounded-lg border border-border">
+                                        <option value="">-- Pilih Pendidikan Terakhir --</option>
+                                        @foreach(\App\Models\RegistrationMember::LAST_EDUCATION_OPTIONS as $value => $label)
+                                            <option value="{{ $value }}">{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-text-body uppercase mb-1">Pekerjaan *</label>
+                                    <select :name="'members['+idx+'][occupation]'" x-model="m.occupation" required class="w-full px-3 py-2 rounded-lg border border-border bg-white">
+                                        <option value="">-- Pilih Pekerjaan --</option>
+                                        @foreach(\App\Models\RegistrationMember::OCCUPATION_OPTIONS as $label)
+                                            <option value="{{ $label }}">{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div x-show="m.occupation === 'Lainnya'" x-cloak>
+                                    <label class="block text-xs font-semibold text-text-body uppercase mb-1">Sebutkan Pekerjaan Lainnya *</label>
+                                    <input type="text" :name="'members['+idx+'][occupation_other]'" x-model="m.occupation_other" maxlength="100" :required="m.occupation === 'Lainnya'" class="w-full px-3 py-2 rounded-lg border border-border" placeholder="Contoh: Guru, Ibu Rumah Tangga">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-text-body uppercase mb-1">Vaksin COVID-19 *</label>
+                                    <select :name="'members['+idx+'][covid_vaccine_dose]'" x-model="m.covid_vaccine_dose" required class="w-full px-3 py-2 rounded-lg border border-border">
+                                        <option value="">-- Pilih Dosis Vaksin COVID-19 --</option>
+                                        @foreach(\App\Models\RegistrationMember::COVID_VACCINE_DOSE_OPTIONS as $value => $label)
+                                            <option value="{{ $value }}">{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-text-body uppercase mb-1">Riwayat Kesehatan / Kondisi Khusus</label>
+                                    <div class="grid grid-cols-2 gap-1.5">
+                                        @foreach(\App\Models\RegistrationMember::MEDICAL_CONDITION_OPTIONS as $value => $label)
+                                            <label class="flex items-center gap-1.5 text-[11px] font-medium text-ink">
+                                                <input type="checkbox" :name="'members['+idx+'][medical_conditions][]'" value="{{ $value }}" x-model="m.medical_conditions" class="rounded border-border-strong text-primary focus:ring-primary">
+                                                <span>{{ $label }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </div>
                                 <div class="col-span-1 md:col-span-2">
                                     <label class="block text-xs font-semibold text-text-body uppercase mb-1">Alamat *</label>
                                     <textarea :name="'members['+idx+'][address]'" x-model="m.address" required rows="2" class="w-full px-3 py-2 rounded-lg border border-border"></textarea>
@@ -218,7 +308,7 @@
                 </div>
 
                 <div class="manual-reg-submit flex justify-end">
-                    <button type="submit" class="px-6 py-3 bg-primary text-white font-bold rounded-xl">Daftarkan Jamaah</button>
+                    <button type="button" @click="openAgreementForSubmit('desktop-manual-reg-form')" class="px-6 py-3 bg-primary text-white font-bold rounded-xl">Daftarkan Jamaah</button>
                 </div>
             </form>
         </div> {{-- End Desktop Layout --}}
@@ -235,6 +325,7 @@
                   id="mobile-manual-reg-form" 
                   class="space-y-4">
                 @csrf
+                <input type="hidden" name="agreement" :value="agreement ? '1' : ''">
 
                 {{-- Hidden Inputs for Room Type and Selected Package/Variant --}}
                 <input type="hidden" name="package_id" :value="selectedPackageId">
@@ -290,20 +381,20 @@
                     <div x-show="changePackageOpen || !selectedPackageId" x-transition class="pt-3 border-t border-border space-y-3">
                         <div>
                             <label class="block text-xs font-semibold text-text-body mb-2">Pilih Paket:</label>
-                            <div class="grid grid-cols-1 gap-3">
-                            @forelse($packages as $pkg)
-                                    <x-package-pick-card
-                                        :package="$pkg"
-                                        @click="selectedPackageId = {{ $pkg->id }}; onPackageChange(); changePackageOpen = false"
-                                        x-bind:class="selectedPackageId == {{ $pkg->id }} ? 'ring-2 ring-primary border-primary shadow-md' : ''" />
-                            @empty
+                            @if($packages->isNotEmpty())
+                                <x-package-catalog-picker
+                                    :packages="$packages"
+                                    :show-sidebar="false"
+                                    selected-expr="selectedPackageId"
+                                    on-select="selectedPackageId = __ID__; onPackageChange(); changePackageOpen = false"
+                                    :detail-route-name="$detailRouteName" />
+                            @else
                                 <div class="manual-reg-empty-package">
                                     <span class="manual-reg-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m3.5 7.75 8.5 4.5 8.5-4.5M12 12.5V21"/></svg></span>
                                     <div><b>Belum ada paket aktif</b><p>{{ auth()->user()->isAdmin() ? 'Aktifkan paket perjalanan agar pendaftaran dapat dimulai.' : 'Hubungi admin untuk mengaktifkan paket perjalanan.' }}</p></div>
                                     @if(auth()->user()->isAdmin())<a href="{{ route('admin.packages.index') }}">Kelola paket</a>@endif
                                 </div>
-                            @endforelse
-                            </div>
+                            @endif
                         </div>
 
                         <template x-if="availableVariants.length > 0">
@@ -510,6 +601,52 @@
                                         </div>
                                     </div>
 
+                                    <div class="grid grid-cols-1 gap-2">
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-text-body uppercase mb-1">Pendidikan Terakhir *</label>
+                                            <select :name="'members['+idx+'][last_education]'" x-model="m.last_education" required class="w-full px-3 py-2 rounded-lg border border-border text-xs bg-white">
+                                                <option value="">-- Pilih Pendidikan Terakhir --</option>
+                                                @foreach(\App\Models\RegistrationMember::LAST_EDUCATION_OPTIONS as $value => $label)
+                                                    <option value="{{ $value }}">{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-text-body uppercase mb-1">Pekerjaan *</label>
+                                            <select :name="'members['+idx+'][occupation]'" x-model="m.occupation" required class="w-full px-3 py-2 rounded-lg border border-border text-xs bg-white">
+                                                <option value="">-- Pilih Pekerjaan --</option>
+                                                @foreach(\App\Models\RegistrationMember::OCCUPATION_OPTIONS as $label)
+                                                    <option value="{{ $label }}">{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div x-show="m.occupation === 'Lainnya'" x-cloak>
+                                            <label class="block text-[11px] font-semibold text-text-body uppercase mb-1">Sebutkan Pekerjaan Lainnya *</label>
+                                            <input type="text" :name="'members['+idx+'][occupation_other]'" x-model="m.occupation_other" maxlength="100" :required="m.occupation === 'Lainnya'" placeholder="Contoh: Guru, Ibu Rumah Tangga" class="w-full px-3 py-2 rounded-lg border border-border text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-text-body uppercase mb-1">Vaksin COVID-19 *</label>
+                                            <select :name="'members['+idx+'][covid_vaccine_dose]'" x-model="m.covid_vaccine_dose" required class="w-full px-3 py-2 rounded-lg border border-border text-xs bg-white">
+                                                <option value="">-- Pilih Dosis Vaksin COVID-19 --</option>
+                                                @foreach(\App\Models\RegistrationMember::COVID_VACCINE_DOSE_OPTIONS as $value => $label)
+                                                    <option value="{{ $value }}">{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-text-body uppercase mb-1">Riwayat Kesehatan / Kondisi Khusus</label>
+                                            <p class="text-[10px] text-text-muted mb-1">Centang kondisi yang dialami (boleh lebih dari satu).</p>
+                                            <div class="grid grid-cols-2 gap-1.5">
+                                                @foreach(\App\Models\RegistrationMember::MEDICAL_CONDITION_OPTIONS as $value => $label)
+                                                    <label class="flex items-center gap-1.5 text-[11px] font-medium text-ink">
+                                                        <input type="checkbox" :name="'members['+idx+'][medical_conditions][]'" value="{{ $value }}" x-model="m.medical_conditions" class="rounded border-border-strong text-primary focus:ring-primary">
+                                                        <span>{{ $label }}</span>
+                                                    </label>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div>
                                         <label class="block text-[11px] font-semibold text-text-body uppercase mb-1">Alamat Tinggal *</label>
                                         <textarea :name="'members['+idx+'][address]'" x-model="m.address" required rows="2" placeholder="Alamat lengkap domisili" class="w-full px-3 py-2 rounded-lg border border-border text-xs"></textarea>
@@ -560,6 +697,7 @@
             {{-- ═══════════════════════════════════════════════════════════════
                  RINGKASAN SEBELUM SUBMIT (Review Modal - User Request #13)
             ═══════════════════════════════════════════════════════════════ --}}
+            <template x-teleport="body">
             <div x-show="reviewModalOpen" 
                  x-transition:enter="ease-out duration-300"
                  x-transition:enter-start="opacity-0"
@@ -567,11 +705,11 @@
                  x-transition:leave="ease-in duration-200"
                  x-transition:leave-start="opacity-100"
                  x-transition:leave-end="opacity-0"
-                 class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+                 class="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
                  style="display: none;"
                  @keydown.escape.window="reviewModalOpen = false">
                 
-                <div class="bg-white rounded-3xl max-w-sm w-full max-h-[85vh] overflow-y-auto p-5 shadow-2xl space-y-4"
+                <div class="my-auto bg-white rounded-3xl max-w-sm w-full max-h-[85vh] overflow-y-auto p-5 shadow-2xl space-y-4"
                      @click.outside="reviewModalOpen = false">
                     
                     <div class="text-center pb-2 border-b border-border">
@@ -650,6 +788,7 @@
 
                 </div>
             </div>
+            </template>
 
             {{-- ═══════════════════════════════════════════════════════════════
                  STICKY BOTTOM ACTION ON MOBILE
@@ -965,6 +1104,11 @@
                 birth_date: data.birth_date || '',
                 gender: data.gender || 'laki-laki',
                 marital_status: data.marital_status || 'belum_menikah',
+                last_education: data.last_education || '',
+                occupation: (data.occupation === 'Lainnya' || (data.occupation || '').startsWith('Lainnya:')) ? 'Lainnya' : (data.occupation || ''),
+                occupation_other: data.occupation_other || ((data.occupation || '').startsWith('Lainnya:') ? (data.occupation || '').replace(/^Lainnya:\s*/, '') : ''),
+                medical_conditions: Array.isArray(data.medical_conditions) ? data.medical_conditions : [],
+                covid_vaccine_dose: data.covid_vaccine_dose || '',
                 address: data.address || '',
                 has_ktp: !(data.has_ktp === '0' || data.has_ktp === false),
                 expanded: true,
@@ -977,6 +1121,9 @@
 
                 // Mobile repeater state
                 mobileMembers: initialMembers.map(m => ({ ...m })),
+                agreement: @js((bool) old('agreement')),
+                showAgreementModal: false,
+                pendingSubmitForm: null,
                 pjEmail: @js(old('penanggung_jawab.email')),
                 pjPhone: @js(old('penanggung_jawab.phone')),
                 needsContact: @js(!auth()->user()->isAdmin()),
@@ -1083,11 +1230,29 @@
                     this.reviewModalOpen = true;
                 },
 
+                openAgreementForSubmit(formId) {
+                    this.pendingSubmitForm = formId;
+                    this.showAgreementModal = true;
+                },
+
                 confirmAndSubmit() {
-                    const form = document.getElementById('mobile-manual-reg-form');
-                    if (form) {
-                        form.submit();
-                    }
+                    this.openAgreementForSubmit('mobile-manual-reg-form');
+                },
+
+                confirmAgreementAndSubmit() {
+                    const formId = this.pendingSubmitForm || 'desktop-manual-reg-form';
+                    this.agreement = true;
+                    this.showAgreementModal = false;
+                    this.reviewModalOpen = false;
+                    this.$nextTick(() => {
+                        const form = document.getElementById(formId);
+                        if (!form) return;
+                        if (formId === 'mobile-manual-reg-form') {
+                            form.submit();
+                        } else {
+                            form.requestSubmit();
+                        }
+                    });
                 }
             };
         }

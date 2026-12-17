@@ -6,7 +6,7 @@
     $displayPhone = $company['phone'] ?? '+62 821 2148 3337';
     $displayWa = $company['whatsapp_formatted'] ?? '+62 812 2222 2562';
     $address = $company['address'] ?? 'Jl. Cihanjuang Kp. Karangsari No.15, Parongpong, Bandung Barat 40559';
-    $mapsUrl = $company['maps_url'] ?? 'https://maps.app.goo.gl/mbTWxdHMtDLWKu9k7';
+    $mapsUrl = $company['maps_url'] ?? 'https://maps.app.goo.gl/tD2WzyGmeYhGFivSA';
     $fbUrl = $company['social_media']['facebook'] ?? 'https://id-id.facebook.com/PTZeinInternasional/';
     $ytUrl = $company['social_media']['youtube'] ?? 'https://www.youtube.com/@ZEINTV7';
     $igUrl = $company['social_media']['instagram'] ?? 'https://www.instagram.com/zeintour_official/';

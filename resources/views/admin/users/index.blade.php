@@ -141,7 +141,7 @@
                                 {{-- Nama Jamaah & Kontak --}}
                                 <td class="py-4 px-4">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded-2xl bg-primary text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden shadow-xs ring-2 ring-sage">
+                                        <div class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden shadow-xs ring-2 ring-sage">
                                             @if($userItem->avatar_url)
                                                 <img src="{{ $userItem->avatar_url }}" alt="{{ $userItem->name }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                             @else
@@ -321,7 +321,7 @@
                 <div class="bg-white rounded-2xl border border-border p-4 shadow-xs space-y-3">
                     <div class="flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-primary text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden shadow-xs ring-2 ring-sage">
+                            <div class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden shadow-xs ring-2 ring-sage">
                                 @if($userItem->avatar_url)
                                     <img src="{{ $userItem->avatar_url }}" alt="{{ $userItem->name }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                 @else

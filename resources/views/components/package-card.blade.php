@@ -1,6 +1,7 @@
-@props(['package', 'company' => null])
+@props(['package', 'company' => null, 'hideOnMobile' => false])
 
 @php
+    $displayClass = $hideOnMobile ? 'hidden lg:flex' : 'flex';
     $thumbSrc = !empty($package['thumbnail'])
         ? $package['thumbnail']
         : 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fm=webp&fit=crop&w=600&q=75';
@@ -18,7 +19,7 @@
         : null;
 @endphp
 
-<article data-reveal-child class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-white transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md">
+<article data-reveal-child class="group relative {{ $displayClass }} h-full flex-col overflow-hidden rounded-xl border border-border bg-white transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md">
     <a href="{{ $detailUrl }}" class="flex flex-1 flex-col focus-visible:outline-none" aria-label="{{ $package['name'] }}">
 
         <div class="relative aspect-[16/10] w-full overflow-hidden bg-sage">

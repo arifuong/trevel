@@ -167,7 +167,7 @@
                     </label>
                     <x-file-input max-size-kb="10240" label="Pilih Bukti Pembayaran" input-label="Bukti Pembayaran" error-key="proof_file" id="admin_proof_file" 
                            name="proof_file" 
-                           :required="paymentMethod === 'transfer'"
+                           x-bind:required="paymentMethod === 'transfer'"
                            accept="image/jpeg,image/png,image/webp,application/pdf" />
                     <p class="text-[10px] text-text-body mt-1">Untuk pembayaran tunai, kwitansi dibuat otomatis oleh sistem. Transfer wajib menyertakan bukti (maks. 10MB).</p>
                 </div>

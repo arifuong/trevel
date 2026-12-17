@@ -809,7 +809,6 @@ class LandingController extends Controller
             $dbGalleries = \App\Models\Gallery::where('is_active', true)
                 ->orderBy('sort_order')
                 ->latest()
-                ->take(6)
                 ->get();
 
             if ($dbGalleries->isNotEmpty()) {
@@ -828,7 +827,7 @@ class LandingController extends Controller
                 })->toArray();
             }
 
-            return array_slice($this->getGalleryData(), 0, 6);
+            return $this->getGalleryData();
         });
         $partners = $this->getPartners();
         $authorized = $this->getAuthorizedInstitutions();

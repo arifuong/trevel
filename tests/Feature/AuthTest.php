@@ -186,6 +186,89 @@ class AuthTest extends TestCase
         $this->assertAuthenticatedAs($admin);
     }
 
+    public function test_super_admin_can_login_via_unified_login(): void
+    {
+        $superAdmin = User::create([
+            'name' => 'Super Admin Zein',
+            'email' => 'superadmin@zeintour.com',
+            'phone' => '6282121483338',
+            'password' => 'superadmin123',
+            'role' => 'super_admin',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'superadmin@zeintour.com',
+            'password' => 'superadmin123',
+        ]);
+
+        $response->assertRedirect('/admin/dashboard');
+        $this->assertAuthenticatedAs($superAdmin);
+    }
+
+    public function test_approved_agen_can_login_via_unified_login(): void
+    {
+        $agen = User::create([
+            'name' => 'Agen Zein',
+            'email' => 'agen@zeintour.com',
+            'phone' => '6282121483339',
+            'password' => 'agen123',
+            'role' => 'agen',
+            'agent_status' => 'approved',
+            'is_active' => true,
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'agen@zeintour.com',
+            'password' => 'agen123',
+        ]);
+
+        $response->assertRedirect('/agen/bookings');
+        $this->assertAuthenticatedAs($agen);
+    }
+
+    public function test_pending_agen_cannot_login_via_email_password(): void
+    {
+        $agen = User::create([
+            'name' => 'Agen Pending',
+            'email' => 'agen.pending@zeintour.com',
+            'phone' => '6282121483340',
+            'password' => 'agen123',
+            'role' => 'agen',
+            'agent_status' => 'pending',
+            'is_active' => true,
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'agen.pending@zeintour.com',
+            'password' => 'agen123',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->assertDatabaseHas('users', ['id' => $agen->id, 'is_active' => true]);
+    }
+
+    public function test_inactive_role_cannot_login_via_email_password(): void
+    {
+        $user = User::create([
+            'name' => 'Admin Nonaktif',
+            'email' => 'admin.nonaktif@zeintour.com',
+            'phone' => '6282121483341',
+            'password' => 'admin123',
+            'role' => 'admin',
+            'is_active' => false,
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'admin.nonaktif@zeintour.com',
+            'password' => 'admin123',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'is_active' => false]);
+    }
+
     public function test_non_admin_cannot_access_admin_dashboard(): void
     {
         $user = User::create([

@@ -181,19 +181,28 @@
                 </p>
             </div>
 
-            <!-- Grid Kartu Paket Compact (2 Kolom Mobile, 3 Kolom Tablet, 4 Kolom Desktop) -->
+            @php
+                $desktopPackageLimit = 6;
+                $mobilePackageLimit = 3;
+                $totalPackages = $packages->count();
+                $landingPackages = $packages->take($desktopPackageLimit);
+            @endphp
+
+            <!-- Grid Kartu Paket Compact (Mobile maks. 3, Desktop maks. 6) -->
             <div data-reveal-stagger="80" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">
-                @foreach($packages as $package)
-                    <x-package-card :package="$package" :company="$company" />
+                @foreach($landingPackages as $package)
+                    <x-package-card :package="$package" :company="$company" :hide-on-mobile="$loop->index >= $mobilePackageLimit" />
                 @endforeach
             </div>
 
-            <div data-reveal class="mt-12 flex justify-center">
-                <a href="{{ route('paket') }}" class="btn btn-outline btn-lg">
-                    Lihat semua paket
-                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                </a>
-            </div>
+            @if($totalPackages > $mobilePackageLimit)
+                <div data-reveal class="mt-12 flex justify-center {{ $totalPackages > $desktopPackageLimit ? '' : 'lg:hidden' }}">
+                    <a href="{{ route('paket') }}" class="btn btn-outline btn-lg">
+                        Lihat semua paket
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                    </a>
+                </div>
+            @endif
 
         </div>
     </section>
@@ -1601,27 +1610,40 @@
     <section id="galeri" class="section bg-white border-b border-border">
         <div class="container-page">
 
-            <div data-reveal class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
-                <div class="max-w-xl">
-                    <h2 class="display-2">Galeri perjalanan jamaah</h2>
-                    <p class="mt-4 text-sm leading-relaxed text-text-body">
-                        Momen khidmat dan kebersamaan jamaah PT. Zein Internasional di Makkah dan Madinah.
-                    </p>
-                </div>
-                <a href="{{ route('galeri') }}" class="link-arrow shrink-0">
-                    Lihat galeri lengkap
-                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                </a>
+            @php
+                $desktopGalleryLimit = 6;
+                $mobileGalleryLimit = 3;
+                $totalGalleries = count($galleries);
+                $landingGalleries = array_slice($galleries, 0, $desktopGalleryLimit);
+            @endphp
+
+            <div data-reveal class="mb-12 max-w-xl">
+                <h2 class="display-2">Galeri perjalanan jamaah</h2>
+                <p class="mt-4 text-sm leading-relaxed text-text-body">
+                    Momen khidmat dan kebersamaan jamaah PT. Zein Internasional di Makkah dan Madinah.
+                </p>
             </div>
 
-            <!-- Grid Galeri Compact (2 Kolom Mobile, 3-4 Kolom Tablet, 6 Kolom Desktop) -->
-            <div data-reveal-stagger="60" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3 lg:gap-3.5 items-stretch mb-12">
-                @foreach($galleries as $item)
-                    <div class="h-full">
+            <!-- Grid Galeri Compact (Mobile maks. 3, Desktop maks. 6) -->
+            <div data-reveal-stagger="60" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 lg:gap-3.5 items-stretch">
+                @foreach($landingGalleries as $item)
+                    @php
+                        $galleryDisplayClass = $loop->index >= $mobileGalleryLimit ? 'hidden lg:block' : 'block';
+                    @endphp
+                    <div class="{{ $galleryDisplayClass }} h-full">
                         <x-gallery-item :item="$item" />
                     </div>
                 @endforeach
             </div>
+
+            @if($totalGalleries > $mobileGalleryLimit)
+                <div data-reveal class="mt-12 flex justify-center {{ $totalGalleries > $desktopGalleryLimit ? '' : 'lg:hidden' }}">
+                    <a href="{{ route('galeri') }}" class="btn btn-outline btn-lg">
+                        Lihat galeri lengkap
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                    </a>
+                </div>
+            @endif
 
         </div>
     </section>

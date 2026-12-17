@@ -36,7 +36,7 @@ class AgenCancellationTest extends TestCase
         $this->app->instance(WhatsAppNotificationInterface::class, $mockWhatsapp);
 
         // 2. Setup Admin
-        $this->admin = User::factory()->create([
+        $this->admin = User::factory()->agen()->create([
             'name' => 'Admin Operasional',
             'email' => 'admin@zeintour.com',
             'role' => 'admin',
@@ -44,7 +44,7 @@ class AgenCancellationTest extends TestCase
         ]);
 
         // 3. Setup Agen 1
-        $this->agen1 = User::factory()->create([
+        $this->agen1 = User::factory()->agen()->create([
             'name' => 'Agen Sukses Berkah',
             'email' => 'agen1@zeintour.com',
             'phone' => '081234567891',
@@ -53,7 +53,7 @@ class AgenCancellationTest extends TestCase
         ]);
 
         // 4. Setup Agen 2
-        $this->agen2 = User::factory()->create([
+        $this->agen2 = User::factory()->agen()->create([
             'name' => 'Agen Barokah Tour',
             'email' => 'agen2@zeintour.com',
             'phone' => '081234567892',
@@ -62,7 +62,7 @@ class AgenCancellationTest extends TestCase
         ]);
 
         // 5. Setup Jamaah User
-        $this->jamaah = User::factory()->create([
+        $this->jamaah = User::factory()->agen()->create([
             'name' => 'Bambang Sudibyo',
             'email' => 'bambang@example.com',
             'phone' => '081299887766',
@@ -87,6 +87,7 @@ class AgenCancellationTest extends TestCase
             'registration_number' => 'REG-AGEN-TEST-001',
             'user_id' => $this->jamaah->id,
             'created_by' => $this->agen1->id,
+            'agent_id' => $this->agen1->id,
             'package_id' => $this->package->id,
             'status' => Registration::STATUS_MENUNGGU_PEMBAYARAN_DP,
             'step_number' => 2,
@@ -349,7 +350,7 @@ class AgenCancellationTest extends TestCase
             ]);
 
         // Agen trying to access admin endpoint is blocked by AdminMiddleware
-        $response->assertRedirect(route('admin.login'));
+        $response->assertRedirect(route('login'));
 
         $responseJson = $this->actingAs($this->agen1)
             ->postJson(route('admin.cancellations.verify', $cancellation), [

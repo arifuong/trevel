@@ -28,12 +28,12 @@ class AgenBookingAuthorizationTest extends TestCase
 
     public function test_agen_can_view_own_booking()
     {
-        $agen = User::factory()->create([
+        $agen = User::factory()->agen()->create([
             'role' => 'agen',
             'is_active' => true,
         ]);
 
-        $jamaah = User::factory()->create([
+        $jamaah = User::factory()->agen()->create([
             'role' => 'jamaah',
         ]);
 
@@ -42,6 +42,7 @@ class AgenBookingAuthorizationTest extends TestCase
         $registration = Registration::create([
             'user_id' => $jamaah->id,
             'created_by' => $agen->id,
+            'agent_id' => $agen->id,
             'package_id' => $package->id,
             'status' => Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN,
         ]);
@@ -54,17 +55,17 @@ class AgenBookingAuthorizationTest extends TestCase
 
     public function test_agen_cannot_view_other_agen_booking()
     {
-        $agen1 = User::factory()->create([
+        $agen1 = User::factory()->agen()->create([
             'role' => 'agen',
             'is_active' => true,
         ]);
 
-        $agen2 = User::factory()->create([
+        $agen2 = User::factory()->agen()->create([
             'role' => 'agen',
             'is_active' => true,
         ]);
 
-        $jamaah = User::factory()->create([
+        $jamaah = User::factory()->agen()->create([
             'role' => 'jamaah',
         ]);
 
@@ -73,6 +74,7 @@ class AgenBookingAuthorizationTest extends TestCase
         $registration = Registration::create([
             'user_id' => $jamaah->id,
             'created_by' => $agen1->id,
+            'agent_id' => $agen1->id,
             'package_id' => $package->id,
             'status' => Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN,
         ]);
@@ -84,17 +86,17 @@ class AgenBookingAuthorizationTest extends TestCase
 
     public function test_admin_can_view_any_booking()
     {
-        $admin = User::factory()->create([
+        $admin = User::factory()->agen()->create([
             'role' => 'admin',
             'is_active' => true,
         ]);
 
-        $agen = User::factory()->create([
+        $agen = User::factory()->agen()->create([
             'role' => 'agen',
             'is_active' => true,
         ]);
 
-        $jamaah = User::factory()->create([
+        $jamaah = User::factory()->agen()->create([
             'role' => 'jamaah',
         ]);
 
@@ -103,6 +105,7 @@ class AgenBookingAuthorizationTest extends TestCase
         $registration = Registration::create([
             'user_id' => $jamaah->id,
             'created_by' => $agen->id,
+            'agent_id' => $agen->id,
             'package_id' => $package->id,
             'status' => Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN,
         ]);
@@ -112,12 +115,12 @@ class AgenBookingAuthorizationTest extends TestCase
 
     public function test_agen_can_access_payment_for_own_booking()
     {
-        $agen = User::factory()->create([
+        $agen = User::factory()->agen()->create([
             'role' => 'agen',
             'is_active' => true,
         ]);
 
-        $jamaah = User::factory()->create([
+        $jamaah = User::factory()->agen()->create([
             'role' => 'jamaah',
         ]);
 
@@ -126,6 +129,7 @@ class AgenBookingAuthorizationTest extends TestCase
         $registration = Registration::create([
             'user_id' => $jamaah->id,
             'created_by' => $agen->id,
+            'agent_id' => $agen->id,
             'package_id' => $package->id,
             'status' => Registration::STATUS_MENUNGGU_PEMBAYARAN_DP,
         ]);
@@ -138,17 +142,17 @@ class AgenBookingAuthorizationTest extends TestCase
 
     public function test_agen_cannot_access_payment_for_other_agen_booking()
     {
-        $agen1 = User::factory()->create([
+        $agen1 = User::factory()->agen()->create([
             'role' => 'agen',
             'is_active' => true,
         ]);
 
-        $agen2 = User::factory()->create([
+        $agen2 = User::factory()->agen()->create([
             'role' => 'agen',
             'is_active' => true,
         ]);
 
-        $jamaah = User::factory()->create([
+        $jamaah = User::factory()->agen()->create([
             'role' => 'jamaah',
         ]);
 
@@ -157,6 +161,7 @@ class AgenBookingAuthorizationTest extends TestCase
         $registration = Registration::create([
             'user_id' => $jamaah->id,
             'created_by' => $agen1->id,
+            'agent_id' => $agen1->id,
             'package_id' => $package->id,
             'status' => Registration::STATUS_MENUNGGU_PEMBAYARAN_DP,
         ]);

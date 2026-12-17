@@ -223,6 +223,7 @@ class AdminDetailBookingActionsTest extends TestCase
 
         $response = $this->actingAs($this->admin)
             ->post(route('admin.registrations.payments.store', $registration), [
+                'payment_method' => 'transfer',
                 'type' => Payment::TYPE_DP,
                 'amount' => 5000000,
                 'proof_file' => $proofFile,
@@ -273,6 +274,7 @@ class AdminDetailBookingActionsTest extends TestCase
 
         $response = $this->actingAs($this->admin)
             ->post(route('admin.registrations.payments.store', $registration), [
+                'payment_method' => 'transfer',
                 'type' => Payment::TYPE_PELUNASAN,
                 'amount' => 20000000,
                 'proof_file' => $proofFile,
@@ -325,6 +327,7 @@ class AdminDetailBookingActionsTest extends TestCase
         $proofFile = UploadedFile::fake()->create('bukti_superadmin.pdf', 300, 'application/pdf');
         $payRes = $this->actingAs($this->superAdmin)
             ->post(route('admin.registrations.payments.store', $registration), [
+                'payment_method' => 'transfer',
                 'type' => Payment::TYPE_DP,
                 'amount' => 5000000,
                 'proof_file' => $proofFile,
@@ -349,6 +352,7 @@ class AdminDetailBookingActionsTest extends TestCase
         $proofFile = UploadedFile::fake()->image('bukti_hack.jpg', 600, 600);
         $agenPayRes = $this->actingAs($this->agen)
             ->post(route('admin.registrations.payments.store', $registration), [
+                'payment_method' => 'transfer',
                 'type' => Payment::TYPE_DP,
                 'amount' => 5000000,
                 'proof_file' => $proofFile,

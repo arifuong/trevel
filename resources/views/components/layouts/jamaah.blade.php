@@ -166,6 +166,25 @@
 
     {{-- Konten utama --}}
     <main class="flex-grow w-full pb-12 animate-pageIn">
+        @if(!request()->routeIs('jamaah.dashboard'))
+            <a href="{{ route('jamaah.dashboard') }}"
+               x-data="{ showFloatBack: false }"
+               x-init="window.addEventListener('scroll', () => { showFloatBack = window.scrollY > 120 }, { passive: true })"
+               x-show="showFloatBack"
+               x-cloak
+               x-transition:enter="transition ease-out duration-200"
+               x-transition:enter-start="opacity-0 -translate-y-2"
+               x-transition:enter-end="opacity-100 translate-y-0"
+               x-transition:leave="transition ease-in duration-150"
+               x-transition:leave-start="opacity-100 translate-y-0"
+               x-transition:leave-end="opacity-0 -translate-y-2"
+               style="top: 96px;"
+               class="lg:hidden fixed left-4 sm:left-6 z-40 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-ink bg-white/95 backdrop-blur-md border border-border hover:border-primary shadow-md active:scale-95 transition-all"
+               aria-label="Kembali ke Beranda">
+                <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                <span>Kembali</span>
+            </a>
+        @endif
         {{ $slot }}
     </main>
 

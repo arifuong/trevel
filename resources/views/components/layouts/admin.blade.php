@@ -222,8 +222,9 @@
     @endphp
 
     {{-- ═══════════════════════════════════════════════════════════════
-         DESKTOP & TABLET SIDEBAR (NAVIGASI KIRI)
+         DESKTOP & TABLET SIDEBAR (NAVIGASI KIRI — KHUSUS ADMIN)
          ═══════════════════════════════════════════════════════════════ --}}
+    @if($userRole !== 'agen')
     <aside class="hidden lg:flex flex-col w-64 fixed inset-y-0 left-0 bg-ink text-white z-30 border-r border-white/10">
         
         {{-- Logo & Brand --}}
@@ -314,12 +315,112 @@
         </div>
 
     </aside>
+    @else
+    {{-- ═══════════════════════════════════════════════════════════════
+         AGEN TOP NAVBAR (DESKTOP & MOBILE HAMBURGER)
+         ═══════════════════════════════════════════════════════════════ --}}
+    <header x-data="{ agenMenuOpen: false }" class="sticky top-0 z-40 bg-ink text-white border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="h-16 flex items-center justify-between gap-4">
+                {{-- Brand & Badge --}}
+                <div class="flex items-center gap-6">
+                    <a href="{{ route('agen.bookings.index') }}" class="flex items-center gap-2.5 focus:outline-none shrink-0" aria-label="Beranda Agen">
+                        <img src="{{ asset('images/logo-zein.webp') }}"
+                             alt="Logo Zein Tour"
+                             class="h-8 w-auto brightness-0 invert object-contain"
+                             width="110"
+                             height="32">
+                        <span class="rounded-sm border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
+                            Agen
+                        </span>
+                    </a>
+
+                    {{-- Desktop Nav Links --}}
+                    <nav class="hidden lg:flex items-center gap-1" aria-label="Navigasi Agen">
+                        @foreach($adminNavItems as $nav)
+                            @php $isActive = request()->routeIs($nav['pattern']); @endphp
+                            <a href="{{ route($nav['route']) }}"
+                               class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors {{ $isActive ? 'bg-white/15 text-white' : 'text-white/75 hover:text-white hover:bg-white/10' }}">
+                                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="{{ $nav['icon_svg'] }}" />
+                                </svg>
+                                <span>{{ $nav['name'] }}</span>
+                            </a>
+                        @endforeach
+                    </nav>
+                </div>
+
+                {{-- Desktop User & Logout --}}
+                <div class="hidden lg:flex items-center gap-3">
+                    <span class="text-xs text-white/75 font-medium truncate max-w-[160px]">{{ auth()->user()->name }}</span>
+                    <x-logout
+                        :action="route('logout')"
+                        heading="Keluar dari Portal Agen?"
+                        description="Anda akan mengakhiri sesi portal agen ini dan kembali ke halaman masuk."
+                        button-class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white/85 hover:text-white bg-white/10 hover:bg-white/15 border border-white/10 transition-colors cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
+                        <span>Keluar</span>
+                    </x-logout>
+                </div>
+
+                {{-- Mobile Hamburger Button --}}
+                <button type="button"
+                        @click="agenMenuOpen = !agenMenuOpen"
+                        class="lg:hidden inline-flex items-center justify-center p-2 rounded-lg text-white/85 hover:text-white hover:bg-white/10 focus:outline-none cursor-pointer"
+                        :aria-expanded="agenMenuOpen.toString()"
+                        aria-label="Buka menu navigasi agen">
+                    <svg x-show="!agenMenuOpen" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                    </svg>
+                    <svg x-show="agenMenuOpen" x-cloak class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        {{-- Mobile Hamburger Dropdown --}}
+        <div x-show="agenMenuOpen"
+             x-cloak
+             x-transition:enter="transition ease-out duration-150"
+             x-transition:enter-start="opacity-0 -translate-y-2"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-100"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-2"
+             class="lg:hidden border-t border-white/10 bg-ink px-4 py-3 space-y-1">
+            @foreach($adminNavItems as $nav)
+                @php $isActive = request()->routeIs($nav['pattern']); @endphp
+                <a href="{{ route($nav['route']) }}"
+                   @click="agenMenuOpen = false"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors {{ $isActive ? 'bg-white/15 text-white' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
+                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $nav['icon_svg'] }}" />
+                    </svg>
+                    <span>{{ $nav['name'] }}</span>
+                </a>
+            @endforeach
+            <div class="pt-2 mt-2 border-t border-white/10 flex items-center justify-between px-3 py-1.5">
+                <span class="text-xs text-white/70 truncate">{{ auth()->user()->name }}</span>
+                <x-logout
+                    :action="route('logout')"
+                    heading="Keluar dari Portal Agen?"
+                    description="Anda akan mengakhiri sesi portal agen ini dan kembali ke halaman masuk."
+                    button-class="inline-flex items-center gap-1.5 text-xs font-semibold text-white/90 hover:text-white cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
+                    <span>Keluar</span>
+                </x-logout>
+            </div>
+        </div>
+    </header>
+    @endif
 
     {{-- ═══════════════════════════════════════════════════════════════
          KONTEN UTAMA (OFFSET DESKTOP + HEADER MOBILE)
          ═══════════════════════════════════════════════════════════════ --}}
-    <div class="lg:pl-64 flex flex-col flex-grow min-h-screen">
+    <div class="{{ $userRole !== 'agen' ? 'lg:pl-64 ' : '' }}flex flex-col flex-grow min-h-screen">
 
+        @if($userRole !== 'agen')
         {{-- Header drawer mobile --}}
         <header class="md:hidden sticky top-0 z-30 bg-ink text-white border-b border-white/10">
             <x-mobile.portal-header
@@ -327,7 +428,9 @@
                 :avatar-url="auth()->user()?->avatar_url"
                 :initials="auth()->user()?->initials ?? 'A'" />
         </header>
+        @endif
 
+        @if($userRole !== 'agen')
         {{-- Header tablet yang sudah ada --}}
         <header class="hidden md:flex lg:hidden bg-ink text-white sticky top-0 z-30 px-3.5 sm:px-4 h-14 items-center justify-between shadow-xs border-b border-white/10">
             <div class="flex items-center gap-2 min-w-0">
@@ -377,6 +480,7 @@
                 </x-logout>
             </div>
         </header>
+        @endif
 
         <nav id="admin-web-menu" x-show="showMobileNav" x-transition class="lg:hidden sticky top-14 z-20 border-b border-border bg-white shadow-sm" style="display:none" aria-label="Menu portal">
             <div class="max-w-3xl mx-auto grid grid-cols-2 gap-x-1 gap-y-0 p-3 sm:grid-cols-3">
@@ -393,21 +497,6 @@
                 @endforeach
             </div>
         </nav>
-
-        {{-- Bar Atas Layar Desktop --}}
-        <header class="hidden lg:flex items-center justify-between bg-white border-b border-border px-8 h-14 sticky top-0 z-20 shadow-2xs">
-            <div class="flex items-center gap-2.5 text-xs">
-                <span class="font-bold text-ink tracking-tight">PT. Zein Internasional</span>
-                <span class="text-border-strong font-light">/</span>
-                <span class="text-text-body font-medium">Pusat Kendali Pengelolaan Umrah & Haji</span>
-            </div>
-            <div class="flex items-center gap-3">
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-canvas border border-border text-xs font-semibold text-primary">
-                    <svg class="w-3.5 h-3.5 text-primary/80 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v1H2V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Z"/><path fill="currentColor" d="M2 10h20v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9Z"/><path fill="#fff" d="M7 12.5h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2zM7 16.3h2.2v2.2H7zm3.9 0h2.2v2.2h-2.2zm3.9 0H17v2.2h-2.2z"/></svg>
-                    <span>{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span>
-                </div>
-            </div>
-        </header>
 
         {{-- Area Konten --}}
         <main class="flex-grow p-4 md:p-6 lg:p-8 pb-8 animate-pageIn">

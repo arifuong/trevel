@@ -3,12 +3,16 @@
     <section class="py-6 md:py-10 min-h-[calc(100vh-140px)]">
         <div class="max-w-3xl mx-auto px-4 md:px-6 lg:px-8">
 
-            {{-- Breadcrumb / Header --}}
-            <div class="mb-8" style="animation: fadeSlideUp 0.4s ease both">
-                <a href="{{ route('jamaah.my-registration') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline mb-3">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+            {{-- Tombol Kembali Mengambang (Sticky Top-Left saat scroll) --}}
+            <div class="sticky top-20 z-30 flex justify-start mb-4 pointer-events-none">
+                <a href="{{ route('jamaah.my-registration') }}" class="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold text-ink bg-white/95 backdrop-blur-md border border-border hover:border-primary transition-all shadow-md">
+                    <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
                     <span>Kembali ke Pendaftaran Saya</span>
                 </a>
+            </div>
+
+            {{-- Breadcrumb / Header --}}
+            <div class="mb-8" style="animation: fadeSlideUp 0.4s ease both">
                 <h1 class="text-xl md:text-3xl font-bold text-status-danger tracking-tight">Pengajuan Pembatalan Pendaftaran</h1>
                 <p class="text-sm text-text-body mt-1">Perhitungan biaya potongan dan estimasi pengembalian dana sesuai ketentuan resmi Zein Tour.</p>
             </div>

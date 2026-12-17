@@ -57,13 +57,14 @@ class AgenDocumentReuploadTest extends TestCase
     {
         Storage::fake('public');
 
-        $agen = User::factory()->create(['role' => 'agen', 'is_active' => true]);
+        $agen = User::factory()->agen()->create(['is_active' => true]);
         $jamaah = User::factory()->create(['role' => 'jamaah']);
         $package = $this->createPackage();
 
         $registration = Registration::create([
             'user_id' => $jamaah->id,
             'created_by' => $agen->id,
+            'agent_id' => $agen->id,
             'package_id' => $package->id,
             'status' => Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN,
         ]);
@@ -115,13 +116,14 @@ class AgenDocumentReuploadTest extends TestCase
     {
         Storage::fake('public');
 
-        $agen = User::factory()->create(['role' => 'agen', 'is_active' => true]);
+        $agen = User::factory()->agen()->create(['is_active' => true]);
         $jamaah = User::factory()->create(['role' => 'jamaah']);
         $package = $this->createPackage();
 
         $registration = Registration::create([
             'user_id' => $jamaah->id,
             'created_by' => $agen->id,
+            'agent_id' => $agen->id,
             'package_id' => $package->id,
             'status' => Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN,
         ]);
@@ -174,13 +176,14 @@ class AgenDocumentReuploadTest extends TestCase
     {
         Storage::fake('public');
 
-        $agen = User::factory()->create(['role' => 'agen', 'is_active' => true]);
+        $agen = User::factory()->agen()->create(['is_active' => true]);
         $jamaah = User::factory()->create(['role' => 'jamaah']);
         $package = $this->createPackage();
 
         $registration = Registration::create([
             'user_id' => $jamaah->id,
             'created_by' => $agen->id,
+            'agent_id' => $agen->id,
             'package_id' => $package->id,
             'status' => Registration::STATUS_MENUNGGU_PEMBAYARAN_DP,
         ]);
@@ -225,13 +228,14 @@ class AgenDocumentReuploadTest extends TestCase
      */
     public function test_agen_cannot_verify_documents()
     {
-        $agen = User::factory()->create(['role' => 'agen', 'is_active' => true]);
+        $agen = User::factory()->agen()->create(['is_active' => true]);
         $jamaah = User::factory()->create(['role' => 'jamaah']);
         $package = $this->createPackage();
 
         $registration = Registration::create([
             'user_id' => $jamaah->id,
             'created_by' => $agen->id,
+            'agent_id' => $agen->id,
             'package_id' => $package->id,
             'status' => Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN,
         ]);
@@ -276,14 +280,15 @@ class AgenDocumentReuploadTest extends TestCase
     {
         Storage::fake('public');
 
-        $agen1 = User::factory()->create(['role' => 'agen', 'is_active' => true]);
-        $agen2 = User::factory()->create(['role' => 'agen', 'is_active' => true]);
+        $agen1 = User::factory()->agen()->create(['is_active' => true]);
+        $agen2 = User::factory()->agen()->create(['is_active' => true]);
         $jamaah = User::factory()->create(['role' => 'jamaah']);
         $package = $this->createPackage();
 
         $registration = Registration::create([
             'user_id' => $jamaah->id,
             'created_by' => $agen1->id,
+            'agent_id' => $agen1->id,
             'package_id' => $package->id,
             'status' => Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN,
         ]);

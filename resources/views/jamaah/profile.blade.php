@@ -22,20 +22,16 @@
 
                     </div>
 
-                    <div class="profile-photo-card__details min-w-0 flex-1">
-                        <div class="flex items-center justify-start gap-2 flex-wrap mb-1.5">
-                            <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-status-success bg-status-success-bg/80 px-3 py-0.5 rounded-full border border-status-success-border">
-                                <svg class="w-3 h-3 text-status-success" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                Akun Jamaah Terverifikasi
-                            </span>
-                        </div>
+                    <div class="profile-photo-card__details flex flex-col justify-center min-w-0 flex-1">
                         <h1 class="text-lg md:text-3xl font-bold text-ink tracking-tight leading-tight break-words">
                             {{ $user->name }}
                         </h1>
-                        <p class="text-sm text-text-body mt-1 space-y-0.5">
+                        <div class="text-sm text-text-body mt-1.5 space-y-0.5">
                             <span class="block break-words">{{ $user->email }}</span>
-                            <span class="block font-medium text-primary break-words">{{ $user->phone_formatted }}</span>
-                        </p>
+                            @if($user->phone_formatted && $user->phone_formatted !== '-')
+                                <span class="block font-medium text-primary break-words">{{ $user->phone_formatted }}</span>
+                            @endif
+                        </div>
                     </div>
                 </div>
 

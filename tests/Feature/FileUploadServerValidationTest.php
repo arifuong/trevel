@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -10,12 +11,22 @@ use Tests\TestCase;
 
 class FileUploadServerValidationTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         Storage::fake('public');
-        $qaAdmin = User::where('email', 'qa.upload.admin@example.test')->firstOrFail();
+        $qaAdmin = User::firstOrCreate(
+            ['email' => 'qa.upload.admin@example.test'],
+            [
+                'name' => 'QA Upload Admin',
+                'password' => bcrypt('password'),
+                'role' => 'admin',
+                'is_active' => true,
+            ]
+        );
         $this->actingAs($qaAdmin);
     }
 

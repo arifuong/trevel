@@ -626,12 +626,7 @@
                     </div>
                 </div>
 
-                <div class="jamaah-hero-metrics" aria-label="Informasi akun jamaah">
-                    <div><span>Status Akun</span><strong>Terverifikasi</strong></div>
-                    <div><span>Email</span><strong>{{ $user->email }}</strong></div>
-                    <div><span>No. WhatsApp</span><strong>{{ $user->phone_formatted }}</strong></div>
-                </div>
-                <div class="jamaah-hero-note"><span aria-hidden="true">“</span><p>Informasi kontak dan status akun Anda tersimpan di ringkasan ini.</p></div>
+                <div class="jamaah-hero-note"><span aria-hidden="true">“</span><p>Semoga Allah mempermudah setiap langkah persiapan ibadah Anda menuju Baitullah. Pantau perkembangan pendaftaran, dokumen, dan pembayaran Anda secara berkala di sini.</p></div>
 
                 {{-- Tautan Cepat / Action Buttons --}}
                 <div class="jamaah-hero-actions hidden md:flex items-center gap-3 self-stretch sm:self-start lg:self-center shrink-0 flex-wrap sm:flex-nowrap">
@@ -1151,17 +1146,12 @@
                 <p class="text-sm text-text-body max-w-md mx-auto mb-6 md:mb-8 leading-relaxed">
                     Anda belum memiliki paket perjalanan ibadah. Yuk, lihat pilihan paket umrah dan haji khusus yang tersedia bersama PT. Zein Internasional.
                 </p>
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <div class="flex items-center justify-center">
                     <a href="{{ route('jamaah.registration.create') }}" 
-                       class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary-hover active:scale-[0.98] transition-all shadow-md shadow-md">
+                       class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary-hover active:scale-[0.98] transition-all shadow-md">
                         <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
                         <span class="md:hidden">Lihat Pilihan Paket</span>
                         <span class="hidden md:inline">Pilih Paket Umrah/Haji Pertama Anda</span>
-                    </a>
-                    <a href="{{ route('jamaah.registration.create') }}" 
-                       class="inline-flex w-full sm:w-auto items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-xs font-bold text-ink bg-white hover:bg-border transition-colors border border-border-strong">
-                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                        <span>Daftar Sekarang</span>
                     </a>
                 </div>
             </div>

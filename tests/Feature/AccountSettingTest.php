@@ -22,11 +22,10 @@ class AccountSettingTest extends TestCase
     {
         parent::setUp();
 
-        $this->agen = User::factory()->create([
+        $this->agen = User::factory()->agen()->create([
             'name' => 'Mitra Agen Budi',
             'email' => 'agen.budi@example.com',
             'phone' => '6281234567890',
-            'role' => 'agen',
             'password' => Hash::make('password123'),
             'is_active' => true,
         ]);
@@ -103,7 +102,7 @@ class AccountSettingTest extends TestCase
     {
         $response = $this->actingAs($this->agen)
             ->put(route('agen.account-settings.update-profile'), [
-                'name' => 'Mitra Agen Budi Santoso',
+                'name' => 'Budi Santoso Baru',
                 'phone' => '081298765432',
                 'role' => 'admin',     // Percobaan manipulasi role
                 'is_active' => false,  // Percobaan manipulasi status aktif
@@ -113,7 +112,7 @@ class AccountSettingTest extends TestCase
         $response->assertSessionHas('success');
 
         $this->agen->refresh();
-        $this->assertEquals('Mitra Agen Budi Santoso', $this->agen->name);
+        $this->assertEquals('Budi Santoso Baru', $this->agen->name);
         $this->assertEquals('6281298765432', $this->agen->phone);
         $this->assertEquals('agen', $this->agen->role); // Tetap agen!
         $this->assertTrue($this->agen->is_active);       // Tetap aktif!
@@ -288,7 +287,7 @@ class AccountSettingTest extends TestCase
     {
         // Guest
         $guestRes = $this->get(route('agen.account-settings.index'));
-        $guestRes->assertRedirect(route('admin.login'));
+        $guestRes->assertRedirect(route('login'));
 
         // Jamaah
         $jamaahRes = $this->actingAs($this->jamaah)

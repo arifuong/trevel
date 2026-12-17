@@ -49,7 +49,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/lupa-password', [PasswordResetController::class, 'requestForm'])->name('password.request');
     Route::post('/lupa-password', [PasswordResetController::class, 'emailLink'])->middleware('throttle:5,1')->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
     // Registrasi
     Route::get('/daftar', [RegisterController::class, 'showForm'])->name('register');
     Route::post('/daftar', [RegisterController::class, 'register'])->middleware('throttle:5,1');
@@ -112,7 +112,7 @@ Route::middleware(['auth', 'jamaah'])->group(function () {
         Route::put('/profil/password', [\App\Http\Controllers\Jamaah\ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
         // OCR Parser Route
-        Route::post('/ocr/parse', [\App\Http\Controllers\Jamaah\OcrController::class, 'parse'])->name('ocr.parse');
+        Route::post('/ocr/parse', [\App\Http\Controllers\Jamaah\OcrController::class, 'parse'])->middleware('throttle:30,1')->name('ocr.parse');
     });
 });
 

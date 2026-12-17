@@ -148,7 +148,7 @@ class PaymentVerificationTest extends TestCase
         $resJamaah = $this->actingAs($this->jamaah1)->post(route('admin.payments.verify', $payment), [
             'action' => 'approve',
         ]);
-        $resJamaah->assertRedirect(route('admin.login'));
+        $resJamaah->assertRedirect(route('login'));
 
         // Regular Jamaah JSON Request
         $resJamaahJson = $this->actingAs($this->jamaah1)->postJson(route('admin.payments.verify', $payment), [

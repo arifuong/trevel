@@ -13,7 +13,7 @@ class JamaahMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!$request->user() || $request->user()->role !== 'jamaah') {
+        if (!$request->user() || $request->user()->role !== 'jamaah' || !$request->user()->is_active) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Unauthorized.'], 403);
             }

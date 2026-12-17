@@ -3,18 +3,20 @@
     <section class="py-6 md:py-10 min-h-[calc(100vh-140px)]">
         <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 space-y-6 md:space-y-8">
 
+            {{-- Tombol Kembali Mengambang (Sticky Top-Left saat scroll) --}}
+            <div class="sticky top-20 z-30 flex justify-start pointer-events-none">
+                <a href="{{ route('jamaah.dashboard') }}" 
+                   class="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold text-ink bg-white/95 backdrop-blur-md border border-border hover:border-primary hover:bg-white transition-all shadow-md">
+                    <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+                    <span>Kembali ke Beranda</span>
+                </a>
+            </div>
+
             {{-- Header Halaman --}}
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-2 border-b border-border/60" style="animation: fadeSlideUp 0.4s ease both">
+            <div class="pb-2 border-b border-border/60" style="animation: fadeSlideUp 0.4s ease both">
                 <div class="min-w-0">
                     <h1 class="text-xl md:text-3xl font-bold text-ink tracking-tight">Pendaftaran Saya</h1>
                     <p class="text-sm text-text-body mt-1">Pantau perkembangan tahapan persiapan perjalanan ibadah Umrah & Haji Anda</p>
-                </div>
-                <div class="shrink-0">
-                    <a href="{{ route('jamaah.dashboard') }}" 
-                       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-ink bg-white border border-border hover:border-primary hover:bg-white transition-all shadow-2xs">
-                        <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
-                        <span>Kembali ke Beranda</span>
-                    </a>
                 </div>
             </div>
 

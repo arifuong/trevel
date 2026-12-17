@@ -90,6 +90,10 @@ class AgentReferralShareTest extends TestCase
 
     public function test_public_referral_registers_user_and_registration_to_agent_from_code(): void
     {
+        $this->mock(\App\Services\BetterAuthClient::class, function ($mock) {
+            $mock->shouldReceive('signUp')->once()->andReturn(['user' => ['id' => 'ba-1'], 'token' => 'tok-1']);
+        });
+
         $agent = $this->agent('AGENT-PUBLIC-789');
         $this->get(route('register', ['ref' => $agent->agent_code]))->assertOk();
 

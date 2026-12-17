@@ -10,24 +10,6 @@
             $shareInvitation = 'Yuk, daftar paket umrah bersama PT. Zein Internasional (Zeintour)!';
             $shareMessage = $shareInvitation . ' ' . $referralUrl;
         @endphp
-        <div class="agent-referral-strip mb-4 flex flex-col gap-3 rounded-xl border border-sage-dark bg-white px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex flex-wrap items-center gap-2 text-text-body">
-                <span>Kode referral Anda: <strong class="font-mono text-ink" id="agent-referral-code">{{ $agentCode }}</strong></span>
-                <button type="button" data-copy-value="{{ $agentCode }}" data-copy-success="Kode disalin" class="rounded-lg border border-border px-3 py-2 font-semibold text-primary hover:bg-sage">Salin kode</button>
-            </div>
-            <div class="relative flex flex-wrap items-center gap-2" data-referral-share>
-                <button type="button" data-share-button class="min-h-10 rounded-lg bg-jade px-4 py-2 font-semibold text-white hover:bg-primary-hover">Bagikan</button>
-                <div data-share-menu class="absolute right-0 top-full z-20 mt-2 hidden w-52 rounded-xl border border-border bg-white p-2 shadow-lg" role="menu" aria-label="Pilihan berbagi">
-                    <a data-share-link="whatsapp" class="block rounded-lg px-3 py-2 hover:bg-sage" target="_blank" rel="noopener">WhatsApp</a>
-                    <a data-share-link="telegram" class="block rounded-lg px-3 py-2 hover:bg-sage" target="_blank" rel="noopener">Telegram</a>
-                    <a data-share-link="facebook" class="block rounded-lg px-3 py-2 hover:bg-sage" target="_blank" rel="noopener">Facebook</a>
-                    <a data-share-link="x" class="block rounded-lg px-3 py-2 hover:bg-sage" target="_blank" rel="noopener">X</a>
-                    <button type="button" data-copy-value="{{ $referralUrl }}" data-copy-success="Link disalin" class="block w-full rounded-lg px-3 py-2 text-left hover:bg-sage">Salin link</button>
-                    <button type="button" data-copy-value="{{ $shareMessage }}" data-copy-success="Pesan disalin" class="block w-full rounded-lg px-3 py-2 text-left hover:bg-sage">Salin pesan untuk TikTok / Instagram</button>
-                </div>
-                <span data-share-feedback class="w-full text-right text-[11px] font-semibold text-jade sm:absolute sm:right-0 sm:top-full sm:mt-1" role="status" aria-live="polite"></span>
-            </div>
-        </div>
         <script>
             (() => {
                 const shareBox = document.querySelector('[data-referral-share]');
@@ -358,13 +340,34 @@
                 </h1>
                 <p class="text-xs sm:text-sm leading-relaxed">Pantau pendaftaran dan perjalanan jamaah binaan Anda dalam satu halaman.</p>
 
-                <div class="agent-hero-metrics" aria-label="Ringkasan jamaah binaan">
-                    <div><span>Jamaah Binaan</span><strong>{{ $totalMembersCount ?? $totalCount }}</strong></div>
-                    <div><span>Booking Aktif</span><strong>{{ $activeCount ?? 0 }}</strong></div>
-                    <div><span>Riwayat Selesai</span><strong>{{ $historyCount ?? 0 }}</strong></div>
-                    <div><span>Perlu Tindakan</span><strong>{{ $totalActionCount }}</strong></div>
+                <div class="w-full">
+                    <div class="agent-hero-metrics grid grid-cols-2 sm:grid-cols-4 gap-3 w-full" aria-label="Ringkasan jamaah binaan">
+                        <div><span>Jamaah Binaan</span><strong>{{ $totalMembersCount ?? $totalCount }}</strong></div>
+                        <div><span>Booking Aktif</span><strong>{{ $activeCount ?? 0 }}</strong></div>
+                        <div><span>Riwayat Selesai</span><strong>{{ $historyCount ?? 0 }}</strong></div>
+                        <div><span>Perlu Tindakan</span><strong>{{ $totalActionCount }}</strong></div>
+                    </div>
+                    @if(!empty($agentCode))
+                    <div class="agent-referral-strip mt-3 flex w-full flex-col gap-2.5 rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex flex-wrap items-center gap-2 text-white/85">
+                        <span>Kode referral Anda: <strong class="font-mono text-white" id="agent-referral-code">{{ $agentCode }}</strong></span>
+                        <button type="button" data-copy-value="{{ $agentCode }}" data-copy-success="Kode disalin" class="rounded-lg border border-white/20 bg-white/10 px-2.5 py-1 font-semibold text-white hover:bg-white/20 transition-colors cursor-pointer">Salin kode</button>
+                    </div>
+                    <div class="relative flex flex-wrap items-center gap-2" data-referral-share>
+                        <button type="button" data-share-button class="rounded-lg bg-white px-3.5 py-1.5 font-semibold text-primary hover:bg-sage transition-colors cursor-pointer">Bagikan</button>
+                        <div data-share-menu class="absolute right-0 top-full z-20 mt-2 hidden w-52 rounded-xl border border-border bg-white p-2 text-ink shadow-lg" role="menu" aria-label="Pilihan berbagi">
+                            <a data-share-link="whatsapp" class="block rounded-lg px-3 py-2 hover:bg-sage" target="_blank" rel="noopener">WhatsApp</a>
+                            <a data-share-link="telegram" class="block rounded-lg px-3 py-2 hover:bg-sage" target="_blank" rel="noopener">Telegram</a>
+                            <a data-share-link="facebook" class="block rounded-lg px-3 py-2 hover:bg-sage" target="_blank" rel="noopener">Facebook</a>
+                            <a data-share-link="x" class="block rounded-lg px-3 py-2 hover:bg-sage" target="_blank" rel="noopener">X</a>
+                            <button type="button" data-copy-value="{{ $referralUrl }}" data-copy-success="Link disalin" class="block w-full rounded-lg px-3 py-2 text-left hover:bg-sage">Salin link</button>
+                            <button type="button" data-copy-value="{{ $shareMessage }}" data-copy-success="Pesan disalin" class="block w-full rounded-lg px-3 py-2 text-left hover:bg-sage">Salin pesan untuk TikTok / Instagram</button>
+                        </div>
+                        <span data-share-feedback class="w-full text-right text-[11px] font-semibold text-white/90 sm:absolute sm:right-0 sm:top-full sm:mt-1" role="status" aria-live="polite"></span>
+                    </div>
+                    </div>
+                    @endif
                 </div>
-                <div class="agent-hero-note"><span aria-hidden="true">“</span><p>Periksa status dokumen dan pembayaran jamaah binaan Anda secara berkala.</p></div>
 
                 <a href="{{ route('agen.manual-registration.create') }}" class="agent-hero-action">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>

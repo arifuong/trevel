@@ -33,7 +33,7 @@ class DpCalculationSettingTest extends TestCase
         $mockWhatsapp->method('sendMessage')->willReturn(true);
         $this->app->instance(WhatsAppNotificationInterface::class, $mockWhatsapp);
 
-        $this->admin = User::factory()->create([
+        $this->admin = User::factory()->agen()->create([
             'name' => 'Super Admin Operasional',
             'email' => 'admin@zeintour.com',
             'role' => 'admin',
@@ -41,7 +41,7 @@ class DpCalculationSettingTest extends TestCase
             'password' => Hash::make('password123'),
         ]);
 
-        $this->agen = User::factory()->create([
+        $this->agen = User::factory()->agen()->create([
             'name' => 'Agen Mitra Zein',
             'email' => 'agen@zeintour.com',
             'role' => 'agen',
@@ -49,7 +49,7 @@ class DpCalculationSettingTest extends TestCase
             'password' => Hash::make('password123'),
         ]);
 
-        $this->jamaah = User::factory()->create([
+        $this->jamaah = User::factory()->agen()->create([
             'name' => 'Jamaah Zein',
             'email' => 'jamaah@zeintour.com',
             'role' => 'jamaah',
@@ -134,12 +134,12 @@ class DpCalculationSettingTest extends TestCase
     {
         // Agen dialihkan ke admin.login jika bukan admin
         $resAgenGet = $this->actingAs($this->agen)->get(route('admin.settings.index'));
-        $resAgenGet->assertRedirect(route('admin.login'));
+        $resAgenGet->assertRedirect(route('login'));
 
         $resAgenPost = $this->actingAs($this->agen)->post(route('admin.settings.update'), [
             'dp_percentage' => 20,
         ]);
-        $resAgenPost->assertRedirect(route('admin.login'));
+        $resAgenPost->assertRedirect(route('login'));
 
         // Agen via JSON request mendapat 403 Unauthorized
         $resAgenJson = $this->actingAs($this->agen)->getJson(route('admin.settings.index'));
@@ -147,7 +147,7 @@ class DpCalculationSettingTest extends TestCase
 
         // Jamaah dialihkan ke admin.login
         $resJamaahGet = $this->actingAs($this->jamaah)->get(route('admin.settings.index'));
-        $resJamaahGet->assertRedirect(route('admin.login'));
+        $resJamaahGet->assertRedirect(route('login'));
 
         // Guest
         $this->post(route('logout'));
@@ -254,6 +254,7 @@ class DpCalculationSettingTest extends TestCase
         $registration = Registration::create([
             'user_id' => $this->jamaah->id,
             'created_by' => $this->agen->id,
+            'agent_id' => $this->agen->id,
             'package_id' => $this->package->id,
             'package_variant_id' => $this->variant->id,
             'room_type' => 'quad',

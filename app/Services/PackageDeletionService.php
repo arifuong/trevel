@@ -57,18 +57,12 @@ class PackageDeletionService
                 if ($variant->airline_return_logo) {
                     $filesToDelete[] = $variant->airline_return_logo;
                 }
-                foreach ($variant->hotelPhotos as $hPhoto) {
-                    if ($hPhoto->photo_path) {
-                        $filesToDelete[] = $hPhoto->photo_path;
-                    }
-                }
             }
 
             // 4. Eksekusi penghapusan database dalam transaksi atomik
             DB::transaction(function () use ($package) {
                 foreach ($package->variants as $variant) {
                     $variant->hotelFacilities()->detach();
-                    $variant->hotelPhotos()->delete();
                     $variant->includes()->delete();
                     $variant->excludes()->delete();
                     $variant->prices()->delete();

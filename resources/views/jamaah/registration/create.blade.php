@@ -4,13 +4,13 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
             {{-- Mobile Header: Marketplace Style (< Kembali  Pendaftaran Paket) --}}
-            <div class="lg:hidden flex items-center justify-between gap-3 pb-2 -mt-2">
+            <div class="lg:hidden sticky top-[68px] z-30 flex items-center justify-between gap-3 pb-2 -mt-2 pointer-events-none">
                 <a href="{{ route('jamaah.dashboard') }}" 
-                   class="inline-flex items-center gap-1.5 text-xs font-bold text-primary bg-white px-3 py-2 rounded-xl border border-border shadow-2xs active:scale-95 transition-all">
+                   class="pointer-events-auto inline-flex items-center gap-1.5 text-xs font-bold text-primary bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-full border border-border shadow-md active:scale-95 transition-all">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
                     <span>Kembali</span>
                 </a>
-                <h1 class="whitespace-nowrap text-sm font-bold text-ink tracking-tight">Pendaftaran Paket</h1>
+                <h1 class="whitespace-nowrap text-sm font-bold text-ink tracking-tight bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-border/60 shadow-2xs">Pendaftaran Paket</h1>
                 <div class="w-16"></div>
             </div>
 
@@ -281,21 +281,8 @@
                             <span class="text-xs sm:text-sm font-bold text-ink block">Jumlah Jamaah</span>
                             <span class="text-[11px] text-text-body block">Termasuk jamaah utama (pemesan) dan anggota keluarga yang didaftarkan</span>
                         </div>
-                        <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-border-strong p-1 shadow-2xs w-full shrink-0 sm:w-auto">
-                            <button type="button" 
-                                    @click="if(members.length > 1) removeMember(members.length - 1)" 
-                                    :disabled="members.length <= 1"
-                                    class="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-base text-primary hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed transition-all"
-                                    aria-label="Kurangi Jamaah">
-                                &minus;
-                            </button>
-                            <span class="flex-1 text-center font-bold text-sm text-ink sm:w-8 sm:flex-none" x-text="members.length"></span>
-                            <button type="button" 
-                                    @click="addMember()" 
-                                    class="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-base text-white bg-primary hover:bg-primary-hover active:scale-95 transition-all"
-                                    aria-label="Tambah Jamaah">
-                                +
-                            </button>
+                        <div class="flex items-center justify-center bg-white rounded-xl border border-border-strong px-3 py-1.5 shadow-2xs w-full shrink-0 sm:w-auto">
+                            <span class="font-bold text-xs text-ink">1 Jamaah</span>
                         </div>
                     </div>
 

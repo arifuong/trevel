@@ -58,7 +58,10 @@ class AgentProfileReadiness
     {
         $canonical = $this->canonicalPhone($phone);
         $digitsExpression = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, '+', ''), ' ', ''), '-', ''), '(', ''), ')', ''), '.', '')";
-        $canonicalExpression = "CASE WHEN LEFT({$digitsExpression}, 2) = '08' THEN CONCAT('62', SUBSTRING({$digitsExpression}, 2)) WHEN LEFT({$digitsExpression}, 1) = '8' THEN CONCAT('62', {$digitsExpression}) ELSE {$digitsExpression} END";
+        $isSqlite = \Illuminate\Support\Facades\DB::getDriverName() === 'sqlite';
+        $canonicalExpression = $isSqlite
+            ? "CASE WHEN SUBSTR({$digitsExpression}, 1, 2) = '08' THEN '62' || SUBSTR({$digitsExpression}, 2) WHEN SUBSTR({$digitsExpression}, 1, 1) = '8' THEN '62' || {$digitsExpression} ELSE {$digitsExpression} END"
+            : "CASE WHEN LEFT({$digitsExpression}, 2) = '08' THEN CONCAT('62', SUBSTRING({$digitsExpression}, 2)) WHEN LEFT({$digitsExpression}, 1) = '8' THEN CONCAT('62', {$digitsExpression}) ELSE {$digitsExpression} END";
 
         return User::query()
             ->where('id', '!=', $agent->id)

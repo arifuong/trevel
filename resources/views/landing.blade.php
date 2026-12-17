@@ -1807,8 +1807,8 @@
     .landing-package-footer a { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 6px; min-height: 34px; border-radius: 11px; background: var(--color-primary); padding: 0 15px; color: #fff; font-size: 11px; font-weight: 700; transition: background .2s ease; }
     .landing-package-footer a:hover { background: var(--color-primary-hover); }
     .landing-package-footer a svg { width: 14px; height: 14px; }
-    .landing-carousel-controls { position: absolute; top: 50%; left: -19px; right: -19px; z-index: 2; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
-    .landing-carousel-controls button { display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center; border: 1px solid var(--color-sage-dark); border-radius: 50%; background: #fff; color: var(--color-primary); box-shadow: 0 3px 12px rgba(8, 36, 26, .13); cursor: pointer; pointer-events: auto; transition: opacity .2s ease, transform .2s ease; }
+    .landing-carousel-controls { position: absolute; top: 50%; left: -19px; right: -19px; z-index: 30; display: flex; align-items: center; justify-content: space-between; pointer-events: none; transform: translateY(-50%); }
+    .landing-carousel-controls button { position: relative; z-index: 31; display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center; border: 1px solid var(--color-sage-dark); border-radius: 50%; background: #fff; color: var(--color-primary); box-shadow: 0 3px 12px rgba(8, 36, 26, .13); cursor: pointer; pointer-events: auto; transition: opacity .2s ease, transform .2s ease; }
     .landing-carousel-controls button:hover { transform: scale(1.06); }
     .landing-carousel-controls button:disabled { opacity: .38; cursor: default; }
     .landing-carousel-controls button svg { width: 18px; height: 18px; }

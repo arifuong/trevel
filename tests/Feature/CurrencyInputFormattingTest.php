@@ -25,17 +25,17 @@ class CurrencyInputFormattingTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->create([
+        $this->admin = User::factory()->agen()->create([
             'role' => 'admin',
             'is_active' => true,
         ]);
 
-        $this->agen = User::factory()->create([
+        $this->agen = User::factory()->agen()->create([
             'role' => 'agen',
             'is_active' => true,
         ]);
 
-        $this->jamaah = User::factory()->create([
+        $this->jamaah = User::factory()->agen()->create([
             'role' => 'jamaah',
             'is_active' => true,
         ]);
@@ -124,6 +124,7 @@ class CurrencyInputFormattingTest extends TestCase
             route('admin.registrations.payments.store', $registration),
             [
                 'type' => 'dp',
+                'payment_method' => 'transfer',
                 'amount' => '5000000',
                 'proof_file' => $file,
             ]
@@ -144,6 +145,7 @@ class CurrencyInputFormattingTest extends TestCase
         $registration = Registration::create([
             'user_id' => $this->jamaah->id,
             'created_by' => $this->agen->id,
+            'agent_id' => $this->agen->id,
             'package_id' => $this->package->id,
             'registration_number' => 'REG-AGEN-001',
             'status' => 'menunggu_pembayaran_dp',
@@ -165,6 +167,7 @@ class CurrencyInputFormattingTest extends TestCase
             route('agen.bookings.payment.store', $registration),
             [
                 'type' => 'dp',
+                'payment_method' => 'transfer',
                 'amount' => '5000000',
                 'proof_file' => $file,
             ]

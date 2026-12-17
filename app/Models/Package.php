@@ -12,6 +12,7 @@ class Package extends Model
     use HasFactory;
 
     public const STATUS_AKTIF = 'aktif';
+    public const STATUS_NONAKTIF = 'nonaktif';
     public const STATUS_SOLD_OUT = 'sold_out';
 
     /**
@@ -32,6 +33,7 @@ class Package extends Model
         'category_label',
         'description',
         'main_photo',
+        'is_dummy',
     ];
 
     protected $casts = [

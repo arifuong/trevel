@@ -12,6 +12,7 @@ class Airline extends Model
 
     protected $fillable = [
         'name', 'slug', 'logo', 'code', 'status', 'sort_order',
+        'is_dummy',
     ];
 
     protected $casts = [

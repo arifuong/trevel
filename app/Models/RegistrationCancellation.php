@@ -32,6 +32,7 @@ class RegistrationCancellation extends Model
         'rejection_reason',
         'rejected_by',
         'rejected_at',
+        'is_dummy',
     ];
 
     protected $casts = [

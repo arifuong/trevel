@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Exceptions\BetterAuthException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Models\User;
+use App\Services\BetterAuthClient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
@@ -25,8 +26,12 @@ class LoginController extends Controller
 
     /**
      * Proses login dan arahkan akun ke portal sesuai perannya.
+     *
+     * Kredensial diverifikasi oleh Better Auth. Setelah valid, Laravel membuka
+     * session native-nya sendiri agar seluruh middleware/guard yang sudah ada
+     * tetap bekerja tanpa perubahan.
      */
-    public function login(LoginRequest $request)
+    public function login(LoginRequest $request, BetterAuthClient $betterAuth)
     {
         $identifier = trim($request->input('email'));
         $phone = preg_replace('/[^0-9]/', '', $identifier);
@@ -42,10 +47,20 @@ class LoginController extends Controller
                 ->withErrors(['email' => 'Akun dengan email ini belum terdaftar.']);
         }
 
-        if (!Hash::check($request->password, $user->password)) {
+        try {
+            $result = $betterAuth->signIn($user->email, (string) $request->password, $request->boolean('remember'));
+        } catch (BetterAuthException $e) {
+            if (in_array($e->errorCode, ['INVALID_EMAIL_OR_PASSWORD', 'INVALID_PASSWORD'], true) || $e->status === 401) {
+                return back()
+                    ->withInput($request->only('email'))
+                    ->withErrors(['password' => 'Password yang Anda masukkan tidak sesuai.']);
+            }
+
+            report($e);
+
             return back()
                 ->withInput($request->only('email'))
-                ->withErrors(['password' => 'Password yang Anda masukkan tidak sesuai.']);
+                ->withErrors(['email' => $e->getMessage()]);
         }
 
         if ($user->isAgen() && $user->agent_status !== 'approved') {
@@ -65,6 +80,10 @@ class LoginController extends Controller
 
         Auth::login($user, $request->boolean('remember'));
 
+        if (!empty($result['token'])) {
+            $request->session()->put('better_auth_token', $result['token']);
+        }
+
         $request->session()->regenerate();
 
         if ($user->isAgen()) {
@@ -82,14 +101,23 @@ class LoginController extends Controller
     }
 
     /**
-     * Logout.
+     * Logout dari Laravel sekaligus mencabut session Better Auth.
      */
-    public function logout(Request $request)
+    public function logout(Request $request, BetterAuthClient $betterAuth)
     {
+        $token = $request->session()->get('better_auth_token');
+        $setCookie = $betterAuth->signOut(is_string($token) ? $token : null, $request->header('Cookie'));
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', 'Anda telah berhasil keluar.');
+        $response = redirect()->route('home')->with('success', 'Anda telah berhasil keluar.');
+
+        if ($setCookie) {
+            $response->headers->set('Set-Cookie', $setCookie, false);
+        }
+
+        return $response;
     }
 }

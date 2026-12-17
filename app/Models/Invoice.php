@@ -26,6 +26,7 @@ class Invoice extends Model
         'total_paid',
         'remaining_balance',
         'due_date',
+        'is_dummy',
     ];
 
     protected static function booted(): void

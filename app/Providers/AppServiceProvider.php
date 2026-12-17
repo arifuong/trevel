@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 use App\Models\Registration;
+use App\Models\User;
+use App\Observers\UserObserver;
 use App\Policies\RegistrationPolicy;
 
 class AppServiceProvider extends ServiceProvider
@@ -37,5 +39,8 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Gate::policy(Registration::class, RegistrationPolicy::class);
+
+        // Mirror credential/profile writes into Better Auth's identity tables.
+        User::observe(UserObserver::class);
     }
 }

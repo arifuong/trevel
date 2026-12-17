@@ -20,6 +20,7 @@ class DocumentVerificationHistory extends Model
         'reason',
         'action_by',
         'created_at',
+        'is_dummy',
     ];
 
     protected function casts(): array

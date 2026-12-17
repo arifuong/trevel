@@ -12,6 +12,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Better Auth's signed OAuth state cookie must reach the auth service
+        // untouched. Laravel would otherwise encrypt it on the redirect to
+        // Google, causing state_mismatch on the callback.
+        $middleware->encryptCookies([
+            'zein.state',
+            '__Secure-zein.state',
+        ]);
+
         $middleware->trustProxies(at: '*');
         $middleware->append(\App\Http\Middleware\SecurityAndPerformanceHeaders::class);
         $middleware->redirectTo(

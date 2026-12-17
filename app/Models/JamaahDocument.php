@@ -27,6 +27,7 @@ class JamaahDocument extends Model
         'rejection_reason',
         'verified_by',
         'verified_at',
+        'is_dummy',
     ];
 
     protected $appends = [

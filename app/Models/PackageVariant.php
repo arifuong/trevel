@@ -17,6 +17,7 @@ class PackageVariant extends Model
         'quota', 'status', 'sort_order',
         'hotel_makkah_id', 'hotel_madinah_id',
         'has_include_override', 'has_exclude_override',
+        'is_dummy',
     ];
 
     protected $casts = [

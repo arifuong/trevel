@@ -38,6 +38,7 @@ class User extends Authenticatable
         'agent_approved_at',
         'agent_approved_by',
         'referred_by_agent_id',
+        'is_dummy',
     ];
 
     protected $hidden = [

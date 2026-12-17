@@ -21,6 +21,7 @@ class Hotel extends Model
     protected $fillable = [
         'name', 'slug', 'city', 'star_rating', 'description',
         'main_photo', 'address', 'distance_to_haram', 'status',
+        'is_dummy',
     ];
 
     protected static function booted(): void

@@ -39,6 +39,7 @@ class Payment extends Model
         'verified_by',
         'verified_at',
         'uploaded_by',
+        'is_dummy',
     ];
 
     protected $appends = [

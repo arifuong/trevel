@@ -5,6 +5,7 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Jamaah\DashboardController as JamaahDashboardController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ManualRegistrationController;
@@ -51,11 +52,19 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
     // Registrasi
     Route::get('/daftar', [RegisterController::class, 'showForm'])->name('register');
-    Route::post('/daftar', [RegisterController::class, 'register']);
+    Route::post('/daftar', [RegisterController::class, 'register'])->middleware('throttle:5,1');
 
     // Login Jamaah
     Route::get('/login', [LoginController::class, 'showForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1');
+
+    // Google OAuth 2.0 (Better Auth)
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])
+        ->middleware('throttle:10,1')
+        ->name('auth.google');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
+        ->middleware('throttle:10,1')
+        ->name('auth.google.callback');
 
 });
 
@@ -222,6 +231,16 @@ Route::prefix('admin')->group(function () {
         Route::get('/settings', [\App\Http\Controllers\Admin\SystemSettingController::class, 'index'])->name('admin.settings.index');
         Route::post('/settings', [\App\Http\Controllers\Admin\SystemSettingController::class, 'update'])->name('admin.settings.update');
         Route::get('/audit-log', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('admin.audit-logs.index');
+
+        // Developer Tools: Generate Data Dummy (khusus admin)
+        Route::prefix('developer-tools/dummy-data')->name('admin.dummy-data.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Admin\DummyDataController::class, 'index'])->name('index');
+            Route::post('/packages', [\App\Http\Controllers\Admin\DummyDataController::class, 'generatePackages'])->name('packages.generate');
+            Route::post('/jamaah', [\App\Http\Controllers\Admin\DummyDataController::class, 'generateJamaah'])->name('jamaah.generate');
+            Route::delete('/packages', [\App\Http\Controllers\Admin\DummyDataController::class, 'destroyPackages'])->name('packages.destroy');
+            Route::delete('/jamaah', [\App\Http\Controllers\Admin\DummyDataController::class, 'destroyJamaah'])->name('jamaah.destroy');
+            Route::delete('/all', [\App\Http\Controllers\Admin\DummyDataController::class, 'destroyAll'])->name('all.destroy');
+        });
 
         // ── Pengaturan Akun Admin & Super Admin ──
         Route::get('/pengaturan-akun', [\App\Http\Controllers\AccountSettingController::class, 'index'])->name('admin.account-settings.index');

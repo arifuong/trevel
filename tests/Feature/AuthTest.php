@@ -215,4 +215,32 @@ class AuthTest extends TestCase
         $response->assertRedirect('/');
         $this->assertGuest();
     }
+
+    public function test_google_redirect_forwards_oauth_state_cookie(): void
+    {
+        $response = $this->get('/auth/google');
+
+        $response->assertRedirect();
+        $this->assertStringContainsString(
+            'accounts.google.com',
+            (string) $response->headers->get('Location')
+        );
+
+        $state = collect($response->headers->getCookies())
+            ->first(fn ($cookie) => $cookie->getName() === 'zein.state');
+
+        $this->assertNotNull($state);
+        $this->assertSame('test-state', $state->getValue());
+    }
+
+    public function test_google_redirect_uses_canonical_app_host(): void
+    {
+        $appUrl = rtrim((string) config('app.url'), '/');
+        $appHost = parse_url($appUrl, PHP_URL_HOST);
+        $alternateHost = $appHost === '127.0.0.1' ? 'localhost' : '127.0.0.1';
+
+        $response = $this->get("http://{$alternateHost}/auth/google");
+
+        $response->assertRedirect($appUrl . '/auth/google');
+    }
 }

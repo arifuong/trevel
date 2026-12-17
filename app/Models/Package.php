@@ -32,6 +32,7 @@ class Package extends Model
         'package_type',
         'category_label',
         'description',
+        'itinerary',
         'main_photo',
         'is_dummy',
     ];

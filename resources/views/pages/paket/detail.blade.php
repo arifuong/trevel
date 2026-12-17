@@ -12,395 +12,805 @@
     ogType="product"
     :company="$company">
 
+    @push('styles')
+        <link rel="stylesheet" href="{{ asset('css/paket-detail.css') }}?v={{ @filemtime(public_path('css/paket-detail.css')) ?: '1' }}">
+    @endpush
+
     @php
+        $variants = $package['variants'] ?? [];
+        $firstVariant = $variants[0] ?? null;
+        $variantsJson = json_encode($variants);
+        $packageIncludesJson = json_encode($package['includes'] ?? []);
+        $packageExcludesJson = json_encode($package['excludes'] ?? []);
+        $packageDescJson = json_encode($package['description'] ?? '');
+        $packageItineraryJson = json_encode($package['itinerary'] ?? '');
+        $defaultRoomType = 'quad';
+        if (!empty($firstVariant['prices'][0]['room_type'])) {
+            $defaultRoomType = $firstVariant['prices'][0]['room_type'];
+        }
         $whatsapp = $company['whatsapp'] ?? '6281222222562';
-        $variantsJson = json_encode($package['variants'] ?? []);
-        $waText = urlencode("Assalamu'alaikum PT. Zein Internasional, saya ingin bertanya tentang paket " . $package['name']);
-        $waHref = 'https://wa.me/' . $whatsapp . '?text=' . $waText;
+        $waText = 'Assalamu\'alaikum PT. Zein Internasional, saya ingin bertanya tentang paket ' . $package['name'];
+        $waHref = 'https://wa.me/' . $whatsapp . '?text=' . urlencode($waText);
+        $heroImage = $package['thumbnail'] ?: asset('images/hero-1200.webp');
+        $firstHotelMakkah = $firstVariant['hotel_makkah_name'] ?? $package['hotel_makkah'] ?? 'Hotel Makkah';
+        $firstHotelMadinah = $firstVariant['hotel_madinah_name'] ?? $package['hotel_madinah'] ?? 'Hotel Madinah';
     @endphp
 
-    <div x-data="{
-        variants: {{ $variantsJson }},
-        activeIndex: 0,
-        openVariant: null,
-        lightboxOpen: false,
-        lightboxImage: '',
-        calendarOpen: false,
-        departures: @js($departureCalendar),
-        currentPhotoIndex: 0,
-        selectedRoomType: 'quad',
-        openLightbox(url) {
-            if (url) {
+    <div class="pkg-page overflow-x-hidden"
+         x-data="{
+            variants: {{ $variantsJson }},
+            departures: @js($packageSchedules),
+            defaultDescription: {{ $packageDescJson }},
+            packageItinerary: {{ $packageItineraryJson }},
+            packageIncludes: {{ $packageIncludesJson }},
+            packageExcludes: {{ $packageExcludesJson }},
+            activeIndex: 0,
+            selectedRoomType: '{{ $defaultRoomType }}',
+            variantSheetOpen: false,
+            calendarOpen: false,
+            lightboxOpen: false,
+            lightboxImage: '',
+            booking: { name: '', phone: '', email: '' },
+
+            init() {
+                this.onVariantChange();
+            },
+
+            get activeVariant() {
+                return this.variants && this.variants.length > 0 ? this.variants[this.activeIndex] : null;
+            },
+
+            get activePrices() {
+                return (this.activeVariant && this.activeVariant.prices) ? this.activeVariant.prices : [];
+            },
+
+            get roomTabs() {
+                return this.activePrices.map((p) => ({
+                    room_type: p.room_type,
+                    label: this.roomShortLabel(p.room_type),
+                    short: this.shortPrice(p.effective_price || p.normal_price),
+                }));
+            },
+
+            get activeRoomPrice() {
+                if (!this.activePrices.length) return null;
+                return this.activePrices.find((p) => p.room_type === this.selectedRoomType) || this.activePrices[0];
+            },
+
+            get displayPrice() {
+                if (this.activeRoomPrice) return this.activeRoomPrice.effective_price_formatted;
+                if (this.activeVariant) return this.activeVariant.lowest_price_formatted;
+                return '{{ $package['price_formatted'] }}';
+            },
+
+            get normalPriceFormatted() {
+                if (this.activeRoomPrice && this.activeRoomPrice.promo_price) return this.activeRoomPrice.normal_price_formatted;
+                if (this.activeVariant) {
+                    const price = this.activeVariant.prices.find((p) => p.room_type === this.selectedRoomType) || this.activeVariant.prices[0];
+                    if (price && price.promo_price) return price.normal_price_formatted;
+                }
+                return null;
+            },
+
+            get priceNote() {
+                const p = this.activeRoomPrice;
+                return p ? ('Kamar ' + this.roomLongLabel(p.room_type) + ' — ' + this.occupancy(p.room_type)) : 'Harga paket per jamaah';
+            },
+
+            get airlineList() {
+                return (this.activeVariant && this.activeVariant.airlines) ? this.activeVariant.airlines : [];
+            },
+
+            get itineraryLines() {
+                const itinerary = String(this.packageItinerary || '').trim();
+                if (itinerary) {
+                    return itinerary.split(/\r?\n/).map((s) => s.trim()).filter((s) => s.length > 0);
+                }
+                const v = this.activeVariant;
+                const raw = (v && v.description && String(v.description).trim()) ? v.description : (this.defaultDescription || '');
+                return String(raw).split(/\r?\n/).map((s) => s.trim()).filter((s) => s.length > 0);
+            },
+
+            get includesList() {
+                const v = this.activeVariant;
+                if (v && v.includes && v.includes.length) return v.includes;
+                return this.packageIncludes;
+            },
+
+            get excludesList() {
+                const v = this.activeVariant;
+                if (v && v.excludes && v.excludes.length) return v.excludes;
+                return this.packageExcludes;
+            },
+
+            get registrationUrl() {
+                let base = '{{ url('/paket/' . $package['slug'] . '/daftar') }}';
+                let params = [];
+                if (this.activeVariant) params.push('variant_id=' + this.activeVariant.id);
+                if (this.selectedRoomType) params.push('room_type=' + this.selectedRoomType);
+                return base + (params.length ? ('?' + params.join('&')) : '');
+            },
+
+            roomShortLabel(type) {
+                if (type === 'double') return 'Double (2 org)';
+                if (type === 'triple') return 'Triple (3 org)';
+                return 'Quad (4 org)';
+            },
+
+            roomLongLabel(type) {
+                if (type === 'double') return 'Double';
+                if (type === 'triple') return 'Triple';
+                if (type === 'quad') return 'Quad';
+                return type ? (type.charAt(0).toUpperCase() + type.slice(1)) : '-';
+            },
+
+            occupancy(type) {
+                if (type === 'double') return '2 orang per kamar';
+                if (type === 'triple') return '3 orang per kamar';
+                return '4 orang per kamar';
+            },
+
+            shortPrice(val) {
+                const n = Number(val) || 0;
+                if (!n) return '-';
+                const jt = n / 1000000;
+                return jt.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' Jt';
+            },
+
+            onVariantChange() {
+                const prices = this.activePrices;
+                if (prices.length && !prices.some((p) => p.room_type === this.selectedRoomType)) {
+                    this.selectedRoomType = prices[0].room_type;
+                }
+            },
+
+            hotelName(city) {
+                const v = this.activeVariant;
+                if (city === 'makkah') return (v && v.hotel_makkah_name) || '{{ $firstHotelMakkah }}';
+                return (v && v.hotel_madinah_name) || '{{ $firstHotelMadinah }}';
+            },
+
+            hotelStar(city) {
+                const v = this.activeVariant;
+                const n = city === 'makkah' ? (v && v.hotel_makkah_star) : (v && v.hotel_madinah_star);
+                return Math.max(1, Math.min(5, parseInt(n) || 5));
+            },
+
+            hotelDistance(city) {
+                const v = this.activeVariant;
+                return city === 'makkah' ? (v && v.hotel_makkah_distance) : (v && v.hotel_madinah_distance);
+            },
+
+            hotelPhoto(city) {
+                const v = this.activeVariant;
+                if (!v) return null;
+                const photos = city === 'makkah' ? (v.hotel_makkah_photos || []) : (v.hotel_madinah_photos || []);
+                const main = city === 'makkah' ? v.hotel_makkah_main_photo : v.hotel_madinah_main_photo;
+                return (photos[0] && photos[0].url) ? photos[0].url : (main || null);
+            },
+
+            hotelBg(city) {
+                const url = this.hotelPhoto(city);
+                return url ? ('background-image:url(' + url + ')') : '';
+            },
+
+            roomSummary() {
+                if (!this.activePrices.length) return 'Quad / Triple / Double';
+                return this.activePrices.map((p) => this.roomLongLabel(p.room_type)).join(' / ');
+            },
+
+            stars(n) {
+                const count = Math.max(1, Math.min(5, parseInt(n) || 5));
+                return '★'.repeat(count);
+            },
+
+            openLightbox(url) {
+                if (!url) return;
                 this.lightboxImage = url;
                 this.lightboxOpen = true;
             }
-        },
-        get activeVariant() {
-            return this.variants && this.variants.length > 0 ? this.variants[this.activeIndex] : null;
-        },
-        get galleryPhotos() {
-            let photos = [];
-            const mainPkgPhoto = '{{ !empty($package['thumbnail']) ? $package['thumbnail'] : '' }}';
-            if (mainPkgPhoto) photos.push(mainPkgPhoto);
-            if (this.activeVariant && this.activeVariant.main_photo && !photos.includes(this.activeVariant.main_photo)) {
-                photos.push(this.activeVariant.main_photo);
-            }
-            if (this.variants && this.variants.length > 0) {
-                this.variants.forEach(v => {
-                    if (v.main_photo && !photos.includes(v.main_photo)) photos.push(v.main_photo);
-                });
-            }
-            if (this.activeVariant && this.activeVariant.hotel_makkah_photos) {
-                this.activeVariant.hotel_makkah_photos.forEach(p => { if (p.url && !photos.includes(p.url)) photos.push(p.url); });
-            }
-            if (this.activeVariant && this.activeVariant.hotel_madinah_photos) {
-                this.activeVariant.hotel_madinah_photos.forEach(p => { if (p.url && !photos.includes(p.url)) photos.push(p.url); });
-            }
-            return photos.length > 0 ? photos : ['{{ $package['thumbnail'] ?? '' }}'];
-        },
-        get activeRoomPrice() {
-            if (!this.activeVariant || !this.activeVariant.prices || this.activeVariant.prices.length === 0) return null;
-            return this.activeVariant.prices.find(p => p.room_type === this.selectedRoomType) || this.activeVariant.prices[0] || null;
-        },
-        get displayPrice() {
-            if (this.activeRoomPrice) return this.activeRoomPrice.effective_price_formatted;
-            return this.activeVariant ? this.activeVariant.lowest_price_formatted : '{{ $package['price_formatted'] }}';
-        },
-        get normalPriceFormatted() {
-            if (this.activeRoomPrice && this.activeRoomPrice.promo_price) return this.activeRoomPrice.normal_price_formatted;
-            if (this.activeVariant) {
-                const price = (this.activeVariant.prices || []).find(p => p.room_type === this.selectedRoomType) || (this.activeVariant.prices || [])[0];
-                if (price && price.promo_price) return price.normal_price_formatted;
-            }
-            return null;
-        },
-        normalPriceFor(variant) {
-            if (!variant || !variant.prices || variant.prices.length === 0) return null;
-            const price = variant.prices.find(p => p.room_type === this.selectedRoomType) || variant.prices[0];
-            return price && price.promo_price ? price.normal_price_formatted : null;
-        },
-        get registrationUrl() {
-            let base = '{{ url('/paket/' . $package['slug'] . '/daftar') }}';
-            let params = [];
-            if (this.activeVariant) params.push('variant_id=' + this.activeVariant.id);
-            if (this.selectedRoomType) params.push('room_type=' + this.selectedRoomType);
-            return base + (params.length > 0 ? '?' + params.join('&') : '');
-        }
-    }">
+         }">
 
-        <div class="bg-white min-h-screen text-ink -mt-6 max-w-full overflow-x-hidden pb-16">
-            <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-7">
-
-                {{-- 1. Judul & Meta --}}
-                <div>
-                    <a href="{{ route('paket') }}" class="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-primary transition-colors">
-                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
-                        Semua paket
-                    </a>
-
-                    <h1 class="font-display text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl lg:text-[34px]">
-                        {{ $package['name'] }}
-                    </h1>
-
-                    <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-text-body sm:text-sm">
-                        <span class="inline-flex items-center gap-1.5">
-                            <svg class="h-4 w-4 shrink-0 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5V12l3 1.5"/></svg>
-                            <span class="text-text-muted">Durasi</span>
-                            <span class="font-medium text-ink">Mulai dari {{ \Illuminate\Support\Str::lower($package['duration']) }}</span>
-                        </span>
-                        <span class="inline-flex items-center gap-1.5">
-                            <svg class="h-4 w-4 shrink-0 text-text-muted" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
-                            <span class="text-text-muted">Maskapai</span>
-                            <span class="font-medium text-ink">{{ $package['airline'] }}</span>
-                        </span>
-                        <span class="inline-flex items-center gap-1.5">
-                            <svg class="h-4 w-4 shrink-0 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7a2 2 0 012-2h6a2 2 0 012 2v14M15 21V11h2a2 2 0 012 2v8M8 9h1M8 13h1M8 17h1"/></svg>
-                            <span class="text-text-muted">Hotel</span>
-                            <span class="font-medium text-ink">{{ $package['hotel_makkah'] }}</span>
-                        </span>
-                        <span class="inline-flex items-center gap-1.5">
-                            <svg class="h-4 w-4 shrink-0 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 20.5a7.5 7.5 0 0115 0"/></svg>
-                            <span class="font-medium text-ink">Pembimbing berpengalaman</span>
-                        </span>
-                    </div>
-                </div>
-
-                {{-- 2. Galeri --}}
-                <div class="grid grid-cols-2 gap-2 md:grid-cols-4 md:grid-rows-2 md:h-[420px]">
-                    <div class="relative col-span-2 row-span-2 overflow-hidden rounded-2xl bg-sage">
-                        <img :src="galleryPhotos[0]"
-                             @click="openLightbox(galleryPhotos[0])"
-                             alt="{{ $package['name'] }}"
-                             class="aspect-[16/10] h-full w-full cursor-pointer select-none object-cover transition-transform duration-500 hover:scale-[1.02] md:aspect-auto"
-                             fetchpriority="high">
-                    </div>
-                    <template x-for="(photo, pIdx) in galleryPhotos.slice(1, 5)" :key="pIdx">
-                        <div class="relative hidden overflow-hidden rounded-xl bg-sage md:block">
-                            <img :src="photo"
-                                 @click="openLightbox(photo)"
-                                 alt="{{ $package['name'] }}"
-                                 class="h-full w-full cursor-pointer object-cover transition-transform duration-500 hover:scale-105">
-                        </div>
-                    </template>
-                </div>
-
-                {{-- 3. Deskripsi & Harga --}}
-                <div class="grid gap-4 md:grid-cols-3">
-                    <div class="rounded-2xl bg-[#F2F5F9] p-5 text-sm leading-relaxed text-text-body sm:p-6 md:col-span-2">
-                        {{ $package['description'] }}
-                    </div>
-                    <div class="flex flex-col justify-center rounded-2xl bg-[#FBF6E9] p-5 sm:p-6">
-                        <span class="text-xs text-text-body">Mulai dari</span>
-                        <div class="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                            <span class="font-display text-2xl font-bold leading-none text-[#B8912F] sm:text-3xl" x-text="displayPrice"></span>
-                            <template x-if="normalPriceFormatted">
-                                <span class="num text-xs font-medium text-text-muted line-through sm:text-sm" x-text="normalPriceFormatted"></span>
-                            </template>
-                        </div>
-                        <a href="{{ $waHref }}" target="_blank" rel="noopener noreferrer"
-                           class="mt-4 inline-flex items-center justify-center rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:brightness-95">
-                            Konsultasi Gratis
+        {{-- ═══ BREADCRUMB ═══ --}}
+        <nav class="breadcrumb-wrap" aria-label="Breadcrumb">
+            <div class="pkg-container">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{{ url('/') }}" class="inline-flex items-center gap-1.5">
+                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5"/></svg>
+                            Beranda
                         </a>
-                        <a :href="registrationUrl"
-                           class="mt-2 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D9C688] bg-white px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-[#B8912F]">
-                            Daftar paket ini
-                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                        </a>
-                    </div>
-                </div>
+                    </li>
+                    <li class="breadcrumb-item"><a href="{{ route('paket') }}">Paket</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ $package['name'] }}</li>
+                </ol>
+            </div>
+        </nav>
 
-                {{-- 4. Pilih Tanggal --}}
-                <div class="pt-2">
-                    <h2 class="font-display text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-                        Pilih Tanggalnya dan Rencanakan Perjalanan
-                    </h2>
-
-                    <div class="mt-4 flex flex-wrap items-stretch gap-2">
-                        <button type="button" @click="calendarOpen = true"
-                           class="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-4 py-2.5 text-xs font-medium text-ink transition-colors hover:border-border-strong">
-                            <svg class="h-4 w-4 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path stroke-linecap="round" d="M8 3v4M16 3v4M3.5 10h17"/></svg>
-                            Lihat Kalender
-                        </button>
-
-                        @if(!empty($package['variants']))
-                            <template x-for="(variant, vIdx) in variants" :key="variant.id">
-                                <button type="button"
-                                        @click="activeIndex = vIdx"
-                                        class="rounded-xl border px-4 py-2 text-left transition-colors"
-                                        :class="activeIndex === vIdx ? 'border-accent bg-accent/10' : 'border-border bg-white hover:border-border-strong'">
-                                    <span class="block text-[10px] font-medium text-text-muted" x-text="variant.name"></span>
-                                    <span class="num mt-0.5 block text-xs font-semibold text-ink">{{ $package['departure_date'] }}</span>
-                                </button>
-                            </template>
-                        @else
-                            <div class="rounded-xl border border-accent bg-accent/10 px-4 py-2">
-                                <span class="block text-[10px] font-medium text-text-muted">Keberangkatan</span>
-                                <span class="num mt-0.5 block text-xs font-semibold text-ink">{{ $package['departure_date'] }}</span>
+        {{-- ═══ HERO PAKET ═══ --}}
+        <section class="pkg-hero" id="sec-galeri">
+            <div class="pkg-hero-bg" aria-hidden="true">
+                <img src="{{ asset('images/logo-zein-white.webp') }}" alt="">
+            </div>
+            <div class="pkg-hero-bgimg" style="background-image:url('{{ $heroImage }}')" aria-hidden="true"></div>
+            <div class="pkg-hero-overlay" aria-hidden="true"></div>
+            <div class="pkg-hero-content">
+                <div class="pkg-container">
+                    <div class="pkg-hero-inner">
+                        <div class="pkg-hero-text">
+                            <div class="pkg-hero-badges">
+                                @if(!empty($package['airline']))
+                                    <span class="pkg-hero-badge glass">
+                                        <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                                        {{ $package['airline'] }}
+                                    </span>
+                                @endif
                             </div>
-                        @endif
+                            <h1>{{ $package['name'] }}</h1>
+                            <div class="pkg-hero-meta">
+                                <div class="pkg-hero-meta-item">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5V12l3 1.5"/></svg>
+                                    {{ $package['duration'] }}
+                                </div>
+                                <div class="pkg-hero-meta-item">
+                                    <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                                    {{ $package['airline'] ?? 'Maskapai Terpercaya' }}
+                                </div>
+                                <div class="pkg-hero-meta-item">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v13M15 21V12h2a2 2 0 0 1 2 2v7M8 10h1M8 14h1"/></svg>
+                                    Hotel Makkah &amp; Madinah
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pkg-hero-card">
+                            <img src="{{ $heroImage }}"
+                                 alt="{{ $package['name'] }}"
+                                 loading="eager"
+                                 fetchpriority="high"
+                                 @click="openLightbox('{{ $heroImage }}')">
+                        </div>
                     </div>
                 </div>
+            </div>
+        </section>
 
-                {{-- 5. Daftar Keberangkatan / Varian --}}
-                <div class="space-y-4">
-                    <template x-for="(variant, vIdx) in variants" :key="variant.id">
-                        <div class="rounded-2xl border border-border bg-white p-4 sm:p-6">
-                            <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <h3 class="font-display text-base font-semibold text-ink sm:text-lg">
-                                            <span x-text="variant.name"></span>
-                                            <span class="ml-1 text-sm font-normal text-text-muted">({{ $package['duration'] }})</span>
-                                        </h3>
-                                        <template x-if="variant.remaining_quota > 0">
-                                            <span class="rounded-full bg-[#E7F5EE] px-2.5 py-1 text-[10px] font-semibold text-[#1B8344]">Seats available</span>
-                                        </template>
-                                        <template x-if="variant.remaining_quota <= 0">
-                                            <span class="rounded-full bg-status-danger-bg px-2.5 py-1 text-[10px] font-semibold text-status-danger">Sold out</span>
-                                        </template>
+        {{-- ═══ LAYOUT UTAMA ═══ --}}
+        <section class="detail-layout">
+            <div class="pkg-container">
+                <div class="detail-row">
+
+                    {{-- ─── KOLOM KIRI ─── --}}
+                    <div class="detail-main">
+
+                        {{-- HIGHLIGHT STATS --}}
+                        <div class="detail-block">
+                            <div class="pkg-highlights">
+                                <div class="pkg-hl-item">
+                                    <div class="pkg-hl-icon">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5V12l3 1.5"/></svg>
                                     </div>
+                                    <span class="pkg-hl-val">{{ $package['duration'] }}</span>
+                                    <span class="pkg-hl-lbl">Durasi Trip</span>
+                                </div>
+                                <div class="pkg-hl-item">
+                                    <div class="pkg-hl-icon">
+                                        @if(!empty($package['airline_departure_logo']))
+                                            <img src="{{ $package['airline_departure_logo'] }}" alt="Logo {{ $package['airline'] }}" loading="lazy"
+                                                 onerror="this.style.display='none'; if (this.nextElementSibling) { this.nextElementSibling.style.display='block'; }">
+                                            <svg style="display:none" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                                        @else
+                                            <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                                        @endif
+                                    </div>
+                                    <span class="pkg-hl-val">{{ $package['airline'] ?? 'Maskapai Terpercaya' }}</span>
+                                    <span class="pkg-hl-lbl">Maskapai</span>
+                                </div>
+                                <div class="pkg-hl-item">
+                                    <div class="pkg-hl-icon">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v13M15 21V12h2a2 2 0 0 1 2 2v7M8 10h1M8 14h1M8 18h1"/></svg>
+                                    </div>
+                                    <span class="pkg-hl-val">Makkah &amp; Madinah</span>
+                                    <span class="pkg-hl-lbl">Hotel &amp; Akomodasi</span>
+                                </div>
+                            </div>
+                        </div>
 
-                                    <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-text-body">
-                                        <span class="inline-flex items-center gap-1.5">
-                                            <svg class="h-3.5 w-3.5 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path stroke-linecap="round" d="M8 3v4M16 3v4M3.5 10h17"/></svg>
-                                            {{ $package['departure_date'] }}
+                        {{-- HOTEL & AKOMODASI --}}
+                        <div class="detail-block" id="sec-hotel">
+                            <div class="detail-block-title">
+                                <span class="dbt-icon">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v13M15 21V12h2a2 2 0 0 1 2 2v7M8 10h1M8 14h1M8 18h1"/></svg>
+                                </span>
+                                Hotel &amp; Akomodasi
+                            </div>
+
+                            <div class="hotel-cards">
+                                {{-- Hotel Makkah --}}
+                                <div class="hotel-card">
+                                    <div class="hotel-card-img">
+                                        <div class="hotel-card-img-bg"
+                                             :style="hotelBg('makkah')"
+                                             @click="openLightbox(hotelPhoto('makkah'))"
+                                             style="cursor: zoom-in;"></div>
+                                        <span class="hotel-card-img-empty" x-show="!hotelPhoto('makkah')">
+                                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v13M15 21V12h2a2 2 0 0 1 2 2v7"/></svg>
                                         </span>
-                                        <span class="inline-flex items-center gap-1.5">
-                                            <svg class="h-3.5 w-3.5 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5V12l3 1.5"/></svg>
-                                            {{ $package['duration'] }}
-                                        </span>
-                                        <span class="inline-flex items-center gap-1.5">
-                                            <svg class="h-3.5 w-3.5 text-text-muted" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
-                                            {{ $package['airline'] }}
-                                        </span>
-                                        <span class="inline-flex items-center gap-1.5">
-                                            <svg class="h-3.5 w-3.5 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7a2 2 0 012-2h6a2 2 0 012 2v14M15 21V11h2a2 2 0 012 2v8M8 9h1M8 13h1M8 17h1"/></svg>
-                                            {{ $package['hotel_makkah'] }}
+                                        <span class="hotel-city-tag">
+                                            <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.8 5.6H20l-4.9 3.5 1.9 5.9L12 13.4 7 17l1.9-5.9L4 7.6h6.2L12 2z"/></svg>
+                                            Makkah
                                         </span>
                                     </div>
-
-                                    <button type="button"
-                                            @click="activeIndex = vIdx; openVariant = (openVariant === vIdx ? null : vIdx)"
-                                            class="mt-4 text-xs font-semibold text-[#B8912F] transition-colors hover:text-[#8f6f20]"
-                                            x-text="openVariant === vIdx ? 'Tutup' : 'Lihat Detail'"></button>
+                                    <div class="hotel-card-body">
+                                        <h5 x-text="hotelName('makkah')">{{ $firstHotelMakkah }}</h5>
+                                        <div class="hotel-stars" x-text="stars(hotelStar('makkah'))">★★★★★</div>
+                                        <div class="hotel-card-meta">
+                                            <span>
+                                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M4 12h16"/></svg>
+                                                <span x-text="hotelDistance('makkah') || 'Dekat Masjidil Haram'">{{ $firstVariant['hotel_makkah_distance'] ?? 'Dekat Masjidil Haram' }}</span>
+                                            </span>
+                                            <span>
+                                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M4 21h16M8 7h1M8 11h1M8 15h1M16 11h2a2 2 0 0 1 2 2v8"/></svg>
+                                                <span x-text="roomSummary()">Quad / Triple / Double</span>
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <div class="flex shrink-0 flex-row items-center justify-between gap-4 border-t border-border pt-4 md:flex-col md:items-end md:border-t-0 md:pt-0">
-                                    <div class="md:text-right">
-                                        <span class="block text-[11px] text-text-muted">Mulai dari</span>
-                                        <div class="flex flex-wrap items-baseline gap-x-2 md:justify-end">
-                                            <span class="num block text-lg font-bold leading-tight text-ink sm:text-xl" x-text="variant.lowest_price_formatted"></span>
-                                            <template x-if="normalPriceFor(variant)">
-                                                <span class="num text-[11px] font-medium text-text-muted line-through" x-text="normalPriceFor(variant)"></span>
+                                {{-- Hotel Madinah --}}
+                                <div class="hotel-card">
+                                    <div class="hotel-card-img">
+                                        <div class="hotel-card-img-bg"
+                                             :style="hotelBg('madinah')"
+                                             @click="openLightbox(hotelPhoto('madinah'))"
+                                             style="cursor: zoom-in;"></div>
+                                        <span class="hotel-card-img-empty" x-show="!hotelPhoto('madinah')">
+                                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v13M15 21V12h2a2 2 0 0 1 2 2v7"/></svg>
+                                        </span>
+                                        <span class="hotel-city-tag">
+                                            <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.8 5.6H20l-4.9 3.5 1.9 5.9L12 13.4 7 17l1.9-5.9L4 7.6h6.2L12 2z"/></svg>
+                                            Madinah
+                                        </span>
+                                    </div>
+                                    <div class="hotel-card-body">
+                                        <h5 x-text="hotelName('madinah')">{{ $firstHotelMadinah }}</h5>
+                                        <div class="hotel-stars" x-text="stars(hotelStar('madinah'))">★★★★</div>
+                                        <div class="hotel-card-meta">
+                                            <span>
+                                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M4 12h16"/></svg>
+                                                <span x-text="hotelDistance('madinah') || 'Dekat Masjid Nabawi'">{{ $firstVariant['hotel_madinah_distance'] ?? 'Dekat Masjid Nabawi' }}</span>
+                                            </span>
+                                            <span>
+                                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M4 21h16M8 7h1M8 11h1M8 15h1M16 11h2a2 2 0 0 1 2 2v8"/></svg>
+                                                <span x-text="roomSummary()">Quad / Triple / Double</span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- INFORMASI PENERBANGAN / MASKAPAI --}}
+                        <div class="detail-block" id="sec-jadwal-pesawat">
+                            <div class="detail-block-title">
+                                <span class="dbt-icon">
+                                    <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                                </span>
+                                Informasi Penerbangan
+                            </div>
+                            <p class="detail-block-sub">Maskapai Penerbangan yang digunakan pada paket ini.</p>
+
+                            <template x-for="(airline, aIdx) in airlineList" :key="airline.id || aIdx">
+                                <div class="airline-row">
+                                    <div class="airline-logo-box">
+                                        <template x-if="airline.logo">
+                                            <img :src="airline.logo" :alt="'Logo ' + airline.name" loading="lazy"
+                                                 x-on:error="$el.style.display='none'; if ($el.parentElement.querySelector('.airline-logo-txt')) { $el.parentElement.querySelector('.airline-logo-txt').style.display='flex'; }">
+                                        </template>
+                                        <span class="airline-logo-txt" :style="airline.logo ? 'display:none' : ''" x-text="airline.code || 'PESAWAT'"></span>
+                                    </div>
+                                    <div class="airline-info">
+                                        <h5 x-text="airline.name"></h5>
+                                        <div class="airline-detail">
+                                            <span>
+                                                <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                                                Maskapai Penerbangan
+                                            </span>
+                                            <template x-if="airline.code">
+                                                <span>
+                                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h10M4 17h7"/></svg>
+                                                    Kode <span x-text="airline.code"></span>
+                                                </span>
                                             </template>
                                         </div>
                                     </div>
-                                    <div class="flex flex-col items-end gap-2">
-                                        <a href="{{ $waHref }}" target="_blank" rel="noopener noreferrer"
-                                           class="inline-flex items-center justify-center rounded-full bg-accent px-5 py-2.5 text-xs font-semibold text-ink transition-colors hover:brightness-95">
-                                            Konsultasi Gratis
-                                        </a>
-                                        <a :href="'{{ url('/paket/' . $package['slug'] . '/daftar') }}?variant_id=' + variant.id + '&room_type=' + selectedRoomType"
-                                           class="inline-flex items-center justify-center gap-1 rounded-full border border-border px-4 py-2 text-[11px] font-semibold text-ink transition-colors hover:border-primary hover:text-primary">
-                                            Daftar paket ini
-                                            <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                                        </a>
-                                    </div>
                                 </div>
+                            </template>
+
+                            <template x-if="airlineList.length === 0">
+                                <p class="airline-empty">Informasi maskapai akan diinformasikan oleh tim kami saat konfirmasi keberangkatan.</p>
+                            </template>
+                        </div>
+
+                        {{-- JADWAL KEBERANGKATAN --}}
+                        <div class="detail-block" id="sec-jadwal">
+                            <div class="detail-block-head">
+                                <div class="detail-block-title">
+                                    <span class="dbt-icon">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path stroke-linecap="round" d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+                                    </span>
+                                    Jadwal Keberangkatan
+                                </div>
+                                <button type="button" class="sched-btn" @click="calendarOpen = true">
+                                    Lihat Kalender
+                                </button>
                             </div>
 
-                            {{-- Detail expand --}}
-                            <div x-show="openVariant === vIdx" x-transition class="mt-4 space-y-4 border-t border-border pt-4">
-                                <div class="rounded-2xl bg-[#F7F7F7] p-4 sm:p-5">
-                                    <h4 class="text-sm font-semibold text-ink">Itineraries</h4>
-                                    <div class="mt-2 whitespace-pre-line text-xs leading-relaxed text-text-body sm:text-sm">
-                                        <template x-if="variant.description">
-                                            <span x-text="variant.description"></span>
-                                        </template>
-                                        <template x-if="!variant.description">
-                                            <span>{{ $package['description'] }}</span>
-                                        </template>
-                                    </div>
-                                </div>
+                            <div class="schedule-wrap">
+                                <table class="schedule-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Tgl. Berangkat</th>
+                                            <th>Durasi</th>
+                                            <th>Maskapai</th>
+                                            <th>Ketersediaan</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse($packageSchedules as $dep)
+                                            <tr>
+                                                <td>
+                                                    <strong>{{ $dep['departure_formatted'] }}</strong><br>
+                                                    <small>{{ $dep['day_name'] ?? '' }}</small>
+                                                </td>
+                                                <td>{{ $dep['duration_days'] }} Hari</td>
+                                                <td>{{ $dep['airline'] ?? '-' }}</td>
+                                                <td>
+                                                    <span class="sched-avail {{ $dep['status_key'] }}">
+                                                        <span class="sched-dot"></span>{{ $dep['status_label'] }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    @if($dep['status_key'] === 'penuh')
+                                                        <button type="button" class="sched-btn disabled" disabled>Penuh</button>
+                                                    @else
+                                                        <a href="{{ $dep['is_current'] ? '#sec-varian' : route('paket.detail', $dep['slug']) . '#sec-varian' }}" class="sched-btn">
+                                                            {{ $dep['is_current'] ? 'Pilih' : 'Lihat Paket' }}
+                                                        </a>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="5" style="text-align:center; color: var(--pkg-muted);">Belum ada jadwal keberangkatan yang dipublikasikan.</td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
 
-                                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                                    <div>
-                                        <h4 class="text-sm font-semibold text-ink">Fasilitas yang didapatkan</h4>
-                                        <ul class="mt-2 space-y-1.5">
-                                            @foreach($package['includes'] as $inc)
-                                                <li class="flex items-start gap-2 text-xs text-text-body">
-                                                    <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                                    <span>{{ $inc }}</span>
-                                                </li>
-                                            @endforeach
-                                        </ul>
+                        {{-- ITINERARY / TENTANG PAKET --}}
+                        <div class="detail-block" id="sec-tentang">
+                            <div class="detail-block-title">
+                                <span class="dbt-icon">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3v18M6 6h9l-1.5 3L15 12H6"/></svg>
+                                </span>
+                                Itinerari Perjalanan
+                            </div>
+
+                            <div class="itinerary-list" x-show="itineraryLines.length > 0">
+                                <template x-for="(line, idx) in itineraryLines" :key="idx">
+                                    <div class="itin-item">
+                                        <div class="itin-day-col">
+                                            <div class="itin-day-num" x-text="idx + 1"></div>
+                                            <div class="itin-line"></div>
+                                        </div>
+                                        <div class="itin-content">
+                                            <div class="itin-day-label" x-text="'Hari ke-' + (idx + 1)"></div>
+                                            <div class="itin-activities">
+                                                <div class="itin-act">
+                                                    <span class="itin-bullet"></span>
+                                                    <span x-text="line"></span>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <h4 class="text-sm font-semibold text-ink">Biaya Tidak Termasuk</h4>
-                                        <ul class="mt-2 space-y-1.5">
-                                            @foreach($package['excludes'] as $exc)
-                                                <li class="flex items-start gap-2 text-xs text-text-body">
-                                                    <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                                    <span>{{ $exc }}</span>
-                                                </li>
-                                            @endforeach
-                                        </ul>
-                                    </div>
+                                </template>
+                            </div>
+
+                            <p class="itinerary-fallback" x-show="itineraryLines.length === 0">{{ $package['description'] }}</p>
+                        </div>
+
+                        {{-- SUDAH TERMASUK & TIDAK TERMASUK --}}
+                        <div class="detail-block" id="sec-fasilitas">
+                            <div class="detail-block-title">
+                                <span class="dbt-icon">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+                                </span>
+                                Sudah Termasuk &amp; Tidak Termasuk
+                            </div>
+
+                            <div class="incex-grid">
+                                <div class="incex-col inc">
+                                    <h5>
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>
+                                        Sudah Termasuk
+                                    </h5>
+                                    <ul class="incex-list">
+                                        <template x-for="(item, iIdx) in includesList" :key="'inc-' + iIdx">
+                                            <li>
+                                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                                <span x-text="item"></span>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </div>
+                                <div class="incex-col exc">
+                                    <h5>
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 9l6 6M15 9l-6 6"/></svg>
+                                        Tidak Termasuk
+                                    </h5>
+                                    <ul class="incex-list">
+                                        <template x-for="(item, eIdx) in excludesList" :key="'exc-' + eIdx">
+                                            <li>
+                                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                <span x-text="item"></span>
+                                            </li>
+                                        </template>
+                                    </ul>
                                 </div>
                             </div>
                         </div>
-                    </template>
-                </div>
 
-                {{-- 6. CTA Banner --}}
-                <div class="rounded-2xl bg-[#FBF6E9] p-6 text-center sm:p-8">
-                    <h3 class="font-display text-base font-semibold text-ink sm:text-lg">Ingin tahu informasi lengkapnya?</h3>
-                    <p class="mx-auto mt-1.5 max-w-xl text-xs leading-relaxed text-text-body sm:text-sm">
-                        Dapatkan informasi terkait fasilitas lengkap hingga syarat dan ketentuan program kami.
-                    </p>
-                    <a href="{{ $waHref }}" target="_blank" rel="noopener noreferrer"
-                       class="mt-4 inline-flex items-center justify-center rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:brightness-95">
-                        Konsultasi Gratis
+                        {{-- YANG PERLU DIBAWA --}}
+                        <div class="detail-block">
+                            <div class="detail-block-title">
+                                <span class="dbt-icon">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l1 12H5L6 8zM9 8V6a3 3 0 0 1 6 0v2"/></svg>
+                                </span>
+                                Yang Perlu Dibawa
+                            </div>
+
+                            <div class="prep-grid">
+                                @php
+                                    $prepItems = [
+                                        'Paspor asli dengan masa berlaku minimal 7 bulan sebelum jadwal keberangkatan.',
+                                        'Nama di paspor minimal 2 (dua) kata, sesuai dengan dokumen kependudukan.',
+                                        'Soft file pas foto 4×6 berwarna latar putih dengan fokus wajah 80%.',
+                                        'Soft file KTP dan Kartu Keluarga (KK).',
+                                        'Buku vaksin meningitis / sertifikat vaksin yang berlaku.',
+                                        'Pendaftaran disertai deposit awal, pelunasan maksimal 3 minggu sebelum keberangkatan.',
+                                    ];
+                                @endphp
+                                @foreach($prepItems as $prep)
+                                    <div class="prep-item">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l4 4v14H7V3zM14 3v4h4M9.5 12h5M9.5 16h5"/></svg>
+                                        <span>{{ $prep }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- ─── KOLOM KANAN: BOOKING SIDEBAR ─── --}}
+                    <aside class="detail-sidebar" id="sec-varian">
+                        <div class="sidebar-sticky">
+                            <div class="booking-card">
+                                <div class="booking-header">
+                                    <h3>Harga Paket</h3>
+                                    <p>Pilih tipe kamar yang sesuai</p>
+                                </div>
+                                <div class="booking-body">
+                                    {{-- Tab tipe kamar --}}
+                                    <div class="price-tabs">
+                                        <template x-for="tab in roomTabs" :key="tab.room_type">
+                                            <button type="button"
+                                                    class="price-tab"
+                                                    :class="selectedRoomType === tab.room_type ? 'active' : ''"
+                                                    @click="selectedRoomType = tab.room_type">
+                                                <span class="pt-lbl" x-text="tab.label"></span>
+                                                <span class="pt-val" x-text="tab.short"></span>
+                                            </button>
+                                        </template>
+                                    </div>
+
+                                    <div class="price-display">
+                                        <span class="p-lbl">Harga Paket</span>
+                                        <span class="p-val" x-text="displayPrice">{{ $package['price_formatted'] }}</span>
+                                        <template x-if="normalPriceFormatted">
+                                            <span class="p-note">Harga normal <s x-text="normalPriceFormatted"></s></span>
+                                        </template>
+                                        <span class="p-note" x-text="priceNote"></span>
+                                    </div>
+
+                                    @if(count($variants) > 1)
+                                        <div class="booking-field">
+                                            <label for="bookingVariant">Varian Paket</label>
+                                            <select id="bookingVariant" x-model.number="activeIndex" @change="onVariantChange()">
+                                                <template x-for="(v, vIdx) in variants" :key="v.id">
+                                                    <option :value="vIdx" x-text="v.name + ' — ' + v.lowest_price_formatted"></option>
+                                                </template>
+                                            </select>
+                                        </div>
+                                    @else
+                                        <input type="hidden" x-model.number="activeIndex" value="0">
+                                    @endif
+
+                                    <div class="booking-field">
+                                        <label for="bookingDate">Tanggal Keberangkatan</label>
+                                        <select id="bookingDate">
+                                            <option value="{{ $package['departure_date_raw'] ?? '' }}">
+                                                {{ $package['departure_date'] }}@if(!empty($package['is_sold_out'])) — Penuh @endif
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class="booking-field">
+                                        <label for="bookingName">Nama Anda</label>
+                                        <input id="bookingName" type="text" x-model="booking.name" placeholder="Nama lengkap sesuai paspor" autocomplete="name">
+                                    </div>
+
+                                    <div class="booking-field">
+                                        <label for="bookingPhone">Nomor WhatsApp</label>
+                                        <input id="bookingPhone" type="tel" x-model="booking.phone" placeholder="+62 812-xxxx-xxxx" autocomplete="tel">
+                                    </div>
+
+                                    <div class="booking-field">
+                                        <label for="bookingEmail">Email</label>
+                                        <input id="bookingEmail" type="email" x-model="booking.email" placeholder="nama@email.com" autocomplete="email">
+                                    </div>
+
+                                    <a :href="registrationUrl"
+                                       href="{{ url('/paket/' . $package['slug'] . '/daftar') }}"
+                                       class="booking-cta primary">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>
+                                        Daftar Sekarang
+                                    </a>
+
+                                    <a href="{{ $waHref }}" target="_blank" rel="noopener noreferrer" class="booking-cta secondary">
+                                        <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12.04 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12.04 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7 1c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.5c.1-.2.1-.3.2-.5 0-.2 0-.3-.1-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.7 4.3 3.8.6.3 1.1.4 1.5.5.6.2 1.2.2 1.6.1.5-.1 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3z"/></svg>
+                                        Konsultasi Dulu
+                                    </a>
+
+                                    <p class="booking-note">
+                                        <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>
+                                        Konsultasi gratis • Pembimbing berpengalaman
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+
+                </div>
+            </div>
+        </section>
+
+        {{-- ═══ MOBILE STICKY BOOKING BAR ═══ --}}
+        <div class="mobile-booking-bar">
+            <div class="mbb-top">
+                <div class="mbb-price">
+                    <span class="p-lbl">Harga Mulai</span>
+                    <span class="p-val" x-text="displayPrice">{{ $package['price_formatted'] }}</span>
+                </div>
+                <div class="mbb-actions">
+                    <a href="{{ $waHref }}" target="_blank" rel="noopener noreferrer" class="mbb-wa" aria-label="Konsultasi WhatsApp">
+                        <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12.04 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12.04 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7 1c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.5c.1-.2.1-.3.2-.5 0-.2 0-.3-.1-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.7 4.3 3.8.6.3 1.1.4 1.5.5.6.2 1.2.2 1.6.1.5-.1 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3z"/></svg>
                     </a>
+                    <button type="button" class="mbb-btn" @click="variantSheetOpen = true">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        Daftar Sekarang
+                    </button>
                 </div>
-
             </div>
         </div>
 
-        {{-- Lightbox Modal --}}
-        <div x-show="lightboxOpen"
-             x-transition:enter="ease-out duration-200"
-             x-transition:enter-start="opacity-0"
-             x-transition:enter-end="opacity-100"
-             x-transition:leave="ease-in duration-150"
-             x-transition:leave-start="opacity-100"
-             x-transition:leave-end="opacity-0"
-             @click="lightboxOpen = false"
-             @keydown.escape.window="lightboxOpen = false"
-             class="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
-             style="display: none;">
-            <button type="button" @click="lightboxOpen = false" class="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20" aria-label="Tutup">
-                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-            <img :src="lightboxImage" alt="Foto paket" class="max-h-[90vh] max-w-full rounded-xl object-contain">
+        {{-- ═══ SHEET PILIH VARIAN & KAMAR (MOBILE) ═══ --}}
+        <div class="pkg-sheet" x-show="variantSheetOpen" x-cloak role="dialog" aria-modal="true" aria-labelledby="pkg-sheet-title">
+            <div class="pkg-sheet-backdrop" @click="variantSheetOpen = false"></div>
+            <div class="pkg-sheet-panel" @keydown.escape.window="variantSheetOpen = false">
+                <div class="pkg-sheet-handle"></div>
+                <h3 class="pkg-sheet-title" id="pkg-sheet-title">Pilih Varian &amp; Tipe Kamar</h3>
+                <p class="pkg-sheet-sub">{{ $package['name'] }} — {{ $package['duration'] }}</p>
+
+                @if(count($variants) > 1)
+                    <div class="booking-field">
+                        <label for="sheetVariant">Varian Paket</label>
+                        <select id="sheetVariant" x-model.number="activeIndex" @change="onVariantChange()">
+                            <template x-for="(v, vIdx) in variants" :key="v.id">
+                                <option :value="vIdx" x-text="v.name + ' — ' + v.lowest_price_formatted"></option>
+                            </template>
+                        </select>
+                    </div>
+                @endif
+
+                <div class="pkg-sheet-options">
+                    <template x-for="p in activePrices" :key="p.room_type">
+                        <button type="button" class="pkg-sheet-option" :class="selectedRoomType === p.room_type ? 'active' : ''" @click="selectedRoomType = p.room_type">
+                            <span>
+                                <strong x-text="roomShortLabel(p.room_type)"></strong>
+                                <span x-text="occupancy(p.room_type)"></span>
+                            </span>
+                            <span class="opt-price" x-text="p.effective_price_formatted"></span>
+                        </button>
+                    </template>
+                </div>
+
+                <div class="price-display">
+                    <span class="p-lbl">Harga Paket</span>
+                    <span class="p-val" x-text="displayPrice">{{ $package['price_formatted'] }}</span>
+                    <span class="p-note" x-text="priceNote"></span>
+                </div>
+
+                <a :href="registrationUrl"
+                   href="{{ url('/paket/' . $package['slug'] . '/daftar') }}"
+                   class="booking-cta primary">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    Lanjut Daftar
+                </a>
+                <a href="{{ $waHref }}" target="_blank" rel="noopener noreferrer" class="booking-cta secondary">
+                    Konsultasi via WhatsApp
+                </a>
+            </div>
         </div>
 
-        {{-- Kalender Keberangkatan Modal --}}
-        <div x-show="calendarOpen"
-             x-cloak
-             @keydown.escape.window="calendarOpen = false"
-             class="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-6"
-             role="dialog" aria-modal="true" aria-labelledby="departure-calendar-title"
-             style="display: none;">
-            <div @click.outside="calendarOpen = false"
-                 class="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:rounded-2xl">
-                <div class="flex items-start justify-between gap-3 border-b border-border px-4 py-3 sm:px-6 sm:py-4">
+        {{-- ═══ LIGHTBOX FOTO ═══ --}}
+        <div class="pkg-lightbox" x-show="lightboxOpen" x-cloak @click="lightboxOpen = false" @keydown.escape.window="lightboxOpen = false">
+            <button type="button" class="pkg-lightbox-close" @click.stop="lightboxOpen = false" aria-label="Tutup foto">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <img :src="lightboxImage" alt="Foto paket" @click.stop>
+        </div>
+
+        {{-- ═══ MODAL KALENDER KEBERANGKATAN ═══ --}}
+        <div class="pkg-modal" x-show="calendarOpen" x-cloak role="dialog" aria-modal="true" aria-labelledby="departure-calendar-title" @keydown.escape.window="calendarOpen = false">
+            <div class="pkg-modal-panel" @click.outside="calendarOpen = false">
+                <div class="pkg-modal-head">
                     <div class="min-w-0">
-                        <h2 id="departure-calendar-title" class="font-display text-base font-semibold text-ink sm:text-lg">Kalender Keberangkatan</h2>
-                        <p class="mt-0.5 text-[11px] text-text-body sm:text-xs">Jadwal paket aktif. Sisa kursi dihitung otomatis dari pendaftaran aktif.</p>
+                        <h2 id="departure-calendar-title">Kalender Keberangkatan</h2>
+                        <p>Jadwal keberangkatan untuk paket ini. Sisa kursi dihitung otomatis dari pendaftaran aktif.</p>
                     </div>
-                    <button type="button" @click="calendarOpen = false"
-                            class="shrink-0 rounded-lg border border-border p-1.5 text-text-body hover:bg-paper"
-                            aria-label="Tutup kalender">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <button type="button" class="pkg-modal-close" @click="calendarOpen = false" aria-label="Tutup kalender">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
 
-                <div class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-3 sm:px-6 sm:py-4">
+                <div class="pkg-modal-body">
                     <template x-for="d in departures" :key="d.id">
-                        <div class="flex items-start gap-3 rounded-xl border border-border p-3">
-                            <div class="w-14 shrink-0 rounded-lg bg-[#FBF6E9] py-2 text-center">
-                                <span class="block text-base font-bold leading-none text-ink" x-text="d.departure_day"></span>
-                                <span class="mt-0.5 block text-[10px] font-semibold uppercase tracking-wide text-text-muted" x-text="d.departure_month + ' ' + d.departure_year"></span>
+                        <div class="dep-row">
+                            <div class="dep-date">
+                                <strong x-text="d.departure_day"></strong>
+                                <span x-text="d.departure_month + ' ' + d.departure_year"></span>
                             </div>
-                            <div class="min-w-0 flex-1">
+                            <div class="dep-info">
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="text-sm font-semibold leading-snug text-ink" x-text="d.name"></span>
-                                    <span x-show="d.is_current" class="rounded-full bg-sage px-2 py-0.5 text-[9px] font-bold text-primary">Paket ini</span>
+                                    <strong x-text="d.name"></strong>
+                                    <span class="dep-badge-current" x-show="d.is_current">Paket ini</span>
                                 </div>
-                                <p class="mt-0.5 text-[11px] text-text-body" x-text="'Berangkat ' + d.departure_formatted + ' · Pulang ' + d.return_formatted + ' (' + d.duration_days + ' hari)'"></p>
-                                <p class="mt-0.5 text-[11px] text-text-muted" x-show="d.variants.length > 0" x-text="'Varian: ' + d.variants.join(', ')"></p>
-                                <div class="mt-1.5 flex flex-wrap items-center gap-2">
-                                    <span class="text-[11px] font-semibold" x-text="d.seats_available > 0 ? ('Sisa ' + d.seats_available + ' dari ' + d.seats_total + ' kursi') : 'Kursi habis'"></span>
-                                    <span class="rounded-full border px-2 py-0.5 text-[10px] font-bold"
-                                          :class="d.status_key === 'tersedia' ? 'border-status-success-border bg-status-success-bg text-status-success' : (d.status_key === 'hampir_penuh' ? 'border-status-warning-border bg-status-warning-bg text-status-warning' : 'border-status-danger-border bg-status-danger-bg text-status-danger')"
-                                          x-text="d.status_label"></span>
+                                <p x-text="'Berangkat ' + d.departure_formatted + ' · Pulang ' + d.return_formatted + ' (' + d.duration_days + ' hari)'"></p>
+                                <p class="dep-quota">Sisa kursi: <span x-text="d.seats_available"></span> dari <span x-text="d.seats_total"></span></p>
+                                <p class="text-[11px] text-[var(--pkg-muted)]" x-show="d.variants.length > 0" x-text="'Varian: ' + d.variants.join(', ')"></p>
+                                <div class="dep-badges">
+                                    <span class="text-[11px] font-semibold text-[var(--pkg-text)]" x-text="d.seats_available > 0 ? ('Sisa ' + d.seats_available + ' dari ' + d.seats_total + ' kursi') : 'Kursi habis'"></span>
+                                    <span class="sched-avail"
+                                          :class="d.status_key === 'tersedia' ? 'tersedia' : (d.status_key === 'hampir_penuh' ? 'hampir_penuh' : 'penuh')">
+                                        <span class="sched-dot"></span><span x-text="d.status_label"></span>
+                                    </span>
                                 </div>
                             </div>
                         </div>
                     </template>
 
-                    <div x-show="departures.length === 0" class="rounded-xl border border-dashed border-border px-4 py-8 text-center">
-                        <p class="text-sm font-semibold text-ink">Belum ada jadwal keberangkatan</p>
-                        <p class="mt-1 text-xs text-text-body">Jadwal paket aktif akan tampil di sini begitu dipublikasikan.</p>
+                    <div class="dep-empty" x-show="departures.length === 0">
+                        <p>Belum ada jadwal keberangkatan</p>
+                        <span>Jadwal paket aktif akan tampil di sini begitu dipublikasikan.</span>
                     </div>
                 </div>
 
-                <div class="flex flex-col gap-2 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                    <span class="text-[11px] text-text-muted">Status kuota diperbarui otomatis.</span>
-                    <a href="{{ $waHref }}" target="_blank" rel="noopener noreferrer"
-                       class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D9C688] bg-white px-4 py-2 text-xs font-semibold text-ink hover:border-[#B8912F]">
-                        <svg class="h-4 w-4 text-status-success" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20z"/><path d="M8.5 7.7c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.2-.2.3 0 .6.4.7 1 1.3 1.8 1.7.3.2.5.1.6 0l.6-.7c.2-.2.3-.2.6-.1l1.6.8c.2.1.4.2.4.4 0 .7-.3 1.4-.9 1.8-.5.3-1.2.5-2 .3-1-.2-2.2-.8-3.2-1.7-1-1-1.7-2.2-1.9-3.2-.2-.8 0-1.5.3-2z"/></svg>
+                <div class="pkg-modal-foot">
+                    <span>Status kuota diperbarui otomatis.</span>
+                    <a href="{{ $waHref }}" target="_blank" rel="noopener noreferrer" class="pkg-modal-wa">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M21 12a9 9 0 1 1-3.6-7.2L21 3l-1.2 3.6A9 9 0 0 1 21 12z"/></svg>
                         Tanya via WhatsApp
                     </a>
                 </div>

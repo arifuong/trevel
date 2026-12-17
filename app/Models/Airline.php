@@ -32,6 +32,10 @@ class Airline extends Model
                 $airline->slug = $slug;
             }
         });
+
+        // Perubahan data/logo maskapai harus langsung tercermin di landing & detail paket.
+        static::saved(fn () => \Illuminate\Support\Facades\Cache::forget('landing_packages_data'));
+        static::deleted(fn () => \Illuminate\Support\Facades\Cache::forget('landing_packages_data'));
     }
 
     // --- Relationships ---

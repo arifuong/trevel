@@ -109,13 +109,77 @@ class PackageDepartureCalendarTest extends TestCase
         $almost = $this->makePackage(['name' => 'Paket Kalender Hampir Penuh', 'quota' => 4]);
         $this->consumeSeats($almost, 2);
 
-        $response = $this->get(route('paket.detail', $full->slug));
+        $fullResponse = $this->get(route('paket.detail', $full->slug));
+        $fullResponse->assertOk();
+        $fullResponse->assertSee('Penuh');
+        $fullResponse->assertSee('Kursi habis');
+        $fullResponse->assertSee('Paket Kalender Penuh');
+        $fullResponse->assertDontSee('Paket Kalender Hampir Penuh');
+
+        $almostResponse = $this->get(route('paket.detail', $almost->slug));
+        $almostResponse->assertOk();
+        $almostResponse->assertSee('Hampir Penuh');
+        $almostResponse->assertSee('Paket Kalender Hampir Penuh');
+        $almostResponse->assertDontSee('Paket Kalender Penuh');
+    }
+
+    public function test_schedule_only_lists_the_selected_package(): void
+    {
+        $selected = $this->makePackage(['name' => 'Paket Terpilih Uji']);
+        $other = $this->makePackage(['name' => 'Paket Lain Aktif Uji']);
+
+        $response = $this->get(route('paket.detail', $selected->slug));
 
         $response->assertOk();
-        $response->assertSee('Penuh');
-        $response->assertSee('Hampir Penuh');
-        $response->assertSee('Kursi habis');
-        $response->assertSee('Paket Kalender Hampir Penuh');
+        $response->assertSee('Paket Terpilih Uji');
+        $response->assertDontSee('Paket Lain Aktif Uji');
+    }
+
+    public function test_package_itinerary_from_admin_input_is_rendered_on_detail_page(): void
+    {
+        $package = $this->makePackage([
+            'name' => 'Paket Itinerary Uji',
+            'itinerary' => "Hari 1: Tiba di Madinah lalu ziarah kota.\nHari 2: Umrah pertama di Masjidil Haram.",
+        ]);
+
+        $response = $this->get(route('paket.detail', $package->slug));
+
+        $response->assertOk();
+        $response->assertSee('packageItinerary');
+        $response->assertSee('Hari 1: Tiba di Madinah lalu ziarah kota.');
+        $response->assertSee('Hari 2: Umrah pertama di Masjidil Haram.');
+    }
+
+    public function test_admin_package_forms_expose_itinerary_input(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $package = $this->makePackage(['name' => 'Paket Admin Itinerary']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.packages.create'))
+            ->assertOk()
+            ->assertSee('name="itinerary"', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.packages.edit', $package))
+            ->assertOk()
+            ->assertSee('name="itinerary"', false);
+
+        $itinerary = "Hari 1: Berkumpul di Bandara Soekarno-Hatta.\nHari 2: Berangkat menuju Madinah.";
+
+        $this->actingAs($admin)
+            ->put(route('admin.packages.update', $package), [
+                'name' => $package->name,
+                'departure_date' => $package->departure_date->format('Y-m-d'),
+                'duration' => $package->duration,
+                'status' => 'aktif',
+                'package_type' => 'umrah',
+                'description' => $package->description,
+                'itinerary' => $itinerary,
+            ])
+            ->assertRedirect(route('admin.packages.show', $package));
+
+        $this->assertSame($itinerary, $package->fresh()->itinerary);
     }
 
     public function test_calendar_does_not_introduce_n_plus_one_queries(): void
@@ -132,5 +196,59 @@ class PackageDepartureCalendarTest extends TestCase
 
         // Baseline halaman detail ±4 query saat cache hangat; kalender tidak menambah query per paket.
         $this->assertLessThanOrEqual(8, $queryCount, 'Jumlah query halaman detail membengkak: ' . $queryCount);
+    }
+
+    public function test_variant_without_airlines_uses_airline_data_from_the_package(): void
+    {
+        $package = $this->makePackage(['name' => 'Paket Fallback Maskapai']);
+
+        $variantWithAirline = \App\Models\PackageVariant::create([
+            'package_id' => $package->id,
+            'name' => 'Reguler',
+            'quota' => 10,
+            'status' => 'aktif',
+            'sort_order' => 1,
+        ]);
+        $variantWithoutAirline = \App\Models\PackageVariant::create([
+            'package_id' => $package->id,
+            'name' => 'Bisnis',
+            'quota' => 10,
+            'status' => 'aktif',
+            'sort_order' => 2,
+        ]);
+
+        $airline = \App\Models\Airline::create([
+            'name' => 'Saudia Airlines',
+            'code' => 'SV',
+            'status' => 'aktif',
+        ]);
+        $variantWithAirline->airlines()->attach($airline->id, ['sort_order' => 0]);
+
+        Cache::forget('landing_packages_data');
+        $this->get(route('paket.detail', $package->slug))->assertOk();
+
+        $cached = collect(Cache::get('landing_packages_data'));
+        $variants = collect($cached->firstWhere('slug', $package->slug)['variants'] ?? []);
+
+        $this->assertCount(2, $variants);
+        foreach ($variants as $variant) {
+            $this->assertNotEmpty($variant['airlines'], 'Maskapai paket harus terisi untuk semua varian.');
+            $this->assertSame('Saudia Airlines', $variant['airlines'][0]['name']);
+            $this->assertNotNull($variant['airlines'][0]['logo']);
+        }
+    }
+
+    public function test_updating_airline_logo_invalidates_landing_package_cache(): void
+    {
+        $airline = \App\Models\Airline::create([
+            'name' => 'Qatar Airways',
+            'code' => 'QR',
+            'status' => 'aktif',
+        ]);
+
+        Cache::put('landing_packages_data', ['stale-data'], 120);
+        $airline->update(['logo' => 'airlines/logos/qatar.png']);
+
+        $this->assertNull(Cache::get('landing_packages_data'));
     }
 }

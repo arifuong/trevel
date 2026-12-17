@@ -93,6 +93,14 @@
                                 <textarea id="description" name="description" rows="4" 
                                     class="w-full rounded-xl border border-border text-sm px-4 py-2.5 focus:ring-primary focus:border-primary outline-none transition-colors">{{ old('description', $package->description) }}</textarea>
                             </div>
+
+                            <div class="col-span-2">
+                                <label for="itinerary" class="block text-sm font-medium text-dark mb-1">Itinerary Perjalanan</label>
+                                <textarea id="itinerary" name="itinerary" rows="7"
+                                    class="w-full rounded-xl border border-border text-sm px-4 py-2.5 focus:ring-primary focus:border-primary outline-none transition-colors"
+                                    placeholder="Satu baris = satu hari/tahapan perjalanan.&#10;Contoh:&#10;Hari 1: Berkumpul di Bandara Soekarno-Hatta lalu terbang menuju Madinah.&#10;Hari 2: Ziarah kota Madinah dan memperbanyak ibadah di Masjid Nabawi.">{{ old('itinerary', $package->itinerary) }}</textarea>
+                                <p class="text-xs text-text-body mt-1">Opsional. Setiap baris baru akan tampil sebagai satu tahapan pada bagian Itinerari Perjalanan di halaman detail paket.</p>
+                            </div>
                         </div>
                     </div>
 

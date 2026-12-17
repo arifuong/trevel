@@ -56,20 +56,27 @@ class Registration extends Model
     ];
 
     /**
-     * Generate Nomor Registrasi Acak, Unik, Kriptografis, & Permanen (Format: REG-XXXXXX)
-     * Menggunakan huruf kapital dan angka, tanpa karakter ambigu (O, 0, I, 1, L).
+     * Generate Nomor Registrasi Berurutan (Format: REG-YYMMNNN, contoh: REG-2612001).
+     * YYMM mengikuti tahun & bulan pendaftaran, NNN adalah nomor urut mulai 001.
+     * Nomor yang sudah ada (termasuk format lama) tidak akan tertimpa.
      */
     public static function generateUniqueRegistrationNumber(): string
     {
-        $charset = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-        $charsetLength = strlen($charset);
+        $prefix = 'REG-' . now()->format('ym');
+
+        $existingNumbers = self::where('registration_number', 'like', $prefix . '%')
+            ->pluck('registration_number');
+
+        $maxSequence = 0;
+        foreach ($existingNumbers as $number) {
+            if (preg_match('/^' . preg_quote($prefix, '/') . '(\d+)$/', (string) $number, $matches)) {
+                $maxSequence = max($maxSequence, (int) $matches[1]);
+            }
+        }
 
         do {
-            $code = '';
-            for ($i = 0; $i < 6; $i++) {
-                $code .= $charset[random_int(0, $charsetLength - 1)];
-            }
-            $registrationNumber = 'REG-' . $code;
+            $maxSequence++;
+            $registrationNumber = $prefix . str_pad((string) $maxSequence, 3, '0', STR_PAD_LEFT);
         } while (self::where('registration_number', $registrationNumber)->exists());
 
         return $registrationNumber;

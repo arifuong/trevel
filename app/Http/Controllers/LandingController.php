@@ -171,6 +171,61 @@ class LandingController extends Controller
         ];
     }
 
+    /**
+     * URL logo maskapai. Jika logo belum diunggah di data maskapai, pakai aset
+     * logo lokal yang tersedia di public/images agar logo tetap tampil.
+     */
+    private function airlineLogoUrl(?object $airline): ?string
+    {
+        if (!$airline) {
+            return null;
+        }
+
+        if (!empty($airline->logo)) {
+            return \App\Helpers\ImageHelper::url($airline->logo);
+        }
+
+        $fallbackByCode = [
+            'SV' => 'images/saudia.webp',
+            'GA' => 'images/garuda-indonesia.svg',
+            'QR' => 'images/Qatar Airways.webp',
+            'EK' => 'images/Emirates.webp',
+            'WY' => 'images/oman-air.svg',
+            'TK' => 'images/turkish-airlines.webp',
+            'EY' => 'images/Etihad Airways.webp',
+            'JT' => 'images/lion-air.svg',
+        ];
+
+        $code = strtoupper((string) ($airline->code ?? ''));
+        $path = $fallbackByCode[$code] ?? null;
+
+        if (!$path) {
+            $name = strtolower((string) ($airline->name ?? ''));
+            $fallbackByName = [
+                'saudia' => 'images/saudia.webp',
+                'garuda indonesia' => 'images/garuda-indonesia.svg',
+                'qatar airways' => 'images/Qatar Airways.webp',
+                'emirates' => 'images/Emirates.webp',
+                'oman air' => 'images/oman-air.svg',
+                'turkish airlines' => 'images/turkish-airlines.webp',
+                'etihad airways' => 'images/Etihad Airways.webp',
+                'lion air' => 'images/lion-air.svg',
+            ];
+            foreach ($fallbackByName as $needle => $candidate) {
+                if (str_contains($name, $needle)) {
+                    $path = $candidate;
+                    break;
+                }
+            }
+        }
+
+        if ($path && is_file(public_path($path))) {
+            return asset($path);
+        }
+
+        return null;
+    }
+
     private function getPackagesData()
     {
         return \Illuminate\Support\Facades\Cache::remember('landing_packages_data', 120, function () {
@@ -203,8 +258,16 @@ class LandingController extends Controller
             $resolvedType = $pkg->package_type ?? (str_contains(strtolower($pkg->name), 'haji') ? 'haji' : 'umrah');
             $isHaji = $resolvedType === 'haji';
 
+            // Aktifkan fallback tingkat paket: jika varian yang dipilih belum
+            // memiliki maskapai/hotel, pakai data dari varian lain pada paket
+            // yang sama agar logo maskapai & foto hotel tetap tampil.
+            $activeVariants = $pkg->variants->where('status', 'aktif')->values();
+            $airlineFallbackVariant = $activeVariants->first(fn ($v) => $v->airlines->isNotEmpty());
+            $makkahFallbackVariant = $activeVariants->first(fn ($v) => $v->hotelMakkah !== null);
+            $madinahFallbackVariant = $activeVariants->first(fn ($v) => $v->hotelMadinah !== null);
+
             // Map variants (only active variants)
-            $variants = $pkg->variants->where('status', 'aktif')->map(function ($var) use ($pkg) {
+            $variants = $activeVariants->map(function ($var) use ($pkg, $airlineFallbackVariant, $makkahFallbackVariant, $madinahFallbackVariant) {
                 $activePrices = $var->prices->where('is_active', true);
                 $lowestPrice = $activePrices->min(fn($p) => $p->promo_price ?? $p->normal_price) ?? 0;
 
@@ -214,10 +277,10 @@ class LandingController extends Controller
                     ->first();
                 $lowestNormalPrice = $cheapestPrice ? (float) $cheapestPrice->normal_price : 0;
                 
-                $hotelMakkah = $var->hotelMakkah;
-                $hotelMadinah = $var->hotelMadinah;
-                $airlines = $var->airlines;
-                $airlineNames = $var->airlines_display;
+                $hotelMakkah = $var->hotelMakkah ?? $makkahFallbackVariant?->hotelMakkah;
+                $hotelMadinah = $var->hotelMadinah ?? $madinahFallbackVariant?->hotelMadinah;
+                $airlines = $var->airlines->isNotEmpty() ? $var->airlines : ($airlineFallbackVariant?->airlines ?? collect());
+                $airlineNames = $airlines->isNotEmpty() ? $airlines->pluck('name')->implode(' / ') : $var->airlines_display;
 
                 $makkahPhotos = $hotelMakkah ? $hotelMakkah->photos->map(fn($hp) => [
                     'url' => \App\Helpers\ImageHelper::url($hp->photo_path),
@@ -261,14 +324,16 @@ class LandingController extends Controller
                     'main_photo' => \App\Helpers\ImageHelper::url($var->main_photo),
                     'airline' => $airlineNames,
                     'airline_departure' => $airlineNames,
-                    'airline_departure_logo' => \App\Helpers\ImageHelper::url($airlines->first()?->logo),
+                    'airline_departure_logo' => $this->airlineLogoUrl($airlines->first()),
                     'airline_return' => $airlineNames,
-                    'airline_return_logo' => \App\Helpers\ImageHelper::url(($airlines->count() > 1 && $airlines->last()->logo) ? $airlines->last()->logo : $airlines->first()?->logo),
+                    'airline_return_logo' => $this->airlineLogoUrl(
+                        ($airlines->count() > 1 && $airlines->last()->logo) ? $airlines->last() : $airlines->first()
+                    ),
                     'airlines' => $airlines->map(fn($a) => [
                         'id' => $a->id,
                         'name' => $a->name,
                         'code' => $a->code,
-                        'logo' => \App\Helpers\ImageHelper::url($a->logo),
+                        'logo' => $this->airlineLogoUrl($a),
                     ])->values()->toArray(),
                     'hotel_makkah_name' => $hotelMakkah?->name,
                     'hotel_makkah_star' => $hotelMakkah?->star_rating,
@@ -372,6 +437,7 @@ class LandingController extends Controller
                 'is_sold_out' => $allSoldOut,
                 'thumbnail' => $mainPhotoUrl,
                 'description' => $pkg->description ?: 'Perjalanan ibadah penuh kekhusyukan bersama PT. Zein Internasional dengan fasilitas terbaik, kepastian seat, dan pembimbing berpengalaman.',
+                'itinerary' => $pkg->itinerary,
                 'variants' => $variants,
                 'includes' => $pkg->includes->isNotEmpty() ? $pkg->includes->pluck('item')->values()->toArray() : (!empty($variants[0]['includes']) ? $variants[0]['includes'] : [
                     'Tiket Pesawat PP Direct',
@@ -973,8 +1039,10 @@ class LandingController extends Controller
                     'departure_month' => $departure->translatedFormat('M'),
                     'departure_year' => $departure->format('Y'),
                     'departure_formatted' => $departure->translatedFormat('d F Y'),
+                    'day_name' => $departure->translatedFormat('l'),
                     'return_formatted' => $pkg['return_date'] ?? '-',
                     'duration_days' => $pkg['duration_days'] ?? 0,
+                    'airline' => $pkg['airline'] ?? '-',
                     'seats_available' => $availableSeats,
                     'seats_total' => $totalSeats,
                     'status_key' => $statusKey,
@@ -985,7 +1053,13 @@ class LandingController extends Controller
             ->sortBy('departure_raw')
             ->values();
 
-        return view('pages.paket.detail', compact('company', 'package', 'otherPackages', 'departureCalendar'));
+        // Jadwal keberangkatan hanya menampilkan paket yang sedang dipilih,
+        // bukan seluruh paket aktif lain di katalog.
+        $packageSchedules = $departureCalendar
+            ->where('id', $package['id'])
+            ->values();
+
+        return view('pages.paket.detail', compact('company', 'package', 'otherPackages', 'departureCalendar', 'packageSchedules'));
     }
 
     /**

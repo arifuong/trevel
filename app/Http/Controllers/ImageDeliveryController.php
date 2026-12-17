@@ -36,6 +36,7 @@ class ImageDeliveryController extends Controller
         'png',
         'webp',
         'gif',
+        'svg',
     ];
 
     /**
@@ -157,6 +158,7 @@ class ImageDeliveryController extends Controller
             'png'         => 'image/png',
             'webp'        => 'image/webp',
             'gif'         => 'image/gif',
+            'svg'         => 'image/svg+xml',
             default       => 'application/octet-stream',
         };
     }

@@ -177,6 +177,8 @@ class PackageVariantController extends Controller
             return $variant;
         });
 
+        \Illuminate\Support\Facades\Cache::forget('landing_packages_data');
+
         return redirect()->route('admin.packages.show', $package)
             ->with('success', "Sub-paket '{$validated['name']}' berhasil ditambahkan.");
     }
@@ -374,6 +376,8 @@ class PackageVariantController extends Controller
             }
         });
 
+        \Illuminate\Support\Facades\Cache::forget('landing_packages_data');
+
         return redirect()->route('admin.packages.show', $package)
             ->with('success', "Sub-paket '{$validated['name']}' berhasil diperbarui.");
     }
@@ -390,6 +394,8 @@ class PackageVariantController extends Controller
         }
 
         $variant->delete();
+
+        \Illuminate\Support\Facades\Cache::forget('landing_packages_data');
 
         return redirect()->route('admin.packages.show', $package)
             ->with('success', "Sub-paket '{$variant->name}' berhasil dihapus.");

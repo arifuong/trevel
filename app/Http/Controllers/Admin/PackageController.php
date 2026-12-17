@@ -62,6 +62,7 @@ class PackageController extends Controller
             'departure_date' => ['required', 'date'],
             'duration' => ['required', 'integer', 'min:1'],
             'description' => ['nullable', 'string'],
+            'itinerary' => ['nullable', 'string'],
             'status' => ['required', 'in:aktif,nonaktif'],
             'package_type' => ['required', 'in:umrah,haji'],
             'category_label' => ['nullable', 'string', 'max:100'],
@@ -116,6 +117,8 @@ class PackageController extends Controller
                 }
             }
         }
+
+        \Illuminate\Support\Facades\Cache::forget('landing_packages_data');
 
         return redirect()->route('admin.packages.show', $package)
             ->with('success', 'Paket berhasil dibuat. Tambahkan sub-paket (VIP/Bisnis/Ekonomi) untuk melengkapi.');
@@ -177,6 +180,7 @@ class PackageController extends Controller
             'departure_date' => ['required', 'date'],
             'duration' => ['required', 'integer', 'min:1'],
             'description' => ['nullable', 'string'],
+            'itinerary' => ['nullable', 'string'],
             'status' => ['required', 'in:aktif,nonaktif'],
             'package_type' => ['required', 'in:umrah,haji'],
             'category_label' => ['nullable', 'string', 'max:100'],
@@ -230,6 +234,8 @@ class PackageController extends Controller
                 }
             }
         }
+
+        \Illuminate\Support\Facades\Cache::forget('landing_packages_data');
 
         return redirect()->route('admin.packages.show', $package)
             ->with('success', 'Paket berhasil diperbarui.');

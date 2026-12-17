@@ -78,7 +78,9 @@ class MobileMarketplaceFlowTest extends TestCase
     }
 
     /**
-     * TEST 1: Halaman detail paket memuat unified responsive layout (Shopee style) tanpa badge di bawah tab
+     * TEST 1: Halaman detail paket memakai layout Dream Tour (breadcrumb, hero,
+     * highlight, hotel, maskapai, jadwal, itinerary, include/exclude, sidebar booking,
+     * dan bar booking mobile).
      */
     public function test_1_package_detail_renders_both_locked_desktop_and_mobile_marketplace(): void
     {
@@ -86,45 +88,41 @@ class MobileMarketplaceFlowTest extends TestCase
 
         $response->assertStatus(200);
 
-        // Unified layout anchors
+        // Anchor section utama
         $response->assertSee('sec-galeri');
+        $response->assertSee('sec-hotel');
         $response->assertSee('sec-jadwal-pesawat');
         $response->assertSee('sec-varian');
-        $response->assertSee('sec-hotel');
         $response->assertSee('sec-fasilitas');
         $response->assertSee('sec-tentang');
 
-        // Gallery counter & indicator (Shopee Style)
-        $response->assertSee('galleryPhotos.length');
+        // Konten utama bergaya Dream Tour
+        $response->assertSee($this->package->name);
+        $response->assertSee('Durasi Trip');
+        $response->assertSee('Hotel & Akomodasi');
+        $response->assertSee('Informasi Penerbangan');
+        $response->assertSee('Jadwal Keberangkatan');
+        $response->assertSee('Itinerari Perjalanan');
+        $response->assertSee('Sudah Termasuk');
+        $response->assertSee('Tidak Termasuk');
+        $response->assertSee('Yang Perlu Dibawa');
 
-        // Variant bottom sheet drawer / modal
+        // Sidebar booking & CTA
+        $response->assertSee('Harga Paket');
+        $response->assertSee('Pilih tipe kamar yang sesuai');
+        $response->assertSee('Daftar Sekarang');
+        $response->assertSee('Konsultasi Dulu');
+        $response->assertSee(route('paket'));
+        $response->assertSee('/paket/' . $this->package->slug . '/daftar');
+
+        // Kalender & bottom sheet varian (mobile)
+        $response->assertSee('Lihat Kalender');
+        $response->assertSee('Kalender Keberangkatan');
         $response->assertSee('variantSheetOpen');
 
-        // Sticky bottom action bar
-        $response->assertSee('Mulai Dari', false);
-        $response->assertSee('Daftar Sekarang');
-
-        // Memastikan header sederhana: tombol kembali & nama paket, tanpa subtitle PT. Zein Internasional
-        $response->assertSee(route('paket'));
-        $response->assertSee($this->package->name);
-
-        // Memastikan tab navigation telah dihapus seluruhnya dari tampilan
-        $response->assertDontSee('#sec-galeri"');
-        $response->assertDontSee('#sec-jadwal-pesawat"');
-        $response->assertDontSee('#sec-hotel"');
-
-        // Memastikan dari header h1 langsung masuk ke galeri tanpa tab/badge/subtitle
-        $content = $response->getContent();
-        $h1Pos = strpos($content, '<h1 class="text-sm sm:text-base font-semibold text-[#12271E] truncate">');
-        $galeriPos = strpos($content, 'id="sec-galeri"', $h1Pos);
-        $this->assertNotFalse($h1Pos);
-        $this->assertNotFalse($galeriPos);
-        
-        $betweenHeaderAndGaleri = substr($content, $h1Pos, $galeriPos - $h1Pos);
-        $this->assertStringNotContainsString('PT. Zein Internasional', $betweenHeaderAndGaleri);
-        $this->assertStringNotContainsString('PT. Zein International', $betweenHeaderAndGaleri);
-        $this->assertStringNotContainsString('VIP EXCLUSIVE', $betweenHeaderAndGaleri);
-        $this->assertStringNotContainsString('UMROH REGULER SPESIAL', $betweenHeaderAndGaleri);
+        // Breadcrumb & hero
+        $response->assertSee('breadcrumb-wrap');
+        $response->assertSee('pkg-hero');
     }
 
     /**
@@ -333,9 +331,9 @@ class MobileMarketplaceFlowTest extends TestCase
         $this->assertStringNotContainsString('this.activeVariant.hotel_makkah_photos', $content);
         $this->assertStringNotContainsString('this.activeVariant.hotel_madinah_photos', $content);
 
-        // 3. Verifikasi Foto Hotel hanya berada di section Hotel & Penginapan
+        // 3. Verifikasi Foto Hotel hanya berada di section Hotel & Akomodasi
         $response->assertSee('sec-hotel');
-        $response->assertSee('Hotel & Penginapan', false);
+        $response->assertSee('Hotel & Akomodasi');
         $response->assertSee('Hotel Al Safwah Royale Orchid');
         $response->assertSee('safwah_room.jpg');
 

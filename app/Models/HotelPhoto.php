@@ -30,6 +30,13 @@ class HotelPhoto extends Model
         'sort_order' => 'integer',
     ];
 
+    protected static function booted(): void
+    {
+        // Perubahan foto hotel harus langsung tercermin di landing & detail paket.
+        static::saved(fn () => \Illuminate\Support\Facades\Cache::forget('landing_packages_data'));
+        static::deleted(fn () => \Illuminate\Support\Facades\Cache::forget('landing_packages_data'));
+    }
+
     public function hotel()
     {
         return $this->belongsTo(Hotel::class);

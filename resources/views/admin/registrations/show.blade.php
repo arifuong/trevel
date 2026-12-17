@@ -584,6 +584,22 @@
                         }
                     }
 
+                    $identityDownloadUrl = $identityDoc?->download_url
+                        ?? ($identityDocTypeKey === 'ktp'
+                            ? $member->ktp_download_url
+                            : ($identityDocTypeKey === 'birth' ? $member->birth_certificate_download_url : null));
+                    $identityIsPdf = $identityDoc
+                        ? (bool) $identityDoc->is_pdf
+                        : ($identityDocTypeKey === 'ktp'
+                            ? $member->isMemberFilePdf('ktp_file')
+                            : ($identityDocTypeKey === 'birth' ? $member->isMemberFilePdf('birth_certificate_file') : false));
+
+                    $kkDownloadUrl = $kkDoc?->download_url ?? $member->kk_download_url;
+                    $kkIsPdf = $kkDoc ? (bool) $kkDoc->is_pdf : $member->isMemberFilePdf('kk_file');
+
+                    $passportDownloadUrl = $passportDoc?->download_url ?? $member->passport_download_url;
+                    $passportIsPdf = $passportDoc ? (bool) $passportDoc->is_pdf : $member->isMemberFilePdf('passport_file');
+
                     // Compute Tahap 1 (Stage 1) completion: identity + KK + required supplements
                     $tahap1Complete = ($identityStatus === 'valid') && ($kkStatus === 'valid');
                     if ($tahap1Complete && $member->isMarried() && $marriageStatus !== 'valid') $tahap1Complete = false;
@@ -766,11 +782,19 @@
 
                             <div class="mt-3 pt-2.5 border-t border-border space-y-2">
                                 @if($identityHasFile)
-                                    <button type="button" @click="openSplitViewer({{ $member->id }}, '{{ $identityDocTypeKey }}')"
-                                            class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-primary bg-white border border-border hover:bg-sage transition-colors cursor-pointer shadow-2xs">
-                                        <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                        <span>Buka & Bandingkan {{ $identityDocName }}</span>
-                                    </button>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" @click="openSplitViewer({{ $member->id }}, '{{ $identityDocTypeKey }}')"
+                                                class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-primary bg-white border border-border hover:bg-sage transition-colors cursor-pointer shadow-2xs">
+                                            <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                            <span>Buka &amp; Bandingkan {{ $identityDocName }}</span>
+                                        </button>
+                                        @if($identityDownloadUrl)
+                                            <a href="{{ $identityDownloadUrl }}" download="{{ $identityDocTypeKey === 'ktp' ? 'KTP' : ($identityDocTypeKey === 'birth' ? 'Akta_Kelahiran' : ($identityDocTypeKey === 'ijazah' ? 'Ijazah' : 'Dokumen_Identitas')) }}.{{ $identityIsPdf ? 'pdf' : 'jpg' }}" title="Unduh {{ $identityDocName }}"
+                                               class="inline-flex items-center justify-center p-1.5 rounded-xl text-text-body bg-white border border-border hover:bg-sage hover:text-primary transition-colors cursor-pointer shadow-2xs shrink-0">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                                            </a>
+                                        @endif
+                                    </div>
                                     @if($identityDoc && $identityDoc->status === \App\Models\JamaahDocument::STATUS_MENUNGGU_VERIFIKASI)
                                         <div class="flex items-center gap-2 pt-0.5">
                                             <form method="POST" action="{{ route('admin.documents.verify', $identityDoc) }}" class="flex-1" data-scroll-anchor="doc-card-{{ $member->id }}-identity">
@@ -840,11 +864,19 @@
 
                             <div class="mt-3 pt-2.5 border-t border-border space-y-2">
                                 @if($member->kk_url || ($kkDoc && $kkDoc->file_url))
-                                    <button type="button" @click="openSplitViewer({{ $member->id }}, 'kk')"
-                                            class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-primary bg-white border border-border hover:bg-sage transition-colors cursor-pointer shadow-2xs">
-                                        <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                        <span>Buka & Bandingkan KK</span>
-                                    </button>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" @click="openSplitViewer({{ $member->id }}, 'kk')"
+                                                class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-primary bg-white border border-border hover:bg-sage transition-colors cursor-pointer shadow-2xs">
+                                            <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                            <span>Buka &amp; Bandingkan KK</span>
+                                        </button>
+                                        @if($kkDownloadUrl)
+                                            <a href="{{ $kkDownloadUrl }}" download="Kartu_Keluarga.{{ $kkIsPdf ? 'pdf' : 'jpg' }}" title="Unduh Kartu Keluarga (KK)"
+                                               class="inline-flex items-center justify-center p-1.5 rounded-xl text-text-body bg-white border border-border hover:bg-sage hover:text-primary transition-colors cursor-pointer shadow-2xs shrink-0">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                                            </a>
+                                        @endif
+                                    </div>
                                     @if($kkDoc && $kkDoc->status === \App\Models\JamaahDocument::STATUS_MENUNGGU_VERIFIKASI)
                                         <div class="flex items-center gap-2 pt-0.5">
                                             <form method="POST" action="{{ route('admin.documents.verify', $kkDoc) }}" class="flex-1" data-scroll-anchor="doc-card-{{ $member->id }}-kk">
@@ -914,11 +946,19 @@
 
                             <div class="mt-3 pt-2.5 border-t border-border space-y-2">
                                 @if($member->passport_url || ($passportDoc && $passportDoc->file_url))
-                                    <button type="button" @click="openSplitViewer({{ $member->id }}, 'passport')"
-                                            class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-primary bg-white border border-border hover:bg-sage transition-colors cursor-pointer shadow-2xs">
-                                        <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                        <span>Buka & Bandingkan Paspor</span>
-                                    </button>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" @click="openSplitViewer({{ $member->id }}, 'passport')"
+                                                class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-primary bg-white border border-border hover:bg-sage transition-colors cursor-pointer shadow-2xs">
+                                            <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                            <span>Buka &amp; Bandingkan Paspor</span>
+                                        </button>
+                                        @if($passportDownloadUrl)
+                                            <a href="{{ $passportDownloadUrl }}" download="Paspor.{{ $passportIsPdf ? 'pdf' : 'jpg' }}" title="Unduh Paspor"
+                                               class="inline-flex items-center justify-center p-1.5 rounded-xl text-text-body bg-white border border-border hover:bg-sage hover:text-primary transition-colors cursor-pointer shadow-2xs shrink-0">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                                            </a>
+                                        @endif
+                                    </div>
                                     @if($passportDoc && $passportDoc->status === \App\Models\JamaahDocument::STATUS_MENUNGGU_VERIFIKASI)
                                         <div class="flex items-center gap-2 pt-0.5">
                                             <form method="POST" action="{{ route('admin.documents.verify', $passportDoc) }}" class="flex-1" data-scroll-anchor="doc-card-{{ $member->id }}-passport">
@@ -1019,20 +1059,20 @@
 
                             <div class="mt-3 pt-2.5 border-t border-border space-y-2">
                                 @if($activeAddDoc && $activeAddDoc->file_url)
-                                    @if($activeAddType === 'marriage')
-                                        <button type="button" @click="openSplitViewer({{ $member->id }}, 'marriage')"
-                                                class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-primary bg-white border border-border hover:bg-sage transition-colors cursor-pointer shadow-2xs">
-                                            <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                            <span>Buka & Bandingkan Buku Nikah</span>
-                                        </button>
-                                    @elseif($activeAddType === 'birth')
-                                        <button type="button" @click="openSplitViewer({{ $member->id }}, 'birth')"
-                                                class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-primary bg-white border border-border hover:bg-sage transition-colors cursor-pointer shadow-2xs">
-                                            <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                            <span>Buka & Bandingkan Akta Lahir</span>
-                                        </button>
-                                    @else
-                                        <div class="flex items-center gap-1.5">
+                                    <div class="flex items-center gap-1.5">
+                                        @if($activeAddType === 'marriage')
+                                            <button type="button" @click="openSplitViewer({{ $member->id }}, 'marriage')"
+                                                    class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-primary bg-white border border-border hover:bg-sage transition-colors cursor-pointer shadow-2xs">
+                                                <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                                <span>Buka &amp; Bandingkan Buku Nikah</span>
+                                            </button>
+                                        @elseif($activeAddType === 'birth')
+                                            <button type="button" @click="openSplitViewer({{ $member->id }}, 'birth')"
+                                                    class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-primary bg-white border border-border hover:bg-sage transition-colors cursor-pointer shadow-2xs">
+                                                <svg class="w-3.5 h-3.5 text-status-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                                <span>Buka &amp; Bandingkan Akta Lahir</span>
+                                            </button>
+                                        @else
                                             @if($activeAddDoc->is_pdf)
                                                 <button type="button" @click="window.openPdfViewer('{{ $activeAddDoc->file_url }}', '{{ $activeAddTitle }} — {{ $member->name }}', '{{ $activeAddDoc->download_url }}')"
                                                         class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold text-primary bg-white border border-border hover:bg-sage transition-colors cursor-pointer shadow-2xs">
@@ -1046,12 +1086,12 @@
                                                     <span>Lihat {{ $activeAddTitle }}</span>
                                                 </a>
                                             @endif
-                                            <a href="{{ $activeAddDoc->download_url }}" :download="'{{ $activeAddTitle }}.' + ('{{ $activeAddDoc->is_pdf }}' ? 'pdf' : 'jpg')" title="Unduh Dokumen"
-                                               class="inline-flex items-center justify-center p-1.5 rounded-xl text-text-body bg-white border border-border hover:bg-sage hover:text-primary transition-colors cursor-pointer shadow-2xs">
-                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
-                                            </a>
-                                        </div>
-                                    @endif
+                                        @endif
+                                        <a href="{{ $activeAddDoc->download_url }}" :download="'{{ $activeAddTitle }}.' + ('{{ $activeAddDoc->is_pdf }}' ? 'pdf' : 'jpg')" title="Unduh Dokumen"
+                                           class="inline-flex items-center justify-center p-1.5 rounded-xl text-text-body bg-white border border-border hover:bg-sage hover:text-primary transition-colors cursor-pointer shadow-2xs shrink-0">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                                        </a>
+                                    </div>
 
                                     @if($activeAddStatus === \App\Models\JamaahDocument::STATUS_MENUNGGU_VERIFIKASI)
                                         <div class="flex items-center gap-2 pt-0.5">
@@ -1671,12 +1711,20 @@
                                     </div>
                                 </template>
 
-                                {{-- Open In New Tab for Images --}}
+                                {{-- Open In New Tab & Download for Images --}}
                                 <template x-if="!isPdf && currentDocUrl">
-                                    <a :href="currentDocUrl" target="_blank" title="Buka gambar di tab baru"
-                                       class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white/90 transition-colors flex items-center gap-1">
-                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
-                                    </a>
+                                    <div class="flex items-center gap-2">
+                                        <a :href="currentDocUrl" target="_blank" title="Buka gambar di tab baru"
+                                           class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white/90 transition-colors flex items-center gap-1 font-medium">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+                                            <span class="hidden sm:inline">Tab Baru</span>
+                                        </a>
+                                        <a :href="currentDocDownloadUrl" :download="currentDocTitle" title="Unduh file"
+                                           class="px-2.5 py-1 rounded-lg bg-status-success hover:bg-accent text-xs text-white transition-colors flex items-center gap-1 font-medium shadow-2xs">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                                            <span class="hidden sm:inline">Unduh</span>
+                                        </a>
+                                    </div>
                                 </template>
                             </div>
                         </div>

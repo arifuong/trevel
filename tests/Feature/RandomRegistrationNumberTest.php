@@ -50,9 +50,9 @@ class RandomRegistrationNumberTest extends TestCase
     }
 
     /**
-     * 1. Format REG-XXXXXX dengan 6 karakter acak (huruf kapital & angka) tanpa O, 0, I, 1, L.
+     * 1. Format REG-YYMMNNN berurutan sesuai bulan pendaftaran (contoh: REG-2612001).
      */
-    public function test_registration_number_follows_exact_format_and_disallowed_char_rules(): void
+    public function test_registration_number_follows_sequential_monthly_format(): void
     {
         $reg = Registration::create([
             'user_id' => $this->jamaah->id,
@@ -65,29 +65,19 @@ class RandomRegistrationNumberTest extends TestCase
         // Harus dimulai dengan prefix "REG-"
         $this->assertStringStartsWith('REG-', $regNumber);
 
-        // Panjang total 10 karakter ("REG-" = 4 + 6 kode acak)
-        $this->assertEquals(10, strlen($regNumber));
-
-        $code = substr($regNumber, 4);
-        $this->assertEquals(6, strlen($code));
-
-        // Hanya karakter A-Z dan 2-9
-        $this->assertMatchesRegularExpression('/^[A-Z0-9]{6}$/', $code);
-
-        // Tidak boleh mengandung karakter ambigu: O, 0, I, 1, L
-        $this->assertDoesNotMatch($code, 'O');
-        $this->assertDoesNotMatch($code, '0');
-        $this->assertDoesNotMatch($code, 'I');
-        $this->assertDoesNotMatch($code, '1');
-        $this->assertDoesNotMatch($code, 'L');
+        // Format REG-YYMMNNN (4 + 6 + minimal 3 digit urut)
+        $prefix = 'REG-' . now()->format('ym');
+        $this->assertMatchesRegularExpression('/^' . preg_quote($prefix, '/') . '\d{3,}$/', $regNumber);
+        $this->assertSame($prefix . '001', $regNumber);
     }
 
     /**
-     * 2. Minimal 25 pendaftaran acak berturut-turut semuanya unik dan tidak berurutan.
+     * 2. Pendaftaran berurutan dalam bulan yang sama menghasilkan nomor urut naik & unik.
      */
-    public function test_at_least_25_registrations_have_strictly_unique_random_numbers(): void
+    public function test_registrations_are_numbered_sequentially_and_uniquely(): void
     {
         $generatedNumbers = [];
+        $prefix = 'REG-' . now()->format('ym');
         $count = 25;
 
         for ($i = 0; $i < $count; $i++) {
@@ -103,14 +93,13 @@ class RandomRegistrationNumberTest extends TestCase
             ]);
 
             $regNumber = $reg->registration_number;
+            $expected = $prefix . str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT);
 
+            $this->assertSame($expected, $regNumber);
             $this->assertFalse(
                 in_array($regNumber, $generatedNumbers, true),
                 "Duplicate registration number detected: {$regNumber}"
             );
-
-            // Tidak boleh berurutan seperti REG-000001
-            $this->assertDoesNotMatch($regNumber, '00000');
 
             $generatedNumbers[] = $regNumber;
         }

@@ -164,4 +164,42 @@ class AgentReferralShareTest extends TestCase
             ->assertSee('AGENT-OTHER-222')
             ->assertDontSee('AGENT-OWNER-111');
     }
+
+    public function test_jamaah_can_enter_referral_code_manually_or_see_prefilled_code_from_link(): void
+    {
+        $this->mock(\App\Services\BetterAuthClient::class, function ($mock) {
+            $mock->shouldReceive('signUp')->once()->andReturn(['user' => ['id' => 'ba-manual-ref'], 'token' => 'tok-ref']);
+        });
+
+        $agent = $this->agent('ZEIN990011');
+
+        // Pre-filled when opened via ?ref=...
+        $this->get(route('register', ['ref' => $agent->agent_code]))
+            ->assertOk()
+            ->assertSee('name="referral_code"', false)
+            ->assertSee('value="ZEIN990011"', false);
+
+        // Invalid manual referral code is rejected
+        $this->post(route('register'), [
+            'name' => 'Jamaah Manual Ref',
+            'email' => 'jamaah.manual.ref@example.test',
+            'phone' => '081200002222',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+            'referral_code' => 'KODE-SALAH',
+        ])->assertSessionHasErrors('referral_code');
+
+        // Valid manual referral code (case-insensitive) attributes user to the agent
+        $this->post(route('register'), [
+            'name' => 'Jamaah Manual Ref',
+            'email' => 'jamaah.manual.ref@example.test',
+            'phone' => '081200002222',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+            'referral_code' => 'zein990011',
+        ])->assertRedirect();
+
+        $jamaah = User::where('email', 'jamaah.manual.ref@example.test')->firstOrFail();
+        $this->assertSame($agent->id, $jamaah->referred_by_agent_id);
+    }
 }

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_PembuatanLaporan"
+                  targetNamespace="http://zeintour.co.id/bpmn/pembuatan-laporan"
+                  exporter="Antigravity BPMN Generator"
+                  exporterVersion="1.0">
+  <bpmn:collaboration id="Collaboration_3_8">
+    <bpmn:participant id="Participant_3_8" name="PT Zein Internasional" processRef="Process_3_8" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_3_8" name="Pembuatan Laporan" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_3_8">
+      <bpmn:lane id="Lane_Admin_3_8" name="Admin">
+        <bpmn:flowNodeRef>Start_3_8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A_Login_3_8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A_Dashboard_3_8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A_PilihMenu_3_8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A_Filter_3_8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Ekspor_3_8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A_Ekspor_3_8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_NoEkspor_3_8</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem_3_8" name="Sistem Zein Tour">
+        <bpmn:flowNodeRef>Task_S_ValAuth_3_8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_S_AmbilData_3_8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_S_SusunRekap_3_8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_S_Tampil_3_8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_S_HasilEkspor_3_8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Ekspor_3_8</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:dataStoreReference id="DSRef_3_8" name="Basis Data Zein Tour" dataStoreRef="DS_3_8" />
+    <bpmn:startEvent id="Start_3_8" name="Mulai"><bpmn:outgoing>F38_1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:userTask id="Task_A_Login_3_8" name="Login ke Sistem"><bpmn:incoming>F38_1</bpmn:incoming><bpmn:outgoing>F38_2</bpmn:outgoing></bpmn:userTask>
+    <bpmn:serviceTask id="Task_S_ValAuth_3_8" name="Memvalidasi Autentikasi"><bpmn:incoming>F38_2</bpmn:incoming><bpmn:outgoing>F38_3</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:userTask id="Task_A_Dashboard_3_8" name="Mengakses Dashboard"><bpmn:incoming>F38_3</bpmn:incoming><bpmn:outgoing>F38_4</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="Task_A_PilihMenu_3_8" name="Memilih Menu Laporan"><bpmn:incoming>F38_4</bpmn:incoming><bpmn:outgoing>F38_5</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="Task_A_Filter_3_8" name="Menentukan Kriteria / Filter Laporan"><bpmn:incoming>F38_5</bpmn:incoming><bpmn:outgoing>F38_6</bpmn:outgoing></bpmn:userTask>
+    <bpmn:serviceTask id="Task_S_AmbilData_3_8" name="Mengambil Data Sesuai Kriteria"><bpmn:incoming>F38_6</bpmn:incoming><bpmn:outgoing>F38_7</bpmn:outgoing><bpmn:property id="Prop_38" name="__targetRef_placeholder" /><bpmn:dataInputAssociation id="DA_38_Read"><bpmn:sourceRef>DSRef_3_8</bpmn:sourceRef><bpmn:targetRef>Prop_38</bpmn:targetRef></bpmn:dataInputAssociation></bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_S_SusunRekap_3_8" name="Menyusun Rekapitulasi Data Jamaah"><bpmn:incoming>F38_7</bpmn:incoming><bpmn:outgoing>F38_8</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_S_Tampil_3_8" name="Menampilkan Hasil Laporan"><bpmn:incoming>F38_8</bpmn:incoming><bpmn:outgoing>F38_9</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Ekspor_3_8" name="Unduh / Ekspor Laporan?"><bpmn:incoming>F38_9</bpmn:incoming><bpmn:outgoing>F38_Ya</bpmn:outgoing><bpmn:outgoing>F38_Tidak</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_A_Ekspor_3_8" name="Memilih Format Ekspor (PDF / CSV)"><bpmn:incoming>F38_Ya</bpmn:incoming><bpmn:outgoing>F38_10</bpmn:outgoing></bpmn:userTask>
+    <bpmn:serviceTask id="Task_S_HasilEkspor_3_8" name="Menghasilkan File Laporan (PDF / CSV)"><bpmn:incoming>F38_10</bpmn:incoming><bpmn:outgoing>F38_End1</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="End_Ekspor_3_8" name="Laporan Diunduh"><bpmn:incoming>F38_End1</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="End_NoEkspor_3_8" name="Laporan Selesai"><bpmn:incoming>F38_Tidak</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="F38_1" sourceRef="Start_3_8" targetRef="Task_A_Login_3_8" />
+    <bpmn:sequenceFlow id="F38_2" sourceRef="Task_A_Login_3_8" targetRef="Task_S_ValAuth_3_8" />
+    <bpmn:sequenceFlow id="F38_3" sourceRef="Task_S_ValAuth_3_8" targetRef="Task_A_Dashboard_3_8" />
+    <bpmn:sequenceFlow id="F38_4" sourceRef="Task_A_Dashboard_3_8" targetRef="Task_A_PilihMenu_3_8" />
+    <bpmn:sequenceFlow id="F38_5" sourceRef="Task_A_PilihMenu_3_8" targetRef="Task_A_Filter_3_8" />
+    <bpmn:sequenceFlow id="F38_6" sourceRef="Task_A_Filter_3_8" targetRef="Task_S_AmbilData_3_8" />
+    <bpmn:sequenceFlow id="F38_7" sourceRef="Task_S_AmbilData_3_8" targetRef="Task_S_SusunRekap_3_8" />
+    <bpmn:sequenceFlow id="F38_8" sourceRef="Task_S_SusunRekap_3_8" targetRef="Task_S_Tampil_3_8" />
+    <bpmn:sequenceFlow id="F38_9" sourceRef="Task_S_Tampil_3_8" targetRef="Gateway_Ekspor_3_8" />
+    <bpmn:sequenceFlow id="F38_Ya" name="Ya" sourceRef="Gateway_Ekspor_3_8" targetRef="Task_A_Ekspor_3_8" />
+    <bpmn:sequenceFlow id="F38_10" sourceRef="Task_A_Ekspor_3_8" targetRef="Task_S_HasilEkspor_3_8" />
+    <bpmn:sequenceFlow id="F38_End1" sourceRef="Task_S_HasilEkspor_3_8" targetRef="End_Ekspor_3_8" />
+    <bpmn:sequenceFlow id="F38_Tidak" name="Tidak" sourceRef="Gateway_Ekspor_3_8" targetRef="End_NoEkspor_3_8" />
+  </bpmn:process>
+  <bpmn:dataStore id="DS_3_8" name="Basis Data Zein Tour" />
+</bpmn:definitions>

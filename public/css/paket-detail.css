@@ -988,6 +988,7 @@ body:has(.pkg-page) aside[aria-label="Layanan konsultasi WhatsApp"] {
 .pkg-page .price-tab.active {
     border-color: var(--pkg-primary);
     background: var(--pkg-primary);
+    color: #fff;
 }
 
 .pkg-page .pt-lbl {

@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Package;
 use App\Models\PackageVariant;
 use App\Models\PackageVariantPrice;
+use App\Models\Airline;
+use App\Models\Hotel;
 use App\Models\Registration;
 use App\Models\RegistrationMember;
 use App\Models\User;
@@ -69,6 +71,24 @@ class PackageRestructuringTest extends TestCase
             'quota' => 0,
         ]);
 
+        $makkahHotel = Hotel::create([
+            'name' => 'Dar Al Eiman Royal',
+            'city' => 'makkah',
+            'star_rating' => 'Bintang 5',
+            'status' => 'aktif',
+        ]);
+        $madinahHotel = Hotel::create([
+            'name' => 'Millennium Al Aqiq',
+            'city' => 'madinah',
+            'star_rating' => 'Bintang 5',
+            'status' => 'aktif',
+        ]);
+        $airline = Airline::create([
+            'name' => 'Saudia Airlines',
+            'code' => 'SV',
+            'status' => 'aktif',
+        ]);
+
         // 1. Tambah Sub-Paket VIP
         $vipResponse = $this->actingAs($this->admin)->post(route('admin.packages.variants.store', $package), [
             'name' => 'VIP',
@@ -76,19 +96,18 @@ class PackageRestructuringTest extends TestCase
             'quota' => 15,
             'status' => 'aktif',
             'sort_order' => 1,
-            'airline_departure' => 'Saudia Airlines Direct',
-            'airline_return' => 'Saudia Airlines Direct',
-            'hotel_makkah_name' => 'Dar Al Eiman Royal',
-            'hotel_makkah_star' => 'Bintang 5',
-            'hotel_madinah_name' => 'Millennium Al Aqiq',
-            'hotel_madinah_star' => 'Bintang 5',
+            'hotel_makkah_id' => $makkahHotel->id,
+            'hotel_madinah_id' => $madinahHotel->id,
+            'airline_ids' => [$airline->id],
             'prices' => [
-                ['room_type' => 'quad', 'normal_price' => 42000000, 'promo_price' => 41000000, 'is_active' => '1'],
+                ['room_type' => 'quad', 'normal_price' => 42000000, 'promo_price' => 41000000, 'has_promo' => '1', 'is_active' => '1'],
                 ['room_type' => 'triple', 'normal_price' => 45000000, 'promo_price' => null, 'is_active' => '1'],
                 ['room_type' => 'double', 'normal_price' => 49000000, 'promo_price' => null, 'is_active' => '1'],
             ],
-            'includes' => ['Tiket Pesawat PP', 'Visa Umrah', 'Lounge Bandara'],
-            'excludes' => ['Paspor', 'Vaksin'],
+            'has_include_override' => '1',
+            'override_includes' => ['Tiket Pesawat PP', 'Visa Umrah', 'Lounge Bandara'],
+            'has_exclude_override' => '1',
+            'override_excludes' => ['Paspor', 'Vaksin'],
         ]);
 
         $vipResponse->assertRedirect(route('admin.packages.show', $package));
@@ -97,14 +116,19 @@ class PackageRestructuringTest extends TestCase
             'package_id' => $package->id,
             'name' => 'VIP',
             'quota' => 15,
-            'hotel_makkah_name' => 'Dar Al Eiman Royal',
+            'hotel_makkah_id' => $makkahHotel->id,
+            'hotel_madinah_id' => $madinahHotel->id,
         ]);
 
-        $vipVariant = PackageVariant::where('package_id', $package->id)->where('name', 'VIP')->first();
+        $vipVariant = PackageVariant::where('package_id', $package->id)->where('name', 'VIP')->firstOrFail();
+        $vipVariant->load(['prices', 'airlines', 'overrideIncludes', 'overrideExcludes']);
         $this->assertCount(3, $vipVariant->prices);
         $this->assertEquals(41000000, $vipVariant->lowest_price);
-        $this->assertCount(3, $vipVariant->includes);
-        $this->assertCount(2, $vipVariant->excludes);
+        $this->assertSame('Dar Al Eiman Royal', $vipVariant->hotel_makkah_name);
+        $this->assertSame('Millennium Al Aqiq', $vipVariant->hotel_madinah_name);
+        $this->assertCount(1, $vipVariant->airlines);
+        $this->assertCount(3, $vipVariant->overrideIncludes);
+        $this->assertCount(2, $vipVariant->overrideExcludes);
 
         // 2. Tambah Sub-Paket Bisnis
         $this->actingAs($this->admin)->post(route('admin.packages.variants.store', $package), [
@@ -113,7 +137,7 @@ class PackageRestructuringTest extends TestCase
             'status' => 'aktif',
             'sort_order' => 2,
             'prices' => [
-                ['room_type' => 'quad', 'normal_price' => 36000000, 'promo_price' => 35000000, 'is_active' => '1'],
+                ['room_type' => 'quad', 'normal_price' => 36000000, 'promo_price' => 35000000, 'has_promo' => '1', 'is_active' => '1'],
                 ['room_type' => 'triple', 'normal_price' => 38000000, 'promo_price' => null, 'is_active' => '1'],
                 ['room_type' => 'double', 'normal_price' => 41000000, 'promo_price' => null, 'is_active' => '1'],
             ],
@@ -126,7 +150,7 @@ class PackageRestructuringTest extends TestCase
             'status' => 'aktif',
             'sort_order' => 3,
             'prices' => [
-                ['room_type' => 'quad', 'normal_price' => 29000000, 'promo_price' => 28500000, 'is_active' => '1'],
+                ['room_type' => 'quad', 'normal_price' => 29000000, 'promo_price' => 28500000, 'has_promo' => '1', 'is_active' => '1'],
                 ['room_type' => 'triple', 'normal_price' => 31000000, 'promo_price' => null, 'is_active' => '1'],
                 ['room_type' => 'double', 'normal_price' => 34000000, 'promo_price' => null, 'is_active' => '1'],
             ],

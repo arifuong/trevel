@@ -140,17 +140,17 @@ class CancellationValidationTest extends TestCase
 
         // Guest index
         $resGuest = $this->get(route('admin.cancellations.index'));
-        $resGuest->assertRedirect(route('admin.login'));
+        $resGuest->assertRedirect(route('login'));
 
         // Jamaah index
         $resJamaah = $this->actingAs($this->jamaah1)->get(route('admin.cancellations.index'));
-        $resJamaah->assertRedirect(route('admin.login'));
+        $resJamaah->assertRedirect(route('login'));
 
         // Jamaah verify
         $resVerify = $this->actingAs($this->jamaah1)->post(route('admin.cancellations.verify', $cancellation), [
             'action' => 'approve',
         ]);
-        $resVerify->assertRedirect(route('admin.login'));
+        $resVerify->assertRedirect(route('login'));
     }
 
     public function test_case_2_jamaah_requests_cancellation_sets_status_pending_and_displays_on_status_page()

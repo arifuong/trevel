@@ -111,6 +111,7 @@ class GoogleAuthController extends Controller
             // safe to create automatically. A random local password is stored
             // because the legacy schema requires one; the user signs in with
             // Google (or resets the password later).
+            $referredAgentId = $request->session()->get('registration_referral_agent_id');
             $user = User::create([
                 'name' => $name,
                 'email' => $email,
@@ -118,6 +119,7 @@ class GoogleAuthController extends Controller
                 'role' => 'jamaah',
                 'is_active' => true,
                 'email_verified_at' => now(),
+                'referred_by_agent_id' => $referredAgentId,
             ]);
         } elseif (!$user->email_verified_at) {
             $user->forceFill(['email_verified_at' => now()])->save();

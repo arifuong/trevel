@@ -1,0 +1,45 @@
+@startuml
+title Gambar 3.6 Use Case Diagram Sistem Informasi Zein Tour
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Jamaah" as Jamaah
+actor "Agen" as Agen
+actor "Admin" as Admin
+actor "Super Admin" as SuperAdmin
+
+SuperAdmin -|> Admin
+
+rectangle "Sistem Informasi Zein Tour" {
+  usecase "UC-01\nMendaftar sebagai Calon\nJamaah Mandiri" as UC01
+  usecase "UC-02\nLogin" as UC02
+  usecase "UC-03\nMendaftarkan Calon\nJamaah" as UC03
+  usecase "UC-04\nMelihat Data Jamaah\nyang Didaftarkan" as UC04
+  usecase "UC-05\nMengelola Data\nJamaah" as UC05
+  usecase "UC-06\nMengelola Data\nAgen" as UC06
+  usecase "UC-07\nMengelola Paket\nPerjalanan" as UC07
+  usecase "UC-08\nMemverifikasi Dokumen\nJamaah" as UC08
+  usecase "UC-09\nMengelola Pembayaran\nJamaah" as UC09
+  usecase "UC-10\nMelihat dan Mengekspor\nLaporan" as UC10
+  usecase "UC-11\nMengelola Akun\nAdmin" as UC11
+  usecase "UC-12\nMelihat Log Audit\nSistem" as UC12
+}
+
+Jamaah -- UC01
+Agen -- UC03
+Agen -- UC04
+
+UC01 ..> UC02 : <<include>>
+UC03 ..> UC02 : <<include>>
+
+UC05 -- Admin
+UC06 -- Admin
+UC07 -- Admin
+UC08 -- Admin
+UC09 -- Admin
+UC10 -- Admin
+
+UC11 -- SuperAdmin
+UC12 -- SuperAdmin
+@enduml

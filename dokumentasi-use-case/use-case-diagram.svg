@@ -1,0 +1,169 @@
+<svg viewBox="0 0 1560 960" width="1560" height="960" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff;font-family:'Segoe UI',Arial,sans-serif;">
+  <defs>
+    <marker id="include-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#475569" stroke-width="1.6"/>
+    </marker>
+    <marker id="gen-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M 1 1.5 L 11 6 L 1 10.5 z" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Title -->
+  <text x="780" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Gambar 3.6 Use Case Diagram Sistem Informasi Zein Tour</text>
+
+  <!-- System Boundary -->
+  <rect x="260" y="60" width="1040" height="870" rx="8" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+  <text x="780" y="92" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Sistem Informasi Zein Tour</text>
+
+  <!-- ================= ACTORS ================= -->
+  <!-- Jamaah (Left Top) -->
+  <g transform="translate(115, 165)">
+    <circle cx="0" cy="0" r="16" fill="#eff6ff" stroke="#1e293b" stroke-width="2"/>
+    <line x1="0" y1="16" x2="0" y2="54" stroke="#1e293b" stroke-width="2"/>
+    <line x1="-22" y1="30" x2="22" y2="30" stroke="#1e293b" stroke-width="2"/>
+    <line x1="0" y1="54" x2="-18" y2="82" stroke="#1e293b" stroke-width="2"/>
+    <line x1="0" y1="54" x2="18" y2="82" stroke="#1e293b" stroke-width="2"/>
+    <text x="0" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Jamaah</text>
+  </g>
+
+  <!-- Agen (Left Bottom) -->
+  <g transform="translate(115, 435)">
+    <circle cx="0" cy="0" r="16" fill="#eff6ff" stroke="#1e293b" stroke-width="2"/>
+    <line x1="0" y1="16" x2="0" y2="54" stroke="#1e293b" stroke-width="2"/>
+    <line x1="-22" y1="30" x2="22" y2="30" stroke="#1e293b" stroke-width="2"/>
+    <line x1="0" y1="54" x2="-18" y2="82" stroke="#1e293b" stroke-width="2"/>
+    <line x1="0" y1="54" x2="18" y2="82" stroke="#1e293b" stroke-width="2"/>
+    <text x="0" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Agen</text>
+  </g>
+
+  <!-- Admin (Right Top) -->
+  <g transform="translate(1445, 340)">
+    <circle cx="0" cy="0" r="16" fill="#eff6ff" stroke="#1e293b" stroke-width="2"/>
+    <line x1="0" y1="16" x2="0" y2="54" stroke="#1e293b" stroke-width="2"/>
+    <line x1="-22" y1="30" x2="22" y2="30" stroke="#1e293b" stroke-width="2"/>
+    <line x1="0" y1="54" x2="-18" y2="82" stroke="#1e293b" stroke-width="2"/>
+    <line x1="0" y1="54" x2="18" y2="82" stroke="#1e293b" stroke-width="2"/>
+    <text x="0" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Admin</text>
+  </g>
+
+  <!-- Super Admin (Right Bottom) -->
+  <g transform="translate(1445, 725)">
+    <circle cx="0" cy="0" r="16" fill="#eff6ff" stroke="#1e293b" stroke-width="2"/>
+    <line x1="0" y1="16" x2="0" y2="54" stroke="#1e293b" stroke-width="2"/>
+    <line x1="-22" y1="30" x2="22" y2="30" stroke="#1e293b" stroke-width="2"/>
+    <line x1="0" y1="54" x2="-18" y2="82" stroke="#1e293b" stroke-width="2"/>
+    <line x1="0" y1="54" x2="18" y2="82" stroke="#1e293b" stroke-width="2"/>
+    <text x="0" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Super Admin</text>
+  </g>
+
+  <!-- Generalization: Super Admin -> Admin -->
+  <line x1="1445" y1="700" x2="1445" y2="462" stroke="#1e293b" stroke-width="1.8" marker-end="url(#gen-arrow)"/>
+
+  <!-- ================= ASSOCIATIONS ================= -->
+  <!-- Jamaah -->
+  <line x1="145" y1="205" x2="320" y2="180" stroke="#1e293b" stroke-width="1.6"/>
+  <!-- Agen -->
+  <line x1="145" y1="465" x2="320" y2="405" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="145" y1="485" x2="320" y2="530" stroke="#1e293b" stroke-width="1.6"/>
+
+  <!-- Admin -->
+  <line x1="1415" y1="355" x2="1150" y2="175" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="1415" y1="365" x2="1150" y2="275" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="1415" y1="375" x2="1150" y2="375" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="1415" y1="385" x2="1150" y2="475" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="1415" y1="395" x2="1150" y2="575" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="1415" y1="405" x2="1150" y2="675" stroke="#1e293b" stroke-width="1.6"/>
+
+  <!-- Super Admin -->
+  <line x1="1415" y1="765" x2="1150" y2="775" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="1415" y1="785" x2="1150" y2="870" stroke="#1e293b" stroke-width="1.6"/>
+
+  <!-- <<include>> Relations -->
+  <line x1="540" y1="190" x2="675" y2="275" stroke="#475569" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#include-arrow)"/>
+  <text x="618" y="218" text-anchor="middle" font-size="12" font-style="italic" fill="#334155">&lt;&lt;include&gt;&gt;</text>
+
+  <line x1="540" y1="390" x2="675" y2="305" stroke="#475569" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#include-arrow)"/>
+  <text x="618" y="368" text-anchor="middle" font-size="12" font-style="italic" fill="#334155">&lt;&lt;include&gt;&gt;</text>
+
+  <!-- ================= USE CASES ================= -->
+  <!-- Left Column: Jamaah & Agen -->
+  <g transform="translate(430, 180)">
+    <ellipse cx="0" cy="0" rx="125" ry="40" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="0" y="-12" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">UC-01</text>
+    <text x="0" y="4" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Mendaftar sebagai Calon</text>
+    <text x="0" y="19" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Jamaah Mandiri</text>
+  </g>
+
+  <g transform="translate(780, 290)">
+    <ellipse cx="0" cy="0" rx="115" ry="38" fill="#fefce8" stroke="#ca8a04" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="0" y="-8" text-anchor="middle" font-size="11.5" font-weight="700" fill="#a16207">UC-02</text>
+    <text x="0" y="12" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Login</text>
+  </g>
+
+  <g transform="translate(430, 405)">
+    <ellipse cx="0" cy="0" rx="125" ry="38" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="0" y="-10" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">UC-03</text>
+    <text x="0" y="6" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Mendaftarkan Calon</text>
+    <text x="0" y="21" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Jamaah</text>
+  </g>
+
+  <g transform="translate(430, 530)">
+    <ellipse cx="0" cy="0" rx="125" ry="38" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="0" y="-10" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">UC-04</text>
+    <text x="0" y="6" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Melihat Data Jamaah</text>
+    <text x="0" y="21" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">yang Didaftarkan</text>
+  </g>
+
+  <!-- Right Column: Admin & Super Admin -->
+  <g transform="translate(1035, 175)">
+    <ellipse cx="0" cy="0" rx="118" ry="36" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="0" y="-9" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">UC-05</text>
+    <text x="0" y="8" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Mengelola Data Jamaah</text>
+  </g>
+
+  <g transform="translate(1035, 275)">
+    <ellipse cx="0" cy="0" rx="118" ry="36" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="0" y="-9" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">UC-06</text>
+    <text x="0" y="8" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Mengelola Data Agen</text>
+  </g>
+
+  <g transform="translate(1035, 375)">
+    <ellipse cx="0" cy="0" rx="118" ry="36" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="0" y="-9" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">UC-07</text>
+    <text x="0" y="8" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Mengelola Paket Perjalanan</text>
+  </g>
+
+  <g transform="translate(1035, 475)">
+    <ellipse cx="0" cy="0" rx="118" ry="36" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="0" y="-9" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">UC-08</text>
+    <text x="0" y="8" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Memverifikasi Dokumen Jamaah</text>
+  </g>
+
+  <g transform="translate(1035, 575)">
+    <ellipse cx="0" cy="0" rx="118" ry="36" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="0" y="-9" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">UC-09</text>
+    <text x="0" y="8" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Mengelola Pembayaran Jamaah</text>
+  </g>
+
+  <g transform="translate(1035, 675)">
+    <ellipse cx="0" cy="0" rx="118" ry="36" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="0" y="-10" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">UC-10</text>
+    <text x="0" y="6" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Melihat dan Mengekspor</text>
+    <text x="0" y="21" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Laporan</text>
+  </g>
+
+  <g transform="translate(1035, 775)">
+    <ellipse cx="0" cy="0" rx="118" ry="36" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="0" y="-9" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">UC-11</text>
+    <text x="0" y="8" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Mengelola Akun Admin</text>
+  </g>
+
+  <g transform="translate(1035, 870)">
+    <ellipse cx="0" cy="0" rx="118" ry="36" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="0" y="-9" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">UC-12</text>
+    <text x="0" y="8" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Melihat Log Audit Sistem</text>
+  </g>
+</svg>

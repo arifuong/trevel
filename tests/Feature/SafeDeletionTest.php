@@ -158,7 +158,7 @@ class SafeDeletionTest extends TestCase
         // Jamaah biasa mencoba menghapus user lain -> diarahkan ke login admin dengan pesan error
         $response = $this->actingAs($this->jamaah)->delete(route('admin.users.destroy', $targetUser));
 
-        $response->assertRedirect(route('admin.login'));
+        $response->assertRedirect(route('login'));
         $response->assertSessionHas('error', 'Anda harus login sebagai admin.');
 
         $this->assertDatabaseHas('users', ['id' => $targetUser->id]);
@@ -200,13 +200,6 @@ class SafeDeletionTest extends TestCase
         ]);
         Storage::disk('public')->put('packages/variants/vip_main.jpg', 'vip main photo');
 
-        $hPhoto = $variant->hotelPhotos()->create([
-            'hotel_type' => 'makkah',
-            'category' => 'main',
-            'photo_path' => 'packages/variants/hotels/makkah/hotel1.jpg',
-        ]);
-        Storage::disk('public')->put('packages/variants/hotels/makkah/hotel1.jpg', 'hotel photo');
-
         $response = $this->actingAs($this->admin)->delete(route('admin.packages.destroy', $package));
 
         $response->assertRedirect(route('admin.packages.index'));
@@ -215,12 +208,10 @@ class SafeDeletionTest extends TestCase
         // Verifikasi database bersih
         $this->assertDatabaseMissing('packages', ['id' => $package->id]);
         $this->assertDatabaseMissing('package_variants', ['id' => $variant->id]);
-        $this->assertDatabaseMissing('package_variant_hotel_photos', ['id' => $hPhoto->id]);
 
-        // Verifikasi file storage terhapus
+        // Verifikasi file storage paket dan varian terhapus
         Storage::disk('public')->assertMissing('packages/photos/main.jpg');
         Storage::disk('public')->assertMissing('packages/variants/vip_main.jpg');
-        Storage::disk('public')->assertMissing('packages/variants/hotels/makkah/hotel1.jpg');
     }
 
     public function test_package_test_2_cannot_delete_package_with_active_registrations(): void

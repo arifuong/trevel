@@ -10,93 +10,108 @@
             $shareInvitation = 'Yuk, daftar paket umrah bersama PT. Zein Internasional (Zeintour)!';
             $shareMessage = $shareInvitation . ' ' . $referralUrl;
         @endphp
+        @push('scripts')
         <script>
             (() => {
-                const shareBox = document.querySelector('[data-referral-share]');
-                if (!shareBox) return;
+                const initReferralShare = () => {
+                    const shareBox = document.querySelector('[data-referral-share]');
+                    if (!shareBox) return;
 
-                const shareButton = shareBox.querySelector('[data-share-button]');
-                const menu = shareBox.querySelector('[data-share-menu]');
-                const feedback = shareBox.querySelector('[data-share-feedback]');
-                const shareTitle = 'Undangan PT. Zein Internasional';
-                const shareText = @json($shareInvitation);
-                const shareUrl = @json($referralUrl);
-                let feedbackTimer;
+                    const shareButton = shareBox.querySelector('[data-share-button]');
+                    const menu = shareBox.querySelector('[data-share-menu]');
+                    const feedback = shareBox.querySelector('[data-share-feedback]');
+                    const shareTitle = 'Undangan PT. Zein Internasional';
+                    const shareText = @json($shareInvitation);
+                    const shareUrl = @json($referralUrl);
+                    let feedbackTimer;
 
-                const showFeedback = (message) => {
-                    feedback.textContent = message;
-                    window.clearTimeout(feedbackTimer);
-                    feedbackTimer = window.setTimeout(() => feedback.textContent = '', 2500);
-                };
-
-                const fallbackCopy = (value) => {
-                    const field = document.createElement('textarea');
-                    field.value = value;
-                    field.setAttribute('readonly', '');
-                    field.style.position = 'fixed';
-                    field.style.opacity = '0';
-                    document.body.appendChild(field);
-                    field.select();
-                    let copied = false;
-                    try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
-                    field.remove();
-                    return copied;
-                };
-
-                const copyText = async (value, successMessage) => {
-                    try {
-                        if (navigator.clipboard && window.isSecureContext) {
-                            await navigator.clipboard.writeText(value);
-                            showFeedback(successMessage);
-                        } else if (fallbackCopy(value)) {
-                            showFeedback(successMessage);
-                        } else {
-                            showFeedback('Gagal menyalin. Silakan salin manual.');
-                        }
-                    } catch (_) {
-                        showFeedback(fallbackCopy(value) ? successMessage : 'Gagal menyalin. Silakan salin manual.');
-                    }
-                };
-
-                const setShareLinks = () => {
-                    const encodedMessage = encodeURIComponent(`${shareText} ${shareUrl}`);
-                    const encodedUrl = encodeURIComponent(shareUrl);
-                    const links = {
-                        whatsapp: `https://wa.me/?text=${encodedMessage}`,
-                        telegram: `https://t.me/share/url?url=${encodedUrl}&text=${encodeURIComponent('Yuk, daftar paket umrah bersama PT. Zein Internasional (Zeintour)!')}`,
-                        facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
-                        x: `https://twitter.com/intent/tweet?text=${encodeURIComponent('Yuk, daftar paket umrah bersama PT. Zein Internasional (Zeintour)!')}&url=${encodedUrl}`,
+                    const showFeedback = (message) => {
+                        if (!feedback) return;
+                        feedback.textContent = message;
+                        window.clearTimeout(feedbackTimer);
+                        feedbackTimer = window.setTimeout(() => feedback.textContent = '', 2500);
                     };
-                    Object.entries(links).forEach(([service, href]) => {
-                        shareBox.querySelector(`[data-share-link="${service}"]`).href = href;
+
+                    const fallbackCopy = (value) => {
+                        const field = document.createElement('textarea');
+                        field.value = value;
+                        field.setAttribute('readonly', '');
+                        field.style.position = 'fixed';
+                        field.style.opacity = '0';
+                        document.body.appendChild(field);
+                        field.select();
+                        let copied = false;
+                        try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
+                        field.remove();
+                        return copied;
+                    };
+
+                    const copyText = async (value, successMessage) => {
+                        try {
+                            if (navigator.clipboard && window.isSecureContext) {
+                                await navigator.clipboard.writeText(value);
+                                showFeedback(successMessage);
+                            } else if (fallbackCopy(value)) {
+                                showFeedback(successMessage);
+                            } else {
+                                showFeedback('Gagal menyalin. Silakan salin manual.');
+                            }
+                        } catch (_) {
+                            showFeedback(fallbackCopy(value) ? successMessage : 'Gagal menyalin. Silakan salin manual.');
+                        }
+                    };
+
+                    const setShareLinks = () => {
+                        const encodedMessage = encodeURIComponent(`${shareText} ${shareUrl}`);
+                        const encodedUrl = encodeURIComponent(shareUrl);
+                        const links = {
+                            whatsapp: `https://wa.me/?text=${encodedMessage}`,
+                            telegram: `https://t.me/share/url?url=${encodedUrl}&text=${encodeURIComponent('Yuk, daftar paket umrah bersama PT. Zein Internasional (Zeintour)!')}`,
+                            facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+                            x: `https://twitter.com/intent/tweet?text=${encodeURIComponent('Yuk, daftar paket umrah bersama PT. Zein Internasional (Zeintour)!')}&url=${encodedUrl}`,
+                        };
+                        Object.entries(links).forEach(([service, href]) => {
+                            const linkEl = shareBox.querySelector(`[data-share-link="${service}"]`);
+                            if (linkEl) linkEl.href = href;
+                        });
+                    };
+
+                    setShareLinks();
+
+                    if (shareButton && menu) {
+                        shareButton.addEventListener('click', async () => {
+                            if (navigator.share) {
+                                try {
+                                    await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+                                    return;
+                                } catch (error) {
+                                    if (error.name === 'AbortError') return;
+                                }
+                            }
+                            menu.classList.toggle('hidden');
+                        });
+                    }
+
+                    document.querySelectorAll('[data-copy-value]').forEach((button) => {
+                        button.addEventListener('click', async () => {
+                            await copyText(button.dataset.copyValue, button.dataset.copySuccess || 'Berhasil disalin');
+                            if (menu) menu.classList.add('hidden');
+                        });
+                    });
+
+                    document.addEventListener('click', (event) => {
+                        if (menu && !shareBox.contains(event.target)) menu.classList.add('hidden');
                     });
                 };
 
-                setShareLinks();
-                shareButton.addEventListener('click', async () => {
-                    if (navigator.share) {
-                        try {
-                            await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
-                            return;
-                        } catch (error) {
-                            if (error.name === 'AbortError') return;
-                        }
-                    }
-                    menu.classList.toggle('hidden');
-                });
-
-                document.querySelectorAll('[data-copy-value]').forEach((button) => {
-                    button.addEventListener('click', async () => {
-                        await copyText(button.dataset.copyValue, button.dataset.copySuccess);
-                        menu.classList.add('hidden');
-                    });
-                });
-
-                document.addEventListener('click', (event) => {
-                    if (!shareBox.contains(event.target)) menu.classList.add('hidden');
-                });
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', initReferralShare);
+                } else {
+                    initReferralShare();
+                }
             })();
         </script>
+        @endpush
     @endif
 
     {{-- ═══════════════════════════════════════════════════════════════
@@ -517,6 +532,7 @@
         body:has(.agent-dashboard-surface),
         main:has(.agent-dashboard-surface) { background: #fff !important; }
         .agent-referral-strip {
+            max-width: 800px;
             border-color: #dfe6dc !important;
             border-radius: 14px !important;
             box-shadow: 0 4px 14px rgb(15 45 32 / .04);

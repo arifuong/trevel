@@ -632,7 +632,7 @@
                                                         <template x-for="tab in roomTabs" :key="tab.room_type">
                                                             <button type="button"
                                                                     class="price-tab"
-                                                                    :class="{ 'is-active': selectedRoomType === tab.room_type }"
+                                                                    :class="{ 'active': selectedRoomType === tab.room_type }"
                                                                     @click="selectedRoomType = tab.room_type"
                                                                     x-text="tab.room_label || tab.room_type"></button>
                                                         </template>

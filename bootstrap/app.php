@@ -23,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         $middleware->append(\App\Http\Middleware\SecurityAndPerformanceHeaders::class);
         $middleware->redirectTo(
-            guests: fn (Request $request) => $request->is('admin*') ? route('admin.login') : route('login'),
+            guests: fn (Request $request) => route('login'),
             users: fn (Request $request) => match (true) {
                 $request->user()?->isAdmin() => route('admin.dashboard'),
                 $request->user()?->isAgen() => route('agen.bookings.index'),

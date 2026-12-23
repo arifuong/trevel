@@ -28,6 +28,14 @@ class PackageVariantPrice extends Model
         'sort_order' => 'integer',
     ];
 
+    protected $appends = [
+        'room_label',
+        'normal_price_formatted',
+        'promo_price_formatted',
+        'effective_price',
+        'effective_price_formatted',
+    ];
+
     public function variant() { return $this->belongsTo(PackageVariant::class, 'package_variant_id'); }
 
     protected function roomLabel(): Attribute

@@ -32,12 +32,9 @@ class ManualRegistrationController extends Controller
 
     public function create(Request $request, AgentProfileReadiness $agentProfileReadiness)
     {
-        if ($request->user()->isAgen()) {
-            $profileIssues = $agentProfileReadiness->issues($request->user());
-            if ($profileIssues) {
-                return redirect()->route('agen.account-settings.index')
-                    ->with('error', $agentProfileReadiness->redirectMessage($profileIssues));
-            }
+        if ($redirectMessage = $this->agentProfileRedirectMessage($request->user(), $agentProfileReadiness)) {
+            return redirect()->route('agen.account-settings.index')
+                ->with('error', $redirectMessage);
         }
 
         $packages = Package::with([
@@ -59,33 +56,23 @@ class ManualRegistrationController extends Controller
             return $pkg->remaining_quota > 0;
         })->values();
 
-        $packageOptions = $packages->map(function (Package $pkg) {
-            return [
-                'id' => $pkg->id,
-                'name' => $pkg->name,
-                'price' => (float) $pkg->price,
-                'variants' => $pkg->variants->map(function (PackageVariant $variant) {
-                    return [
-                        'id' => $variant->id,
-                        'name' => $variant->name,
-                        'lowest_price' => $variant->lowest_price,
-                        'prices' => $variant->prices->map(function ($price) {
-                            return [
-                                'room_type' => $price->room_type,
-                                'normal_price' => (float) $price->normal_price,
-                                'promo_price' => $price->promo_price !== null ? (float) $price->promo_price : null,
-                            ];
-                        })->values()->all(),
-                    ];
-                })->values()->all(),
-            ];
-        })->values()->all();
+        // Data paket untuk Alpine (sama persis dengan portal Jamaah).
+        $packagesData = $packages->map(function ($pkg) {
+            $data = $pkg->toArray();
+            $data['includes_list'] = $pkg->includes->pluck('item')->values()->all();
+            $data['excludes_list'] = $pkg->excludes->pluck('item')->values()->all();
+            return $data;
+        })->values();
 
         $selectedPackage = null;
         if ($pkgId = $request->query('package_id')) {
             $selectedPackage = Package::where('status', 'aktif')->with(['variants' => function($q) {
                 $q->where('status', 'aktif')->with(['prices' => fn($qp) => $qp->where('is_active', true)]);
             }])->find($pkgId);
+        } elseif ($slug = $request->query('package')) {
+            $selectedPackage = Package::where('status', 'aktif')->with(['variants' => function($q) {
+                $q->where('status', 'aktif')->with(['prices' => fn($qp) => $qp->where('is_active', true)]);
+            }])->where('slug', $slug)->first();
         }
 
         $selectedVariantId = $request->query('variant_id');
@@ -93,7 +80,7 @@ class ManualRegistrationController extends Controller
         $documentTypes = DocumentType::all()->keyBy('code');
         return view('admin.manual-registration.create', [
             'packages' => $packages,
-            'packageOptions' => $packageOptions,
+            'packagesData' => $packagesData,
             'selectedPackage' => $selectedPackage,
             'selectedVariantId' => $selectedVariantId,
             'selectedRoomType' => $selectedRoomType,
@@ -144,12 +131,9 @@ class ManualRegistrationController extends Controller
         AgentProfileReadiness $agentProfileReadiness
     )
     {
-        if ($request->user()->isAgen()) {
-            $profileIssues = $agentProfileReadiness->issues($request->user());
-            if ($profileIssues) {
-                return redirect()->route('agen.account-settings.index')
-                    ->with('error', $agentProfileReadiness->redirectMessage($profileIssues));
-            }
+        if ($redirectMessage = $this->agentProfileRedirectMessage($request->user(), $agentProfileReadiness)) {
+            return redirect()->route('agen.account-settings.index')
+                ->with('error', $redirectMessage);
         }
 
         $registrationCreatedAt = now();
@@ -173,10 +157,15 @@ class ManualRegistrationController extends Controller
             'members.*.no_kk' => 'required|string|digits:16',
             'members.*.birth_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:' . $registrationCreatedAt->toDateString()],
             'members.*.ktp_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
+            'members.*.selected_replacement' => 'nullable|string|in:AKTA_LAHIR,IJAZAH',
             'members.*.kk_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
             'members.*.passport_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
             'members.*.marriage_book_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
             'members.*.birth_certificate_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
+            'members.*.ijazah_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
+            'members.*.pas_foto_file' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:10240',
+            'members.*.visa_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
+            'members.*.vaccine_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
             'members.*.last_education' => 'nullable|string|in:' . implode(',', array_keys(RegistrationMember::LAST_EDUCATION_OPTIONS)),
             'members.*.occupation' => 'nullable|string|max:100',
             'members.*.occupation_other' => 'nullable|string|max:100',
@@ -332,6 +321,30 @@ class ManualRegistrationController extends Controller
                     $uploadedPaths[] = $birthCertificatePath;
                 }
 
+                $ijazahPath = null;
+                if (isset($memberFiles['ijazah_file'])) {
+                    $ijazahPath = $this->uploadRegistrationDocument($memberFiles['ijazah_file'], 'documents/ijazah');
+                    $uploadedPaths[] = $ijazahPath;
+                }
+
+                $pasFotoPath = null;
+                if (isset($memberFiles['pas_foto_file'])) {
+                    $pasFotoPath = $this->uploadRegistrationDocument($memberFiles['pas_foto_file'], 'documents/pas_foto', isPhoto: true);
+                    $uploadedPaths[] = $pasFotoPath;
+                }
+
+                $visaPath = null;
+                if (isset($memberFiles['visa_file'])) {
+                    $visaPath = $this->uploadRegistrationDocument($memberFiles['visa_file'], 'documents/visa');
+                    $uploadedPaths[] = $visaPath;
+                }
+
+                $vaccinePath = null;
+                if (isset($memberFiles['vaccine_file'])) {
+                    $vaccinePath = $this->uploadRegistrationDocument($memberFiles['vaccine_file'], 'documents/vaccine');
+                    $uploadedPaths[] = $vaccinePath;
+                }
+
                 $maritalStatus = $member['marital_status'] ?? null;
                 if (empty($maritalStatus)) {
                     $maritalStatus = in_array($member['relationship'] ?? '', ['suami', 'istri']) ? 'menikah' : 'belum_menikah';
@@ -388,46 +401,35 @@ class ManualRegistrationController extends Controller
                 ]);
 
                 // Sinkronkan berkas ke tabel jamaah_documents
-                if ($isAdmin) {
-                    $this->createAutoValidDocuments(
-                        member: $regMember,
-                        ktpPath: $ktpPath,
-                        kkPath: $kkPath,
-                        passportPath: $passportPath,
-                        marriagePath: $marriagePath,
-                        birthCertificatePath: $birthCertificatePath,
-                        hasKtp: $hasKtp,
-                        adminId: $currentUser->id
-                    );
+                $this->syncMemberDocuments(
+                    member: $regMember,
+                    docTypeMap: [
+                        ($hasKtp ? DocumentType::CODE_KTP : DocumentType::CODE_AKTA_LAHIR) => $ktpPath,
+                        DocumentType::CODE_KK => $kkPath,
+                        DocumentType::CODE_PASPOR => $passportPath,
+                        DocumentType::CODE_BUKU_NIKAH => $marriagePath,
+                        DocumentType::CODE_AKTA_LAHIR => $birthCertificatePath,
+                        DocumentType::CODE_IJAZAH => $ijazahPath,
+                        DocumentType::CODE_PAS_FOTO => $pasFotoPath,
+                        DocumentType::CODE_VISA => $visaPath,
+                        DocumentType::CODE_VAKSIN_MENINGITIS => $vaccinePath,
+                    ],
+                    isAdmin: $isAdmin,
+                    adminId: $isAdmin ? $currentUser->id : null
+                );
 
-                    // Catat riwayat audit verifikasi otomatis
-                    DocumentVerificationHistory::create([
-                        'registration_member_id' => $regMember->id,
-                        'status' => RegistrationMember::DOC_STATUS_DISETUJUI,
-                        'reason' => "Pendaftaran manual oleh Admin {$currentUser->name} — dokumen terverifikasi otomatis.",
-                        'action_by' => $currentUser->id,
-                        'created_at' => now(),
-                    ]);
-                } else {
-                    $this->createPendingDocuments(
-                        member: $regMember,
-                        ktpPath: $ktpPath,
-                        kkPath: $kkPath,
-                        passportPath: $passportPath,
-                        marriagePath: $marriagePath,
-                        birthCertificatePath: $birthCertificatePath,
-                        hasKtp: $hasKtp
-                    );
-
-                    // Catat riwayat audit pengajuan dokumen agen
-                    DocumentVerificationHistory::create([
-                        'registration_member_id' => $regMember->id,
-                        'status' => RegistrationMember::DOC_STATUS_MENUNGGU_VERIFIKASI,
-                        'reason' => "Pendaftaran manual oleh Agen {$currentUser->name} — menunggu verifikasi dokumen.",
-                        'action_by' => $currentUser->id,
-                        'created_at' => now(),
-                    ]);
-                }
+                // Catat riwayat audit dokumen
+                DocumentVerificationHistory::create([
+                    'registration_member_id' => $regMember->id,
+                    'status' => $isAdmin
+                        ? RegistrationMember::DOC_STATUS_DISETUJUI
+                        : RegistrationMember::DOC_STATUS_MENUNGGU_VERIFIKASI,
+                    'reason' => $isAdmin
+                        ? "Pendaftaran manual oleh Admin {$currentUser->name} — dokumen terverifikasi otomatis."
+                        : "Pendaftaran manual oleh Agen {$currentUser->name} — menunggu verifikasi dokumen.",
+                    'action_by' => $currentUser->id,
+                    'created_at' => now(),
+                ]);
             }
 
             // Jika Admin, evaluasi dan majukan status booking ke menunggu_pembayaran_dp
@@ -480,97 +482,63 @@ class ManualRegistrationController extends Controller
     }
 
     /**
-     * Buat record JamaahDocument dengan status 'valid' untuk dokumen yang diupload Admin.
-     * Memastikan DocumentRequirementService::isStageOneComplete() mengenali dokumen sebagai valid.
+     * Sinkronkan berkas jamaah ke tabel jamaah_documents dengan status sesuai peran pendaftar.
      */
-    protected function createAutoValidDocuments(
+    protected function syncMemberDocuments(
         RegistrationMember $member,
-        ?string $ktpPath,
-        ?string $kkPath,
-        ?string $passportPath,
-        ?string $marriagePath,
-        ?string $birthCertificatePath,
-        bool $hasKtp,
-        int $adminId
+        array $docTypeMap,
+        bool $isAdmin,
+        ?int $adminId = null
     ): void {
-        $docTypeMap = [
-            ($hasKtp ? DocumentType::CODE_KTP : DocumentType::CODE_AKTA_LAHIR) => $ktpPath,
-            DocumentType::CODE_KK => $kkPath,
-            DocumentType::CODE_PASPOR => $passportPath,
-            DocumentType::CODE_BUKU_NIKAH => $marriagePath,
-            DocumentType::CODE_AKTA_LAHIR => $birthCertificatePath,
-        ];
+        $codes = array_keys(array_filter($docTypeMap));
+        if (empty($codes)) {
+            return;
+        }
+
+        $activeDocTypes = DocumentType::whereIn('code', $codes)->get()->keyBy('code');
 
         foreach ($docTypeMap as $code => $filePath) {
-            if (empty($filePath)) {
-                continue;
-            }
-
-            $docType = DocumentType::where('code', $code)->first();
-            if (!$docType) {
+            if (empty($filePath) || !isset($activeDocTypes[$code])) {
                 continue;
             }
 
             JamaahDocument::updateOrCreate(
                 [
                     'registration_member_id' => $member->id,
-                    'document_type_id' => $docType->id,
+                    'document_type_id' => $activeDocTypes[$code]->id,
                 ],
                 [
                     'file_path' => $filePath,
-                    'status' => JamaahDocument::STATUS_VALID,
+                    'status' => $isAdmin ? JamaahDocument::STATUS_VALID : JamaahDocument::STATUS_MENUNGGU_VERIFIKASI,
                     'rejection_reason' => null,
-                    'verified_by' => $adminId,
-                    'verified_at' => now(),
+                    'verified_by' => $isAdmin ? $adminId : null,
+                    'verified_at' => $isAdmin ? now() : null,
                 ]
             );
         }
     }
 
-    /**
-     * Buat record JamaahDocument dengan status 'menunggu_verifikasi' untuk dokumen yang diupload Agen.
-     */
-    protected function createPendingDocuments(
-        RegistrationMember $member,
-        ?string $ktpPath,
-        ?string $kkPath,
-        ?string $passportPath,
-        ?string $marriagePath,
-        ?string $birthCertificatePath,
-        bool $hasKtp
-    ): void {
-        $docTypeMap = [
-            ($hasKtp ? DocumentType::CODE_KTP : DocumentType::CODE_AKTA_LAHIR) => $ktpPath,
-            DocumentType::CODE_KK => $kkPath,
-            DocumentType::CODE_PASPOR => $passportPath,
-            DocumentType::CODE_BUKU_NIKAH => $marriagePath,
-            DocumentType::CODE_AKTA_LAHIR => $birthCertificatePath,
-        ];
-
-        foreach ($docTypeMap as $code => $filePath) {
-            if (empty($filePath)) {
-                continue;
-            }
-
-            $docType = DocumentType::where('code', $code)->first();
-            if (!$docType) {
-                continue;
-            }
-
-            JamaahDocument::updateOrCreate(
-                [
-                    'registration_member_id' => $member->id,
-                    'document_type_id' => $docType->id,
-                ],
-                [
-                    'file_path' => $filePath,
-                    'status' => JamaahDocument::STATUS_MENUNGGU_VERIFIKASI,
-                    'rejection_reason' => null,
-                    'verified_by' => null,
-                    'verified_at' => null,
-                ]
-            );
+    protected function agentProfileRedirectMessage(User $user, AgentProfileReadiness $agentProfileReadiness): ?string
+    {
+        if (!$user->isAgen()) {
+            return null;
         }
+
+        // Pemeriksaan profil hanya berlaku sebelum agen memiliki pendaftaran pertamanya.
+        $hasPriorRegistration = Registration::query()
+            ->where(function ($query) use ($user) {
+                $query->where('agent_id', $user->id)
+                    ->orWhere('created_by', $user->id);
+            })
+            ->exists();
+
+        if ($hasPriorRegistration) {
+            return null;
+        }
+
+        $profileIssues = $agentProfileReadiness->issues($user);
+
+        return $profileIssues ? $agentProfileReadiness->redirectMessage($profileIssues) : null;
     }
 
     private function normalizePhone(?string $phone): ?string

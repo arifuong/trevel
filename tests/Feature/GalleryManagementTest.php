@@ -30,10 +30,11 @@ class GalleryManagementTest extends TestCase
     /**
      * 1. Verifikasi Pembatalan Admin Settings (Tidak Boleh Ada)
      */
-    public function test_admin_settings_page_does_not_exist(): void
+    public function test_admin_settings_page_exists(): void
     {
         $response = $this->actingAs($this->admin)->get('/admin/settings');
-        $response->assertStatus(404);
+        $response->assertStatus(200);
+        $response->assertSee('Pengaturan Sistem');
     }
 
     /**
@@ -229,14 +230,14 @@ class GalleryManagementTest extends TestCase
         $this->assertStringContainsString('Galeri Media', $sidebarHtml, 'Menu "Galeri Media" harus ter-render di Desktop Sidebar.');
         $this->assertStringContainsString(route('admin.galleries.index'), $sidebarHtml, 'Link route admin.galleries.index harus ada di Desktop Sidebar.');
 
-        // Assert 'Pengaturan Umum' TIDAK ADA di Desktop Sidebar
-        $this->assertStringNotContainsString('Pengaturan Umum', $sidebarHtml, 'Menu "Pengaturan Umum" TIDAK boleh ada di Desktop Sidebar.');
-        $this->assertStringNotContainsString('/admin/settings', $sidebarHtml, 'Link /admin/settings TIDAK boleh ada di Desktop Sidebar.');
+        // Assert 'Pengaturan Sistem' hadir di Desktop Sidebar
+        $this->assertStringContainsString('Pengaturan Sistem', $sidebarHtml, 'Menu "Pengaturan Sistem" harus ter-render di Desktop Sidebar.');
+        $this->assertStringContainsString('/admin/settings', $sidebarHtml, 'Link /admin/settings harus ada di Desktop Sidebar.');
 
         // 2. Ekstraksi area Mobile Bottom-Sheet Drawer (<div id="admin-mobile-drawer-menu" ...> ... </div>)
         $drawerStart = strpos($html, 'id="admin-mobile-drawer-menu"');
         $this->assertNotFalse($drawerStart, 'ID "admin-mobile-drawer-menu" harus ditemukan di HTML render.');
-        $drawerEnd = strpos($html, '<nav class="fixed bottom-0', $drawerStart);
+        $drawerEnd = strpos($html, '<nav class="fixed inset-x-0 bottom-0', $drawerStart);
         $this->assertNotFalse($drawerEnd, 'Tag nav bawah mobile harus ditemukan.');
         $mobileDrawerHtml = substr($html, $drawerStart, $drawerEnd - $drawerStart);
 
@@ -244,9 +245,9 @@ class GalleryManagementTest extends TestCase
         $this->assertStringContainsString('Galeri Media', $mobileDrawerHtml, 'Menu "Galeri Media" harus ter-render di Mobile Bottom-Sheet.');
         $this->assertStringContainsString(route('admin.galleries.index'), $mobileDrawerHtml, 'Link route admin.galleries.index harus ada di Mobile Bottom-Sheet.');
 
-        // Assert 'Pengaturan Umum' TIDAK ADA di Mobile Bottom-Sheet
-        $this->assertStringNotContainsString('Pengaturan Umum', $mobileDrawerHtml, 'Menu "Pengaturan Umum" TIDAK boleh ada di Mobile Bottom-Sheet.');
-        $this->assertStringNotContainsString('/admin/settings', $mobileDrawerHtml, 'Link /admin/settings TIDAK boleh ada di Mobile Bottom-Sheet.');
+        // Assert 'Pengaturan Sistem' hadir di Mobile Bottom-Sheet
+        $this->assertStringContainsString('Pengaturan Sistem', $mobileDrawerHtml, 'Menu "Pengaturan Sistem" harus ter-render di Mobile Bottom-Sheet.');
+        $this->assertStringContainsString('/admin/settings', $mobileDrawerHtml, 'Link /admin/settings harus ada di Mobile Bottom-Sheet.');
     }
 
     /**

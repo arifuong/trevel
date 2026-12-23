@@ -62,7 +62,6 @@ class PackageDeletionService
             // 4. Eksekusi penghapusan database dalam transaksi atomik
             DB::transaction(function () use ($package) {
                 foreach ($package->variants as $variant) {
-                    $variant->hotelFacilities()->detach();
                     $variant->includes()->delete();
                     $variant->excludes()->delete();
                     $variant->prices()->delete();

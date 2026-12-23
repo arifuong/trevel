@@ -140,8 +140,6 @@ Route::prefix('admin')->group(function () {
         Route::get('packages/{package}/variants/{variant}/edit', [\App\Http\Controllers\Admin\PackageVariantController::class, 'edit'])->name('admin.packages.variants.edit');
         Route::put('packages/{package}/variants/{variant}', [\App\Http\Controllers\Admin\PackageVariantController::class, 'update'])->name('admin.packages.variants.update');
         Route::delete('packages/{package}/variants/{variant}', [\App\Http\Controllers\Admin\PackageVariantController::class, 'destroy'])->name('admin.packages.variants.destroy');
-        Route::post('packages/{package}/variants/{variant}/upload-photos', [\App\Http\Controllers\Admin\PackageVariantController::class, 'uploadPhotos'])->name('admin.packages.variants.upload-photos');
-        Route::delete('packages/{package}/variants/{variant}/hotel-photos/{photo}', [\App\Http\Controllers\Admin\PackageVariantController::class, 'deleteHotelPhoto'])->name('admin.packages.variants.hotel-photos.destroy');
 
         // ── Master Data: Hotel ──
         Route::resource('hotels', \App\Http\Controllers\Admin\HotelController::class)->names('admin.hotels')->except(['show']);

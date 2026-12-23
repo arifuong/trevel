@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_PendaftaranJamaah"
+                  targetNamespace="http://zeintour.co.id/bpmn/pendaftaran-jamaah"
+                  exporter="Antigravity BPMN Generator"
+                  exporterVersion="1.0">
+
+  <bpmn:collaboration id="Collaboration_ZeinTour">
+    <bpmn:participant id="Participant_ZeinTour" name="PT Zein Internasional" processRef="Process_PendaftaranJamaah" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_PendaftaranJamaah" name="Pendaftaran Jamaah melalui Agen dan Mandiri" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_ZeinTour">
+      <bpmn:lane id="Lane_Agen" name="Agen">
+        <bpmn:flowNodeRef>StartEvent_Agen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Agen_Login</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Agen_IsiForm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Agen_Kirim</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_CalonJamaah" name="Calon Jamaah">
+        <bpmn:flowNodeRef>StartEvent_Mandiri</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Mandiri_Buka</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Mandiri_IsiForm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Mandiri_Kirim</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem" name="Sistem">
+        <bpmn:flowNodeRef>Gateway_Gabung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Sys_Terima</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Sys_Validasi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Validasi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Sys_Simpan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Sys_CatatAsal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Sys_SimpanDB</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Sys_PesanBerhasil</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Berhasil</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Sys_Tolak</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Sys_PesanGagal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Ditolak</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <!-- Data Store -->
+    <bpmn:dataStoreReference id="DataStoreRef_ZeinTour" name="Basis Data Terpusat" dataStoreRef="DataStore_ZeinTour" />
+
+    <!-- Lane Agen -->
+    <bpmn:startEvent id="StartEvent_Agen" name="Agen memulai pendaftaran">
+      <bpmn:outgoing>Flow_Agen_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Agen_Login" name="Login ke sistem">
+      <bpmn:incoming>Flow_Agen_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Agen_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Agen_IsiForm" name="Mengisi formulir pendaftaran calon jamaah">
+      <bpmn:incoming>Flow_Agen_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Agen_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Agen_Kirim" name="Mengirimkan formulir pendaftaran ke sistem">
+      <bpmn:incoming>Flow_Agen_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Agen_To_Merge</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <!-- Lane Calon Jamaah -->
+    <bpmn:startEvent id="StartEvent_Mandiri" name="Calon jamaah memulai pendaftaran">
+      <bpmn:outgoing>Flow_Mandiri_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Mandiri_Buka" name="Membuka halaman pendaftaran mandiri">
+      <bpmn:incoming>Flow_Mandiri_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Mandiri_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Mandiri_IsiForm" name="Mengisi formulir pendaftaran">
+      <bpmn:incoming>Flow_Mandiri_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Mandiri_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Mandiri_Kirim" name="Mengirimkan formulir ke sistem">
+      <bpmn:incoming>Flow_Mandiri_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Mandiri_To_Merge</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <!-- Lane Sistem -->
+    <bpmn:exclusiveGateway id="Gateway_Gabung" name="Gabung jalur">
+      <bpmn:incoming>Flow_Agen_To_Merge</bpmn:incoming>
+      <bpmn:incoming>Flow_Mandiri_To_Merge</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sys_1</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:serviceTask id="Task_Sys_Terima" name="Menerima data pendaftaran">
+      <bpmn:incoming>Flow_Sys_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sys_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_Sys_Validasi" name="Memvalidasi kelengkapan data dan nomor identitas">
+      <bpmn:incoming>Flow_Sys_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sys_3</bpmn:outgoing>
+      <bpmn:property id="Property_Validasi_Input" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataAssoc_Read_Validasi">
+        <bpmn:sourceRef>DataStoreRef_ZeinTour</bpmn:sourceRef>
+        <bpmn:targetRef>Property_Validasi_Input</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:serviceTask>
+
+    <bpmn:exclusiveGateway id="Gateway_Validasi" name="Apakah data valid dan nomor identitas belum terdaftar?">
+      <bpmn:incoming>Flow_Sys_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Valid_Ya</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Valid_Tidak</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <!-- Cabang YA -->
+    <bpmn:serviceTask id="Task_Sys_Simpan" name="Menyimpan data jamaah dan pendaftaran">
+      <bpmn:incoming>Flow_Valid_Ya</bpmn:incoming>
+      <bpmn:outgoing>Flow_Ya_1</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_Sys_CatatAsal" name="Mencatat asal pendaftaran (melalui agen atau mandiri)">
+      <bpmn:incoming>Flow_Ya_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Ya_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_Sys_SimpanDB" name="Menyimpan data ke basis data terpusat">
+      <bpmn:incoming>Flow_Ya_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Ya_3</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataAssoc_Write_DB">
+        <bpmn:targetRef>DataStoreRef_ZeinTour</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_Sys_PesanBerhasil" name="Menampilkan pesan pendaftaran berhasil">
+      <bpmn:incoming>Flow_Ya_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Ya_End</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="EndEvent_Berhasil" name="Pendaftaran berhasil">
+      <bpmn:incoming>Flow_Ya_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- Cabang TIDAK -->
+    <bpmn:serviceTask id="Task_Sys_Tolak" name="Menolak pendaftaran">
+      <bpmn:incoming>Flow_Valid_Tidak</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tidak_1</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_Sys_PesanGagal" name="Menampilkan pesan kesalahan">
+      <bpmn:incoming>Flow_Tidak_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tidak_End</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="EndEvent_Ditolak" name="Pendaftaran ditolak">
+      <bpmn:incoming>Flow_Tidak_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- Sequence Flows -->
+    <bpmn:sequenceFlow id="Flow_Agen_1" sourceRef="StartEvent_Agen" targetRef="Task_Agen_Login" />
+    <bpmn:sequenceFlow id="Flow_Agen_2" sourceRef="Task_Agen_Login" targetRef="Task_Agen_IsiForm" />
+    <bpmn:sequenceFlow id="Flow_Agen_3" sourceRef="Task_Agen_IsiForm" targetRef="Task_Agen_Kirim" />
+    <bpmn:sequenceFlow id="Flow_Agen_To_Merge" sourceRef="Task_Agen_Kirim" targetRef="Gateway_Gabung" />
+
+    <bpmn:sequenceFlow id="Flow_Mandiri_1" sourceRef="StartEvent_Mandiri" targetRef="Task_Mandiri_Buka" />
+    <bpmn:sequenceFlow id="Flow_Mandiri_2" sourceRef="Task_Mandiri_Buka" targetRef="Task_Mandiri_IsiForm" />
+    <bpmn:sequenceFlow id="Flow_Mandiri_3" sourceRef="Task_Mandiri_IsiForm" targetRef="Task_Mandiri_Kirim" />
+    <bpmn:sequenceFlow id="Flow_Mandiri_To_Merge" sourceRef="Task_Mandiri_Kirim" targetRef="Gateway_Gabung" />
+
+    <bpmn:sequenceFlow id="Flow_Sys_1" sourceRef="Gateway_Gabung" targetRef="Task_Sys_Terima" />
+    <bpmn:sequenceFlow id="Flow_Sys_2" sourceRef="Task_Sys_Terima" targetRef="Task_Sys_Validasi" />
+    <bpmn:sequenceFlow id="Flow_Sys_3" sourceRef="Task_Sys_Validasi" targetRef="Gateway_Validasi" />
+
+    <bpmn:sequenceFlow id="Flow_Valid_Ya" name="Ya" sourceRef="Gateway_Validasi" targetRef="Task_Sys_Simpan" />
+    <bpmn:sequenceFlow id="Flow_Ya_1" sourceRef="Task_Sys_Simpan" targetRef="Task_Sys_CatatAsal" />
+    <bpmn:sequenceFlow id="Flow_Ya_2" sourceRef="Task_Sys_CatatAsal" targetRef="Task_Sys_SimpanDB" />
+    <bpmn:sequenceFlow id="Flow_Ya_3" sourceRef="Task_Sys_SimpanDB" targetRef="Task_Sys_PesanBerhasil" />
+    <bpmn:sequenceFlow id="Flow_Ya_End" sourceRef="Task_Sys_PesanBerhasil" targetRef="EndEvent_Berhasil" />
+
+    <bpmn:sequenceFlow id="Flow_Valid_Tidak" name="Tidak" sourceRef="Gateway_Validasi" targetRef="Task_Sys_Tolak" />
+    <bpmn:sequenceFlow id="Flow_Tidak_1" sourceRef="Task_Sys_Tolak" targetRef="Task_Sys_PesanGagal" />
+    <bpmn:sequenceFlow id="Flow_Tidak_End" sourceRef="Task_Sys_PesanGagal" targetRef="EndEvent_Ditolak" />
+  </bpmn:process>
+
+  <bpmn:dataStore id="DataStore_ZeinTour" name="Basis Data Terpusat" />
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_ZeinTour">
+      <bpmndi:BPMNShape id="Shape_Participant_ZeinTour" bpmnElement="Participant_ZeinTour" isHorizontal="true">
+        <dc:Bounds x="30" y="30" width="1940" height="820" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Agen" bpmnElement="Lane_Agen" isHorizontal="true">
+        <dc:Bounds x="68" y="30" width="1902" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_CalonJamaah" bpmnElement="Lane_CalonJamaah" isHorizontal="true">
+        <dc:Bounds x="68" y="210" width="1902" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Sistem" bpmnElement="Lane_Sistem" isHorizontal="true">
+        <dc:Bounds x="68" y="390" width="1902" height="460" />
+      </bpmndi:BPMNShape>
+
+      <!-- Agen Shapes -->
+      <bpmndi:BPMNShape id="Shape_StartEvent_Agen" bpmnElement="StartEvent_Agen">
+        <dc:Bounds x="122" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="98" y="145" width="84" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Agen_Login" bpmnElement="Task_Agen_Login">
+        <dc:Bounds x="195" y="85" width="135" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Agen_IsiForm" bpmnElement="Task_Agen_IsiForm">
+        <dc:Bounds x="360" y="85" width="155" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Agen_Kirim" bpmnElement="Task_Agen_Kirim">
+        <dc:Bounds x="545" y="85" width="155" height="70" />
+      </bpmndi:BPMNShape>
+
+      <!-- Calon Jamaah Shapes -->
+      <bpmndi:BPMNShape id="Shape_StartEvent_Mandiri" bpmnElement="StartEvent_Mandiri">
+        <dc:Bounds x="122" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="95" y="325" width="90" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Mandiri_Buka" bpmnElement="Task_Mandiri_Buka">
+        <dc:Bounds x="195" y="265" width="135" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Mandiri_IsiForm" bpmnElement="Task_Mandiri_IsiForm">
+        <dc:Bounds x="360" y="265" width="155" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Mandiri_Kirim" bpmnElement="Task_Mandiri_Kirim">
+        <dc:Bounds x="545" y="265" width="155" height="70" />
+      </bpmndi:BPMNShape>
+
+      <!-- Sistem Shapes -->
+      <bpmndi:BPMNShape id="Shape_Gateway_Gabung" bpmnElement="Gateway_Gabung" isMarkerVisible="true">
+        <dc:Bounds x="715" y="490" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="707" y="547" width="66" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Sys_Terima" bpmnElement="Task_Sys_Terima">
+        <dc:Bounds x="795" y="480" width="130" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Sys_Validasi" bpmnElement="Task_Sys_Validasi">
+        <dc:Bounds x="955" y="480" width="145" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_Validasi" bpmnElement="Gateway_Validasi" isMarkerVisible="true">
+        <dc:Bounds x="1130" y="490" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1095" y="438" width="120" height="45" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- YA Branch -->
+      <bpmndi:BPMNShape id="Shape_Task_Sys_Simpan" bpmnElement="Task_Sys_Simpan">
+        <dc:Bounds x="1220" y="480" width="135" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Sys_CatatAsal" bpmnElement="Task_Sys_CatatAsal">
+        <dc:Bounds x="1380" y="480" width="145" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Sys_SimpanDB" bpmnElement="Task_Sys_SimpanDB">
+        <dc:Bounds x="1550" y="480" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Sys_PesanBerhasil" bpmnElement="Task_Sys_PesanBerhasil">
+        <dc:Bounds x="1715" y="480" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndEvent_Berhasil" bpmnElement="EndEvent_Berhasil">
+        <dc:Bounds x="1887" y="497" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1875" y="540" width="60" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- TIDAK Branch -->
+      <bpmndi:BPMNShape id="Shape_Task_Sys_Tolak" bpmnElement="Task_Sys_Tolak">
+        <dc:Bounds x="1220" y="605" width="135" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Sys_PesanGagal" bpmnElement="Task_Sys_PesanGagal">
+        <dc:Bounds x="1380" y="605" width="145" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndEvent_Ditolak" bpmnElement="EndEvent_Ditolak">
+        <dc:Bounds x="1562" y="622" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1550" y="665" width="60" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- Data Store -->
+      <bpmndi:BPMNShape id="Shape_DataStoreRef_ZeinTour" bpmnElement="DataStoreRef_ZeinTour">
+        <dc:Bounds x="1595" y="735" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1570" y="792" width="100" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- Edges -->
+      <bpmndi:BPMNEdge id="Edge_Flow_Agen_1" bpmnElement="Flow_Agen_1">
+        <di:waypoint x="158" y="120" /><di:waypoint x="195" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Agen_2" bpmnElement="Flow_Agen_2">
+        <di:waypoint x="330" y="120" /><di:waypoint x="360" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Agen_3" bpmnElement="Flow_Agen_3">
+        <di:waypoint x="515" y="120" /><di:waypoint x="545" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Agen_To_Merge" bpmnElement="Flow_Agen_To_Merge">
+        <di:waypoint x="700" y="120" /><di:waypoint x="740" y="120" /><di:waypoint x="740" y="490" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_Mandiri_1" bpmnElement="Flow_Mandiri_1">
+        <di:waypoint x="158" y="300" /><di:waypoint x="195" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Mandiri_2" bpmnElement="Flow_Mandiri_2">
+        <di:waypoint x="330" y="300" /><di:waypoint x="360" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Mandiri_3" bpmnElement="Flow_Mandiri_3">
+        <di:waypoint x="515" y="300" /><di:waypoint x="545" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Mandiri_To_Merge" bpmnElement="Flow_Mandiri_To_Merge">
+        <di:waypoint x="622" y="335" /><di:waypoint x="622" y="515" /><di:waypoint x="715" y="515" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_Sys_1" bpmnElement="Flow_Sys_1">
+        <di:waypoint x="765" y="515" /><di:waypoint x="795" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Sys_2" bpmnElement="Flow_Sys_2">
+        <di:waypoint x="925" y="515" /><di:waypoint x="955" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Sys_3" bpmnElement="Flow_Sys_3">
+        <di:waypoint x="1100" y="515" /><di:waypoint x="1130" y="515" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_Valid_Ya" bpmnElement="Flow_Valid_Ya">
+        <di:waypoint x="1180" y="515" /><di:waypoint x="1220" y="515" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1192" y="497" width="15" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Ya_1" bpmnElement="Flow_Ya_1">
+        <di:waypoint x="1355" y="515" /><di:waypoint x="1380" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Ya_2" bpmnElement="Flow_Ya_2">
+        <di:waypoint x="1525" y="515" /><di:waypoint x="1550" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Ya_3" bpmnElement="Flow_Ya_3">
+        <di:waypoint x="1690" y="515" /><di:waypoint x="1715" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Ya_End" bpmnElement="Flow_Ya_End">
+        <di:waypoint x="1855" y="515" /><di:waypoint x="1887" y="515" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_Valid_Tidak" bpmnElement="Flow_Valid_Tidak">
+        <di:waypoint x="1155" y="540" /><di:waypoint x="1155" y="640" /><di:waypoint x="1220" y="640" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1162" y="585" width="28" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Tidak_1" bpmnElement="Flow_Tidak_1">
+        <di:waypoint x="1355" y="640" /><di:waypoint x="1380" y="640" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Tidak_End" bpmnElement="Flow_Tidak_End">
+        <di:waypoint x="1525" y="640" /><di:waypoint x="1562" y="640" />
+      </bpmndi:BPMNEdge>
+
+      <!-- Data Associations -->
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_Read_Validasi" bpmnElement="DataAssoc_Read_Validasi">
+        <di:waypoint x="1595" y="760" /><di:waypoint x="1027" y="760" /><di:waypoint x="1027" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_Write_DB" bpmnElement="DataAssoc_Write_DB">
+        <di:waypoint x="1620" y="550" /><di:waypoint x="1620" y="735" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

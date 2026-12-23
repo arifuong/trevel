@@ -28,8 +28,8 @@ class MobileDashboardRedesignTest extends TestCase
         $response->assertSee('PT. Zein Internasional');
         $response->assertSee('Fulan');
         // Mobile & Desktop elements
-        $response->assertSee('lg:hidden', false);
-        $response->assertSee('hidden lg:block', false);
+        $response->assertSee('hidden md:flex', false);
+        $response->assertSee('flex md:hidden', false);
         $response->assertSee('Menu Layanan');
         $response->assertSee('Panduan Ibadah');
     }

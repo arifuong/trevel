@@ -33,8 +33,9 @@ class MobileMarketplaceFlowTest extends TestCase
 
         $this->agenUser = User::factory()->create([
             'role' => 'agen',
-            'name' => 'Agen Amanah',
+            'name' => 'Muhammad Fauzan',
             'email' => 'agen@zeintour.test',
+            'phone' => '081299887766',
             'is_active' => true,
             'agent_status' => 'approved',
         ]);
@@ -152,7 +153,7 @@ class MobileMarketplaceFlowTest extends TestCase
     }
 
     /**
-     * TEST 3: Halaman tambah jamaah manual memuat locked desktop form dan mobile checkout marketplace form
+     * TEST 3: Halaman tambah jamaah manual (Admin, Super Admin, Agen) memakai alur pendaftaran terpadu yang sama dengan Jamaah
      */
     public function test_3_manual_registration_form_renders_locked_desktop_and_mobile_checkout(): void
     {
@@ -164,19 +165,28 @@ class MobileMarketplaceFlowTest extends TestCase
 
         $response->assertStatus(200);
 
-        // Desktop form terisolasi
-        $response->assertSee('id="desktop-manual-reg-form"', false);
-        $response->assertSee('hidden lg:block');
+        // Alur form 4-langkah terpadu yang sama dengan Jamaah
+        $response->assertSee('id="registrationFormElement"', false);
+        $response->assertSee('registrationForm(', false);
+        $response->assertSee('showReviewModal');
+        $response->assertSee('showAgreementModal');
+        $response->assertSee('calculateTotalFormatted');
+        $response->assertSee('name="registration_source"', false);
+        $response->assertSee('name="penanggung_jawab[email]"', false);
+        $response->assertSee('name="penanggung_jawab[phone]"', false);
 
-        // Mobile form checkout terisolasi
-        $response->assertSee('id="mobile-manual-reg-form"', false);
-        $response->assertSee('mobileMembers');
-        $response->assertSee('addMobileMember()');
-        $response->assertSee('reviewModalOpen');
-        $response->assertSee('totalEstimatedPriceFormatted');
+        // Agen juga memakai alur 4-langkah yang sama (tanpa sumber pendaftaran admin)
+        $agenResponse = $this->actingAs($this->agenUser)->get(route('agen.manual-registration.create', [
+            'package_id' => $this->package->id,
+            'variant_id' => $this->variantVip->id,
+            'room_type' => 'triple',
+        ]));
 
-        // Sticky bottom action docked above mobile nav
-        $response->assertSee('bottom: calc(4rem + env(safe-area-inset-bottom, 0px));', false);
+        $agenResponse->assertStatus(200);
+        $agenResponse->assertSee('id="registrationFormElement"', false);
+        $agenResponse->assertSee('registrationForm(', false);
+        $agenResponse->assertSee('name="penanggung_jawab[email]"', false);
+        $agenResponse->assertDontSee('name="registration_source"', false);
     }
 
     /**
@@ -188,6 +198,7 @@ class MobileMarketplaceFlowTest extends TestCase
             'package_id' => $this->package->id,
             'package_variant_id' => $this->variantVip->id,
             'room_type' => 'quad',
+            'registration_source' => 'walk_in',
             'penanggung_jawab' => [
                 'name' => 'Bapak Penanggung Jawab',
                 'email' => 'pj.keluarga@zeintour.test',
@@ -206,18 +217,6 @@ class MobileMarketplaceFlowTest extends TestCase
                     'address' => 'Jl. Merdeka No. 1 Bandung',
                     'has_ktp' => '1',
                 ],
-                [
-                    'name' => 'Jamaah Dua Admin',
-                    'nik' => '3201010101010002',
-                    'no_kk' => '3201010101010000',
-                    'birth_place' => 'Bandung',
-                    'birth_date' => '1992-05-15',
-                    'gender' => 'perempuan',
-                    'relationship' => 'istri',
-                    'marital_status' => 'menikah',
-                    'address' => 'Jl. Merdeka No. 1 Bandung',
-                    'has_ktp' => '1',
-                ],
             ],
         ];
 
@@ -232,7 +231,7 @@ class MobileMarketplaceFlowTest extends TestCase
         $response->assertRedirect(route('admin.registrations.show', $registration));
 
         // Verifikasi dokumen jamaah langsung disetujui (Admin role rule)
-        $this->assertEquals(2, $registration->members()->count());
+        $this->assertEquals(1, $registration->members()->count());
         foreach ($registration->members as $member) {
             $this->assertEquals(RegistrationMember::DOC_STATUS_DISETUJUI, $member->document_status);
         }
@@ -325,7 +324,7 @@ class MobileMarketplaceFlowTest extends TestCase
         $content = $response->getContent();
 
         // 1. Verifikasi body dan main memiliki overflow-x-hidden untuk mencegah horizontal scroll pada mobile
-        $this->assertStringContainsString('overflow-x-hidden', $content);
+        $this->assertStringContainsString('overflow-x-clip', $content);
 
         // 2. Verifikasi galleryPhotos Alpine getter TIDAK memuat hotel_makkah_photos atau hotel_madinah_photos
         $this->assertStringNotContainsString('this.activeVariant.hotel_makkah_photos', $content);
@@ -339,8 +338,8 @@ class MobileMarketplaceFlowTest extends TestCase
 
         // 4. Verifikasi Logo Maskapai dan Kode IATA ditampilkan
         $response->assertSee('Qatar Airways');
-        $response->assertSee('sec-jadwal-pesawat');
-        $response->assertSee('Maskapai Penerbangan');
+        $response->assertSee('Informasi Penerbangan');
+        $response->assertSee('Maskapai');
         $response->assertSee('qatar.jpg');
     }
 }

@@ -137,7 +137,7 @@ class CompletedStatusWorkflowTest extends TestCase
         $response = $this->actingAs($jamaah)
             ->post(route('admin.registrations.complete', $registration));
 
-        $response->assertRedirect(route('admin.login'));
+        $response->assertRedirect(route('login'));
         $this->assertEquals(Registration::STATUS_BERANGKAT, $registration->fresh()->status);
 
         $jsonResponse = $this->actingAs($jamaah)
@@ -303,7 +303,7 @@ class CompletedStatusWorkflowTest extends TestCase
         $response->assertOk();
         $response->assertViewHas('totalPendaftaran', 1);
         $response->assertViewHas('totalSelesai', 1);
-        $response->assertSee('Selesai Ibadah');
+        $response->assertSee('Selesai Berangkat');
     }
 
     /**

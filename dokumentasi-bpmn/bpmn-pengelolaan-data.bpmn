@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_PengelolaanData"
+                  targetNamespace="http://zeintour.co.id/bpmn/pengelolaan-data"
+                  exporter="Antigravity BPMN Generator"
+                  exporterVersion="1.0">
+  <bpmn:collaboration id="Collaboration_3_6">
+    <bpmn:participant id="Participant_3_6" name="PT Zein Internasional" processRef="Process_3_6" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_3_6" name="Pengelolaan Data" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_3_6">
+      <bpmn:lane id="Lane_Admin_3_6" name="Admin">
+        <bpmn:flowNodeRef>Start_3_6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A_Login_3_6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A_Dashboard_3_6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A_PilihMenu_3_6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A_PilihData_3_6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A_Kelola_3_6</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem_3_6" name="Sistem Zein Tour">
+        <bpmn:flowNodeRef>Task_S_ValAuth_3_6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_S_ValData_3_6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Valid_3_6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_S_Simpan_3_6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_S_InfoOk_3_6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Ok_3_6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_S_PesanErr_3_6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Err_3_6</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:dataStoreReference id="DSRef_3_6" name="Basis Data Zein Tour" dataStoreRef="DS_3_6" />
+    <bpmn:startEvent id="Start_3_6" name="Mulai"><bpmn:outgoing>F36_1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:userTask id="Task_A_Login_3_6" name="Login ke Sistem"><bpmn:incoming>F36_1</bpmn:incoming><bpmn:outgoing>F36_2</bpmn:outgoing></bpmn:userTask>
+    <bpmn:serviceTask id="Task_S_ValAuth_3_6" name="Memvalidasi Autentikasi"><bpmn:incoming>F36_2</bpmn:incoming><bpmn:outgoing>F36_3</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:userTask id="Task_A_Dashboard_3_6" name="Mengakses Dashboard"><bpmn:incoming>F36_3</bpmn:incoming><bpmn:outgoing>F36_4</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="Task_A_PilihMenu_3_6" name="Memilih Menu Pengelolaan Data"><bpmn:incoming>F36_4</bpmn:incoming><bpmn:outgoing>F36_5</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="Task_A_PilihData_3_6" name="Memilih Jenis Data yang Dikelola"><bpmn:incoming>F36_5</bpmn:incoming><bpmn:outgoing>F36_6</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="Task_A_Kelola_3_6" name="Melakukan Tambah, Ubah, atau Hapus Data"><bpmn:incoming>F36_6</bpmn:incoming><bpmn:outgoing>F36_7</bpmn:outgoing></bpmn:userTask>
+    <bpmn:serviceTask id="Task_S_ValData_3_6" name="Memvalidasi Data"><bpmn:incoming>F36_7</bpmn:incoming><bpmn:outgoing>F36_8</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Valid_3_6" name="Apakah data valid?"><bpmn:incoming>F36_8</bpmn:incoming><bpmn:outgoing>F36_Ya</bpmn:outgoing><bpmn:outgoing>F36_Tidak</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_S_Simpan_3_6" name="Menyimpan Perubahan ke Basis Data"><bpmn:incoming>F36_Ya</bpmn:incoming><bpmn:outgoing>F36_Ya_1</bpmn:outgoing><bpmn:dataOutputAssociation id="DA_36_Write"><bpmn:targetRef>DSRef_3_6</bpmn:targetRef></bpmn:dataOutputAssociation></bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_S_InfoOk_3_6" name="Menampilkan Informasi Keberhasilan"><bpmn:incoming>F36_Ya_1</bpmn:incoming><bpmn:outgoing>F36_Ya_End</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="End_Ok_3_6" name="Pengelolaan Data Berhasil"><bpmn:incoming>F36_Ya_End</bpmn:incoming></bpmn:endEvent>
+    <bpmn:serviceTask id="Task_S_PesanErr_3_6" name="Menampilkan Pesan Kesalahan"><bpmn:incoming>F36_Tidak</bpmn:incoming><bpmn:outgoing>F36_Tidak_End</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="End_Err_3_6" name="Pengelolaan Data Gagal"><bpmn:incoming>F36_Tidak_End</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="F36_1" sourceRef="Start_3_6" targetRef="Task_A_Login_3_6" />
+    <bpmn:sequenceFlow id="F36_2" sourceRef="Task_A_Login_3_6" targetRef="Task_S_ValAuth_3_6" />
+    <bpmn:sequenceFlow id="F36_3" sourceRef="Task_S_ValAuth_3_6" targetRef="Task_A_Dashboard_3_6" />
+    <bpmn:sequenceFlow id="F36_4" sourceRef="Task_A_Dashboard_3_6" targetRef="Task_A_PilihMenu_3_6" />
+    <bpmn:sequenceFlow id="F36_5" sourceRef="Task_A_PilihMenu_3_6" targetRef="Task_A_PilihData_3_6" />
+    <bpmn:sequenceFlow id="F36_6" sourceRef="Task_A_PilihData_3_6" targetRef="Task_A_Kelola_3_6" />
+    <bpmn:sequenceFlow id="F36_7" sourceRef="Task_A_Kelola_3_6" targetRef="Task_S_ValData_3_6" />
+    <bpmn:sequenceFlow id="F36_8" sourceRef="Task_S_ValData_3_6" targetRef="Gateway_Valid_3_6" />
+    <bpmn:sequenceFlow id="F36_Ya" name="Ya" sourceRef="Gateway_Valid_3_6" targetRef="Task_S_Simpan_3_6" />
+    <bpmn:sequenceFlow id="F36_Ya_1" sourceRef="Task_S_Simpan_3_6" targetRef="Task_S_InfoOk_3_6" />
+    <bpmn:sequenceFlow id="F36_Ya_End" sourceRef="Task_S_InfoOk_3_6" targetRef="End_Ok_3_6" />
+    <bpmn:sequenceFlow id="F36_Tidak" name="Tidak" sourceRef="Gateway_Valid_3_6" targetRef="Task_S_PesanErr_3_6" />
+    <bpmn:sequenceFlow id="F36_Tidak_End" sourceRef="Task_S_PesanErr_3_6" targetRef="End_Err_3_6" />
+  </bpmn:process>
+  <bpmn:dataStore id="DS_3_6" name="Basis Data Zein Tour" />
+</bpmn:definitions>

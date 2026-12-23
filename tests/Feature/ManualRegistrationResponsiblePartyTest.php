@@ -24,7 +24,7 @@ class ManualRegistrationResponsiblePartyTest extends TestCase
             'quota' => $quota,
             'departure_date' => now()->addMonths(2),
             'status' => 'aktif',
-            'facilities' => "Hotel Makkah ★5\nHotel Madinah ★4",
+            'facilities' => '-',
         ]);
     }
 
@@ -44,44 +44,44 @@ class ManualRegistrationResponsiblePartyTest extends TestCase
         ];
     }
 
-    private function payload(Package $package, array $members, array $account = []): array
+    private function payload(Package $package, array $members, array $contact = [], string $source = 'walk_in'): array
     {
         return [
             'package_id' => $package->id,
             'room_type' => 'quad',
-            'registration_source' => 'walk_in',
+            'registration_source' => $source,
             'penanggung_jawab' => array_merge([
-                'email' => 'akun.jamaah.' . uniqid() . '@zeintour.test',
+                'email' => 'kontak.jamaah.' . uniqid() . '@zeintour.test',
                 'phone' => '081234567890',
-            ], $account),
+            ], $contact),
             'members' => $members,
         ];
     }
 
-    public function test_admin_registration_derives_account_name_from_first_member_without_name_input(): void
+    public function test_admin_registration_stores_single_member_and_contact_without_creating_account(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $package = $this->makePackage();
 
-        $payload = $this->payload($package, [
+        $response = $this->actingAs($admin)->post(route('admin.manual-registration.store'), $this->payload($package, [
             $this->member('Jamaah Pertama Admin', '0001'),
-            $this->member('Jamaah Kedua Admin', '0002', 'istri'),
-        ], ['email' => 'keluarga.admin@zeintour.test', 'phone' => '081200000001']);
+        ], [
+            'email' => 'keluarga.admin@zeintour.test',
+            'phone' => '081200000001',
+        ]));
 
-        $this->assertArrayNotHasKey('name', $payload['penanggung_jawab']);
-
-        $response = $this->actingAs($admin)->post(route('admin.manual-registration.store'), $payload);
-
-        $registration = Registration::latest('id')->first();
-        $this->assertNotNull($registration);
+        $registration = Registration::latest('id')->firstOrFail();
         $response->assertRedirect(route('admin.registrations.show', $registration));
 
-        $account = User::where('email', 'keluarga.admin@zeintour.test')->first();
-        $this->assertNotNull($account);
-        $this->assertSame('Jamaah Pertama Admin', $account->name);
-        $this->assertSame('081200000001', $account->phone);
-        $this->assertSame($account->id, $registration->user_id);
+        $this->assertNull($registration->user_id);
+        $this->assertSame('keluarga.admin@zeintour.test', $registration->contact_email);
+        $this->assertSame('081200000001', $registration->contact_phone);
         $this->assertSame($admin->id, $registration->created_by);
+        $this->assertSame(1, $registration->members()->count());
+        $this->assertSame('Jamaah Pertama Admin', $registration->members()->firstOrFail()->name);
+
+        // Pendaftaran manual tidak lagi membuat akun login jamaah baru.
+        $this->assertNull(User::where('email', 'keluarga.admin@zeintour.test')->first());
 
         // Invoice tetap terbentuk untuk pendaftaran.
         $this->assertInstanceOf(Invoice::class, $registration->invoice);
@@ -93,47 +93,62 @@ class ManualRegistrationResponsiblePartyTest extends TestCase
         $superAdmin = User::factory()->create(['role' => 'super_admin']);
         $package = $this->makePackage();
 
-        $payload = $this->payload($package, [
+        $response = $this->actingAs($superAdmin)->post(route('admin.manual-registration.store'), $this->payload($package, [
             $this->member('Jamaah Utama Superadmin', '0011'),
-        ], ['email' => 'keluarga.superadmin@zeintour.test']);
+        ], [
+            'email' => 'keluarga.superadmin@zeintour.test',
+            'phone' => null,
+        ], 'whatsapp'));
 
-        $response = $this->actingAs($superAdmin)->post(route('admin.manual-registration.store'), $payload);
-        $registration = Registration::latest('id')->first();
-
-        $this->assertNotNull($registration);
+        $registration = Registration::latest('id')->firstOrFail();
         $response->assertRedirect(route('admin.registrations.show', $registration));
-        $this->assertSame(
-            'Jamaah Utama Superadmin',
-            User::where('email', 'keluarga.superadmin@zeintour.test')->value('name')
-        );
+
+        $this->assertNull($registration->user_id);
+        $this->assertSame('keluarga.superadmin@zeintour.test', $registration->contact_email);
+        $this->assertNull($registration->contact_phone);
+        $this->assertSame('Jamaah Utama Superadmin', $registration->members()->firstOrFail()->name);
     }
 
-    public function test_agen_registration_derives_account_name_from_first_member(): void
+    public function test_agen_registration_records_agent_and_requires_at_least_one_contact(): void
     {
         $agen = User::factory()->create([
+            'name' => 'Muhammad Fauzan',
+            'phone' => '081299887766',
+            'email' => 'agen.manual@zeintour.test',
             'role' => 'agen',
             'is_active' => true,
             'agent_status' => 'approved',
         ]);
         $package = $this->makePackage();
 
-        $payload = $this->payload($package, [
+        // Agen wajib mengisi minimal salah satu kontak jamaah.
+        $this->actingAs($agen)->post(route('agen.manual-registration.store'), $this->payload($package, [
             $this->member('Jamaah Binaan Agen', '0021'),
-        ], ['email' => 'keluarga.agen@zeintour.test']);
+        ], [
+            'email' => null,
+            'phone' => null,
+        ]))->assertSessionHasErrors(['penanggung_jawab.email', 'penanggung_jawab.phone']);
+        $this->assertSame(0, Registration::where('package_id', $package->id)->count());
 
-        $response = $this->actingAs($agen)->post(route('agen.manual-registration.store'), $payload);
-        $registration = Registration::latest('id')->first();
+        $response = $this->actingAs($agen)->post(route('agen.manual-registration.store'), $this->payload($package, [
+            $this->member('Jamaah Binaan Agen', '0021'),
+        ], [
+            'email' => 'keluarga.agen@zeintour.test',
+            'phone' => null,
+        ]));
 
-        $this->assertNotNull($registration);
+        $registration = Registration::latest('id')->firstOrFail();
         $response->assertRedirect(route('agen.bookings.show', $registration));
+
+        $this->assertNull($registration->user_id);
+        $this->assertSame($agen->id, $registration->created_by);
         $this->assertSame($agen->id, $registration->agent_id);
-        $this->assertSame(
-            'Jamaah Binaan Agen',
-            User::where('email', 'keluarga.agen@zeintour.test')->value('name')
-        );
+        $this->assertSame('agen', $registration->getRawOriginal('registration_source'));
+        $this->assertSame('Jamaah Binaan Agen', $registration->members()->firstOrFail()->name);
+        $this->assertNull(User::where('email', 'keluarga.agen@zeintour.test')->first());
     }
 
-    public function test_existing_jamaah_account_name_is_not_overwritten(): void
+    public function test_existing_jamaah_account_is_linked_only_when_both_contacts_match_and_is_not_overwritten(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $package = $this->makePackage();
@@ -141,55 +156,68 @@ class ManualRegistrationResponsiblePartyTest extends TestCase
         $existing = User::factory()->create([
             'name' => 'Nama Akun Tersimpan',
             'email' => 'akun.tersimpan@zeintour.test',
-            'phone' => '081299999999',
+            'phone' => '6281299999999',
             'role' => 'jamaah',
         ]);
 
-        $payload = $this->payload($package, [
+        // Email cocok tetapi nomor berbeda -> tidak ditautkan.
+        $this->actingAs($admin)->post(route('admin.manual-registration.store'), $this->payload($package, [
             $this->member('Nama Jamaah Pertama Berbeda', '0031'),
-        ], ['email' => $existing->email, 'phone' => '081200000031']);
+        ], [
+            'email' => $existing->email,
+            'phone' => '081200000031',
+        ]));
+        $notLinked = Registration::where('contact_email', $existing->email)->latest('id')->firstOrFail();
+        $this->assertNull($notLinked->user_id);
 
-        $this->actingAs($admin)->post(route('admin.manual-registration.store'), $payload);
+        // Email dan nomor cocok (setelah normalisasi 08/628) -> ditautkan.
+        $this->actingAs($admin)->post(route('admin.manual-registration.store'), $this->payload($package, [
+            $this->member('Nama Jamaah Kedua Berbeda', '0032'),
+        ], [
+            'email' => strtoupper($existing->email),
+            'phone' => '081299999999',
+        ]));
+        $linked = Registration::where('contact_phone', '081299999999')->latest('id')->firstOrFail();
+        $this->assertSame($existing->id, $linked->user_id);
 
         $existing->refresh();
-        $registration = Registration::latest('id')->first();
-
         $this->assertSame('Nama Akun Tersimpan', $existing->name);
-        $this->assertSame('081299999999', $existing->phone);
-        $this->assertSame($existing->id, $registration->user_id);
+        $this->assertSame('6281299999999', $existing->phone);
         $this->assertSame(1, User::where('email', $existing->email)->count());
     }
 
-    public function test_quota_rule_still_rejects_members_exceeding_remaining_quota(): void
+    public function test_quota_rule_rejects_member_when_package_quota_exhausted(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        $package = $this->makePackage(quota: 1);
+        $package = $this->makePackage(quota: 0);
 
-        $payload = $this->payload($package, [
-            $this->member('Jamaah Kuota Satu', '0041'),
-            $this->member('Jamaah Kuota Dua', '0042', 'istri'),
-        ], ['email' => 'kuota.lebih@zeintour.test']);
-
-        $response = $this->actingAs($admin)->post(route('admin.manual-registration.store'), $payload);
+        $response = $this->actingAs($admin)->post(route('admin.manual-registration.store'), $this->payload($package, [
+            $this->member('Jamaah Kuota Habis', '0041'),
+        ], ['email' => 'kuota.lebih@zeintour.test']));
 
         $response->assertSessionHas('error');
-        $this->assertStringContainsString('Sisa kuota paket', (string) session('error'));
+        $this->assertStringContainsString('kuota', (string) session('error'));
         $this->assertSame(0, Registration::where('package_id', $package->id)->count());
         $this->assertNull(User::where('email', 'kuota.lebih@zeintour.test')->first());
     }
 
-    public function test_email_and_phone_are_still_required(): void
+    public function test_email_validation_and_single_member_limit_are_enforced(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $package = $this->makePackage();
 
-        $payload = $this->payload($package, [
+        // Email tidak valid tetap ditolak validasi.
+        $response = $this->actingAs($admin)->post(route('admin.manual-registration.store'), $this->payload($package, [
             $this->member('Jamaah Tanpa Kontak', '0051'),
-        ], ['email' => '', 'phone' => '']);
+        ], ['email' => 'bukan-email', 'phone' => '']));
+        $response->assertSessionHasErrors('penanggung_jawab.email');
 
-        $response = $this->actingAs($admin)->post(route('admin.manual-registration.store'), $payload);
-
-        $response->assertSessionHasErrors(['penanggung_jawab.email', 'penanggung_jawab.phone']);
+        // Lebih dari satu jamaah ditolak oleh aturan single-jamaah.
+        $multi = $this->actingAs($admin)->post(route('admin.manual-registration.store'), $this->payload($package, [
+            $this->member('Jamaah Satu', '0052'),
+            $this->member('Jamaah Dua', '0053', 'istri'),
+        ]));
+        $multi->assertSessionHasErrors('members');
         $this->assertSame(0, Registration::where('package_id', $package->id)->count());
     }
 }

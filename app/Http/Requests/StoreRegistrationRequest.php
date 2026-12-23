@@ -37,6 +37,25 @@ class StoreRegistrationRequest extends FormRequest
                 }),
             ],
             'room_type' => ['nullable', 'string', 'in:quad,triple,double'],
+            'referral_code' => [
+                'nullable',
+                'string',
+                'max:50',
+                function ($attribute, $value, $fail) {
+                    $normalized = strtoupper(trim((string) $value));
+                    if ($normalized === '') {
+                        return;
+                    }
+                    $exists = \App\Models\User::where('role', 'agen')
+                        ->where('agent_code', $normalized)
+                        ->where('agent_status', 'approved')
+                        ->where('is_active', true)
+                        ->exists();
+                    if (!$exists) {
+                        $fail('Kode referral agen tidak valid atau sudah tidak aktif.');
+                    }
+                },
+            ],
             'members' => ['required', 'array', 'min:1'],
             'members.*.name' => ['required', 'string', 'max:255'],
             'members.*.birth_place' => ['required', 'string', 'max:100'],

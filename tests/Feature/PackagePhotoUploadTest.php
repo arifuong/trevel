@@ -2,9 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Airline;
+use App\Models\Hotel;
 use App\Models\Package;
 use App\Models\PackageVariant;
-use App\Models\PackageVariantHotelPhoto;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -25,6 +26,20 @@ class PackagePhotoUploadTest extends TestCase
 
         $this->admin = User::factory()->create([
             'role' => 'admin',
+        ]);
+    }
+
+    private function makePackage(): Package
+    {
+        return Package::create([
+            'name' => 'PAKET UMROH SPESIAL 12 HARI',
+            'slug' => 'paket-umroh-spesial-12-hari',
+            'departure_date' => now()->addMonths(2)->format('Y-m-d'),
+            'duration' => 12,
+            'status' => 'aktif',
+            'price' => 0,
+            'facilities' => '-',
+            'quota' => 0,
         ]);
     }
 
@@ -68,22 +83,22 @@ class PackagePhotoUploadTest extends TestCase
         $response->assertSessionHasErrors('main_photo');
     }
 
-    public function test_2_and_3_admin_can_create_variant_with_photos_and_airline_logos(): void
+    public function test_2_and_3_admin_can_create_variant_with_main_photo_and_airlines(): void
     {
-        $package = Package::create([
-            'name' => 'PAKET UMROH SPESIAL 12 HARI',
-            'slug' => 'paket-umroh-spesial-12-hari',
-            'departure_date' => now()->addMonths(2)->format('Y-m-d'),
-            'duration' => 12,
+        $package = $this->makePackage();
+
+        $airlineDeparture = Airline::create([
+            'name' => 'Saudia Airlines',
+            'code' => 'SV',
             'status' => 'aktif',
-            'price' => 0,
-            'facilities' => '-',
-            'quota' => 0,
+        ]);
+        $airlineReturn = Airline::create([
+            'name' => 'Garuda Indonesia',
+            'code' => 'GA',
+            'status' => 'aktif',
         ]);
 
         $variantPhoto = UploadedFile::fake()->image('vip_main.jpg', 800, 600);
-        $depLogo = UploadedFile::fake()->image('saudia_logo.png', 200, 100);
-        $retLogo = UploadedFile::fake()->image('garuda_logo.png', 200, 100);
 
         $response = $this->actingAs($this->admin)->post(route('admin.packages.variants.store', $package), [
             'name' => 'VIP',
@@ -91,90 +106,84 @@ class PackagePhotoUploadTest extends TestCase
             'quota' => 15,
             'status' => 'aktif',
             'main_photo' => $variantPhoto,
-            'airline_departure' => 'Saudia Airlines Direct',
-            'airline_departure_logo' => $depLogo,
-            'airline_return' => 'Garuda Indonesia Direct',
-            'airline_return_logo' => $retLogo,
+            'airline_ids' => [$airlineDeparture->id, $airlineReturn->id],
             'prices' => [
-                ['room_type' => 'quad', 'normal_price' => 42000000, 'promo_price' => 40000000, 'is_active' => '1'],
+                ['room_type' => 'quad', 'normal_price' => 42000000, 'promo_price' => 40000000, 'has_promo' => '1', 'is_active' => '1'],
             ],
         ]);
 
         $response->assertRedirect(route('admin.packages.show', $package));
 
-        $variant = PackageVariant::where('package_id', $package->id)->where('name', 'VIP')->first();
-        $this->assertNotNull($variant);
+        $variant = PackageVariant::where('package_id', $package->id)->where('name', 'VIP')->firstOrFail();
 
-        // Verify storage files
+        // Verify storage file
         Storage::disk('public')->assertExists($variant->main_photo);
-        Storage::disk('public')->assertExists($variant->airline_departure_logo);
-        Storage::disk('public')->assertExists($variant->airline_return_logo);
+
+        // Verify airline relations (many-to-many)
+        $this->assertEqualsCanonicalizing(
+            [$airlineDeparture->id, $airlineReturn->id],
+            $variant->airlines()->pluck('airlines.id')->all()
+        );
     }
 
-    public function test_4_and_5_admin_can_upload_categorized_makkah_and_madinah_hotel_photos_without_collision(): void
+    public function test_4_and_5_admin_can_assign_master_hotels_and_hotel_photos_are_reused(): void
     {
-        $package = Package::create([
-            'name' => 'PAKET UMROH SPESIAL 12 HARI',
-            'slug' => 'paket-umroh-spesial-12-hari',
-            'departure_date' => now()->addMonths(2)->format('Y-m-d'),
-            'duration' => 12,
+        $package = $this->makePackage();
+
+        $makkahHotel = Hotel::create([
+            'name' => 'Dar Al Eiman Royal',
+            'city' => 'makkah',
+            'star_rating' => 'Bintang 5',
             'status' => 'aktif',
-            'price' => 0,
-            'facilities' => '-',
-            'quota' => 0,
+        ]);
+        $madinahHotel = Hotel::create([
+            'name' => 'Millennium Al Aqiq',
+            'city' => 'madinah',
+            'star_rating' => 'Bintang 5',
+            'status' => 'aktif',
         ]);
 
+        // Foto hotel dikelola di master hotel, bukan lagi di sub-paket.
+        $hotelResponse = $this->actingAs($this->admin)->put(route('admin.hotels.update', $makkahHotel), [
+            'name' => 'Dar Al Eiman Royal',
+            'city' => 'makkah',
+            'star_rating' => 'Bintang 5',
+            'status' => 'aktif',
+            'gallery_photos' => [
+                UploadedFile::fake()->image('makkah_main.jpg'),
+                UploadedFile::fake()->image('makkah_room.jpg'),
+            ],
+        ]);
+        $hotelResponse->assertRedirect(route('admin.hotels.index'));
+
+        $makkahHotel->refresh();
+        $this->assertCount(2, $makkahHotel->photos);
+
+        foreach ($makkahHotel->photos as $photo) {
+            Storage::disk('public')->assertExists($photo->photo_path);
+            $this->assertEquals('gallery', $photo->category);
+        }
+
+        // Sub-paket cukup menautkan hotel master.
         $response = $this->actingAs($this->admin)->post(route('admin.packages.variants.store', $package), [
             'name' => 'VIP',
             'quota' => 15,
             'status' => 'aktif',
-            'hotel_makkah_name' => 'Dar Al Eiman Royal',
-            'hotel_makkah_star' => 'Bintang 5',
-            'hotel_makkah_main_photo' => UploadedFile::fake()->image('makkah_main.jpg'),
-            'hotel_makkah_building_photo' => UploadedFile::fake()->image('makkah_bldg.jpg'),
-            'hotel_makkah_room_photo' => UploadedFile::fake()->image('makkah_room.jpg'),
-            'hotel_makkah_dining_photo' => UploadedFile::fake()->image('makkah_dining.jpg'),
-            'hotel_makkah_facility_photo' => UploadedFile::fake()->image('makkah_fac.jpg'),
-            'hotel_madinah_name' => 'Millennium Al Aqiq',
-            'hotel_madinah_star' => 'Bintang 5',
-            'hotel_madinah_main_photo' => UploadedFile::fake()->image('madinah_main.jpg'),
-            'hotel_madinah_room_photo' => UploadedFile::fake()->image('madinah_room.jpg'),
+            'hotel_makkah_id' => $makkahHotel->id,
+            'hotel_madinah_id' => $madinahHotel->id,
         ]);
 
         $response->assertRedirect(route('admin.packages.show', $package));
 
-        $variant = PackageVariant::where('package_id', $package->id)->where('name', 'VIP')->first();
-        $this->assertNotNull($variant);
-
-        $makkahPhotos = $variant->hotelPhotos()->where('hotel_type', 'makkah')->get();
-        $madinahPhotos = $variant->hotelPhotos()->where('hotel_type', 'madinah')->get();
-
-        $this->assertCount(5, $makkahPhotos);
-        $this->assertCount(2, $madinahPhotos);
-
-        foreach ($makkahPhotos as $photo) {
-            Storage::disk('public')->assertExists($photo->photo_path);
-            $this->assertEquals('makkah', $photo->hotel_type);
-        }
-
-        foreach ($madinahPhotos as $photo) {
-            Storage::disk('public')->assertExists($photo->photo_path);
-            $this->assertEquals('madinah', $photo->hotel_type);
-        }
+        $variant = PackageVariant::where('package_id', $package->id)->where('name', 'VIP')->firstOrFail();
+        $this->assertEquals($makkahHotel->id, $variant->hotel_makkah_id);
+        $this->assertEquals($madinahHotel->id, $variant->hotel_madinah_id);
+        $this->assertCount(2, $variant->hotelMakkah->photos);
     }
 
     public function test_6_editing_variant_replaces_main_photo_and_deletes_old_file(): void
     {
-        $package = Package::create([
-            'name' => 'PAKET UMROH SPESIAL 12 HARI',
-            'slug' => 'paket-umroh-spesial-12-hari',
-            'departure_date' => now()->addMonths(2)->format('Y-m-d'),
-            'duration' => 12,
-            'status' => 'aktif',
-            'price' => 0,
-            'facilities' => '-',
-            'quota' => 0,
-        ]);
+        $package = $this->makePackage();
 
         $oldPhoto = UploadedFile::fake()->image('old_main.jpg')->store('packages/variants/photos', 'public');
 
@@ -208,35 +217,34 @@ class PackagePhotoUploadTest extends TestCase
         $this->assertNotEquals($oldPhoto, $variant->main_photo);
     }
 
-    public function test_7_admin_can_delete_individual_hotel_photo(): void
+    public function test_7_deleting_variant_removes_its_main_photo_and_keeps_master_hotel(): void
     {
-        $package = Package::create([
-            'name' => 'PAKET UMROH SPESIAL 12 HARI',
-            'slug' => 'paket-umroh-spesial-12-hari',
-            'departure_date' => now()->addMonths(2)->format('Y-m-d'),
-            'duration' => 12,
+        $package = $this->makePackage();
+
+        $hotel = Hotel::create([
+            'name' => 'Hotel Tetap Ada',
+            'city' => 'makkah',
+            'star_rating' => 'Bintang 5',
             'status' => 'aktif',
-            'price' => 0,
-            'facilities' => '-',
-            'quota' => 0,
         ]);
 
+        $variantPhoto = UploadedFile::fake()->image('variant.jpg')->store('packages/variants/photos', 'public');
         $variant = $package->variants()->create([
             'name' => 'VIP',
-            'slug' => 'vip-12h',
+            'slug' => 'vip-hotel',
             'quota' => 10,
             'status' => 'aktif',
+            'main_photo' => $variantPhoto,
+            'hotel_makkah_id' => $hotel->id,
         ]);
 
-        $hotelPath = UploadedFile::fake()->image('hotel.jpg')->store('packages/variants/hotels/makkah', 'public');
-        $hotelPhoto = $variant->hotelPhotos()->create(['hotel_type' => 'makkah', 'photo_path' => $hotelPath, 'category' => 'room']);
+        Storage::disk('public')->assertExists($variantPhoto);
 
-        Storage::disk('public')->assertExists($hotelPath);
+        $response = $this->actingAs($this->admin)->delete(route('admin.packages.variants.destroy', [$package, $variant]));
 
-        // Delete hotel photo
-        $delHotelResponse = $this->actingAs($this->admin)->delete(route('admin.packages.variants.hotel-photos.destroy', [$package, $variant, $hotelPhoto]));
-        $delHotelResponse->assertRedirect();
-        Storage::disk('public')->assertMissing($hotelPath);
-        $this->assertDatabaseMissing('package_variant_hotel_photos', ['id' => $hotelPhoto->id]);
+        $response->assertRedirect(route('admin.packages.show', $package));
+        Storage::disk('public')->assertMissing($variantPhoto);
+        $this->assertDatabaseMissing('package_variants', ['id' => $variant->id]);
+        $this->assertDatabaseHas('hotels', ['id' => $hotel->id]);
     }
 }

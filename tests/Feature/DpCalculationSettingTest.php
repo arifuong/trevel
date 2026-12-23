@@ -152,7 +152,7 @@ class DpCalculationSettingTest extends TestCase
         // Guest
         $this->post(route('logout'));
         $resGuest = $this->get(route('admin.settings.index'));
-        $resGuest->assertRedirect(route('admin.login'));
+        $resGuest->assertRedirect(route('login'));
     }
 
     public function test_registration_calculates_dp_amount_correctly_and_dynamically(): void

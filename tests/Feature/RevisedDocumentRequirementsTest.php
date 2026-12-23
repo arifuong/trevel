@@ -333,7 +333,7 @@ class RevisedDocumentRequirementsTest extends TestCase
             'name' => 'Anak Test Ijazah',
             'nik' => '3201010101900002',
             'no_kk' => '3201010101900001',
-            'relationship' => 'anak',
+            'relationship' => 'diri_sendiri',
             'has_ktp' => false,
             'document_status' => RegistrationMember::DOC_STATUS_MENUNGGU_VERIFIKASI,
         ]);

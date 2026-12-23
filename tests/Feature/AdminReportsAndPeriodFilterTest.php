@@ -253,7 +253,7 @@ class AdminReportsAndPeriodFilterTest extends TestCase
         $this->assertStringContainsString('text/csv', $csvResponse->headers->get('Content-Type'));
         $this->assertStringContainsStringIgnoringCase('Laporan_Pendaftaran_Jamaah', $csvResponse->headers->get('Content-Disposition'));
         $content = $csvResponse->streamedContent();
-        $this->assertStringContainsString($this->jamaah->name, $content);
+        $this->assertStringContainsString('Haji Jamaah Export', $content);
         $this->assertStringContainsString($reg->registration_number, $content);
 
         // PDF Export
@@ -515,9 +515,9 @@ class AdminReportsAndPeriodFilterTest extends TestCase
         $response->assertViewHas('totalPeriodRegistrations', 1);
         $response->assertViewHas('totalPeriodIncome', 12000000.0);
 
-        $response->assertSee('registrationChartDesktop');
-        $response->assertSee('paymentChartDesktop');
-        $response->assertSee('Tren &amp; Analitik Kinerja', false);
+        $response->assertSee('registrationChartMobile');
+        $response->assertSee('paymentChartMobile');
+        $response->assertSee('Grafik Tren &amp; Analisis', false);
         $response->assertSee('Rp 12.000.000');
     }
 

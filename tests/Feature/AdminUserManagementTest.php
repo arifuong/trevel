@@ -81,8 +81,8 @@ class AdminUserManagementTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('admin.users.index'));
 
         $response->assertOk();
-        $response->assertSee('Manajemen Jamaah');
-        $response->assertSee('Kelola dan lihat seluruh jamaah yang telah terdaftar dalam sistem.');
+        $response->assertSee('Akun Jamaah');
+        $response->assertSee('Kelola akun login jamaah dan lihat pendaftaran yang terhubung ke setiap akun.');
         $response->assertSee('Arif Hasbi');
         $response->assertSee('Ahmad Fauzan');
         $response->assertSee('Lihat Detail');
@@ -95,11 +95,11 @@ class AdminUserManagementTest extends TestCase
     {
         // Guest
         $guestResponse = $this->get(route('admin.users.index'));
-        $guestResponse->assertRedirect(route('admin.login'));
+        $guestResponse->assertRedirect(route('login'));
 
         // Jamaah biasa
         $jamaahResponse = $this->actingAs($this->jamaah1)->get(route('admin.users.index'));
-        $jamaahResponse->assertRedirect(route('admin.login'));
+        $jamaahResponse->assertRedirect(route('login'));
     }
 
     /**
@@ -305,6 +305,6 @@ class AdminUserManagementTest extends TestCase
             'member' => $member->id,
             'type' => 'ktp_file',
         ]));
-        $jamaahRes->assertRedirect(route('admin.login'));
+        $jamaahRes->assertRedirect(route('login'));
     }
 }

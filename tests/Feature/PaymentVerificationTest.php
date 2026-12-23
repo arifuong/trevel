@@ -142,7 +142,7 @@ class PaymentVerificationTest extends TestCase
         $resGuest = $this->post(route('admin.payments.verify', $payment), [
             'action' => 'approve',
         ]);
-        $resGuest->assertRedirect(route('admin.login'));
+        $resGuest->assertRedirect(route('login'));
 
         // Regular Jamaah Web Request
         $resJamaah = $this->actingAs($this->jamaah1)->post(route('admin.payments.verify', $payment), [

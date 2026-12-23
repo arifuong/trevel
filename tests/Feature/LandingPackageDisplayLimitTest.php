@@ -62,7 +62,7 @@ class LandingPackageDisplayLimitTest extends TestCase
         return $matches[0];
     }
 
-    public function test_three_or_fewer_packages_are_all_shown_without_catalog_button(): void
+    public function test_three_or_fewer_packages_are_all_shown_in_carousel_with_catalog_button(): void
     {
         $names = $this->createActivePackages(3);
 
@@ -75,11 +75,12 @@ class LandingPackageDisplayLimitTest extends TestCase
             $this->assertStringContainsString($name, $section);
         }
 
-        $this->assertStringNotContainsString('Lihat semua paket', $section);
-        $this->assertStringNotContainsString('hidden lg:flex', $section);
+        $this->assertStringContainsString('data-package-carousel', $section);
+        $this->assertStringContainsString('Lihat Semua Paket Umroh', $section);
+        $this->assertStringContainsString('data-carousel-pagination', $section);
     }
 
-    public function test_four_to_six_packages_show_mobile_limit_and_hide_button_on_desktop(): void
+    public function test_four_to_six_packages_are_all_shown_in_carousel_with_catalog_button(): void
     {
         $names = $this->createActivePackages(5);
 
@@ -92,12 +93,11 @@ class LandingPackageDisplayLimitTest extends TestCase
             $this->assertStringContainsString($name, $section);
         }
 
-        $this->assertStringContainsString('Lihat semua paket', $section);
-        $this->assertStringContainsString('flex justify-center lg:hidden', $section);
-        $this->assertSame(2, substr_count($section, 'hidden lg:flex'));
+        $this->assertStringContainsString('Lihat Semua Paket Umroh', $section);
+        $this->assertStringContainsString('data-carousel-pagination', $section);
     }
 
-    public function test_more_than_six_packages_render_only_six_on_landing_with_button_for_mobile_and_desktop(): void
+    public function test_more_than_six_packages_are_all_shown_in_carousel_and_in_catalog(): void
     {
         $names = $this->createActivePackages(8);
 
@@ -106,15 +106,11 @@ class LandingPackageDisplayLimitTest extends TestCase
         $response->assertOk();
         $section = $this->packageSection($response->getContent());
 
-        foreach (array_slice($names, 0, 6) as $name) {
+        foreach ($names as $name) {
             $this->assertStringContainsString($name, $section);
         }
-        $this->assertStringNotContainsString($names[6], $section);
-        $this->assertStringNotContainsString($names[7], $section);
 
-        $this->assertStringContainsString('Lihat semua paket', $section);
-        $this->assertStringNotContainsString('flex justify-center lg:hidden', $section);
-        $this->assertSame(3, substr_count($section, 'hidden lg:flex'));
+        $this->assertStringContainsString('Lihat Semua Paket Umroh', $section);
 
         $catalog = $this->get(route('paket'));
         $catalog->assertOk();

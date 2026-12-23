@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_PencarianData"
+                  targetNamespace="http://zeintour.co.id/bpmn/pencarian-data"
+                  exporter="Antigravity BPMN Generator"
+                  exporterVersion="1.0">
+  <bpmn:collaboration id="Collaboration_3_7">
+    <bpmn:participant id="Participant_3_7" name="PT Zein Internasional" processRef="Process_3_7" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_3_7" name="Pencarian Data" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_3_7">
+      <bpmn:lane id="Lane_Admin_3_7" name="Admin">
+        <bpmn:flowNodeRef>Start_3_7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A_Login_3_7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A_Dashboard_3_7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A_BukaDaftar_3_7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A_InputCari_3_7</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem_3_7" name="Sistem Zein Tour">
+        <bpmn:flowNodeRef>Task_S_ValAuth_3_7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_S_Cari_3_7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Found_3_7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_S_TampilHasil_3_7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Found_3_7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_S_InfoKosong_3_7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Empty_3_7</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:dataStoreReference id="DSRef_3_7" name="Basis Data Zein Tour" dataStoreRef="DS_3_7" />
+    <bpmn:startEvent id="Start_3_7" name="Mulai"><bpmn:outgoing>F37_1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:userTask id="Task_A_Login_3_7" name="Login ke Sistem"><bpmn:incoming>F37_1</bpmn:incoming><bpmn:outgoing>F37_2</bpmn:outgoing></bpmn:userTask>
+    <bpmn:serviceTask id="Task_S_ValAuth_3_7" name="Memvalidasi Autentikasi"><bpmn:incoming>F37_2</bpmn:incoming><bpmn:outgoing>F37_3</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:userTask id="Task_A_Dashboard_3_7" name="Mengakses Dashboard"><bpmn:incoming>F37_3</bpmn:incoming><bpmn:outgoing>F37_4</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="Task_A_BukaDaftar_3_7" name="Membuka Halaman Daftar Data"><bpmn:incoming>F37_4</bpmn:incoming><bpmn:outgoing>F37_5</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="Task_A_InputCari_3_7" name="Memasukkan Kata Kunci Pencarian"><bpmn:incoming>F37_5</bpmn:incoming><bpmn:outgoing>F37_6</bpmn:outgoing></bpmn:userTask>
+    <bpmn:serviceTask id="Task_S_Cari_3_7" name="Memproses Pencarian pada Basis Data"><bpmn:incoming>F37_6</bpmn:incoming><bpmn:outgoing>F37_7</bpmn:outgoing><bpmn:property id="Prop_37" name="__targetRef_placeholder" /><bpmn:dataInputAssociation id="DA_37_Read"><bpmn:sourceRef>DSRef_3_7</bpmn:sourceRef><bpmn:targetRef>Prop_37</bpmn:targetRef></bpmn:dataInputAssociation></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Found_3_7" name="Apakah data ditemukan?"><bpmn:incoming>F37_7</bpmn:incoming><bpmn:outgoing>F37_Ya</bpmn:outgoing><bpmn:outgoing>F37_Tidak</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_S_TampilHasil_3_7" name="Menampilkan Hasil Pencarian"><bpmn:incoming>F37_Ya</bpmn:incoming><bpmn:outgoing>F37_Ya_End</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="End_Found_3_7" name="Pencarian Selesai"><bpmn:incoming>F37_Ya_End</bpmn:incoming></bpmn:endEvent>
+    <bpmn:serviceTask id="Task_S_InfoKosong_3_7" name="Menampilkan Informasi Data Tidak Tersedia"><bpmn:incoming>F37_Tidak</bpmn:incoming><bpmn:outgoing>F37_Tidak_End</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="End_Empty_3_7" name="Pencarian Selesai"><bpmn:incoming>F37_Tidak_End</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="F37_1" sourceRef="Start_3_7" targetRef="Task_A_Login_3_7" />
+    <bpmn:sequenceFlow id="F37_2" sourceRef="Task_A_Login_3_7" targetRef="Task_S_ValAuth_3_7" />
+    <bpmn:sequenceFlow id="F37_3" sourceRef="Task_S_ValAuth_3_7" targetRef="Task_A_Dashboard_3_7" />
+    <bpmn:sequenceFlow id="F37_4" sourceRef="Task_A_Dashboard_3_7" targetRef="Task_A_BukaDaftar_3_7" />
+    <bpmn:sequenceFlow id="F37_5" sourceRef="Task_A_BukaDaftar_3_7" targetRef="Task_A_InputCari_3_7" />
+    <bpmn:sequenceFlow id="F37_6" sourceRef="Task_A_InputCari_3_7" targetRef="Task_S_Cari_3_7" />
+    <bpmn:sequenceFlow id="F37_7" sourceRef="Task_S_Cari_3_7" targetRef="Gateway_Found_3_7" />
+    <bpmn:sequenceFlow id="F37_Ya" name="Ya" sourceRef="Gateway_Found_3_7" targetRef="Task_S_TampilHasil_3_7" />
+    <bpmn:sequenceFlow id="F37_Ya_End" sourceRef="Task_S_TampilHasil_3_7" targetRef="End_Found_3_7" />
+    <bpmn:sequenceFlow id="F37_Tidak" name="Tidak" sourceRef="Gateway_Found_3_7" targetRef="Task_S_InfoKosong_3_7" />
+    <bpmn:sequenceFlow id="F37_Tidak_End" sourceRef="Task_S_InfoKosong_3_7" targetRef="End_Empty_3_7" />
+  </bpmn:process>
+  <bpmn:dataStore id="DS_3_7" name="Basis Data Zein Tour" />
+</bpmn:definitions>

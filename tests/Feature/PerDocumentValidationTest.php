@@ -373,7 +373,7 @@ class PerDocumentValidationTest extends TestCase
         $response->assertOk();
         $response->assertSee('1. Dokumen Identitas Diri');
         $response->assertSee('Foto / Scan KTP');
-        $response->assertSee('Buka & Bandingkan Foto / Scan KTP', false);
+        $response->assertSee('Buka &amp; Bandingkan Foto / Scan KTP', false);
     }
 
     /**
@@ -416,7 +416,7 @@ class PerDocumentValidationTest extends TestCase
         $adminRes->assertOk();
         $adminRes->assertSee('Akta Kelahiran');
         $adminRes->assertSee('Pengganti KTP');
-        $adminRes->assertSee('Buka & Bandingkan Akta Kelahiran', false);
+        $adminRes->assertSee('Buka &amp; Bandingkan Akta Kelahiran', false);
 
         // Check Jamaah status page
         $statusRes = $this->actingAs($this->jamaah)
@@ -464,7 +464,7 @@ class PerDocumentValidationTest extends TestCase
         $adminRes->assertOk();
         $adminRes->assertSee('Ijazah');
         $adminRes->assertSee('Pengganti KTP');
-        $adminRes->assertSee('Buka & Bandingkan Ijazah', false);
+        $adminRes->assertSee('Buka &amp; Bandingkan Ijazah', false);
     }
 
     /**

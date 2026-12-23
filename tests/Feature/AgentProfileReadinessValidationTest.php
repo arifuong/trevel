@@ -57,4 +57,37 @@ class AgentProfileReadinessValidationTest extends TestCase
         $issuesPlus62 = $readiness->issues($agen2, 'Siti Aminah', '6281298765432');
         $this->assertArrayHasKey('phone', $issuesPlus62);
     }
+
+    public function test_agent_with_prior_registration_is_not_forced_to_update_profile_again(): void
+    {
+        $agen = User::factory()->agen()->create([
+            'name' => 'Agen Berkah',
+            'phone' => '081234567890',
+        ]);
+
+        $package = \App\Models\Package::create([
+            'name' => 'Paket Uji Agen',
+            'slug' => 'paket-uji-agen-' . uniqid(),
+            'package_type' => 'umrah',
+            'duration' => 9,
+            'price' => 25000000,
+            'quota' => 10,
+            'departure_date' => now()->addMonths(2),
+            'status' => 'aktif',
+            'facilities' => 'Hotel',
+        ]);
+
+        \App\Models\Registration::create([
+            'created_by' => $agen->id,
+            'agent_id' => $agen->id,
+            'registration_source' => 'agen',
+            'package_id' => $package->id,
+            'room_type' => 'quad',
+            'status' => \App\Models\Registration::STATUS_MENUNGGU_VERIFIKASI_DOKUMEN,
+        ]);
+
+        $this->actingAs($agen)
+            ->get(route('agen.manual-registration.create'))
+            ->assertOk();
+    }
 }

@@ -8,7 +8,19 @@ class PostTooLargeHandlingTest extends TestCase
 {
     private function oversizedContentLength(): int
     {
-        return 1024 * 1024 * 1024;
+        $configured = trim((string) ini_get('post_max_size'));
+        $bytes = 0;
+        if ($configured !== '') {
+            $unit = strtoupper(substr($configured, -1));
+            $bytes = match ($unit) {
+                'G' => (int) $configured * 1024 ** 3,
+                'M' => (int) $configured * 1024 ** 2,
+                'K' => (int) $configured * 1024,
+                default => (int) $configured,
+            };
+        }
+
+        return max($bytes, 1024 * 1024 * 1024) + 1024;
     }
 
     public function test_post_too_large_redirects_back_to_form_with_clear_message(): void

@@ -12,6 +12,7 @@ use App\Models\Package;
 use App\Models\PackageVariant;
 use App\Models\Registration;
 use App\Models\RegistrationMember;
+use App\Models\User;
 use App\Models\AuditLog;
 use App\Services\BookingStatusService;
 use App\Services\DocumentRequirementService;
@@ -88,6 +89,15 @@ class RegistrationController extends Controller
         $selectedRoomType = $request->query('room_type', 'quad');
         $documentTypes = DocumentType::all()->keyBy('code');
 
+        $referralAgentId = $request->session()->get('registration_referral_agent_id') ?: $user->referred_by_agent_id;
+        $referralAgent = $referralAgentId
+            ? User::where('id', $referralAgentId)
+                ->where('role', 'agen')
+                ->where('agent_status', 'approved')
+                ->where('is_active', true)
+                ->first()
+            : null;
+
         return view('jamaah.registration.create', [
             'user' => $user,
             'packages' => $packages,
@@ -96,6 +106,7 @@ class RegistrationController extends Controller
             'selectedVariantId' => $selectedVariantId,
             'selectedRoomType' => $selectedRoomType,
             'documentTypes' => $documentTypes,
+            'referralCode' => $referralAgent?->agent_code ?? '',
         ]);
     }
 
@@ -179,10 +190,26 @@ class RegistrationController extends Controller
             }
 
             // 1. Buat Pendaftaran Utama
-            // Referral dari link landing (session) diprioritaskan; jika tidak ada,
-            // gunakan agen yang terhubung ke akun jamaah seperti sebelumnya.
-            $referralAgentId = $request->session()->get('registration_referral_agent_id');
-            $agentId = $referralAgentId ?: $user->referred_by_agent_id;
+            // Prioritas referral: input kode referral pada form daftar paket ->
+            // session link landing (?ref=) -> agen yang terhubung ke akun jamaah.
+            $agentId = null;
+            if ($request->filled('referral_code')) {
+                $referralAgent = User::where('role', 'agen')
+                    ->where('agent_code', strtoupper(trim($request->input('referral_code'))))
+                    ->where('agent_status', 'approved')
+                    ->where('is_active', true)
+                    ->first();
+
+                if ($referralAgent) {
+                    $agentId = $referralAgent->id;
+                    if (!$user->referred_by_agent_id) {
+                        $user->forceFill(['referred_by_agent_id' => $referralAgent->id])->save();
+                    }
+                }
+            } else {
+                $referralAgentId = $request->session()->get('registration_referral_agent_id');
+                $agentId = $referralAgentId ?: $user->referred_by_agent_id;
+            }
 
             $registration = Registration::create([
                 'user_id' => $user->id,
@@ -365,7 +392,7 @@ class RegistrationController extends Controller
             DB::commit();
 
             // Referral sudah terpakai pada pendaftaran ini; bersihkan session.
-            $request->session()->forget('registration_referral_agent_id');
+            $request->session()->forget(['registration_referral_agent_id', 'registration_referral_code']);
 
             AuditLog::record('registration_created', "Pendaftaran {$registration->registration_number} dibuat melalui " . $registration->registration_source . '.', $registration);
 

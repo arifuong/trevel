@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Package;
 use App\Models\PackageVariant;
 use App\Models\Registration;
+use App\Models\Hotel;
+use App\Models\HotelPhoto;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -67,9 +69,20 @@ class PackageDeletionTest extends TestCase
         ]);
 
         $variantPhoto = UploadedFile::fake()->image('var_main.jpg')->store('packages/variants/photos', 'public');
-        $depLogo = UploadedFile::fake()->image('saudia.png')->store('packages/variants/airlines', 'public');
-        $retLogo = UploadedFile::fake()->image('garuda.png')->store('packages/variants/airlines', 'public');
-        $hotelPhotoPath = UploadedFile::fake()->image('hotel.jpg')->store('packages/variants/hotels/makkah', 'public');
+
+        // Hotel master bersifat reusable: tidak boleh ikut terhapus saat paket dihapus.
+        $hotel = Hotel::create([
+            'name' => 'Hotel Master Makkah',
+            'city' => 'makkah',
+            'star_rating' => 'Bintang 5',
+            'status' => 'aktif',
+        ]);
+        $hotelGalleryPath = UploadedFile::fake()->image('hotel_gallery.jpg')->store('hotels/photos', 'public');
+        $hotelPhoto = $hotel->photos()->create([
+            'photo_path' => $hotelGalleryPath,
+            'category' => 'gallery',
+            'sort_order' => 1,
+        ]);
 
         $variant = $package->variants()->create([
             'name' => 'VIP',
@@ -77,8 +90,7 @@ class PackageDeletionTest extends TestCase
             'quota' => 10,
             'status' => 'aktif',
             'main_photo' => $variantPhoto,
-            'airline_departure_logo' => $depLogo,
-            'airline_return_logo' => $retLogo,
+            'hotel_makkah_id' => $hotel->id,
         ]);
 
         $vPrice = $variant->prices()->create([
@@ -87,16 +99,13 @@ class PackageDeletionTest extends TestCase
             'is_active' => true,
         ]);
 
-        $hPhoto = $variant->hotelPhotos()->create(['hotel_type' => 'makkah', 'photo_path' => $hotelPhotoPath, 'category' => 'main']);
-        $vInc = $variant->includes()->create(['item' => 'Tiket PP']);
-        $vExc = $variant->excludes()->create(['item' => 'Paspor']);
+        $vInc = $variant->overrideIncludes()->create(['item' => 'Tiket PP']);
+        $vExc = $variant->overrideExcludes()->create(['item' => 'Paspor']);
 
         // Assert files exist before delete
         Storage::disk('public')->assertExists($packagePhoto);
         Storage::disk('public')->assertExists($variantPhoto);
-        Storage::disk('public')->assertExists($depLogo);
-        Storage::disk('public')->assertExists($retLogo);
-        Storage::disk('public')->assertExists($hotelPhotoPath);
+        Storage::disk('public')->assertExists($hotelGalleryPath);
 
         // Delete package
         $response = $this->actingAs($this->admin)->delete(route('admin.packages.destroy', $package));
@@ -108,16 +117,17 @@ class PackageDeletionTest extends TestCase
         $this->assertDatabaseMissing('packages', ['id' => $package->id]);
         $this->assertDatabaseMissing('package_variants', ['id' => $variant->id]);
         $this->assertDatabaseMissing('package_variant_prices', ['id' => $vPrice->id]);
-        $this->assertDatabaseMissing('package_variant_hotel_photos', ['id' => $hPhoto->id]);
         $this->assertDatabaseMissing('package_variant_includes', ['id' => $vInc->id]);
         $this->assertDatabaseMissing('package_variant_excludes', ['id' => $vExc->id]);
 
-        // Assert all physical files deleted from storage
+        // Assert package/variant physical files deleted from storage
         Storage::disk('public')->assertMissing($packagePhoto);
         Storage::disk('public')->assertMissing($variantPhoto);
-        Storage::disk('public')->assertMissing($depLogo);
-        Storage::disk('public')->assertMissing($retLogo);
-        Storage::disk('public')->assertMissing($hotelPhotoPath);
+
+        // Master hotel dan fotonya tetap utuh karena dipakai lintas paket.
+        $this->assertDatabaseHas('hotels', ['id' => $hotel->id]);
+        $this->assertDatabaseHas('hotel_photos', ['id' => $hotelPhoto->id]);
+        Storage::disk('public')->assertExists($hotelGalleryPath);
     }
 
     public function test_3_delete_rejected_if_package_or_variant_has_active_registrations(): void

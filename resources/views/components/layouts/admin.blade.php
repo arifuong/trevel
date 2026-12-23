@@ -21,6 +21,40 @@
             animation: pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
+        .portal-nav-link {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding-block: 0.5rem;
+            padding-inline: 0.125rem;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            line-height: 1.2;
+            color: rgb(255 255 255 / 0.62);
+            transition: color 0.18s ease;
+        }
+
+        .portal-nav-link:hover {
+            color: #fff;
+        }
+
+        .portal-nav-link[data-active='true'] {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .portal-nav-link[data-active='true']::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 2px;
+            border-radius: 2px;
+            background: var(--color-accent);
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .animate-pageIn {
                 animation: none !important;
@@ -320,53 +354,25 @@
          AGEN TOP NAVBAR (DESKTOP & MOBILE HAMBURGER)
          ═══════════════════════════════════════════════════════════════ --}}
     <header x-data="{ agenMenuOpen: false }" class="sticky top-0 z-40 bg-ink text-white border-b border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="h-16 flex items-center justify-between gap-4">
-                {{-- Brand & Badge --}}
-                <div class="flex items-center gap-6">
-                    <a href="{{ route('agen.bookings.index') }}" class="flex items-center gap-2.5 focus:outline-none shrink-0" aria-label="Beranda Agen">
-                        <img src="{{ asset('images/logo-zein.webp') }}"
-                             alt="Logo Zein Tour"
-                             class="h-8 w-auto brightness-0 invert object-contain"
-                             width="110"
-                             height="32">
-                        <span class="rounded-sm border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
-                            Agen
-                        </span>
-                    </a>
+        @php $currentUser = auth()->user(); @endphp
 
-                    {{-- Desktop Nav Links --}}
-                    <nav class="hidden lg:flex items-center gap-1" aria-label="Navigasi Agen">
-                        @foreach($adminNavItems as $nav)
-                            @php $isActive = request()->routeIs($nav['pattern']); @endphp
-                            <a href="{{ route($nav['route']) }}"
-                               class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors {{ $isActive ? 'bg-white/15 text-white' : 'text-white/75 hover:text-white hover:bg-white/10' }}">
-                                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="{{ $nav['icon_svg'] }}" />
-                                </svg>
-                                <span>{{ $nav['name'] }}</span>
-                            </a>
-                        @endforeach
-                    </nav>
-                </div>
+        {{-- Mobile Header (< md) --}}
+        <div class="md:hidden max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="h-14 flex items-center justify-between gap-3">
+                <a href="{{ route('agen.bookings.index') }}" class="flex items-center gap-2.5 focus:outline-none shrink-0" aria-label="Beranda Agen">
+                    <img src="{{ asset('images/logo-zein.webp') }}"
+                         alt="Logo Zein Tour"
+                         class="h-7 w-auto brightness-0 invert object-contain"
+                         width="110"
+                         height="28">
+                    <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50">
+                        Agen
+                    </span>
+                </a>
 
-                {{-- Desktop User & Logout --}}
-                <div class="hidden lg:flex items-center gap-3">
-                    <span class="text-xs text-white/75 font-medium truncate max-w-[160px]">{{ auth()->user()->name }}</span>
-                    <x-logout
-                        :action="route('logout')"
-                        heading="Keluar dari Portal Agen?"
-                        description="Anda akan mengakhiri sesi portal agen ini dan kembali ke halaman masuk."
-                        button-class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white/85 hover:text-white bg-white/10 hover:bg-white/15 border border-white/10 transition-colors cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
-                        <span>Keluar</span>
-                    </x-logout>
-                </div>
-
-                {{-- Mobile Hamburger Button --}}
                 <button type="button"
                         @click="agenMenuOpen = !agenMenuOpen"
-                        class="lg:hidden inline-flex items-center justify-center p-2 rounded-lg text-white/85 hover:text-white hover:bg-white/10 focus:outline-none cursor-pointer"
+                        class="inline-flex items-center justify-center p-2 rounded-lg text-white/85 hover:text-white hover:bg-white/10 focus:outline-none cursor-pointer"
                         :aria-expanded="agenMenuOpen.toString()"
                         aria-label="Buka menu navigasi agen">
                     <svg x-show="!agenMenuOpen" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -379,6 +385,69 @@
             </div>
         </div>
 
+        {{-- Desktop Header (>= md) — Persis sama dengan Portal Jamaah --}}
+        <div class="hidden md:block max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between gap-4 h-16">
+                {{-- Identitas portal --}}
+                <div class="flex items-center gap-4 lg:gap-6 min-w-0">
+                    <a href="{{ route('agen.bookings.index') }}"
+                       class="flex items-center gap-3 shrink-0 focus-visible:outline-white"
+                       aria-label="Beranda Portal Agen">
+                        <img src="{{ asset('images/logo-zein.webp') }}"
+                             alt="Zein Tour"
+                             class="h-7 w-auto brightness-0 invert object-contain"
+                             width="110"
+                             height="28">
+                        <span class="hidden sm:flex flex-col border-l border-white/15 pl-3 leading-none">
+                            <span class="text-[13px] font-semibold tracking-tight text-white">Portal Agen</span>
+                            <span class="mt-1 text-[10px] font-medium tracking-wide text-white/45">PT. Zein Internasional</span>
+                        </span>
+                    </a>
+
+                    {{-- Navigasi desktop --}}
+                    <nav class="hidden md:flex items-center gap-5 lg:gap-6 border-l border-white/10 pl-4 lg:pl-6"
+                         aria-label="Navigasi portal agen">
+                        @foreach($adminNavItems as $nav)
+                            @php $isActive = request()->routeIs($nav['pattern']); @endphp
+                            <a href="{{ route($nav['route']) }}"
+                               class="portal-nav-link"
+                               data-active="{{ $isActive ? 'true' : 'false' }}">
+                                {{ $nav['name'] }}
+                            </a>
+                        @endforeach
+                    </nav>
+                </div>
+
+                {{-- Akun & Keluar --}}
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <a href="{{ route('agen.account-settings.index') }}"
+                       title="Pengaturan akun agen"
+                       class="flex items-center gap-2.5 rounded-lg border border-white/15 bg-white/5 pl-1 pr-3 py-1 hover:bg-white/10 transition-colors">
+                        <span class="w-7 h-7 rounded-full bg-white/10 text-white flex items-center justify-center font-semibold text-[11px] overflow-hidden shrink-0">
+                            @if($currentUser?->avatar_url)
+                                <img src="{{ $currentUser->avatar_url }}" alt="{{ $currentUser->name }}" class="w-full h-full object-cover">
+                            @else
+                                {{ $currentUser?->initials ?? 'A' }}
+                            @endif
+                        </span>
+                        <span class="hidden sm:block text-[12px] font-medium text-white/85 truncate max-w-[120px]">
+                            {{ explode(' ', $currentUser?->name ?? 'Agen')[0] }}
+                        </span>
+                    </a>
+
+                    <x-logout
+                        :action="route('logout')"
+                        heading="Keluar dari Portal Agen?"
+                        description="Anda akan mengakhiri sesi portal agen ini dan kembali ke halaman masuk."
+                        title="Keluar dari akun"
+                        button-class="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-2 sm:px-3 py-1.5 text-[12px] font-medium text-white/65 hover:border-white/25 hover:text-white transition-colors cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
+                        <span class="hidden sm:inline">Keluar</span>
+                    </x-logout>
+                </div>
+            </div>
+        </div>
+
         {{-- Mobile Hamburger Dropdown --}}
         <div x-show="agenMenuOpen"
              x-cloak
@@ -388,7 +457,7 @@
              x-transition:leave="transition ease-in duration-100"
              x-transition:leave-start="opacity-100 translate-y-0"
              x-transition:leave-end="opacity-0 -translate-y-2"
-             class="lg:hidden border-t border-white/10 bg-ink px-4 py-3 space-y-1">
+             class="md:hidden border-t border-white/10 bg-ink px-4 py-3 space-y-1">
             @foreach($adminNavItems as $nav)
                 @php $isActive = request()->routeIs($nav['pattern']); @endphp
                 <a href="{{ route($nav['route']) }}"

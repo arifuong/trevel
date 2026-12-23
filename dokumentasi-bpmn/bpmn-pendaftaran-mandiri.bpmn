@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_PendaftaranMandiri"
+                  targetNamespace="http://zeintour.co.id/bpmn/pendaftaran-mandiri"
+                  exporter="Antigravity BPMN Generator"
+                  exporterVersion="1.0">
+
+  <bpmn:collaboration id="Collaboration_Mandiri">
+    <bpmn:participant id="Participant_ZeinTour_Mandiri" name="PT Zein Internasional" processRef="Process_PendaftaranMandiri" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_PendaftaranMandiri" name="Pendaftaran Jamaah secara Mandiri" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Mandiri">
+      <bpmn:lane id="Lane_Jamaah" name="Jamaah">
+        <bpmn:flowNodeRef>StartEvent_Jamaah</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_J_AksesPortal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_J_LoginDaftar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_J_PilihPaket</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_J_IsiForm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_J_LengkapiDok</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_J_Kirim</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem_Mandiri" name="Sistem">
+        <bpmn:flowNodeRef>Task_S_Terima</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_S_Validasi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Validasi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_S_Simpan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_S_InfoBerhasil</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Berhasil</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_S_PesanTolak</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Ditolak</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:dataStoreReference id="DataStoreRef_Mandiri" name="Basis Data Zein Tour" dataStoreRef="DataStore_Mandiri" />
+
+    <!-- Lane Jamaah -->
+    <bpmn:startEvent id="StartEvent_Jamaah" name="Mulai">
+      <bpmn:outgoing>Flow_J1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_J_AksesPortal" name="Mengakses Portal Pendaftaran">
+      <bpmn:incoming>Flow_J1</bpmn:incoming>
+      <bpmn:outgoing>Flow_J2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_J_LoginDaftar" name="Registrasi Akun atau Login">
+      <bpmn:incoming>Flow_J2</bpmn:incoming>
+      <bpmn:outgoing>Flow_J3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_J_PilihPaket" name="Memilih Paket Umrah">
+      <bpmn:incoming>Flow_J3</bpmn:incoming>
+      <bpmn:outgoing>Flow_J4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_J_IsiForm" name="Mengisi Formulir Pendaftaran">
+      <bpmn:incoming>Flow_J4</bpmn:incoming>
+      <bpmn:outgoing>Flow_J5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_J_LengkapiDok" name="Melengkapi Data Peserta &amp; Dokumen">
+      <bpmn:incoming>Flow_J5</bpmn:incoming>
+      <bpmn:outgoing>Flow_J6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_J_Kirim" name="Mengirim Data Pendaftaran">
+      <bpmn:incoming>Flow_J6</bpmn:incoming>
+      <bpmn:outgoing>Flow_To_Sys</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <!-- Lane Sistem -->
+    <bpmn:serviceTask id="Task_S_Terima" name="Menerima Data Pendaftaran">
+      <bpmn:incoming>Flow_To_Sys</bpmn:incoming>
+      <bpmn:outgoing>Flow_S1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_S_Validasi" name="Memvalidasi Data dan Nomor Identitas">
+      <bpmn:incoming>Flow_S1</bpmn:incoming>
+      <bpmn:outgoing>Flow_S2</bpmn:outgoing>
+      <bpmn:property id="Prop_Val_Mandiri" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataAssoc_Read_Mandiri">
+        <bpmn:sourceRef>DataStoreRef_Mandiri</bpmn:sourceRef>
+        <bpmn:targetRef>Prop_Val_Mandiri</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Validasi" name="Data valid dan identitas belum terdaftar?">
+      <bpmn:incoming>Flow_S2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Ya</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Tidak</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:serviceTask id="Task_S_Simpan" name="Menyimpan Data Pendaftaran Mandiri">
+      <bpmn:incoming>Flow_Ya</bpmn:incoming>
+      <bpmn:outgoing>Flow_Ya_1</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataAssoc_Write_Mandiri">
+        <bpmn:targetRef>DataStoreRef_Mandiri</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_S_InfoBerhasil" name="Menampilkan Informasi Keberhasilan Pendaftaran">
+      <bpmn:incoming>Flow_Ya_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Ya_End</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Berhasil" name="Pendaftaran Berhasil">
+      <bpmn:incoming>Flow_Ya_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:serviceTask id="Task_S_PesanTolak" name="Menampilkan Pesan Penolakan">
+      <bpmn:incoming>Flow_Tidak</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tidak_End</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Ditolak" name="Pendaftaran Ditolak">
+      <bpmn:incoming>Flow_Tidak_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_J1" sourceRef="StartEvent_Jamaah" targetRef="Task_J_AksesPortal" />
+    <bpmn:sequenceFlow id="Flow_J2" sourceRef="Task_J_AksesPortal" targetRef="Task_J_LoginDaftar" />
+    <bpmn:sequenceFlow id="Flow_J3" sourceRef="Task_J_LoginDaftar" targetRef="Task_J_PilihPaket" />
+    <bpmn:sequenceFlow id="Flow_J4" sourceRef="Task_J_PilihPaket" targetRef="Task_J_IsiForm" />
+    <bpmn:sequenceFlow id="Flow_J5" sourceRef="Task_J_IsiForm" targetRef="Task_J_LengkapiDok" />
+    <bpmn:sequenceFlow id="Flow_J6" sourceRef="Task_J_LengkapiDok" targetRef="Task_J_Kirim" />
+    <bpmn:sequenceFlow id="Flow_To_Sys" sourceRef="Task_J_Kirim" targetRef="Task_S_Terima" />
+    <bpmn:sequenceFlow id="Flow_S1" sourceRef="Task_S_Terima" targetRef="Task_S_Validasi" />
+    <bpmn:sequenceFlow id="Flow_S2" sourceRef="Task_S_Validasi" targetRef="Gateway_Validasi" />
+    <bpmn:sequenceFlow id="Flow_Ya" name="Ya" sourceRef="Gateway_Validasi" targetRef="Task_S_Simpan" />
+    <bpmn:sequenceFlow id="Flow_Ya_1" sourceRef="Task_S_Simpan" targetRef="Task_S_InfoBerhasil" />
+    <bpmn:sequenceFlow id="Flow_Ya_End" sourceRef="Task_S_InfoBerhasil" targetRef="EndEvent_Berhasil" />
+    <bpmn:sequenceFlow id="Flow_Tidak" name="Tidak" sourceRef="Gateway_Validasi" targetRef="Task_S_PesanTolak" />
+    <bpmn:sequenceFlow id="Flow_Tidak_End" sourceRef="Task_S_PesanTolak" targetRef="EndEvent_Ditolak" />
+  </bpmn:process>
+
+  <bpmn:dataStore id="DataStore_Mandiri" name="Basis Data Zein Tour" />
+</bpmn:definitions>

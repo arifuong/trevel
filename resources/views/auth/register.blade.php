@@ -299,6 +299,31 @@
                             </p>
                         </div>
 
+                        <div class="field">
+                            <label for="referral_code" class="field-label">Kode referral agen <span class="font-normal text-text-muted">(opsional)</span></label>
+                            <div class="relative">
+                                <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted lg:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/>
+                                </svg>
+                                <input type="text"
+                                       id="referral_code"
+                                       name="referral_code"
+                                       value="{{ old('referral_code', $referralCode ?? '') }}"
+                                       autocomplete="off"
+                                       class="min-h-12 w-full rounded-lg border border-border-strong bg-white py-2.5 pl-11 pr-3.5 font-mono text-sm uppercase tracking-wider lg:min-h-0 lg:pl-3.5"
+                                       placeholder="Contoh: ZEIN000001">
+                            </div>
+                            @error('referral_code')
+                                <p class="field-error flex items-center gap-1.5">
+                                    <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.007v.008H12v-.008z"/></svg>
+                                    <span>{{ $message }}</span>
+                                </p>
+                            @else
+                                <p class="field-hint">Isi jika Anda menerima kode referral dari agen, atau biarkan kosong.</p>
+                            @enderror
+                        </div>
+
                         <button type="submit"
                                 :class="isSubmitting ? 'pointer-events-none opacity-70' : ''"
                                 class="btn btn-primary btn-lg min-h-12 w-full rounded-xl shadow-[0_14px_28px_-16px_rgba(20,82,60,0.65)] lg:min-h-0 lg:rounded-lg lg:shadow-none">

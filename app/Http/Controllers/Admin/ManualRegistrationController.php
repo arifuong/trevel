@@ -85,6 +85,7 @@ class ManualRegistrationController extends Controller
             'selectedVariantId' => $selectedVariantId,
             'selectedRoomType' => $selectedRoomType,
             'documentTypes' => $documentTypes,
+            'referralCode' => $request->user()->isAgen() ? (string) ($request->user()->agent_code ?? '') : '',
             'manualRegistrationStoreRoute' => $request->user()->isAgen()
                 ? 'agen.manual-registration.store'
                 : 'admin.manual-registration.store',
@@ -150,6 +151,29 @@ class ManualRegistrationController extends Controller
             ...($request->user()->isAdmin() ? [
                 'registration_source' => 'required|in:walk_in,whatsapp,telepon',
             ] : []),
+            'referral_code' => [
+                'nullable',
+                'string',
+                'max:50',
+                function ($attribute, $value, $fail) use ($request) {
+                    // Pendaftaran agen selalu diatribusikan ke agen yang sedang login.
+                    if ($request->user()->isAgen()) {
+                        return;
+                    }
+                    $normalized = strtoupper(trim((string) $value));
+                    if ($normalized === '') {
+                        return;
+                    }
+                    $exists = User::where('role', 'agen')
+                        ->where('agent_code', $normalized)
+                        ->where('agent_status', 'approved')
+                        ->where('is_active', true)
+                        ->exists();
+                    if (!$exists) {
+                        $fail('Kode referral agen tidak valid atau sudah tidak aktif.');
+                    }
+                },
+            ],
             
             'members' => 'required|array|size:1',
             'members.*.name' => 'required|string|max:255',
@@ -179,6 +203,7 @@ class ManualRegistrationController extends Controller
             'penanggung_jawab.email.max' => 'Email akun jamaah terlalu panjang.',
             'penanggung_jawab.phone.required_without' => 'Agen wajib mengisi email atau nomor WhatsApp jamaah.',
             'penanggung_jawab.phone.max' => 'No. WhatsApp akun jamaah terlalu panjang.',
+            'referral_code.max' => 'Kode referral agen maksimal 50 karakter.',
             'package_id.required' => 'Paket wajib dipilih.',
             'package_id.exists' => 'Paket yang dipilih tidak ditemukan.',
             'members.required' => 'Data satu jamaah wajib diisi.',
@@ -271,14 +296,31 @@ class ManualRegistrationController extends Controller
                 }
             }
 
+            // Atribusi agen: agen selalu atas nama dirinya sendiri; Admin/Super Admin
+            // dapat mengaitkan pendaftaran ke agen lewat kode referral (opsional).
+            $referralAgentId = null;
+            if ($currentUser->isAgen()) {
+                $referralAgentId = $currentUser->id;
+            } elseif ($request->filled('referral_code')) {
+                $referralAgentId = User::where('role', 'agen')
+                    ->where('agent_code', strtoupper(trim((string) $request->input('referral_code'))))
+                    ->where('agent_status', 'approved')
+                    ->where('is_active', true)
+                    ->value('id');
+            }
+
+            if ($user && $referralAgentId && !$user->referred_by_agent_id) {
+                $user->forceFill(['referred_by_agent_id' => $referralAgentId])->save();
+            }
+
             // Inisialisasi Pendaftaran
             $registration = Registration::create([
                 'user_id' => $user?->id,
                 'contact_email' => $contactEmail,
                 'contact_phone' => $contactPhone,
                 'created_by' => $currentUser->id,
-                'agent_id' => $currentUser->isAgen() ? $currentUser->id : null,
-                'registration_source' => $currentUser->isAgen() ? 'agen' : $request->input('registration_source'),
+                'agent_id' => $referralAgentId,
+                'registration_source' => $referralAgentId ? 'agen' : $request->input('registration_source'),
                 'package_id' => $package->id,
                 'package_variant_id' => $variant?->id,
                 'room_type' => $roomType,

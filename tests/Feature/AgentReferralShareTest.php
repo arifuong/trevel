@@ -165,7 +165,31 @@ class AgentReferralShareTest extends TestCase
             ->assertDontSee('AGENT-OWNER-111');
     }
 
-    public function test_jamaah_can_enter_referral_code_manually_or_see_prefilled_code_from_link(): void
+    private function manualPayload(Package $package, string $suffix): array
+    {
+        return [
+            'package_id' => $package->id,
+            'room_type' => 'quad',
+            'penanggung_jawab' => [
+                'email' => "jamaah.manual.{$suffix}@example.test",
+                'phone' => '08120000' . str_pad($suffix, 4, '0', STR_PAD_LEFT),
+            ],
+            'members' => [[
+                'name' => "Jamaah Manual {$suffix}",
+                'nik' => '320101010101' . str_pad($suffix, 4, '0', STR_PAD_LEFT),
+                'no_kk' => '3201010101010000',
+                'birth_place' => 'Bandung',
+                'birth_date' => '1990-01-01',
+                'gender' => 'laki-laki',
+                'relationship' => 'diri_sendiri',
+                'marital_status' => 'menikah',
+                'address' => 'Alamat Uji',
+                'has_ktp' => '1',
+            ]],
+        ];
+    }
+
+    public function test_jamaah_can_enter_referral_code_on_package_form_or_see_prefilled_code_from_link(): void
     {
         $this->mock(\App\Services\BetterAuthClient::class, function ($mock) {
             $mock->shouldReceive('signUp')->once()->andReturn(['user' => ['id' => 'ba-manual-ref'], 'token' => 'tok-ref']);
@@ -173,33 +197,104 @@ class AgentReferralShareTest extends TestCase
 
         $agent = $this->agent('ZEIN990011');
 
-        // Pre-filled when opened via ?ref=...
+        // Register form no longer has the referral field; the link still stores attribution.
         $this->get(route('register', ['ref' => $agent->agent_code]))
             ->assertOk()
-            ->assertSee('name="referral_code"', false)
-            ->assertSee('value="ZEIN990011"', false);
+            ->assertDontSee('name="referral_code"', false);
 
-        // Invalid manual referral code is rejected
         $this->post(route('register'), [
             'name' => 'Jamaah Manual Ref',
             'email' => 'jamaah.manual.ref@example.test',
             'phone' => '081200002222',
             'password' => 'Password123!',
             'password_confirmation' => 'Password123!',
-            'referral_code' => 'KODE-SALAH',
-        ])->assertSessionHasErrors('referral_code');
-
-        // Valid manual referral code (case-insensitive) attributes user to the agent
-        $this->post(route('register'), [
-            'name' => 'Jamaah Manual Ref',
-            'email' => 'jamaah.manual.ref@example.test',
-            'phone' => '081200002222',
-            'password' => 'Password123!',
-            'password_confirmation' => 'Password123!',
-            'referral_code' => 'zein990011',
         ])->assertRedirect();
 
         $jamaah = User::where('email', 'jamaah.manual.ref@example.test')->firstOrFail();
         $this->assertSame($agent->id, $jamaah->referred_by_agent_id);
+
+        // Package form shows the referral field prefilled from the link attribution.
+        $this->get(route('jamaah.registration.create'))
+            ->assertOk()
+            ->assertSee('name="referral_code"', false)
+            ->assertSee('value="ZEIN990011"', false);
+
+        // Invalid manual referral code is rejected on package registration.
+        $this->post(route('jamaah.registration.store'), array_merge(
+            $this->registrationPayload($this->package()),
+            ['referral_code' => 'KODE-SALAH']
+        ))->assertSessionHasErrors('referral_code');
+
+        // Valid manual referral code (case-insensitive) attributes the registration to that agent.
+        $otherAgent = $this->agent('ZEIN990022');
+        $this->post(route('jamaah.registration.store'), array_merge(
+            $this->registrationPayload($this->package()),
+            ['referral_code' => 'zein990022']
+        ))->assertSessionHasNoErrors();
+
+        $registration = Registration::where('user_id', $jamaah->id)->firstOrFail();
+        $this->assertSame($otherAgent->id, $registration->agent_id);
+    }
+
+    public function test_admin_package_form_has_referral_code_and_can_attribute_registration_to_agent(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $agent = $this->agent('ZEIN-ADMIN-01');
+        $package = $this->package();
+
+        $this->actingAs($admin)->get(route('admin.manual-registration.create'))
+            ->assertOk()
+            ->assertSee('name="referral_code"', false)
+            ->assertSee('Kode Referral Agen');
+
+        // Invalid code is rejected before creating the registration.
+        $invalid = $this->manualPayload($package, '2001');
+        $invalid['registration_source'] = 'whatsapp';
+        $invalid['referral_code'] = 'KODE-SALAH';
+        $this->actingAs($admin)->post(route('admin.manual-registration.store'), $invalid)
+            ->assertSessionHasErrors('referral_code');
+
+        $payload = $this->manualPayload($package, '2002');
+        $payload['registration_source'] = 'whatsapp';
+        $payload['referral_code'] = strtolower($agent->agent_code);
+
+        $this->actingAs($admin)->post(route('admin.manual-registration.store'), $payload)
+            ->assertSessionHasNoErrors();
+
+        $registration = Registration::where('contact_email', 'jamaah.manual.2002@example.test')->firstOrFail();
+        $this->assertSame($admin->id, $registration->created_by);
+        $this->assertSame($agent->id, $registration->agent_id);
+        $this->assertSame('agen', $registration->getRawOriginal('registration_source'));
+    }
+
+    public function test_agent_package_form_shows_own_referral_code_and_keeps_attribution_to_self(): void
+    {
+        $agent = $this->agent('AGEN-OWN-77', [
+            'name' => 'Siti Aminah',
+            'email' => 'siti.aminah@example.test',
+            'phone' => '081298765432',
+        ]);
+        $otherAgent = $this->agent('AGEN-OTHER-88', [
+            'name' => 'Ahmad Fauzi',
+            'email' => 'ahmad.fauzi@example.test',
+            'phone' => '081298765433',
+        ]);
+        $package = $this->package();
+
+        $this->actingAs($agent)->get(route('agen.manual-registration.create'))
+            ->assertOk()
+            ->assertSee('name="referral_code"', false)
+            ->assertSee('value="' . $agent->agent_code . '"', false);
+
+        $payload = $this->manualPayload($package, '2003');
+        $payload['referral_code'] = $otherAgent->agent_code;
+
+        $this->actingAs($agent)->post(route('agen.manual-registration.store'), $payload)
+            ->assertSessionHasNoErrors();
+
+        $registration = Registration::where('contact_email', 'jamaah.manual.2003@example.test')->firstOrFail();
+        $this->assertSame($agent->id, $registration->created_by);
+        $this->assertSame($agent->id, $registration->agent_id);
+        $this->assertSame('agen', $registration->getRawOriginal('registration_source'));
     }
 }

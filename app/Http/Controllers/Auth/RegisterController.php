@@ -32,9 +32,7 @@ class RegisterController extends Controller
             $request->session()->put('url.intended', route('paket.daftar', $request->query('package')));
         }
 
-        return view('auth.register', [
-            'referralCode' => $request->session()->get('registration_referral_code', ''),
-        ]);
+        return view('auth.register');
     }
 
     /**
@@ -45,16 +43,9 @@ class RegisterController extends Controller
      */
     public function register(RegisterRequest $request, BetterAuthClient $betterAuth)
     {
+        // Atribusi agen hanya berasal dari link referral (?ref=...) yang valid.
+        // Kode referral manual diisi saat pendaftaran paket, bukan saat buat akun.
         $referredAgentId = $request->session()->get('registration_referral_agent_id');
-        if ($request->filled('referral_code')) {
-            $agent = $this->resolveApprovedAgentByCode($request->input('referral_code'));
-            if (!$agent) {
-                return back()
-                    ->withInput($request->only('name', 'email', 'phone', 'referral_code'))
-                    ->withErrors(['referral_code' => 'Kode referral agen tidak valid atau sudah tidak aktif.']);
-            }
-            $referredAgentId = $agent->id;
-        }
 
         $phone = $request->phone;
         $digits = preg_replace('/[^0-9]/', '', $phone);
@@ -69,14 +60,14 @@ class RegisterController extends Controller
         } catch (BetterAuthException $e) {
             if ($e->status === 422 || $e->errorCode === 'USER_ALREADY_EXISTS') {
                 return back()
-                    ->withInput($request->only('name', 'email', 'phone', 'referral_code'))
+                    ->withInput($request->only('name', 'email', 'phone'))
                     ->withErrors(['email' => 'Email sudah terdaftar.']);
             }
 
             report($e);
 
             return back()
-                ->withInput($request->only('name', 'email', 'phone', 'referral_code'))
+                ->withInput($request->only('name', 'email', 'phone'))
                 ->withErrors(['email' => $e->getMessage()]);
         }
 
@@ -96,7 +87,7 @@ class RegisterController extends Controller
             report($e);
 
             return back()
-                ->withInput($request->only('name', 'email', 'phone', 'referral_code'))
+                ->withInput($request->only('name', 'email', 'phone'))
                 ->withErrors(['email' => 'Pendaftaran gagal diproses. Silakan coba lagi.']);
         }
 

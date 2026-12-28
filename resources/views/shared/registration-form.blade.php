@@ -142,24 +142,6 @@
                             </div>
                         </div>
 
-                        <div class="pt-3 border-t border-border">
-                            <label for="referral_code" class="block text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-1">
-                                Kode Referral Agen <span class="text-text-muted normal-case font-normal">(Opsional)</span>
-                            </label>
-                            <input type="text"
-                                   id="referral_code"
-                                   name="referral_code"
-                                   value="{{ old('referral_code', $referralCode ?? '') }}"
-                                   maxlength="50"
-                                   autocomplete="off"
-                                   class="w-full sm:max-w-xs px-3.5 py-2.5 rounded-xl border border-border bg-white text-xs sm:text-sm font-mono uppercase text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                                   placeholder="Contoh: AGN-001">
-                            @error('referral_code')
-                                <p class="mt-1 text-[11px] text-status-danger">{{ $message }}</p>
-                            @else
-                                <p class="mt-1 text-[11px] text-text-body">Isi jika Anda dibantu atau menerima kode referral dari agen, atau biarkan kosong.</p>
-                            @enderror
-                        </div>
                     @else
                         <div class="flex flex-col gap-2.5 pb-3 border-b border-border sm:flex-row sm:items-center sm:justify-between">
                             <div class="flex items-start gap-2.5">
@@ -225,6 +207,50 @@
                             </div>
                         </div>
                     @endif
+
+                    {{-- Kode referral agen tersedia untuk semua role (jamaah, agen, admin) --}}
+                    <div class="pt-4 border-t border-border">
+                        <label for="referral_code" class="block text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-1">
+                            Kode Referral Agen
+                            @if($isAgen)
+                                <span class="text-text-muted normal-case font-normal">(Kode Anda)</span>
+                            @else
+                                <span class="text-text-muted normal-case font-normal">(Opsional)</span>
+                            @endif
+                        </label>
+                        @if($isAgen)
+                            <input type="text"
+                                   id="referral_code"
+                                   name="referral_code"
+                                   value="{{ auth()->user()->agent_code }}"
+                                   maxlength="50"
+                                   readonly
+                                   autocomplete="off"
+                                   class="w-full sm:max-w-xs px-3.5 py-2.5 rounded-xl border border-border bg-canvas text-xs sm:text-sm font-mono uppercase text-text-body cursor-not-allowed focus:outline-none"
+                                   placeholder="Contoh: AGN-001">
+                            <p class="mt-1 text-[11px] text-text-body">Kode referral Anda sebagai agen. Pendaftaran ini otomatis tercatat atas nama Anda.</p>
+                        @else
+                            <input type="text"
+                                   id="referral_code"
+                                   name="referral_code"
+                                   value="{{ old('referral_code', $referralCode ?? '') }}"
+                                   maxlength="50"
+                                   autocomplete="off"
+                                   class="w-full sm:max-w-xs px-3.5 py-2.5 rounded-xl border border-border bg-white text-xs sm:text-sm font-mono uppercase text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                   placeholder="Contoh: AGN-001">
+                            @error('referral_code')
+                                <p class="mt-1 text-[11px] text-status-danger">{{ $message }}</p>
+                            @else
+                                <p class="mt-1 text-[11px] text-text-body">
+                                    @if($isAdmin)
+                                        Isi kode agen jika pendaftaran ini berasal dari agen, atau biarkan kosong.
+                                    @else
+                                        Isi jika Anda dibantu atau menerima kode referral dari agen, atau biarkan kosong.
+                                    @endif
+                                </p>
+                            @enderror
+                        @endif
+                    </div>
                 </div>
 
                 {{-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•

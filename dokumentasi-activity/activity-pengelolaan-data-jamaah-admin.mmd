@@ -1,0 +1,66 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#FFFFFF', 'primaryTextColor': '#000000', 'primaryBorderColor': '#000000', 'lineColor': '#000000', 'secondaryColor': '#FFFFFF', 'tertiaryColor': '#FFFFFF', 'fontFamily': 'Arial, sans-serif'}}}%%
+flowchart TD
+    subgraph Admin ["Admin"]
+        direction TB
+        Start((" "))
+        A1("Login Sistem")
+        A2("Memilih Menu Data Jamaah")
+        A3("Mencari / Memfilter Data Jamaah")
+        A4("Memilih Data Jamaah")
+        A5("Memilih Tindakan Pengelolaan")
+        A6("Menerima Informasi Hasil Pengelolaan")
+        End(((" ")))
+    end
+
+    subgraph Sistem ["Sistem Zein Tour"]
+        direction TB
+        S1("Memvalidasi Login")
+        D1{"Login berhasil?"}
+        S2("Menampilkan Pesan Gagal")
+        S3("Menampilkan Dashboard Admin")
+        S4("Menampilkan Daftar Jamaah")
+        S5("Menampilkan Detail Jamaah")
+        D2{"Jenis tindakan?"}
+        S6("Mengelola & Verifikasi Dokumen")
+        S7("Mencatat / Verifikasi Pembayaran")
+        S8("Menandai Pendaftaran Selesai")
+        M1{" "}
+        S9("Memvalidasi Data & Status Tindakan")
+        D3{"Data valid?"}
+        S10("Menampilkan Pesan Kesalahan")
+        S11("Menyimpan Perubahan Data")
+        S12("Menampilkan Informasi Hasil Pengelolaan")
+    end
+
+    Start --> A1
+    A1 --> S1
+    S1 --> D1
+    D1 -->|"[Tidak]"| S2
+    S2 --> A1
+    D1 -->|"[Ya]"| S3
+    S3 --> A2
+    A2 --> S4
+    S4 --> A3
+    A3 --> A4
+    A4 --> S5
+    S5 --> A5
+    A5 --> D2
+    D2 -->|"[Dokumen]"| S6
+    D2 -->|"[Pembayaran]"| S7
+    D2 -->|"[Selesai]"| S8
+    S6 --> M1
+    S7 --> M1
+    S8 --> M1
+    M1 --> S9
+    S9 --> D3
+    D3 -->|"[Tidak valid]"| S10
+    S10 --> A5
+    D3 -->|"[Valid]"| S11
+    S11 --> S12
+    S12 --> A6
+    A6 --> End
+
+    style Start fill:#000000,stroke:#000000,color:#000000
+    style End fill:#FFFFFF,stroke:#000000,stroke-width:2px,color:#000000
+    style Admin fill:#FFFFFF,stroke:#000000,stroke-width:1.5px,color:#000000
+    style Sistem fill:#FFFFFF,stroke:#000000,stroke-width:1.5px,color:#000000

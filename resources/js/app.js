@@ -1,6 +1,7 @@
 import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
 import './scroll-preservation';
+import './mobile-tabbar';
 
 Alpine.plugin(collapse);
 
@@ -842,6 +843,82 @@ document.addEventListener('DOMContentLoaded', () => {
         // Prevent body scroll
         document.body.style.overflow = 'hidden';
         const cleanup = () => {
+            document.body.style.overflow = '';
+            if (typeof savedScrollY === 'number') {
+                window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+            }
+        };
+        const mo = new MutationObserver(() => {
+            if (!document.body.contains(overlay)) {
+                cleanup();
+                mo.disconnect();
+            }
+        });
+        mo.observe(document.body, { childList: true });
+
+        document.body.appendChild(overlay);
+    };
+
+    /* =============================================
+       GALLERY LIGHTBOX DIALOG (referensi Gallery Block)
+       ============================================= */
+    window.openGalleryDialog = (src, title, meta) => {
+        const savedScrollY = window.scrollY;
+        const escapeHtml = (value) =>
+            String(value ?? '').replace(
+                /[&<>"']/g,
+                (char) =>
+                    ({
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '"': '&quot;',
+                        "'": '&#39;',
+                    })[char]
+            );
+
+        const overlay = document.createElement('div');
+        overlay.className = 'fixed inset-0 z-[100] bg-black/80 lightbox-overlay';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', title || 'Pratinjau Gambar');
+
+        const hasCaption = Boolean(title || meta);
+        overlay.innerHTML = `
+            <div class="fixed left-1/2 top-1/2 z-[101] grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-hidden border border-border bg-white p-0 shadow-lg sm:max-w-2xl sm:rounded-lg">
+                <button type="button" data-gallery-close class="absolute right-4 top-4 z-10 flex size-7 cursor-pointer items-center justify-center rounded-full bg-white/80 text-ink opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" aria-label="Tutup">
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+                <div class="aspect-video w-full overflow-hidden bg-sage">
+                    <img src="${escapeHtml(src)}" alt="${escapeHtml(title)}" class="size-full object-cover">
+                </div>
+                ${
+                    hasCaption
+                        ? `<div class="p-4 pt-0">
+                            ${title ? `<h3 class="text-base font-semibold leading-none tracking-tight text-ink">${escapeHtml(title)}</h3>` : ''}
+                            ${meta ? `<p class="mt-1 text-sm text-text-muted">${escapeHtml(meta)}</p>` : ''}
+                        </div>`
+                        : ''
+                }
+            </div>
+        `;
+
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) overlay.remove();
+        });
+
+        overlay
+            .querySelector('[data-gallery-close]')
+            .addEventListener('click', () => overlay.remove());
+
+        const escHandler = (e) => {
+            if (e.key === 'Escape') overlay.remove();
+        };
+        document.addEventListener('keydown', escHandler);
+
+        document.body.style.overflow = 'hidden';
+        const cleanup = () => {
+            document.removeEventListener('keydown', escHandler);
             document.body.style.overflow = '';
             if (typeof savedScrollY === 'number') {
                 window.scrollTo({ top: savedScrollY, behavior: 'instant' });

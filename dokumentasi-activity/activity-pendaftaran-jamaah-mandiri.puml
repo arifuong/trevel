@@ -1,0 +1,66 @@
+@startuml
+title Gambar 3.13 Activity Diagram Pendaftaran Jamaah Mandiri
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+
+|Calon Jamaah|
+start
+:Mengakses Website Zein Tour;
+:Memilih Menu Pendaftaran;
+
+|Sistem Zein Tour|
+:Menampilkan Halaman Pendaftaran Akun;
+
+|Calon Jamaah|
+repeat
+  :Mengisi Formulir Pembuatan Akun;
+
+  |Sistem Zein Tour|
+  :Memvalidasi Data Akun;
+  if (Data akun valid?) then ([Valid])
+    break
+  else ([Tidak valid])
+    :Menampilkan Pesan Kesalahan;
+    |Calon Jamaah|
+  endif
+repeat while (Data akun belum valid)
+
+|Sistem Zein Tour|
+:Menyimpan Data Akun;
+:Mengaktifkan Sesi Login &\nMenampilkan Dashboard;
+
+|Calon Jamaah|
+:Memilih Paket Umrah;
+
+|Sistem Zein Tour|
+:Menampilkan Formulir Pendaftaran;
+
+|Calon Jamaah|
+repeat
+  :Mengisi Formulir Pendaftaran Jamaah;
+  :Mengirim Formulir Pendaftaran;
+
+  |Sistem Zein Tour|
+  :Memvalidasi Data Pendaftaran;
+  if (Data valid?) then ([Valid])
+    :Memeriksa Nomor Identitas;
+    if (Sudah terdaftar?) then ([Tidak])
+      break
+    else ([Ya])
+      :Menampilkan Pesan Data Ganda;
+    endif
+  else ([Tidak valid])
+    :Menampilkan Pesan Kesalahan;
+  endif
+  |Calon Jamaah|
+repeat while (Perlu perbaikan data)
+
+|Sistem Zein Tour|
+:Menyimpan Data Jamaah;
+:Menampilkan Informasi Hasil Pendaftaran;
+
+|Calon Jamaah|
+:Menerima Informasi Hasil Pendaftaran;
+stop
+@enduml

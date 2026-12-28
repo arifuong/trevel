@@ -1,0 +1,48 @@
+@startuml
+title Gambar 3.15 Activity Diagram Pencarian Data Jamaah
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+
+|Admin|
+start
+repeat
+  :Login Sistem;
+
+  |Sistem Zein Tour|
+  :Memvalidasi Login;
+  if (Login berhasil?) then ([Ya])
+    break
+  else ([Tidak])
+    :Menampilkan Pesan Gagal;
+    |Admin|
+  endif
+repeat while (Login gagal)
+
+|Sistem Zein Tour|
+:Menampilkan Dashboard Admin;
+
+|Admin|
+:Memilih Menu Data Jamaah;
+
+|Sistem Zein Tour|
+:Menampilkan Daftar Jamaah;
+
+|Admin|
+:Memasukkan Kata Kunci atau Memilih Filter;
+:Melakukan Pencarian;
+
+|Sistem Zein Tour|
+:Memproses Pencarian Data;
+if (Apakah data ditemukan?) then ([Data ditemukan])
+  :Menampilkan Hasil Pencarian;
+  |Admin|
+  :Melihat Hasil Pencarian;
+else ([Data tidak ditemukan])
+  |Sistem Zein Tour|
+  :Menampilkan Informasi Data Tidak Ditemukan;
+endif
+
+|Admin|
+stop
+@enduml

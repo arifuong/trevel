@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1260" viewBox="0 0 1080 1260" style="background:#FFFFFF; font-family:Arial, Helvetica, sans-serif;">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5" fill="none" stroke="#000000" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+  </marker>
+</defs>
+<text x="540.0" y="44" text-anchor="middle" font-size="18" font-weight="700" fill="#000000">Gambar 3.14 Activity Diagram Pengelolaan Data Jamaah oleh Admin</text>
+<rect x="36" y="74" width="1008" height="1148" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<line x1="426" y1="74" x2="426" y2="1222" stroke="#000000" stroke-width="1.4"/>
+<line x1="36" y1="112" x2="1044" y2="112" stroke="#000000" stroke-width="1.4"/>
+<text x="231.0" y="98.0" text-anchor="middle" font-size="14" font-weight="700" fill="#000000">Admin</text>
+<text x="735.0" y="98.0" text-anchor="middle" font-size="14" font-weight="700" fill="#000000">Sistem Zein Tour</text>
+<polyline points="231,145 231,162" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="346,184 734,184 734,228" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="734,272 734,290" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="758,310 866,310" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="944,333 944,352 66,352 66,184 116,184" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="734,330 734,374" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="614,396 346,396" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="231,418 231,430 734,430 734,444" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="614,466 346,466" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="231,488 231,514" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="346,536 614,536" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="734,558 734,570 231,570 231,584" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="346,607 708,607" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="720,620 536,620 536,692" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="734,629 734,692" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="760,607 932,607 932,692" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="536,746 536,786 714,786" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="734,746 734,770" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="932,746 932,786 754,786" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="734,802 734,826" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="734,870 734,890" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="758,910 866,910" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="944,933 944,954 76,954 76,607 116,607" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="734,930 734,978" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="734,1022 734,1048" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="614,1071 346,1071" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<polyline points="231,1094 231,1127" fill="none" stroke="#000000" stroke-width="1.3" stroke-linejoin="miter" marker-end="url(#arrow)"/>
+<circle cx="231" cy="134" r="11" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="116" y="162" width="230" height="44" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="231.0" y="188.0" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Login Sistem</text>
+<rect x="614" y="228" width="240" height="44" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="734.0" y="254.0" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Memvalidasi Login</text>
+<polygon points="734,290 758,310 734,330 710,310" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="702" y="306.5" text-anchor="end" font-size="10.8" font-weight="400" fill="#000000">Login</text>
+<text x="702" y="319.5" text-anchor="end" font-size="10.8" font-weight="400" fill="#000000">berhasil?</text>
+<rect x="866" y="287" width="156" height="46" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="944.0" y="306.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Menampilkan</text>
+<text x="944.0" y="321.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Pesan Gagal</text>
+<rect x="614" y="374" width="240" height="44" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="734.0" y="392.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Menampilkan</text>
+<text x="734.0" y="407.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Dashboard Admin</text>
+<rect x="116" y="374" width="230" height="44" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="231.0" y="392.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Memilih Menu</text>
+<text x="231.0" y="407.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Data Jamaah</text>
+<rect x="614" y="444" width="240" height="44" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="734.0" y="462.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Menampilkan</text>
+<text x="734.0" y="477.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Daftar Jamaah</text>
+<rect x="116" y="444" width="230" height="44" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="231.0" y="462.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Mencari / Memfilter</text>
+<text x="231.0" y="477.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Data Jamaah</text>
+<rect x="116" y="514" width="230" height="44" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="231.0" y="540.0" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Memilih Data Jamaah</text>
+<rect x="614" y="514" width="240" height="44" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="734.0" y="532.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Menampilkan</text>
+<text x="734.0" y="547.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Detail Jamaah</text>
+<rect x="116" y="584" width="230" height="46" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="231.0" y="603.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Memilih Tindakan</text>
+<text x="231.0" y="618.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Pengelolaan</text>
+<polygon points="734,585 760,607 734,629 708,607" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="770" y="591" text-anchor="start" font-size="10.8" font-weight="400" fill="#000000">Jenis</text>
+<text x="770" y="604" text-anchor="start" font-size="10.8" font-weight="400" fill="#000000">tindakan?</text>
+<rect x="448" y="692" width="176" height="54" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="536.0" y="715.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Mengelola &amp;</text>
+<text x="536.0" y="730.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Verifikasi Dokumen</text>
+<rect x="646" y="692" width="176" height="54" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="734.0" y="715.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Mencatat / Verifikasi</text>
+<text x="734.0" y="730.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Pembayaran</text>
+<rect x="844" y="692" width="176" height="54" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="932.0" y="715.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Menandai</text>
+<text x="932.0" y="730.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Pendaftaran Selesai</text>
+<polygon points="734,770 754,786 734,802 714,786" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<rect x="614" y="826" width="240" height="44" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="734.0" y="844.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Memvalidasi Data</text>
+<text x="734.0" y="859.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">&amp; Status Tindakan</text>
+<polygon points="734,890 758,910 734,930 710,910" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="702" y="906.5" text-anchor="end" font-size="10.8" font-weight="400" fill="#000000">Data</text>
+<text x="702" y="919.5" text-anchor="end" font-size="10.8" font-weight="400" fill="#000000">valid?</text>
+<rect x="866" y="887" width="156" height="46" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="944.0" y="906.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Menampilkan</text>
+<text x="944.0" y="921.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Pesan Kesalahan</text>
+<rect x="614" y="978" width="240" height="44" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="734.0" y="1004.0" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Menyimpan Perubahan Data</text>
+<rect x="614" y="1048" width="240" height="46" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="734.0" y="1067.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Menampilkan Informasi</text>
+<text x="734.0" y="1082.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Hasil Pengelolaan</text>
+<rect x="116" y="1048" width="230" height="46" rx="10" ry="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<text x="231.0" y="1067.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Menerima Informasi</text>
+<text x="231.0" y="1082.5" text-anchor="middle" font-size="11.6" font-weight="400" fill="#000000">Hasil Pengelolaan</text>
+<circle cx="231" cy="1138" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+<circle cx="231" cy="1138" r="6.5" fill="#000000"/>
+<rect x="786.65" y="292.0" width="50.699999999999996" height="16" fill="#FFFFFF"/>
+<text x="812" y="304" text-anchor="middle" font-size="10.5" font-weight="400" fill="#000000">[Tidak]</text>
+<rect x="739.8" y="354.0" width="32.4" height="16" fill="#FFFFFF"/>
+<text x="756" y="366" text-anchor="middle" font-size="10.5" font-weight="400" fill="#000000">[Ya]</text>
+<rect x="504.55" y="648.0" width="62.9" height="16" fill="#FFFFFF"/>
+<text x="536" y="660" text-anchor="middle" font-size="10.5" font-weight="400" fill="#000000">[Dokumen]</text>
+<rect x="693.4" y="648.0" width="81.19999999999999" height="16" fill="#FFFFFF"/>
+<text x="734" y="660" text-anchor="middle" font-size="10.5" font-weight="400" fill="#000000">[Pembayaran]</text>
+<rect x="900.55" y="648.0" width="62.9" height="16" fill="#FFFFFF"/>
+<text x="932" y="660" text-anchor="middle" font-size="10.5" font-weight="400" fill="#000000">[Selesai]</text>
+<rect x="768.35" y="892.0" width="87.3" height="16" fill="#FFFFFF"/>
+<text x="812" y="904" text-anchor="middle" font-size="10.5" font-weight="400" fill="#000000">[Tidak valid]</text>
+<rect x="736.65" y="956.0" width="50.699999999999996" height="16" fill="#FFFFFF"/>
+<text x="762" y="968" text-anchor="middle" font-size="10.5" font-weight="400" fill="#000000">[Valid]</text>
+</svg>

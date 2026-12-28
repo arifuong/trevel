@@ -5,6 +5,30 @@
          ════════════════════════════════════════ -->
     <x-hero :company="$company" />
 
+    <!-- Ticker Marquee Strip (Template DNA: Testlit) -->
+    <div class="tpl-ticker" aria-hidden="true">
+        <div class="tpl-ticker-track">
+            @php
+                $tickerItems = [
+                    'Izin PPIU U.255/2020',
+                    'Izin PIHK 599/2021',
+                    'Akreditasi A IMS-SPPIU',
+                    'Hotel Ring 1 Haram',
+                    'Penerbangan Langsung',
+                    'Bimbingan Sesuai Sunnah',
+                    'Visa & Asuransi Resmi',
+                    'Manasik Terpadu Bandung',
+                ];
+            @endphp
+            @foreach(array_merge($tickerItems, $tickerItems) as $tickerLabel)
+                <span class="tpl-ticker-item">
+                    <span class="tpl-ticker-dot"></span>
+                    <span>{{ $tickerLabel }}</span>
+                </span>
+            @endforeach
+        </div>
+    </div>
+
 
     <!-- ════════════════════════════════════════
          2. TENTANG KAMI 
@@ -27,22 +51,22 @@
                         Dari motivasi itu, Zeintour bertekad menjadi pelayan para tamu Allah — memudahkan persiapan keberangkatan, pelaksanaan ibadah di Tanah Suci, hingga kepulangan ke tanah air dengan ikhlas dan tawakal.
                     </p>
 
-                    <dl class="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-6">
-                        <div>
-                            <dt class="text-[10px] font-semibold uppercase tracking-[0.14em] text-text-muted">Berdiri</dt>
-                            <dd class="mt-1 font-display text-lg font-semibold text-text-main">2012</dd>
+                    <dl class="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 pt-4">
+                        <div class="tpl-folder-card tpl-hatch" data-tab="Berdiri">
+                            <dt class="sr-only">Berdiri</dt>
+                            <dd class="font-display text-2xl font-semibold text-text-main num">2012</dd>
                         </div>
-                        <div>
-                            <dt class="text-[10px] font-semibold uppercase tracking-[0.14em] text-text-muted">Izin PPIU</dt>
-                            <dd class="mt-1 font-display text-lg font-semibold text-text-main">U.255/2020</dd>
+                        <div class="tpl-folder-card tpl-hatch" data-tab="Izin PPIU">
+                            <dt class="sr-only">Izin PPIU</dt>
+                            <dd class="font-display text-xl font-semibold text-text-main num">U.255/2020</dd>
                         </div>
-                        <div>
-                            <dt class="text-[10px] font-semibold uppercase tracking-[0.14em] text-text-muted">Kantor</dt>
-                            <dd class="mt-1 font-display text-lg font-semibold text-text-main">Bandung Barat</dd>
+                        <div class="tpl-folder-card tpl-hatch" data-tab="Kantor">
+                            <dt class="sr-only">Kantor</dt>
+                            <dd class="font-display text-xl font-semibold text-text-main">Bandung Barat</dd>
                         </div>
-                        <div>
-                            <dt class="text-[10px] font-semibold uppercase tracking-[0.14em] text-text-muted">Layanan</dt>
-                            <dd class="mt-1 font-display text-lg font-semibold text-text-main">Umrah &amp; Haji</dd>
+                        <div class="tpl-folder-card tpl-hatch" data-tab="Layanan">
+                            <dt class="sr-only">Layanan</dt>
+                            <dd class="font-display text-xl font-semibold text-text-main">Umrah &amp; Haji</dd>
                         </div>
                     </dl>
 
@@ -489,6 +513,28 @@
     <section id="skema-pendaftaran" class="section bg-white border-b border-border scroll-mt-24">
         <div class="container-page">
 
+            <!-- Staircase 3-Langkah Ringkas (Template DNA: Kos Randu Bandung) -->
+            <div data-reveal class="tpl-stairs mb-12 pt-4">
+                <article class="tpl-stair-card tpl-hatch">
+                    <span class="tpl-stair-num" aria-hidden="true">01</span>
+                    <span class="inline-flex items-center rounded-md bg-sage px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">Langkah 1</span>
+                    <h3 class="mt-3 font-display text-lg font-semibold text-text-main">Pilih Paket &amp; Jadwal</h3>
+                    <p class="mt-1.5 text-xs leading-relaxed text-text-body relative z-10">Tentukan program Umrah atau Haji Khusus sesuai kebutuhan dan tanggal keberangkatan.</p>
+                </article>
+                <article class="tpl-stair-card tpl-hatch">
+                    <span class="tpl-stair-num" aria-hidden="true">02</span>
+                    <span class="inline-flex items-center rounded-md bg-sage px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">Langkah 2</span>
+                    <h3 class="mt-3 font-display text-lg font-semibold text-text-main">Lengkapi Dokumen &amp; DP</h3>
+                    <p class="mt-1.5 text-xs leading-relaxed text-text-body relative z-10">Unggah paspor, KTP, KK, dan konfirmasi uang muka dengan pendampingan konsultan.</p>
+                </article>
+                <article class="tpl-stair-card tpl-hatch">
+                    <span class="tpl-stair-num" aria-hidden="true">03</span>
+                    <span class="inline-flex items-center rounded-md bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white">Langkah 3</span>
+                    <h3 class="mt-3 font-display text-lg font-semibold text-text-main">Manasik &amp; Berangkat</h3>
+                    <p class="mt-1.5 text-xs leading-relaxed text-text-body relative z-10">Ikuti manasik terpadu bersama pembimbing, lalu berangkat menuju Tanah Suci dengan tenang.</p>
+                </article>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
                 
                 <!-- Kiri: Info Sticky (Diam saat scroll pada desktop) -->
@@ -509,9 +555,9 @@
                 </div>
             </div>
 
-            <!-- Box Konsultasi Dokumen: [ICON] [JUDUL + DESKRIPSI] [TOMBOL] -->
+            <!-- Box Konsultasi Dokumen (Template DNA: Ticket Tear-Line) -->
             <div data-reveal class="mt-12 sm:mt-16">
-                <div class="relative overflow-hidden rounded-2xl border border-border bg-white p-5 transition-colors duration-200 group hover:border-primary/30 sm:p-7 md:p-8">
+                <div class="tpl-ticket p-5 sm:p-7 md:p-8 transition-colors duration-200 hover:border-primary/40">
                     <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6 lg:gap-8">
                         
                         <!-- Kiri: Icon Dokumen / Konsultasi -->
@@ -533,8 +579,8 @@
                             </p>
                         </div>
 
-                        <!-- Kanan: Tombol Konsultasi Dokumen -->
-                        <div class="shrink-0 w-full sm:w-auto">
+                        <!-- Kanan: Tombol Konsultasi Dokumen dengan Tear-Line -->
+                        <div class="tpl-tear shrink-0 w-full sm:w-auto flex items-center">
                             <a href="https://wa.me/{{ $company['whatsapp'] ?? '6281222222562' }}?text=Assalamu%27alaikum,%20mohon%20panduan%20dokumen%20pendaftaran%20Umrah" 
                                target="_blank" 
                                rel="noopener noreferrer" 
@@ -764,11 +810,11 @@
                     </div>
                 </div>
 
-                {{-- CARD MADINAH, MAKKAH, JEDDAH --}}
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7 items-stretch">
+                {{-- CARD MADINAH, MAKKAH, JEDDAH (Template DNA: Expanding Vertical Panels) --}}
+                <div class="tpl-panels">
 
                     {{-- 1. Madinah --}}
-                    <div class="group flex h-full flex-col rounded-2xl border border-border bg-white p-6 transition-colors duration-200 hover:border-primary/30 sm:p-7">
+                    <div class="tpl-panel group flex h-full flex-col rounded-2xl border border-border bg-white p-6 sm:p-7">
                         <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-border">
                             <h4 class="font-display text-xl font-semibold text-text-main transition-colors group-hover:text-primary">
                                 Madinah
@@ -787,7 +833,7 @@
                     </div>
 
                     {{-- 2. Makkah --}}
-                    <div class="group flex h-full flex-col rounded-2xl border border-border bg-white p-6 transition-colors duration-200 hover:border-primary/30 sm:p-7">
+                    <div class="tpl-panel group flex h-full flex-col rounded-2xl border border-border bg-white p-6 sm:p-7">
                         <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-border">
                             <h4 class="font-display text-xl font-semibold text-text-main transition-colors group-hover:text-primary">
                                 Makkah
@@ -806,7 +852,7 @@
                     </div>
 
                     {{-- 3. Jeddah --}}
-                    <div class="group flex h-full flex-col rounded-2xl border border-border bg-white p-6 transition-colors duration-200 hover:border-primary/30 sm:p-7">
+                    <div class="tpl-panel group flex h-full flex-col rounded-2xl border border-border bg-white p-6 sm:p-7">
                         <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-border">
                             <h4 class="font-display text-xl font-semibold text-text-main transition-colors group-hover:text-primary">
                                 Jeddah
@@ -836,6 +882,28 @@
          ════════════════════════════════════════ -->
     <section id="hak-jamaah" class="section relative z-10">
         <div class="container-page">
+
+            <!-- Staircase 3-Langkah Ringkas (Template DNA: Kos Randu Bandung) -->
+            <div data-reveal class="tpl-stairs mb-12 pt-4">
+                <article class="tpl-stair-card tpl-hatch">
+                    <span class="tpl-stair-num" aria-hidden="true">01</span>
+                    <span class="inline-flex items-center rounded-md bg-sage px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">Langkah 1</span>
+                    <h3 class="mt-3 font-display text-lg font-semibold text-text-main">Pilih Paket &amp; Jadwal</h3>
+                    <p class="mt-1.5 text-xs leading-relaxed text-text-body relative z-10">Tentukan program Umrah atau Haji Khusus sesuai kebutuhan dan tanggal keberangkatan.</p>
+                </article>
+                <article class="tpl-stair-card tpl-hatch">
+                    <span class="tpl-stair-num" aria-hidden="true">02</span>
+                    <span class="inline-flex items-center rounded-md bg-sage px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">Langkah 2</span>
+                    <h3 class="mt-3 font-display text-lg font-semibold text-text-main">Lengkapi Dokumen &amp; DP</h3>
+                    <p class="mt-1.5 text-xs leading-relaxed text-text-body relative z-10">Unggah paspor, KTP, KK, dan konfirmasi uang muka dengan pendampingan konsultan.</p>
+                </article>
+                <article class="tpl-stair-card tpl-hatch">
+                    <span class="tpl-stair-num" aria-hidden="true">03</span>
+                    <span class="inline-flex items-center rounded-md bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white">Langkah 3</span>
+                    <h3 class="mt-3 font-display text-lg font-semibold text-text-main">Manasik &amp; Berangkat</h3>
+                    <p class="mt-1.5 text-xs leading-relaxed text-text-body relative z-10">Ikuti manasik terpadu bersama pembimbing, lalu berangkat menuju Tanah Suci dengan tenang.</p>
+                </article>
+            </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
                 

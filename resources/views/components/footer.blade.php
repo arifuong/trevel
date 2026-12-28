@@ -107,6 +107,10 @@
         </div>
     </div>
 
+    <div class="tpl-wordmark-wrap" aria-hidden="true">
+        <span class="tpl-wordmark">ZEINTOUR</span>
+    </div>
+
     <div class="border-t border-white/10">
         <div class="container-page flex flex-col gap-2 py-5 text-[11px] text-white/40 sm:flex-row sm:items-center sm:justify-between">
             <p>&copy; {{ date('Y') }} PT. Zein Internasional. Seluruh hak cipta dilindungi.</p>

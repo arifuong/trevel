@@ -1,4 +1,4 @@
-﻿@props(['title' => 'Pusat Kendali Admin â€” PT. Zein Internasional'])
+@props(['title' => 'Pusat Kendali Admin â€” PT. Zein Internasional'])
 
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -354,7 +354,7 @@
     {{-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
          AGEN TOP NAVBAR (DESKTOP & MOBILE HAMBURGER)
          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• --}}
-    <header x-data="{ agenMenuOpen: false }" class="sticky top-0 z-40 bg-ink text-white border-b border-white/10">
+    <header x-data="{ agenMenuOpen: false }" class="hdr-shell sticky top-0 z-40 bg-ink/95 text-white border-b border-white/10 backdrop-blur-lg">
         @php $currentUser = auth()->user(); @endphp
 
         {{-- Mobile Header (< md) --}}
@@ -492,7 +492,7 @@
 
         @if($userRole !== 'agen')
         {{-- Header drawer mobile --}}
-        <header class="md:hidden sticky top-0 z-30 bg-ink text-white border-b border-white/10">
+        <header class="hdr-shell md:hidden sticky top-0 z-30 bg-ink/95 text-white border-b border-white/10 backdrop-blur-lg">
             <x-mobile.portal-header
                 :profile-url="auth()->user()->role === 'agen' ? route('agen.account-settings.index') : route('admin.account-settings.index')"
                 :avatar-url="auth()->user()?->avatar_url"
@@ -502,7 +502,7 @@
 
         @if($userRole !== 'agen')
         {{-- Header tablet yang sudah ada --}}
-        <header class="hidden md:flex lg:hidden bg-ink text-white sticky top-0 z-30 px-3.5 sm:px-4 h-14 items-center justify-between shadow-xs border-b border-white/10">
+        <header class="hdr-shell hidden md:flex lg:hidden bg-ink/95 backdrop-blur-lg text-white sticky top-0 z-30 px-3.5 sm:px-4 h-14 items-center justify-between shadow-xs border-b border-white/10">
             <div class="flex items-center gap-2 min-w-0">
                 <img src="{{ asset('images/logo-zein.webp') }}" 
                      alt="Logo Zein Tour" 

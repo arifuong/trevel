@@ -77,10 +77,10 @@
     {{-- ═══════════════════════════════════════════════════════════════
          HEADER — ink, satu bahasa visual dengan panel admin/agen
          ═══════════════════════════════════════════════════════════════ --}}
-    <header class="sticky top-0 z-40 bg-ink text-white border-b border-white/10">
+    <header class="hdr-shell sticky top-0 z-40 bg-ink/95 text-white border-b border-white/10 backdrop-blur-lg">
         <x-mobile.portal-header :profile-url="route('jamaah.profile')" :avatar-url="auth()->user()?->avatar_url" :initials="auth()->user()?->initials ?? 'J'" help-url="https://wa.me/6281222222562?text=Assalamu%27alaikum%20Zein%20Tour,%20saya%20jamaah%20membutuhkan%20bantuan" />
         <div class="hidden md:block max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between gap-4 h-16">
+            <div class="flex items-center justify-between gap-4 h-14">
 
                 {{-- Identitas portal --}}
                 <div class="flex items-center gap-4 lg:gap-6 min-w-0">

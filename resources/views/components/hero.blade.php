@@ -36,9 +36,11 @@
                 </p>
 
                 <div class="hero-rise mt-8 flex flex-wrap items-center gap-3" style="--d: 400ms;">
-                    <a href="#paket" class="btn btn-lg bg-white text-ink hover:bg-sage">
-                        Lihat paket keberangkatan
-                        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M4 10h12m-5-5 5 5-5 5"/></svg>
+                    <a href="#paket" class="tpl-pill-btn bg-white text-ink hover:bg-sage">
+                        <span>Lihat paket keberangkatan</span>
+                        <span class="tpl-pill-arrow bg-primary text-white" aria-hidden="true">
+                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15 15 5m0 0H7m8 0v8"/></svg>
+                        </span>
                     </a>
                     <a href="https://wa.me/{{ $phone }}?text=Assalamu%27alaikum%20Zein%20Tour,%20saya%20ingin%20konsultasi%20paket%20Umrah"
                        target="_blank" rel="noopener noreferrer"

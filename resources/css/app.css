@@ -1356,3 +1356,357 @@ header#navbar [data-nav-item]:focus-visible {
         display: none;
     }
 }
+
+/* ==================================================================
+   TEMPLATE DNA — Testlit / Selasar Properti / Kos Randu Bandung
+   Adapted to Zein Tour's jade / ink / paper / lime design tokens.
+   ================================================================== */
+
+/* 1. Marquee Ticker Strip (Testlit) */
+.tpl-ticker {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    padding-block: 0.9rem;
+    user-select: none;
+}
+
+.tpl-ticker-track {
+    display: flex;
+    width: max-content;
+    align-items: center;
+    gap: 2.5rem;
+    animation: tpl-marquee 34s linear infinite;
+}
+
+.tpl-ticker:hover .tpl-ticker-track {
+    animation-play-state: paused;
+}
+
+.tpl-ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: rgb(255 255 255 / 0.9);
+}
+
+.tpl-ticker-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 9999px;
+    background: var(--color-accent);
+    flex-shrink: 0;
+}
+
+@keyframes tpl-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+/* 2. Pill Arrow Button with Rotating Circle Badge (Testlit) */
+.tpl-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.4rem 0.4rem 0.4rem 1.35rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 0.22s ease, color 0.22s ease, transform 0.2s ease, box-shadow 0.22s ease;
+}
+
+.tpl-pill-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.tpl-pill-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tpl-pill-btn:hover .tpl-pill-arrow {
+    transform: rotate(45deg);
+}
+
+/* 3. Folder-Tab Card & Diagonal Hatch Texture (Testlit / Selasar) */
+.tpl-hatch {
+    background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 6px,
+        rgb(20 82 60 / 0.06) 6px,
+        rgb(20 82 60 / 0.06) 7.5px
+    );
+}
+
+.tpl-folder-card {
+    position: relative;
+    background: var(--color-paper);
+    border: 1px solid var(--color-border);
+    border-radius: 0 var(--radius-2xl) var(--radius-2xl) var(--radius-2xl);
+    padding: 1.25rem 1.25rem 1.15rem;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.tpl-folder-card::before {
+    content: attr(data-tab);
+    position: absolute;
+    top: -1.45rem;
+    left: -1px;
+    height: 1.5rem;
+    padding-inline: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    background: var(--color-paper);
+    border: 1px solid var(--color-border);
+    border-bottom: 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.tpl-folder-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+/* 4. Giant Footer Wordmark with Hatched Depth (Testlit / Selasar / Kos Randu) */
+.tpl-wordmark-wrap {
+    position: relative;
+    overflow: hidden;
+    padding-block: 1.25rem 0.5rem;
+    text-align: center;
+    user-select: none;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.tpl-wordmark {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(3.6rem, 15.5vw, 13.5rem);
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(255 255 255 / 0.16);
+    background: linear-gradient(180deg, rgb(157 186 78 / 0.22) 0%, rgb(255 255 255 / 0.04) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tpl-ticker-track {
+        animation: none;
+    }
+}
+
+/* 5. Staircase 3-Step Cards with Giant Numbers (Kos Randu Bandung) */
+.tpl-stairs {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    align-items: end;
+}
+
+@media (min-width: 768px) {
+    .tpl-stairs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+
+    .tpl-stair-card:nth-child(2) {
+        transform: translateY(-0.75rem);
+    }
+
+    .tpl-stair-card:nth-child(3) {
+        transform: translateY(-1.5rem);
+    }
+}
+
+.tpl-stair-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--color-border);
+    background: var(--color-paper);
+    padding: 1.5rem;
+    transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.tpl-stair-card:hover {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.tpl-stair-num {
+    position: absolute;
+    right: 0.75rem;
+    bottom: -0.65rem;
+    font-family: var(--font-display);
+    font-size: 4.75rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: rgb(20 82 60 / 0.08);
+    pointer-events: none;
+    user-select: none;
+}
+
+/* 6. Ticket Tear-Line Card (Testlit) */
+.tpl-ticket {
+    position: relative;
+    overflow: visible;
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--color-border);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-xs);
+}
+
+@media (min-width: 640px) {
+    .tpl-tear {
+        position: relative;
+        padding-left: 1.75rem;
+        border-left: 2px dashed var(--color-border-strong);
+    }
+
+    .tpl-tear::before,
+    .tpl-tear::after {
+        content: '';
+        position: absolute;
+        left: -0.55rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 9999px;
+        background: #fff;
+        border: 1px solid var(--color-border);
+    }
+
+    .tpl-tear::before {
+        top: -2.25rem;
+    }
+
+    .tpl-tear::after {
+        bottom: -2.25rem;
+    }
+}
+
+/* 7. Expanding Vertical Accordion Panels (Selasar Properti / Kos Randu) */
+.tpl-panels {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+@media (min-width: 768px) {
+    .tpl-panels {
+        display: flex;
+        flex-direction: row;
+        gap: 1rem;
+        align-items: stretch;
+    }
+
+    .tpl-panel {
+        flex: 1 1 0%;
+        min-width: 0;
+        transition: flex-grow 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .tpl-panel:hover,
+    .tpl-panel:focus-within {
+        flex-grow: 1.45;
+        border-color: var(--color-primary);
+        box-shadow: var(--shadow-md);
+    }
+}
+
+/* ==================================================================
+   GLOBAL HEADER COMPONENT (Hover Mega-Dropdown & Animated Hamburger)
+   Applied across public, jamaah, agen, and admin headers.
+   ================================================================== */
+
+.hdr-shell {
+    transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, backdrop-filter 200ms ease;
+}
+
+.hdr-shell.is-scrolled {
+    border-bottom-color: var(--color-border);
+    box-shadow: var(--shadow-xs);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.hdr-dropdown-wrapper {
+    position: relative;
+}
+
+.hdr-dropdown-content {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    margin-top: 0;
+    padding-top: 0.5rem;
+    z-index: 60;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, -4px, 0);
+    will-change: opacity, transform;
+    transition: opacity 160ms ease, transform 160ms ease, visibility 160ms ease;
+    pointer-events: none;
+}
+
+.hdr-dropdown-wrapper:hover .hdr-dropdown-content,
+.hdr-dropdown-wrapper:focus-within .hdr-dropdown-content {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(0, 0, 0);
+    pointer-events: auto;
+}
+
+.hdr-chevron {
+    transition: transform 200ms ease;
+}
+
+.hdr-dropdown-wrapper:hover .hdr-chevron,
+.hdr-dropdown-wrapper:focus-within .hdr-chevron {
+    transform: rotate(180deg);
+}
+
+.hdr-bar {
+    position: absolute;
+    display: block;
+    height: 2px;
+    width: 1rem;
+    border-radius: 9999px;
+    background-color: currentColor;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+
+.hdr-bar-1 { transform: translateY(-5px); }
+.hdr-bar-2 { transform: translateY(0); opacity: 1; }
+.hdr-bar-3 { transform: translateY(5px); }
+
+[aria-expanded="true"] .hdr-bar-1 { transform: rotate(45deg); }
+[aria-expanded="true"] .hdr-bar-2 { opacity: 0; }
+[aria-expanded="true"] .hdr-bar-3 { transform: rotate(-45deg); }

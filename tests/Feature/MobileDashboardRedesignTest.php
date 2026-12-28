@@ -166,18 +166,20 @@ class MobileDashboardRedesignTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.dashboard'));
 
         $response->assertStatus(200);
-        // Mobile header
-        $response->assertSee('Pusat Kendali Operasional');
-        $response->assertSee('Halo, Admin');
-        // Mobile card utama
-        $response->assertSee('Ringkasan Sistem');
+        // Fernly-style dashboard shell
+        $response->assertSee('fy-dash', false);
+        $response->assertSee('admin-dashboard.css', false);
+        $response->assertSee('Dashboard');
+        $response->assertSee('Pusat Kendali');
+        // KPI cards
         $response->assertSee('Dana Masuk');
         $response->assertSee('Sisa Tagihan');
-        // Mobile quick menus
-        $response->assertSee('Menu Cepat Admin');
-        // Mobile & desktop separation
-        $response->assertSee('lg:hidden', false);
-        $response->assertSee('hidden lg:block', false);
+        $response->assertSee('Booking Aktif');
+        $response->assertSee('Total Jamaah');
+        // Operational panels
+        $response->assertSee('Perlu Tindakan');
+        $response->assertSee('Ringkasan Paket');
+        $response->assertSee('Jatuh Tempo Pembayaran');
     }
 
     public function test_redesigned_card_renders_menunggu_pembayaran_dp_state_with_all_elements(): void

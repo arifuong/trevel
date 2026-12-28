@@ -114,6 +114,7 @@
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="bg-sage/50 border-b border-border text-text-muted uppercase text-[10px] font-bold tracking-wider">
+                            <th class="py-4 px-4 w-12 text-center">No</th>
                             <th class="py-4 px-4 sm:px-6">Jamaah & Pendaftaran</th>
                             <th class="py-4 px-4">Paket Umrah</th>
                             <th class="py-4 px-4">Tanggal Pengajuan</th>
@@ -134,6 +135,7 @@
                                 $isPartial = $cancel->isPartial();
                             @endphp
                             <tr class="hover:bg-sage/30 transition-colors">
+                                <td class="py-4 px-4 text-center font-medium text-text-body align-top">{{ ($cancellations->firstItem() ?? 1) + $loop->index }}</td>
                                 
                                 {{-- Jamaah & Pengaju --}}
                                 <td class="py-4 px-4 sm:px-6">
@@ -285,7 +287,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-12 text-center text-xs text-text-body">
+                                <td colspan="7" class="py-12 text-center text-xs text-text-body">
                                     <div class="w-12 h-12 rounded-2xl bg-sage text-text-body flex items-center justify-center mx-auto mb-3">
                                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     </div>

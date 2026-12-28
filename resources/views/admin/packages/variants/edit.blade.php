@@ -153,6 +153,7 @@
                 <table class="w-full text-sm text-left">
                     <thead>
                         <tr class="text-xs text-text-body border-b border-border bg-paper">
+                            <th class="px-4 py-3 font-semibold w-12 text-center">No</th>
                             <th class="px-4 py-3 font-semibold">Tipe Kamar</th>
                             <th class="px-4 py-3 font-semibold">Harga</th>
                             <th class="px-4 py-3 font-semibold text-center">Status</th>
@@ -161,6 +162,7 @@
                     <tbody class="divide-y divide-border">
                         <template x-for="(price, index) in prices" :key="index">
                             <tr class="transition-colors hover:bg-paper/50" :class="!price.is_active ? 'opacity-60 bg-paper/40' : ''">
+                                <td class="px-4 py-4 text-center text-text-body align-top" x-text="index + 1"></td>
                                 <td class="px-4 py-4 font-medium text-ink align-top">
                                     <input type="hidden" :name="`prices[${index}][room_type]`" :value="price.room_type">
                                     <span x-text="price.label" class="font-bold"></span>

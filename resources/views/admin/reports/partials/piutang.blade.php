@@ -76,6 +76,7 @@
         <table class="w-full text-left text-xs sm:text-sm">
             <thead class="bg-sage text-ink uppercase text-[10px] sm:text-[11px] font-bold tracking-wider border-b border-border">
                 <tr>
+                    <th class="py-3 px-4 w-10 text-center">No</th>
                     <th class="py-3 px-4 sm:px-6">No. Pendaftaran</th>
                     <th class="py-3 px-4">Nama Jamaah</th>
                     <th class="py-3 px-4">Paket & Tgl Berangkat</th>
@@ -94,6 +95,7 @@
                         $isLunas = $rem <= 0;
                     @endphp
                     <tr class="hover:bg-paper transition-colors">
+                        <td class="py-3.5 px-4 text-center text-text-body font-semibold">{{ $loop->iteration }}</td>
                         <td class="py-3.5 px-4 sm:px-6 whitespace-nowrap">
                             <span class="font-mono font-bold text-xs bg-sage text-primary px-2 py-0.5 rounded-md">
                                 {{ $reg->registration_number }}
@@ -137,7 +139,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="py-12 text-center text-text-body">
+                        <td colspan="9" class="py-12 text-center text-text-body">
                             <div class="w-12 h-12 rounded-2xl bg-sage text-text-body flex items-center justify-center mx-auto mb-3">
                                 <svg class="w-6 h-6" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v5.8l3.8 2.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </div>

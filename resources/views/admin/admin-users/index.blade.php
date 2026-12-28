@@ -45,6 +45,7 @@
                 <table class="w-full text-left text-sm">
                     <thead class="bg-paper text-ink">
                         <tr>
+                            <th class="p-4 w-12 text-center">No</th>
                             <th class="p-4">Nama</th>
                             <th class="p-4">Email</th>
                             <th class="p-4">Telepon</th>
@@ -58,6 +59,7 @@
                     <tbody class="divide-y divide-border">
                         @forelse($adminUsers ?? [] as $u)
                             <tr class="hover:bg-paper {{ !$u->is_active ? 'opacity-60' : '' }}">
+                                <td class="p-4 text-center text-text-body align-top">{{ ($adminUsers->firstItem() ?? 1) + $loop->index }}</td>
                                 <td class="p-4 font-bold text-ink">
                                     {{ $u->name }}
                                     @if(!$u->is_active)
@@ -152,7 +154,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="8" class="p-8 text-center text-text-body">Belum ada data.</td></tr>
+                            <tr><td colspan="9" class="p-8 text-center text-text-body">Belum ada data.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

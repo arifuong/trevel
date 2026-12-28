@@ -1,4 +1,4 @@
-@props(['title' => 'Pusat Kendali Admin — PT. Zein Internasional'])
+﻿@props(['title' => 'Pusat Kendali Admin â€” PT. Zein Internasional'])
 
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -61,6 +61,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/admin-theme.css') }}?v={{ @filemtime(public_path('css/admin-theme.css')) ?: '1' }}">
     @stack('styles')
 </head>
 <body x-data="{ showMobileNav: false, mobileSidebarOpen: false }" @keydown.escape.window="mobileSidebarOpen = false" :class="{ 'overflow-hidden': mobileSidebarOpen }" class="ui-shell ui-admin font-sans antialiased {{ request()->is('admin/*') ? 'ui-admin-white bg-white' : (request()->routeIs('admin.account-settings.*', 'agen.account-settings.*') ? 'ui-profile-white bg-white' : 'bg-canvas') }} text-text-body min-h-screen flex flex-col selection:bg-primary selection:text-white">
@@ -255,9 +256,9 @@
         }
     @endphp
 
-    {{-- ═══════════════════════════════════════════════════════════════
-         DESKTOP & TABLET SIDEBAR (NAVIGASI KIRI — KHUSUS ADMIN)
-         ═══════════════════════════════════════════════════════════════ --}}
+    {{-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+         DESKTOP & TABLET SIDEBAR (NAVIGASI KIRI â€” KHUSUS ADMIN)
+         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• --}}
     @if($userRole !== 'agen')
     <aside class="hidden lg:flex flex-col w-64 fixed inset-y-0 left-0 bg-ink text-white z-30 border-r border-white/10">
         
@@ -350,9 +351,9 @@
 
     </aside>
     @else
-    {{-- ═══════════════════════════════════════════════════════════════
+    {{-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
          AGEN TOP NAVBAR (DESKTOP & MOBILE HAMBURGER)
-         ═══════════════════════════════════════════════════════════════ --}}
+         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• --}}
     <header x-data="{ agenMenuOpen: false }" class="sticky top-0 z-40 bg-ink text-white border-b border-white/10">
         @php $currentUser = auth()->user(); @endphp
 
@@ -385,7 +386,7 @@
             </div>
         </div>
 
-        {{-- Desktop Header (>= md) — Persis sama dengan Portal Jamaah --}}
+        {{-- Desktop Header (>= md) â€” Persis sama dengan Portal Jamaah --}}
         <div class="hidden md:block max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between gap-4 h-16">
                 {{-- Identitas portal --}}
@@ -484,9 +485,9 @@
     </header>
     @endif
 
-    {{-- ═══════════════════════════════════════════════════════════════
+    {{-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
          KONTEN UTAMA (OFFSET DESKTOP + HEADER MOBILE)
-         ═══════════════════════════════════════════════════════════════ --}}
+         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• --}}
     <div class="{{ $userRole !== 'agen' ? 'lg:pl-64 ' : '' }}flex flex-col flex-grow min-h-screen">
 
         @if($userRole !== 'agen')
@@ -591,7 +592,7 @@
 
         {{-- Footer Layar Desktop --}}
         <footer class="hidden lg:block bg-white border-t border-border py-4 text-center text-xs text-text-body/70">
-            &copy; {{ date('Y') }} PT. Zein Internasional — Sistem Administrasi Resmi
+            &copy; {{ date('Y') }} PT. Zein Internasional â€” Sistem Administrasi Resmi
         </footer>
 
     </div>
@@ -619,9 +620,9 @@
         :profile-url="$mobileProfileUrl"
         :logout-url="route('admin.logout')" />
 
-    {{-- ═══════════════════════════════════════════════════════════════
+    {{-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
          NAVIGASI BAWAH LAYAR MOBILE (ADMIN)
-         ═══════════════════════════════════════════════════════════════ --}}
+         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• --}}
     @php
         $isOtherActive = false;
         foreach ($adminNavItems as $nav) {

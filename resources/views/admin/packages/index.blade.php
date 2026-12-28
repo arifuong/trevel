@@ -73,6 +73,7 @@
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-paper border-b border-border">
+                            <th class="px-5 py-4 text-[11px] font-semibold text-text-muted uppercase tracking-wider w-12 text-center">No</th>
                             <th class="px-5 py-4 text-[11px] font-semibold text-text-muted uppercase tracking-wider">Paket</th>
                             <th class="px-5 py-4 text-[11px] font-semibold text-text-muted uppercase tracking-wider">Durasi</th>
                             <th class="px-5 py-4 text-[11px] font-semibold text-text-muted uppercase tracking-wider">Keberangkatan</th>
@@ -84,6 +85,7 @@
                     <tbody class="divide-y divide-border">
                         @forelse($packages ?? [] as $package)
                         <tr class="hover:bg-paper transition-colors">
+                            <td class="px-5 py-4 text-center text-sm font-medium text-text-body">{{ ($packages->firstItem() ?? 1) + $loop->index }}</td>
                             <td class="px-5 py-4">
                                 <p class="text-sm font-semibold text-dark">{{ $package->name }}</p>
                                 <p class="text-xs text-text-body mt-0.5">{{ $package->slug }}</p>
@@ -128,7 +130,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-8 text-center text-sm text-text-body">Belum ada data paket.</td>
+                            <td colspan="7" class="px-5 py-8 text-center text-sm text-text-body">Belum ada data paket.</td>
                         </tr>
                         @endforelse
                     </tbody>

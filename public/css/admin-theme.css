@@ -1,0 +1,315 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+/* ==========================================================================
+   Admin Theme — Fernly-inspired calm workspace, Zein Tour palette.
+   Loaded globally for every admin/agen page that uses <x-layouts.admin>.
+   Scoped under body.ui-admin so public & jamaah portals stay untouched.
+   ========================================================================== */
+
+body.ui-admin {
+    --adm-bg: #ffffff;
+    --adm-card: #ffffff;
+    --adm-muted: #f5f6f5;
+    --adm-ink: #131a15;
+    --adm-muted-fg: #646d67;
+    --adm-faint: #6c756f;
+    --adm-border: #e3e7e4;
+    --adm-border-strong: #d5dbd6;
+    --adm-shadow: 0 1px 2px rgb(19 26 21 / .04), 0 8px 24px -12px rgb(19 26 21 / .10);
+    --adm-shadow-sm: 0 1px 2px rgb(19 26 21 / .04), 0 4px 14px -8px rgb(19 26 21 / .08);
+    --adm-primary: #14523c;
+    --adm-primary-dark: #0c3728;
+    --adm-primary-soft: #eef4ef;
+
+    background-color: var(--adm-bg) !important;
+    font-family: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--adm-ink);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* --------------------------------------------------------------------------
+   Main canvas
+   -------------------------------------------------------------------------- */
+
+body.ui-admin main {
+    color: var(--adm-ink);
+    font-size: 14px;
+    line-height: 1.5;
+    padding-bottom: 2rem;
+}
+
+@media (max-width: 1023px) {
+    body.ui-admin main {
+        padding-bottom: 6.5rem;
+    }
+}
+
+body.ui-admin main :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--adm-card), 0 0 0 4px color-mix(in oklab, var(--adm-primary) 60%, #fff);
+}
+
+body.ui-admin main h1 {
+    letter-spacing: -.032em;
+    line-height: 1.12;
+    color: var(--adm-ink);
+}
+
+body.ui-admin main h2,
+body.ui-admin main h3 {
+    letter-spacing: -.02em;
+    color: var(--adm-ink);
+}
+
+body.ui-admin main p {
+    color: var(--adm-muted-fg);
+}
+
+body.ui-admin main .text-text-body,
+body.ui-admin main .text-text-muted {
+    color: var(--adm-muted-fg);
+}
+
+/* --------------------------------------------------------------------------
+   Cards — white surfaces on a white canvas, separated by a hairline border
+   -------------------------------------------------------------------------- */
+
+body.ui-admin main .bg-white.rounded-2xl,
+body.ui-admin main .bg-white.rounded-3xl,
+body.ui-admin main .bg-white.rounded-xl {
+    background-color: var(--adm-card) !important;
+    border-radius: 20px !important;
+    border-color: var(--adm-border) !important;
+    box-shadow: var(--adm-shadow) !important;
+}
+
+body.ui-admin main .bg-white.rounded-2xl:not(a):not(button),
+body.ui-admin main .bg-white.rounded-3xl:not(a):not(button),
+body.ui-admin main .bg-white.rounded-xl:not(a):not(button) {
+    border-width: 1px !important;
+    border-style: solid !important;
+    border-color: var(--adm-border) !important;
+}
+
+body.ui-admin main .bg-white.rounded-xl.border,
+body.ui-admin main .bg-white.rounded-2xl.border,
+body.ui-admin main .bg-white.rounded-3xl.border {
+    box-shadow: var(--adm-shadow) !important;
+}
+
+/* Inner muted blocks & filter strips */
+body.ui-admin.ui-admin-white main .bg-paper,
+body.ui-admin.ui-admin-white main .bg-canvas,
+body.ui-admin main .bg-paper,
+body.ui-admin main .bg-canvas {
+    background-color: var(--adm-muted) !important;
+}
+
+body.ui-admin.ui-admin-white main .bg-sage {
+    background-color: var(--adm-primary-soft) !important;
+}
+
+/* Keep semantic status tints soft rather than pure white */
+body.ui-admin.ui-admin-white main .bg-status-success-bg {
+    background-color: #edf7ef !important;
+}
+
+body.ui-admin.ui-admin-white main .bg-status-warning-bg {
+    background-color: #fdf3e2 !important;
+}
+
+body.ui-admin.ui-admin-white main .bg-status-danger-bg {
+    background-color: #fdeceb !important;
+}
+
+body.ui-admin.ui-admin-white main .bg-status-neutral-bg {
+    background-color: var(--adm-muted) !important;
+}
+
+/* Rounded inner elements (stats, tabs, list rows) get Fernly softness */
+body.ui-admin main .rounded-3xl {
+    border-radius: 22px !important;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons — Fernly pills with deep Zein green gradient
+   -------------------------------------------------------------------------- */
+
+body.ui-admin main :is(a, button, input[type="submit"]).bg-primary {
+    background-image: linear-gradient(180deg, #1a6247 0%, var(--adm-primary) 55%, var(--adm-primary-dark) 100%) !important;
+    background-color: var(--adm-primary) !important;
+    color: #f2f8f4 !important;
+    border-radius: 999px !important;
+    border-color: transparent !important;
+    font-weight: 600;
+    letter-spacing: -.005em;
+    box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--adm-primary-dark) 80%, transparent);
+    transition: background-color .2s ease, box-shadow .2s ease, transform .2s ease, filter .2s ease;
+}
+
+body.ui-admin main :is(a, button, input[type="submit"]).bg-primary:hover {
+    background-image: linear-gradient(180deg, #1d6a4c 0%, #175a42 55%, #0e3d2c 100%) !important;
+    filter: none;
+    box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--adm-primary-dark) 85%, transparent);
+}
+
+body.ui-admin main :is(a, button, input[type="submit"]).bg-primary:active {
+    transform: scale(.98);
+}
+
+/* Neutral / secondary action pills */
+body.ui-admin main :is(a, button).bg-sage.rounded-xl,
+body.ui-admin main :is(a, button).bg-white.rounded-xl,
+body.ui-admin main :is(a, button).bg-paper.rounded-xl {
+    border-radius: 999px !important;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--adm-primary-dark) 12%, transparent);
+}
+
+body.ui-admin main :is(a, button).bg-sage.rounded-xl:hover,
+body.ui-admin main :is(a, button).bg-white.rounded-xl:hover {
+    background-color: var(--adm-primary-soft) !important;
+}
+
+/* Generic pill shape for any standalone pill button in main */
+body.ui-admin main :is(button, a).rounded-xl:not(.fy-bar):not([class*="rounded-full"]) {
+    border-radius: 999px;
+}
+
+/* Icon-only square buttons stay rounded squares */
+body.ui-admin main :is(button, a).rounded-xl.p-1,
+body.ui-admin main :is(button, a).rounded-xl.p-1\.5,
+body.ui-admin main :is(button, a).rounded-xl.p-2 {
+    border-radius: 12px !important;
+}
+
+/* --------------------------------------------------------------------------
+   Forms — inputs, selects, textareas
+   -------------------------------------------------------------------------- */
+
+body.ui-admin main :is(
+        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+        select,
+        textarea
+    ) {
+    border-radius: 12px !important;
+    border-color: var(--adm-border-strong) !important;
+    background-color: #fff !important;
+    color: var(--adm-ink);
+    font-family: inherit;
+    box-shadow: none;
+    transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+
+body.ui-admin main :is(
+        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+        select,
+        textarea
+    ):focus {
+    border-color: var(--adm-primary) !important;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--adm-primary) 16%, transparent) !important;
+    outline: none !important;
+}
+
+body.ui-admin main :is(input, textarea)::placeholder {
+    color: #9aa39d;
+}
+
+body.ui-admin main label {
+    color: var(--adm-muted-fg);
+}
+
+/* --------------------------------------------------------------------------
+   Tables — airy Fernly rows
+   -------------------------------------------------------------------------- */
+
+body.ui-admin main table {
+    font-size: 13px;
+}
+
+body.ui-admin main table thead {
+    background-color: var(--adm-muted) !important;
+    color: var(--adm-muted-fg) !important;
+}
+
+body.ui-admin main table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--adm-muted-fg);
+    border-color: var(--adm-border) !important;
+}
+
+body.ui-admin main table tbody td {
+    border-color: #edf0ed !important;
+    color: #1c241f;
+    vertical-align: middle;
+}
+
+body.ui-admin main table tbody tr:hover {
+    background-color: #f8faf8 !important;
+}
+
+body.ui-admin main table tbody tr:hover td {
+    background-color: transparent !important;
+}
+
+/* --------------------------------------------------------------------------
+   Segmented tabs / chips / badges
+   -------------------------------------------------------------------------- */
+
+body.ui-admin main [class*="rounded-full"] {
+    letter-spacing: 0;
+}
+
+/* Modals keep a calm card surface */
+body.ui-admin main .fixed .bg-white.rounded-2xl,
+body.ui-admin main .fixed .bg-white.rounded-3xl {
+    border-radius: 22px !important;
+    box-shadow: 0 30px 70px -30px rgb(9 42 31 / .45), var(--adm-shadow) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Footer & bottom mobile nav
+   -------------------------------------------------------------------------- */
+
+body.ui-admin footer.bg-white {
+    background-color: transparent !important;
+    border-top-color: transparent !important;
+    color: var(--adm-faint) !important;
+}
+
+body.ui-admin nav.fixed.bg-white\/95 {
+    background-color: rgb(253 253 252 / .96) !important;
+    border-top-color: var(--adm-border) !important;
+    box-shadow: 0 -8px 24px -16px rgb(19 26 21 / .25);
+}
+
+/* Subtle entrance for main content */
+/* Opacity-only on purpose: a retained transform on main's children turns
+   off-canvas position:fixed drawers into containing-block descendants and
+   adds phantom scroll space below the page footer. */
+@keyframes admFadeUp {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+body.ui-admin main > * {
+    animation: admFadeUp .4s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.ui-admin main > * {
+        animation: none !important;
+    }
+
+    body.ui-admin main :is(a, button) {
+        transition: none !important;
+    }
+}

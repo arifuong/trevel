@@ -14,12 +14,12 @@
 
         <div class="overflow-x-auto rounded-2xl border border-border bg-white">
             <table class="w-full min-w-[800px] text-left text-sm">
-                <thead class="bg-paper text-xs uppercase text-text-body"><tr><th class="p-4">Waktu</th><th class="p-4">Pelaku</th><th class="p-4">Tindakan</th><th class="p-4">Keterangan</th><th class="p-4">Alamat IP</th></tr></thead>
+                <thead class="bg-paper text-xs uppercase text-text-body"><tr><th class="p-4 w-12 text-center">No</th><th class="p-4">Waktu</th><th class="p-4">Pelaku</th><th class="p-4">Tindakan</th><th class="p-4">Keterangan</th><th class="p-4">Alamat IP</th></tr></thead>
                 <tbody class="divide-y divide-border">
                     @forelse($logs as $log)
-                        <tr><td class="whitespace-nowrap p-4">{{ $log->created_at?->format('d M Y H:i:s') }}</td><td class="p-4">{{ $log->user?->name ?? 'Akun terhapus' }}</td><td class="p-4 font-mono text-xs">{{ $log->action }}</td><td class="p-4">{{ $log->description }}</td><td class="p-4 font-mono text-xs">{{ $log->ip_address ?? '-' }}</td></tr>
+                        <tr><td class="p-4 text-center text-text-body">{{ ($logs->firstItem() ?? 1) + $loop->index }}</td><td class="whitespace-nowrap p-4">{{ $log->created_at?->format('d M Y H:i:s') }}</td><td class="p-4">{{ $log->user?->name ?? 'Akun terhapus' }}</td><td class="p-4 font-mono text-xs">{{ $log->action }}</td><td class="p-4">{{ $log->description }}</td><td class="p-4 font-mono text-xs">{{ $log->ip_address ?? '-' }}</td></tr>
                     @empty
-                        <tr><td colspan="5" class="p-10 text-center text-text-body">Belum ada catatan audit.</td></tr>
+                        <tr><td colspan="6" class="p-10 text-center text-text-body">Belum ada catatan audit.</td></tr>
                     @endforelse
                 </tbody>
             </table>

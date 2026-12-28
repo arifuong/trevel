@@ -89,28 +89,34 @@
                         <table class="w-full text-left">
                             <thead class="bg-sage text-text-muted font-bold">
                                 <tr>
+                                    <th class="p-2.5 w-10 text-center">No</th>
                                     <th class="p-2.5">Kondisi Waktu Pembatalan</th>
                                     <th class="p-2.5 text-right">Persentase Potongan</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-border text-ink">
                                 <tr class="{{ !$fee['has_paid'] ? 'bg-status-success-bg font-bold' : '' }}">
+                                    <td class="p-2.5 text-center">1</td>
                                     <td class="p-2.5">Belum bayar DP sama sekali</td>
                                     <td class="p-2.5 text-right text-status-success">0% (Bebas Biaya)</td>
                                 </tr>
                                 <tr class="{{ $fee['has_paid'] && $fee['fee_percentage'] == 2 ? 'bg-status-warning-bg font-bold' : '' }}">
+                                    <td class="p-2.5 text-center">2</td>
                                     <td class="p-2.5">Setelah menjadi pendaftar (> 25 hari sebelum berangkat)</td>
                                     <td class="p-2.5 text-right">2% dari harga paket</td>
                                 </tr>
                                 <tr class="{{ $fee['has_paid'] && $fee['fee_percentage'] == 25 ? 'bg-status-warning-bg font-bold' : '' }}">
+                                    <td class="p-2.5 text-center">3</td>
                                     <td class="p-2.5">25 hari sebelum keberangkatan (H-25 s/d H-16)</td>
                                     <td class="p-2.5 text-right">25% dari harga paket</td>
                                 </tr>
                                 <tr class="{{ $fee['has_paid'] && $fee['fee_percentage'] == 65 ? 'bg-status-warning-bg font-bold' : '' }}">
+                                    <td class="p-2.5 text-center">4</td>
                                     <td class="p-2.5">15 hari sebelum keberangkatan (H-15 s/d H-7)</td>
                                     <td class="p-2.5 text-right">65% dari harga paket</td>
                                 </tr>
                                 <tr class="{{ $fee['has_paid'] && $fee['fee_percentage'] == 85 ? 'bg-status-warning-bg font-bold' : '' }}">
+                                    <td class="p-2.5 text-center">5</td>
                                     <td class="p-2.5">6 hari sebelum keberangkatan (H-6 s/d hari H)</td>
                                     <td class="p-2.5 text-right">85% dari harga paket</td>
                                 </tr>

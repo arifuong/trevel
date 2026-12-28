@@ -207,6 +207,35 @@
                         </button>
                     </form>
 
+                    @if(app()->environment('local'))
+                        <div class="mt-6 rounded-xl border border-primary/15 bg-primary-light/60 p-4">
+                            <div class="mb-3 flex items-center justify-between gap-2">
+                                <p class="text-xs font-bold uppercase tracking-[0.1em] text-primary">Akses Cepat Demo</p>
+                                <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-text-muted">Mode Lokal</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                @foreach([
+                                    'super_admin' => 'Super Admin',
+                                    'admin' => 'Admin',
+                                    'agen' => 'Agen',
+                                    'jamaah' => 'Jamaah',
+                                ] as $demoRole => $demoLabel)
+                                    <form method="POST" action="{{ route('login.quick') }}">
+                                        @csrf
+                                        <input type="hidden" name="role" value="{{ $demoRole }}">
+                                        <button type="submit"
+                                                class="flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-white px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
+                                            {{ $demoLabel }}
+                                        </button>
+                                    </form>
+                                @endforeach
+                            </div>
+                            <p class="mt-3 text-[11px] leading-relaxed text-text-muted">
+                                Klik salah satu peran untuk langsung masuk tanpa password (hanya tersedia di lingkungan lokal).
+                            </p>
+                        </div>
+                    @endif
+
                     <div class="mt-7 border-t border-border pt-6 text-sm text-text-body lg:mt-8">
                         <p class="text-center text-xs font-medium text-text-body lg:inline lg:text-left lg:text-sm">Belum punya akun jamaah?</p>
                         <a href="{{ route('register') }}"

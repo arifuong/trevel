@@ -190,6 +190,7 @@
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
                         <tr class="border-b border-border text-text-muted bg-paper">
+                            <th class="py-2.5 px-3 font-semibold w-10 text-center">No</th>
                             <th class="py-2.5 px-3 font-semibold">No. Registrasi</th>
                             <th class="py-2.5 px-3 font-semibold">Pemesan</th>
                             <th class="py-2.5 px-3 font-semibold">Jumlah Jamaah</th>
@@ -200,6 +201,7 @@
                     <tbody class="divide-y divide-sage">
                         @foreach($package->registrations->take(8) as $reg)
                         <tr class="hover:bg-paper/60 transition-colors">
+                            <td class="py-2.5 px-3 text-center text-text-body">{{ $loop->iteration }}</td>
                             <td class="py-2.5 px-3 font-mono font-medium text-ink">{{ $reg->registration_number }}</td>
                             <td class="py-2.5 px-3 text-ink font-medium">{{ $reg->user->name ?? '-' }}</td>
                             <td class="py-2.5 px-3 text-text-body">{{ $reg->members->count() }} Orang</td>

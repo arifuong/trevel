@@ -345,6 +345,7 @@
                         <table class="w-full text-left text-xs text-text-body">
                             <thead class="bg-sage/70 border-b border-border text-[10px] uppercase font-bold tracking-wider text-ink">
                                 <tr>
+                                    <th class="py-3 px-4 w-10 text-center">No</th>
                                     <th class="py-3 px-4">Nama Jamaah</th>
                                     <th class="py-3 px-4">NIK</th>
                                     <th class="py-3 px-4">No. Paspor</th>
@@ -355,6 +356,7 @@
                             <tbody class="divide-y divide-border">
                                 @foreach($activeRegistration->members as $member)
                                     <tr class="hover:bg-paper">
+                                        <td class="py-3 px-4 text-center text-text-body font-semibold">{{ $loop->iteration }}</td>
                                         <td class="py-3 px-4 font-bold text-ink">{{ $member->name }}</td>
                                         <td class="py-3 px-4 font-mono">{{ $member->nik ?: '-' }}</td>
                                         <td class="py-3 px-4 font-mono">{{ $member->no_passport ?: '-' }}</td>
@@ -544,6 +546,7 @@
                         <table class="w-full text-left text-xs text-text-body">
                             <thead class="bg-sage/70 border-b border-border text-[10px] uppercase font-bold tracking-wider text-ink">
                                 <tr>
+                                    <th class="py-3 px-4 w-10 text-center">No</th>
                                     <th class="py-3 px-4">Tanggal Setor</th>
                                     <th class="py-3 px-4">Jenis</th>
                                     <th class="py-3 px-4">Nominal</th>
@@ -555,6 +558,7 @@
                             <tbody class="divide-y divide-border">
                                 @forelse($activeRegistration->payments as $payment)
                                     <tr class="hover:bg-paper">
+                                        <td class="py-3 px-4 text-center text-text-body font-semibold">{{ $loop->iteration }}</td>
                                         <td class="py-3 px-4">{{ $payment->created_at?->translatedFormat('d M Y, H:i') }}</td>
                                         <td class="py-3 px-4 font-semibold text-ink uppercase">{{ $payment->type_label }}</td>
                                         <td class="py-3 px-4 font-bold text-ink">{{ $payment->amount_formatted }}</td>
@@ -590,7 +594,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="py-6 px-4 text-center text-xs text-text-body">
+                                        <td colspan="7" class="py-6 px-4 text-center text-xs text-text-body">
                                             Belum ada data setoran pembayaran.
                                         </td>
                                     </tr>

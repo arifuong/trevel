@@ -467,6 +467,7 @@
                 <table class="w-full text-left text-xs sm:text-sm border-collapse">
                     <thead class="bg-paper text-text-main uppercase text-[11px] font-bold tracking-wider border-b border-sand">
                         <tr>
+                            <th class="py-3.5 px-4 w-12 text-center whitespace-nowrap">No</th>
                             <th class="py-3.5 px-5 whitespace-nowrap">No. Registrasi</th>
                             <th class="py-3.5 px-4">Nama Jamaah</th>
                             <th class="py-3.5 px-4">Paket Pilihan</th>
@@ -479,6 +480,7 @@
                     <tbody class="divide-y divide-sand/80 bg-white">
                         @forelse($registrations as $reg)
                             <tr class="hover:bg-paper transition-colors group">
+                                <td class="py-4 px-4 text-center text-text-body align-middle">{{ ($registrations->firstItem() ?? 1) + $loop->index }}</td>
                                 <td class="py-4 px-5 whitespace-nowrap">
                                     <span class="font-mono font-bold text-xs bg-sage text-jade px-2.5 py-1 rounded-lg border border-sage-dark inline-flex items-center gap-1.5">
                                         {{ $reg->registration_number }}
@@ -510,7 +512,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="py-12 px-4 text-center text-text-body">
+                                <td colspan="8" class="py-12 px-4 text-center text-text-body">
                                     Belum ada booking yang ditemukan pada filter ini.
                                 </td>
                             </tr>

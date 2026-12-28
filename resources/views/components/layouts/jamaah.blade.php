@@ -4,14 +4,8 @@
 ])
 
 @php
-    // Beranda, Pendaftaran, dan Riwayat memakai latar putih; halaman lain tetap canvas.
-    $useWhiteBackground = request()->routeIs(
-        'jamaah.dashboard',
-        'jamaah.my-registration',
-        'jamaah.registration.*',
-        'jamaah.history',
-        'jamaah.profile*'
-    );
+    // Seluruh halaman portal jamaah memakai latar putih agar seragam dengan panel lain.
+    $useWhiteBackground = true;
 @endphp
 
 <!DOCTYPE html>

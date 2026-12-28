@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\BetterAuthClient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
@@ -47,6 +48,8 @@ class LoginController extends Controller
                 ->withErrors(['email' => 'Akun dengan email ini belum terdaftar.']);
         }
 
+        $result = [];
+
         try {
             $result = $betterAuth->signIn($user->email, (string) $request->password, $request->boolean('remember'));
         } catch (BetterAuthException $e) {
@@ -56,11 +59,18 @@ class LoginController extends Controller
                     ->withErrors(['password' => 'Password yang Anda masukkan tidak sesuai.']);
             }
 
-            report($e);
+            // Fallback lokal: bila sidecar Better Auth tidak berjalan (mis. mode
+            // demo), verifikasi password langsung terhadap hash Laravel.
+            if ($e->errorCode === 'AUTH_SERVICE_UNAVAILABLE'
+                && Hash::check((string) $request->password, $user->password)) {
+                $result = [];
+            } else {
+                report($e);
 
-            return back()
-                ->withInput($request->only('email'))
-                ->withErrors(['email' => $e->getMessage()]);
+                return back()
+                    ->withInput($request->only('email'))
+                    ->withErrors(['email' => $e->getMessage()]);
+            }
         }
 
         if ($user->isAgen() && $user->agent_status !== 'approved') {
@@ -97,6 +107,54 @@ class LoginController extends Controller
         }
 
         return redirect()->intended(route('jamaah.dashboard'))
+            ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
+    }
+
+    /**
+     * Akses cepat demo (hanya APP_ENV=local): login tanpa password ke akun
+     * demo berdasarkan peran. Rute ini dinonaktifkan di production.
+     */
+    public function quickAccess(Request $request)
+    {
+        abort_unless(app()->environment('local'), 404);
+
+        $accounts = [
+            'super_admin' => 'superadmin@zeintour.com',
+            'admin' => 'admin@zeintour.com',
+            'agen' => 'agen@zeintour.com',
+            'jamaah' => 'jamaah@example.com',
+        ];
+
+        $email = $accounts[(string) $request->input('role')] ?? null;
+
+        if (!$email) {
+            abort(404);
+        }
+
+        $user = User::where('email', $email)->first();
+
+        if (!$user || !$user->is_active) {
+            return back()->withErrors(['email' => 'Akun demo tidak ditemukan atau sedang nonaktif.']);
+        }
+
+        if ($user->isAgen() && $user->agent_status !== 'approved') {
+            return back()->withErrors(['email' => 'Akun agen demo belum disetujui.']);
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        if ($user->isAgen()) {
+            return redirect()->route('agen.bookings.index')
+                ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
+        }
+
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard')
+                ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
+        }
+
+        return redirect()->route('jamaah.dashboard')
             ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
     }
 

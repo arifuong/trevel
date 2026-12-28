@@ -115,6 +115,7 @@
                 <table class="w-full text-left text-xs sm:text-sm">
                     <thead class="bg-sage text-ink uppercase text-[10px] sm:text-[11px] font-bold tracking-wider border-b border-border">
                         <tr>
+                            <th class="py-3.5 px-4 w-12 text-center">No</th>
                             <th class="py-3.5 px-4 sm:px-6">No. Pendaftaran & Jamaah</th>
                             <th class="py-3.5 px-4">Paket & Jenis</th>
                             <th class="py-3.5 px-4">Nominal</th>
@@ -129,6 +130,7 @@
                                 $reg = $payment->registration;
                             @endphp
                             <tr class="hover:bg-paper transition-colors">
+                                <td class="py-4 px-4 text-center text-text-body align-top">{{ ($payments->firstItem() ?? 1) + $loop->index }}</td>
                                 <td class="py-4 px-4 sm:px-6">
                                     <span class="font-mono font-bold text-ink">{{ $reg->registration_number ?? '-' }}</span>
                                     <div class="font-semibold text-ink mt-0.5">{{ $reg->user->name ?? 'Jamaah' }}</div>
@@ -259,7 +261,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-12 text-center text-xs text-text-body">
+                                <td colspan="7" class="py-12 text-center text-xs text-text-body">
                                     <p class="font-semibold text-sm text-ink">Tidak Ada Data Pembayaran</p>
                                     <p class="text-xs text-text-body mt-1">Belum ada bukti transfer yang dikirim oleh jamaah.</p>
                                 </td>

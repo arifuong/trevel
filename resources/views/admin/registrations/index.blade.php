@@ -284,6 +284,7 @@
                 <table class="w-full text-left text-xs sm:text-sm border-collapse">
                     <thead class="bg-paper text-ink uppercase text-[11px] font-bold tracking-wider border-b border-border">
                         <tr>
+                            <th scope="col" class="py-3.5 px-4 w-12 text-center whitespace-nowrap">No</th>
                             <th scope="col" class="py-3.5 px-4 sm:px-6 whitespace-nowrap">No. Pendaftaran</th>
                             <th scope="col" class="py-3.5 px-4">Nama Jamaah</th>
                             <th scope="col" class="py-3.5 px-4">Paket Umrah</th>
@@ -297,6 +298,7 @@
                     <tbody class="divide-y divide-border/80 bg-white">
                         @forelse($registrations as $reg)
                             <tr class="hover:bg-paper transition-colors group">
+                                <td class="py-4 px-4 text-center font-medium text-text-body align-middle">{{ ($registrations->firstItem() ?? 1) + $loop->index }}</td>
                                 {{-- 1. No. Pendaftaran --}}
                                 <td class="py-4 px-4 sm:px-6 whitespace-nowrap align-middle">
                                     <div class="inline-flex items-center gap-1.5 font-mono font-bold text-xs bg-sage text-primary px-2.5 py-1 rounded-lg border border-sage-dark">
@@ -397,7 +399,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="py-12 px-4 text-center text-text-body">
+                                <td colspan="9" class="py-12 px-4 text-center text-text-body">
                                     <div class="w-12 h-12 rounded-2xl bg-sage text-text-body flex items-center justify-center mx-auto mb-3 border border-sage-dark">
                                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>

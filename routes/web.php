@@ -58,6 +58,11 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1');
 
+    // Akses cepat demo (hanya aktif saat APP_ENV=local)
+    Route::post('/akses-cepat-demo', [LoginController::class, 'quickAccess'])
+        ->middleware('throttle:20,1')
+        ->name('login.quick');
+
     // Google OAuth 2.0 (Better Auth)
     Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])
         ->middleware('throttle:10,1')

@@ -484,6 +484,7 @@
                                 <table class="schedule-table">
                                     <thead>
                                         <tr>
+                                            <th>No</th>
                                             <th>Tgl. Berangkat</th>
                                             <th>Durasi</th>
                                             <th>Maskapai</th>
@@ -494,6 +495,7 @@
                                     <tbody>
                                         @forelse($packageSchedules as $dep)
                                             <tr>
+                                                <td data-label="No">{{ $loop->iteration }}</td>
                                                 <td data-label="Tgl. Berangkat">
                                                     <strong>{{ $dep['departure_formatted'] }}</strong><br>
                                                     <small>{{ $dep['day_name'] ?? '' }}</small>
@@ -517,7 +519,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="5" style="text-align:center; color: var(--pkg-muted);">Belum ada jadwal keberangkatan yang dipublikasikan.</td>
+                                                <td colspan="6" style="text-align:center; color: var(--pkg-muted);">Belum ada jadwal keberangkatan yang dipublikasikan.</td>
                                             </tr>
                                         @endforelse
                                     </tbody>

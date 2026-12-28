@@ -483,7 +483,7 @@ class AdminReportsAndPeriodFilterTest extends TestCase
     // 7. Dashboard Admin Chart Analytics
     // ==========================================
 
-    public function test_admin_dashboard_renders_chart_canvas_and_period_datasets(): void
+    public function test_admin_dashboard_renders_chart_and_period_datasets(): void
     {
         $pkg = $this->createPackage();
         $reg = Registration::create([
@@ -515,9 +515,9 @@ class AdminReportsAndPeriodFilterTest extends TestCase
         $response->assertViewHas('totalPeriodRegistrations', 1);
         $response->assertViewHas('totalPeriodIncome', 12000000.0);
 
-        $response->assertSee('registrationChartMobile');
-        $response->assertSee('paymentChartMobile');
-        $response->assertSee('Grafik Tren &amp; Analisis', false);
+        $response->assertSee('Analitik Operasional');
+        $response->assertSee('Grafik jumlah pendaftaran per interval', false);
+        $response->assertSee('Grafik dana masuk per interval', false);
         $response->assertSee('Rp 12.000.000');
     }
 

@@ -212,6 +212,7 @@
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="text-white text-[9.5px] uppercase font-bold tracking-wide text-center">
+                            <th class="py-1.5 px-2 bg-accent-ink border-r border-white w-10">NO.</th>
                             <th class="py-1.5 px-3 bg-accent-ink border-r border-white w-64">PEMBAYARAN</th>
                             <th class="py-1.5 px-3 bg-[#70AD47] border-r border-white text-center w-40">NOMINAL</th>
                             <th class="py-1.5 px-3 bg-accent-ink border-r border-white text-center">JAMAAH</th>
@@ -226,6 +227,7 @@
                         @foreach($verifiedPayments as $vp)
                             @php $count++; @endphp
                             <tr class="h-6 font-normal text-text-main">
+                                <td class="text-center border border-border-strong font-mono px-2">{{ $loop->iteration }}</td>
                                 <td class="text-center border border-border-strong font-mono px-2">
                                     {{ $vp->verified_at ? $vp->verified_at->translatedFormat('d/m/Y') : $vp->created_at->translatedFormat('d/m/Y') }} - {{ $vp->type_label }}
                                 </td>
@@ -244,6 +246,7 @@
                         @if($count === 0)
                             @php $count++; @endphp
                             <tr class="h-6 text-text-body">
+                                <td class="text-center border border-border-strong font-mono">1</td>
                                 <td class="text-center border border-border-strong font-mono">-</td>
                                 <td class="text-center border border-border-strong font-mono">Rp 0</td>
                                 <td class="text-center border border-border-strong uppercase">{{ $jamaahName }}</td>
@@ -254,6 +257,7 @@
                         {{-- Baris Kosong Cadangan untuk Menyempurnakan Grid Tabel Sesuai Template --}}
                         @for($k = $count; $k < $rowLimit; $k++)
                             <tr class="h-6">
+                                <td class="border border-border-strong"></td>
                                 <td class="border border-border-strong"></td>
                                 <td class="border border-border-strong"></td>
                                 <td class="border border-border-strong"></td>

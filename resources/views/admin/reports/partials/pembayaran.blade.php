@@ -117,6 +117,7 @@
         <table class="w-full text-left text-xs sm:text-sm">
             <thead class="bg-sage text-ink uppercase text-[10px] sm:text-[11px] font-bold tracking-wider border-b border-border">
                 <tr>
+                    <th class="py-3 px-4 w-10 text-center">No</th>
                     <th class="py-3 px-4 sm:px-6">No. Registrasi</th>
                     <th class="py-3 px-4">Nama Pemesan</th>
                     <th class="py-3 px-4">Paket Ibadah</th>
@@ -151,6 +152,7 @@
                         }
                     @endphp
                     <tr class="hover:bg-paper transition-colors">
+                        <td class="py-3.5 px-4 text-center text-text-body font-semibold">{{ $loop->iteration }}</td>
                         <td class="py-3.5 px-4 sm:px-6 whitespace-nowrap">
                             <span class="font-mono font-bold text-xs bg-sage text-primary px-2 py-0.5 rounded-md">
                                 {{ $r->registration_number }}
@@ -213,7 +215,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="10" class="py-12 text-center text-text-body">
+                        <td colspan="11" class="py-12 text-center text-text-body">
                             <div class="w-12 h-12 rounded-2xl bg-sage text-text-body flex items-center justify-center mx-auto mb-3">
                                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             </div>

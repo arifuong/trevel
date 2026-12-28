@@ -50,6 +50,7 @@
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-paper border-b border-border">
+                            <th class="px-5 py-4 text-[11px] font-semibold text-text-muted uppercase tracking-wider w-12 text-center">No</th>
                             <th class="px-5 py-4 text-[11px] font-semibold text-text-muted uppercase tracking-wider w-16">Logo</th>
                             <th class="px-5 py-4 text-[11px] font-semibold text-text-muted uppercase tracking-wider">Maskapai</th>
                             <th class="px-5 py-4 text-[11px] font-semibold text-text-muted uppercase tracking-wider text-center">Kode IATA</th>
@@ -60,6 +61,7 @@
                     <tbody class="divide-y divide-border">
                         @forelse($airlines ?? [] as $airline)
                         <tr class="hover:bg-paper transition-colors">
+                            <td class="px-5 py-4 text-center text-sm font-medium text-text-body">{{ ($airlines->firstItem() ?? 1) + $loop->index }}</td>
                             <td class="px-5 py-4">
                                 @if($airline->logo)
                                     <img src="{{ Storage::url($airline->logo) }}" alt="{{ $airline->name }}" loading="lazy" decoding="async" class="w-10 h-10 object-contain rounded bg-white border border-border">
@@ -110,7 +112,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="5" class="px-5 py-8 text-center text-sm text-text-body">Belum ada data maskapai.</td>
+                            <td colspan="6" class="px-5 py-8 text-center text-sm text-text-body">Belum ada data maskapai.</td>
                         </tr>
                         @endforelse
                     </tbody>

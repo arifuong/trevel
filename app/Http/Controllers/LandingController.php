@@ -737,6 +737,13 @@ class LandingController extends Controller
                 'url' => 'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fm=webp&fit=crop&w=1200&q=80',
                 'thumb' => 'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fm=webp&fit=crop&w=480&q=70',
             ],
+            [
+                'type' => 'image',
+                'title' => 'Kebersamaan Jamaah di Masjid Nabawi',
+                'category' => 'Kebersamaan',
+                'url' => asset('images/hero-1200.webp'),
+                'thumb' => asset('images/hero-640.webp'),
+            ],
         ];
     }
 
@@ -1148,6 +1155,20 @@ class LandingController extends Controller
             ->get();
 
         $galleries = $dbGalleries->isNotEmpty() ? $dbGalleries : collect($this->getGalleryData());
+        $dummyPhotoTitle = 'Kebersamaan Jamaah di Masjid Nabawi';
+        $hasDummyPhoto = $galleries->contains(function ($item) use ($dummyPhotoTitle) {
+            return ($item instanceof \App\Models\Gallery ? $item->title : ($item['title'] ?? null)) === $dummyPhotoTitle;
+        });
+
+        if (!$hasDummyPhoto) {
+            $galleries->push([
+                'type' => 'image',
+                'title' => $dummyPhotoTitle,
+                'category' => 'Kebersamaan',
+                'url' => asset('images/hero-1200.webp'),
+                'thumb' => asset('images/hero-640.webp'),
+            ]);
+        }
 
         $featuredVideo = \App\Models\Gallery::where('is_profile_hero', true)
             ->where('type', 'video')

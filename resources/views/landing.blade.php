@@ -1740,46 +1740,93 @@
     <!-- ════════════════════════════════════════
          9. SECTION 5 — DOKUMENTASI PERJALANAN (Galeri)
          ════════════════════════════════════════ -->
-    <section id="galeri" class="section bg-white border-b border-border">
-        <div class="container-page">
+    @php
+        $desktopGalleryLimit = 6;
+        $totalGalleries = count($galleries);
+        $landingGalleries = array_slice($galleries, 0, $desktopGalleryLimit);
+        $homeBentoItems = collect($landingGalleries)->map(function ($item) {
+            $isModel = $item instanceof \App\Models\Gallery;
+            $type = $isModel ? $item->type : ($item['type'] ?? 'photo');
+            $title = $isModel ? $item->title : ($item['title'] ?? 'Dokumentasi Jamaah');
+            $description = $isModel ? ($item->caption ?? '') : ($item['caption'] ?? ($item['category'] ?? ''));
+            $thumbnail = $isModel ? $item->thumbnail_url : ($item['thumbnail_url'] ?? ($item['thumb'] ?? ($item['url'] ?? '')));
+            $source = $isModel ? ($type === 'video' ? $item->embed_url : $item->thumbnail_url) : ($item['embed_url'] ?? ($item['url'] ?? $thumbnail));
+            return ['type' => $type === 'video' ? 'video' : 'image', 'title' => $title, 'description' => $description, 'thumbnail' => $thumbnail, 'source' => $source];
+        })->values();
+    @endphp
 
-            @php
-                $desktopGalleryLimit = 6;
-                $mobileGalleryLimit = 3;
-                $totalGalleries = count($galleries);
-                $landingGalleries = array_slice($galleries, 0, $desktopGalleryLimit);
-            @endphp
+    <section id="galeri" class="home-bento-gallery">
+        <div class="home-bento-gallery__container">
+            <header class="home-bento-gallery__header">
+                <h2>Galeri perjalanan jamaah</h2>
+                <p>Momen khidmat dan kebersamaan jamaah PT. Zein Internasional di Makkah dan Madinah.</p>
+            </header>
 
-            <div data-reveal class="mb-12 max-w-xl">
-                <h2 class="display-2">Galeri perjalanan jamaah</h2>
-                <p class="mt-4 text-sm leading-relaxed text-text-body">
-                    Momen khidmat dan kebersamaan jamaah PT. Zein Internasional di Makkah dan Madinah.
-                </p>
-            </div>
-
-            <!-- Grid Galeri Compact (Mobile maks. 3, Desktop maks. 6) -->
-            <div data-reveal-stagger="60" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 lg:gap-3.5 items-stretch">
-                @foreach($landingGalleries as $item)
-                    @php
-                        $galleryDisplayClass = $loop->index >= $mobileGalleryLimit ? 'hidden lg:block' : 'block';
-                    @endphp
-                    <div class="{{ $galleryDisplayClass }} h-full">
-                        <x-gallery-item :item="$item" />
-                    </div>
+            <div class="home-bento-gallery__grid" id="home-bento-grid">
+                @foreach($homeBentoItems as $index => $item)
+                    <button type="button" class="home-bento-gallery__card" data-home-gallery-index="{{ $index }}" draggable="true" aria-label="Lihat {{ $item['title'] }}">
+                        <img src="{{ $item['thumbnail'] }}" alt="{{ $item['title'] }}" loading="lazy" decoding="async">
+                        @if($item['type'] === 'video') <span class="home-bento-gallery__video-badge">▶</span> @endif
+                        <span class="home-bento-gallery__caption">
+                            <span class="home-bento-gallery__title">{{ $item['title'] }}</span>
+                            @if($item['description']) <span class="home-bento-gallery__description">{{ $item['description'] }}</span> @endif
+                        </span>
+                    </button>
                 @endforeach
             </div>
 
-            @if($totalGalleries > $mobileGalleryLimit)
-                <div data-reveal class="mt-12 flex justify-center {{ $totalGalleries > $desktopGalleryLimit ? '' : 'lg:hidden' }}">
-                    <a href="{{ route('galeri') }}" class="btn btn-outline btn-lg">
-                        Lihat galeri lengkap
-                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                    </a>
+            <div class="home-bento-gallery__modal" id="home-bento-modal" aria-hidden="true">
+                <div class="home-bento-gallery__frame" role="dialog" aria-modal="true" aria-labelledby="home-bento-title">
+                    <button type="button" class="home-bento-gallery__close" id="home-bento-close" aria-label="Tutup">×</button>
+                    <div class="home-bento-gallery__media-wrap">
+                        <div class="home-bento-gallery__media" id="home-bento-media"></div>
+                        <div class="home-bento-gallery__modal-copy"><h3 id="home-bento-title"></h3><p id="home-bento-desc"></p></div>
+                    </div>
                 </div>
-            @endif
+            </div>
 
+            @if($totalGalleries > $desktopGalleryLimit)
+                <div class="home-bento-gallery__more"><a href="{{ route('galeri') }}" class="btn btn-outline btn-lg">Lihat galeri lengkap <span aria-hidden="true">→</span></a></div>
+            @endif
         </div>
     </section>
+
+    @push('styles')
+        <style>
+            .home-bento-gallery{position:relative;padding:3.5rem 1rem 7rem;overflow:clip;color:#0f172a;background:#fff}
+            .home-bento-gallery__container{width:100%;max-width:64rem;margin-inline:auto}
+            .home-bento-gallery__header{max-width:42rem;margin:0 0 2rem;text-align:left}
+            .home-bento-gallery__header h2{margin:0;color:#18352b;font-size:clamp(1.75rem,4vw,2.75rem);font-weight:700;line-height:1.2;letter-spacing:-.035em}
+            .home-bento-gallery__header p{max-width:38rem;margin:.75rem 0 0;color:#64716b;font-size:.9rem;line-height:1.6}
+            .home-bento-gallery__grid{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:4.2rem;grid-auto-flow:dense;gap:.75rem}
+            .home-bento-gallery__card{position:relative;grid-column:span 1;grid-row:span 4;min-width:0;overflow:hidden;padding:0;border:0;border-radius:.75rem;background:#e2e8f0;box-shadow:0 1px 3px rgb(15 23 42 / .08);cursor:pointer;text-align:left;transition:transform 300ms ease,box-shadow 300ms ease}
+            .home-bento-gallery__card:nth-child(6n+2),.home-bento-gallery__card:nth-child(6n+3),.home-bento-gallery__card:nth-child(6n+5){grid-row:span 3}.home-bento-gallery__card:nth-child(6n){grid-row:span 2}
+            .home-bento-gallery__card:hover,.home-bento-gallery__card:focus-visible{z-index:1;transform:scale(1.015);box-shadow:0 10px 24px rgb(15 23 42 / .18)}.home-bento-gallery__card.is-dragging{opacity:.4}
+            .home-bento-gallery__card:focus-visible{outline:3px solid #0ea5e9;outline-offset:3px}.home-bento-gallery__card>img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 500ms ease}.home-bento-gallery__card:hover>img,.home-bento-gallery__card:focus-visible>img{transform:scale(1.05)}
+            .home-bento-gallery__caption{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:.8rem;background:linear-gradient(0deg,rgb(0 0 0 / .85),rgb(0 0 0 / .4) 40%,transparent);opacity:0;transform:translateY(.5rem);transition:opacity 200ms ease,transform 200ms ease;pointer-events:none}.home-bento-gallery__card:hover .home-bento-gallery__caption,.home-bento-gallery__card:focus-visible .home-bento-gallery__caption{opacity:1;transform:translateY(0)}
+            .home-bento-gallery__title{overflow:hidden;color:#fff;font-size:.85rem;font-weight:600;line-height:1.25;text-overflow:ellipsis}.home-bento-gallery__description{display:-webkit-box;overflow:hidden;margin-top:.25rem;color:rgb(255 255 255 / .82);font-size:.7rem;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+            .home-bento-gallery__video-badge{position:absolute;top:.65rem;left:.65rem;display:grid;width:2rem;height:2rem;place-items:center;border:1px solid rgb(255 255 255 / .2);border-radius:999px;color:white;background:rgb(15 23 42 / .65);backdrop-filter:blur(8px)}
+            .home-bento-gallery__modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgb(0 0 0 / .4);backdrop-filter:blur(18px);opacity:0;pointer-events:none;transition:opacity 250ms ease}.home-bento-gallery__modal.is-open{opacity:1;pointer-events:auto}
+            .home-bento-gallery__frame{position:relative;display:flex;width:min(100%,64rem);height:min(90svh,38.75rem);flex-direction:column;overflow:hidden;border:1px solid rgb(255 255 255 / .1);border-radius:1rem;background:rgb(3 7 18 / .92);box-shadow:0 24px 80px rgb(0 0 0 / .35);transform:scale(.98);transition:transform 250ms ease}.home-bento-gallery__modal.is-open .home-bento-gallery__frame{transform:scale(1)}
+            .home-bento-gallery__close{position:absolute;top:.75rem;right:.75rem;z-index:2;display:grid;width:2.5rem;height:2.5rem;place-items:center;border:1px solid rgb(255 255 255 / .12);border-radius:999px;color:white;background:rgb(255 255 255 / .1);font-size:1.5rem;cursor:pointer}.home-bento-gallery__media-wrap{position:relative;display:flex;flex:1;align-items:center;justify-content:center;overflow:hidden;padding:1rem}
+            .home-bento-gallery__media{position:relative;display:flex;width:min(100%,50rem);max-height:68svh;aspect-ratio:16/9;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgb(255 255 255 / .1);border-radius:.75rem;background:rgb(0 0 0 / .5)}.home-bento-gallery__media img,.home-bento-gallery__media iframe{display:block;width:100%;height:100%;border:0;object-fit:contain}
+            .home-bento-gallery__modal-copy{position:absolute;right:1rem;bottom:1rem;left:1rem;padding:2rem 1rem .75rem;color:white;background:linear-gradient(0deg,rgb(0 0 0 / .9),transparent);pointer-events:none}.home-bento-gallery__modal-copy h3{margin:0;font-size:1rem;font-weight:600}.home-bento-gallery__modal-copy p{margin:.25rem 0 0;max-width:42rem;color:rgb(255 255 255 / .8);font-size:.8rem}
+            .home-bento-gallery__more{display:flex;justify-content:center;margin-top:3rem}
+            @media(min-width:640px){.home-bento-gallery{padding-inline:1.5rem}.home-bento-gallery__grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home-bento-gallery__card:nth-child(6n+1){grid-column:span 2;grid-row:span 4}.home-bento-gallery__card:nth-child(6n+2){grid-column:span 1;grid-row:span 3}.home-bento-gallery__card:nth-child(6n+3){grid-column:span 1;grid-row:span 3}.home-bento-gallery__card:nth-child(6n+4){grid-column:span 1;grid-row:span 4}.home-bento-gallery__card:nth-child(6n+5){grid-column:span 2;grid-row:span 3}.home-bento-gallery__card:nth-child(6n){grid-column:span 1;grid-row:span 2}}
+            @media(min-width:768px){.home-bento-gallery__grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:4.2rem}.home-bento-gallery__card:nth-child(6n+1){grid-column:1/span 2;grid-row:1/span 4}.home-bento-gallery__card:nth-child(6n+2){grid-column:3/span 1;grid-row:1/span 3}.home-bento-gallery__card:nth-child(6n+3){grid-column:4/span 1;grid-row:1/span 3}.home-bento-gallery__card:nth-child(6n+4){grid-column:1/span 2;grid-row:5/span 3}.home-bento-gallery__card:nth-child(6n+5){grid-column:3/span 1;grid-row:4/span 4}.home-bento-gallery__card:nth-child(6n){grid-column:4/span 1;grid-row:4/span 4}}@media(max-width:639px){.home-bento-gallery__modal{padding:0}.home-bento-gallery__frame{width:100%;height:100%;border-radius:0}}
+            @media(prefers-reduced-motion:reduce){.home-bento-gallery *,.home-bento-gallery *::before,.home-bento-gallery *::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+        </style>
+    @endpush
+
+    @push('scripts')
+        <script>
+        (()=>{const items=@json($homeBentoItems),grid=document.getElementById('home-bento-grid'),modal=document.getElementById('home-bento-modal'),media=document.getElementById('home-bento-media'),title=document.getElementById('home-bento-title'),desc=document.getElementById('home-bento-desc');let dragged=null;
+        const select=(index)=>{const item=items[index];if(!item)return;title.textContent=item.title||'';desc.textContent=item.description||'';media.replaceChildren();if(item.type==='video'){const frame=document.createElement('iframe');frame.src=item.source;frame.title=item.title||'Video galeri';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;media.appendChild(frame)}else{const image=document.createElement('img');image.src=item.source;image.alt=item.title||'Foto galeri';media.appendChild(image)}modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'};
+        document.querySelectorAll('[data-home-gallery-index]').forEach(button=>button.addEventListener('click',()=>select(Number(button.dataset.homeGalleryIndex))));document.getElementById('home-bento-close').addEventListener('click',()=>{modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';setTimeout(()=>{if(!modal.classList.contains('is-open'))media.replaceChildren()},260)});modal.addEventListener('click',event=>{if(event.target===modal)document.getElementById('home-bento-close').click()});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&modal.classList.contains('is-open'))document.getElementById('home-bento-close').click()});
+        const move=(parent,from,to)=>{const children=[...parent.children],node=children[from],target=children[to];if(node&&target&&from!==to)parent.insertBefore(node,from<to?target.nextSibling:target)};grid.addEventListener('dragstart',event=>{const card=event.target.closest('.home-bento-gallery__card');if(!card)return;dragged=Number(card.dataset.homeGalleryIndex);card.classList.add('is-dragging');event.dataTransfer.effectAllowed='move'});grid.addEventListener('dragend',event=>{event.target.closest('.home-bento-gallery__card')?.classList.remove('is-dragging');dragged=null});grid.addEventListener('dragover',event=>{if(event.target.closest('.home-bento-gallery__card'))event.preventDefault()});grid.addEventListener('drop',event=>{const target=event.target.closest('.home-bento-gallery__card');if(!target||dragged===null)return;event.preventDefault();const to=Number(target.dataset.homeGalleryIndex);if(to===dragged)return;const [item]=items.splice(dragged,1);items.splice(to,0,item);move(grid,dragged,to);[...grid.children].forEach((card,i)=>card.dataset.homeGalleryIndex=i)});
+        })();
+        </script>
+    @endpush
 
 
     <!-- Kontak kantor -->

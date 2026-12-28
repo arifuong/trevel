@@ -90,6 +90,15 @@ class GallerySeeder extends Seeder
                 'caption'         => 'Dokumentasi video saat jamaah berkesempatan ziarah dan shalat di Raudhah Syarifah.',
                 'sort_order'      => 8,
             ],
+            [
+                'type'            => 'photo',
+                'is_profile_hero' => false,
+                'title'           => 'Kebersamaan Jamaah di Masjid Nabawi',
+                'image_path'      => asset('images/hero-1200.webp'),
+                'video_url'       => null,
+                'caption'         => 'Foto contoh suasana Masjid Nabawi untuk mengisi galeri dokumentasi.',
+                'sort_order'      => 9,
+            ],
         ];
 
         foreach ($items as $item) {

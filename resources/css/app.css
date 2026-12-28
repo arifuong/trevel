@@ -1112,6 +1112,68 @@ header#navbar [data-nav-item]:focus-visible {
     animation: fadeIn 0.2s ease-out forwards;
 }
 
+/* ==================================================================
+   GALLERY BENTO — responsive interactive media grid
+   ================================================================== */
+
+.gallery-bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 3.75rem;
+    gap: 0.75rem;
+}
+
+.gallery-bento__cell {
+    grid-column: span 1;
+    grid-row: span 4;
+    min-width: 0;
+}
+
+.gallery-bento__cell:nth-child(6n + 2),
+.gallery-bento__cell:nth-child(6n + 3),
+.gallery-bento__cell:nth-child(6n + 5) { grid-row: span 3; }
+.gallery-bento__cell:nth-child(6n) { grid-row: span 2; }
+
+.gallery-bento .gallery-item img {
+    transition: transform 500ms ease;
+}
+
+.gallery-bento .gallery-item:hover img,
+.gallery-bento .gallery-item:focus-visible img {
+    transform: scale(1.05);
+}
+
+.gallery-bento__caption {
+    opacity: 0;
+    transform: translateY(0.5rem);
+    transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.gallery-bento .gallery-item:hover .gallery-bento__caption,
+.gallery-bento .gallery-item:focus-visible .gallery-bento__caption {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (min-width: 640px) {
+    .gallery-bento {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .gallery-bento__cell:nth-child(6n + 1) { grid-column: span 2; grid-row: span 4; }
+    .gallery-bento__cell:nth-child(6n + 2) { grid-column: span 1; grid-row: span 3; }
+    .gallery-bento__cell:nth-child(6n + 3) { grid-column: span 1; grid-row: span 3; }
+    .gallery-bento__cell:nth-child(6n + 4) { grid-column: span 1; grid-row: span 4; }
+    .gallery-bento__cell:nth-child(6n + 5) { grid-column: span 2; grid-row: span 3; }
+    .gallery-bento__cell:nth-child(6n) { grid-column: span 1; grid-row: span 2; }
+}
+
+@media (min-width: 768px) {
+    .gallery-bento {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
 @keyframes fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }

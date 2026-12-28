@@ -1663,25 +1663,12 @@ header#navbar [data-nav-item]:focus-visible {
 
 .hdr-dropdown-content {
     position: absolute;
-    left: 0;
+    left: 50%;
     top: 100%;
     margin-top: 0;
     padding-top: 0.5rem;
     z-index: 60;
-    opacity: 0;
-    visibility: hidden;
-    transform: translate3d(0, -4px, 0);
-    will-change: opacity, transform;
-    transition: opacity 160ms ease, transform 160ms ease, visibility 160ms ease;
-    pointer-events: none;
-}
-
-.hdr-dropdown-wrapper:hover .hdr-dropdown-content,
-.hdr-dropdown-wrapper:focus-within .hdr-dropdown-content {
-    opacity: 1;
-    visibility: visible;
-    transform: translate3d(0, 0, 0);
-    pointer-events: auto;
+    transform: translateX(-50%);
 }
 
 .hdr-chevron {

@@ -63,21 +63,31 @@
                                 {{ $item['title'] }}
                             </a>
                         @else
-                            <div class="hdr-dropdown-wrapper">
+                            <div class="hdr-dropdown-wrapper"
+                                 x-data="{ open: false }"
+                                 @mouseenter="open = true"
+                                 @mouseleave="open = false"
+                                 @click.outside="open = false"
+                                 @focusout="if (!$el.contains($event.relatedTarget)) open = false"
+                                 @keydown.escape.stop="open = false; $refs.trigger.focus()">
                                 <button type="button"
+                                        x-ref="trigger"
+                                        @click="open = true"
+                                        :aria-expanded="open.toString()"
+                                        aria-controls="layanan-dropdown"
                                         data-nav-item
                                         data-scrollspy-link
                                         data-section="layanan"
                                         data-active="{{ $item['is_active'] ? 'true' : 'false' }}"
                                         class="nav-link inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-3 py-1.5 text-sm font-medium transition-colors hover:bg-sage hover:text-ink cursor-pointer"
-                                        aria-haspopup="true">
+                                        aria-expanded="false">
                                     <span>{{ $item['title'] }}</span>
                                     <svg class="hdr-chevron ml-1 h-3 w-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 7.5 10 12.5 15 7.5" />
                                     </svg>
                                 </button>
-                                <div class="hdr-dropdown-content">
-                                    <div class="w-[500px] rounded-md border border-border bg-white p-1.5 shadow-lg">
+                                <div id="layanan-dropdown" class="hdr-dropdown-content" x-show="open" x-cloak>
+                                    <div class="w-[420px] rounded-lg border border-border bg-white p-1.5 shadow-lg">
                                         <ul class="grid grid-cols-2 gap-1.5 rounded-md border border-border bg-paper/60 p-2">
                                             @foreach($item['children'] as $child)
                                                 @php

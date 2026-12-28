@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/DI"
+                  id="Definitions_ToBe_3_9"
+                  targetNamespace="http://zeintour.co.id/bpmn/to-be/gambar-3-9-bpmn-to-be-pengelolaan-data-jamaah"
+                  exporter="ZeinTour BPMN Audit Generator"
+                  exporterVersion="2.0">
+  <bpmn:collaboration id="Collab_ToBe_3_9">
+    <bpmn:participant id="Participant_ToBe_3_9" name="PT Zein Internasional" processRef="Process_ToBe_3_9" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_ToBe_3_9" name="Gambar 3.9 – BPMN To-Be Pengelolaan Data Jamaah" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_ToBe_3_9">
+      <bpmn:lane id="Lane_Admin_3_9" name="Admin">
+        <bpmn:flowNodeRef>Start_3_9</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_AD_Login</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_AD_Daftar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_AD_Detail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Aksi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_AD_Dokumen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_AD_Bayar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_AD_Selesai</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Merge</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem_3_9" name="Sistem Zein Tour">
+        <bpmn:flowNodeRef>T_S_TampilDaftar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_S_Validasi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_S_Error</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_S_Simpan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_S_InfoOk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_3_9</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_3_9" name="Mulai">
+      <bpmn:outgoing>F39_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="T_AD_Login" name="Login ke Portal Admin">
+      <bpmn:incoming>F39_1</bpmn:incoming>
+      <bpmn:outgoing>F39_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_AD_Daftar" name="Membuka Daftar Jamaah &amp; Pendaftaran">
+      <bpmn:incoming>F39_2</bpmn:incoming>
+      <bpmn:outgoing>F39_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_AD_Detail" name="Membuka Detail Pendaftaran Jamaah">
+      <bpmn:incoming>F39_4</bpmn:incoming>
+      <bpmn:incoming>F39_15</bpmn:incoming>
+      <bpmn:outgoing>F39_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Aksi" name="Jenis pengelolaan?">
+      <bpmn:incoming>F39_5</bpmn:incoming>
+      <bpmn:outgoing>F39_6</bpmn:outgoing>
+      <bpmn:outgoing>F39_7</bpmn:outgoing>
+      <bpmn:outgoing>F39_8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_AD_Dokumen" name="Mengelola &amp; Memverifikasi Dokumen Tahap 1/2">
+      <bpmn:incoming>F39_6</bpmn:incoming>
+      <bpmn:outgoing>F39_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_AD_Bayar" name="Mencatat atau Memverifikasi Pembayaran">
+      <bpmn:incoming>F39_7</bpmn:incoming>
+      <bpmn:outgoing>F39_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_AD_Selesai" name="Menandai Pendaftaran Selesai">
+      <bpmn:incoming>F39_8</bpmn:incoming>
+      <bpmn:outgoing>F39_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Merge" name="">
+      <bpmn:incoming>F39_9</bpmn:incoming>
+      <bpmn:incoming>F39_10</bpmn:incoming>
+      <bpmn:incoming>F39_11</bpmn:incoming>
+      <bpmn:outgoing>F39_12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_S_TampilDaftar" name="Menampilkan Daftar Jamaah &amp; Pendaftaran">
+      <bpmn:incoming>F39_3</bpmn:incoming>
+      <bpmn:outgoing>F39_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_S_Validasi" name="Memvalidasi Aksi &amp; Aturan Status">
+      <bpmn:incoming>F39_12</bpmn:incoming>
+      <bpmn:outgoing>F39_13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Valid" name="Validasi terpenuhi?">
+      <bpmn:incoming>F39_13</bpmn:incoming>
+      <bpmn:outgoing>F39_14</bpmn:outgoing>
+      <bpmn:outgoing>F39_16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_S_Error" name="Menampilkan Pesan Peringatan / Kesalahan">
+      <bpmn:incoming>F39_14</bpmn:incoming>
+      <bpmn:outgoing>F39_15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_S_Simpan" name="Menyimpan Perubahan, Invoice &amp; Audit Log">
+      <bpmn:incoming>F39_16</bpmn:incoming>
+      <bpmn:outgoing>F39_17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_S_InfoOk" name="Menampilkan Informasi Pembaruan Berhasil">
+      <bpmn:incoming>F39_17</bpmn:incoming>
+      <bpmn:outgoing>F39_18</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_3_9" name="Selesai">
+      <bpmn:incoming>F39_18</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F39_1" sourceRef="Start_3_9" targetRef="T_AD_Login" />
+    <bpmn:sequenceFlow id="F39_2" sourceRef="T_AD_Login" targetRef="T_AD_Daftar" />
+    <bpmn:sequenceFlow id="F39_3" sourceRef="T_AD_Daftar" targetRef="T_S_TampilDaftar" />
+    <bpmn:sequenceFlow id="F39_4" sourceRef="T_S_TampilDaftar" targetRef="T_AD_Detail" />
+    <bpmn:sequenceFlow id="F39_5" sourceRef="T_AD_Detail" targetRef="GW_Aksi" />
+    <bpmn:sequenceFlow id="F39_6" name="Dokumen" sourceRef="GW_Aksi" targetRef="T_AD_Dokumen" />
+    <bpmn:sequenceFlow id="F39_7" name="Bayar" sourceRef="GW_Aksi" targetRef="T_AD_Bayar" />
+    <bpmn:sequenceFlow id="F39_8" name="Selesai" sourceRef="GW_Aksi" targetRef="T_AD_Selesai" />
+    <bpmn:sequenceFlow id="F39_9" sourceRef="T_AD_Dokumen" targetRef="GW_Merge" />
+    <bpmn:sequenceFlow id="F39_10" sourceRef="T_AD_Bayar" targetRef="GW_Merge" />
+    <bpmn:sequenceFlow id="F39_11" sourceRef="T_AD_Selesai" targetRef="GW_Merge" />
+    <bpmn:sequenceFlow id="F39_12" sourceRef="GW_Merge" targetRef="T_S_Validasi" />
+    <bpmn:sequenceFlow id="F39_13" sourceRef="T_S_Validasi" targetRef="GW_Valid" />
+    <bpmn:sequenceFlow id="F39_14" name="Tidak" sourceRef="GW_Valid" targetRef="T_S_Error" />
+    <bpmn:sequenceFlow id="F39_15" sourceRef="T_S_Error" targetRef="T_AD_Detail" />
+    <bpmn:sequenceFlow id="F39_16" name="Ya" sourceRef="GW_Valid" targetRef="T_S_Simpan" />
+    <bpmn:sequenceFlow id="F39_17" sourceRef="T_S_Simpan" targetRef="T_S_InfoOk" />
+    <bpmn:sequenceFlow id="F39_18" sourceRef="T_S_InfoOk" targetRef="End_3_9" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ToBe_3_9">
+    <bpmndi:BPMNPlane id="BPMNPlane_ToBe_3_9" bpmnElement="Collab_ToBe_3_9">
+      <bpmndi:BPMNShape id="Shape_Participant_ToBe_3_9" bpmnElement="Participant_ToBe_3_9" isHorizontal="true">
+        <dc:Bounds x="20" y="72" width="1660" height="545" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Admin_3_9" bpmnElement="Lane_Admin_3_9" isHorizontal="true">
+        <dc:Bounds x="54" y="72" width="1626" height="270" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Sistem_3_9" bpmnElement="Lane_Sistem_3_9" isHorizontal="true">
+        <dc:Bounds x="54" y="342" width="1626" height="275" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_3_9" bpmnElement="Start_3_9">
+        <dc:Bounds x="106" y="190" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_AD_Login" bpmnElement="T_AD_Login">
+        <dc:Bounds x="175" y="173" width="130" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_AD_Daftar" bpmnElement="T_AD_Daftar">
+        <dc:Bounds x="340" y="173" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_AD_Detail" bpmnElement="T_AD_Detail">
+        <dc:Bounds x="530" y="173" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Aksi" bpmnElement="GW_Aksi" isMarkerVisible="true">
+        <dc:Bounds x="720" y="182" width="52" height="52" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_AD_Dokumen" bpmnElement="T_AD_Dokumen">
+        <dc:Bounds x="830" y="90" width="185" height="62" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_AD_Bayar" bpmnElement="T_AD_Bayar">
+        <dc:Bounds x="830" y="177" width="185" height="62" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_AD_Selesai" bpmnElement="T_AD_Selesai">
+        <dc:Bounds x="830" y="264" width="185" height="62" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Merge" bpmnElement="GW_Merge" isMarkerVisible="true">
+        <dc:Bounds x="1065" y="182" width="52" height="52" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_S_TampilDaftar" bpmnElement="T_S_TampilDaftar">
+        <dc:Bounds x="340" y="405" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_S_Validasi" bpmnElement="T_S_Validasi">
+        <dc:Bounds x="1016" y="405" width="150" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Valid" bpmnElement="GW_Valid" isMarkerVisible="true">
+        <dc:Bounds x="1205" y="414" width="52" height="52" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_S_Error" bpmnElement="T_S_Error">
+        <dc:Bounds x="650" y="520" width="175" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_S_Simpan" bpmnElement="T_S_Simpan">
+        <dc:Bounds x="1295" y="405" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_S_InfoOk" bpmnElement="T_S_InfoOk">
+        <dc:Bounds x="1295" y="520" width="160" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_3_9" bpmnElement="End_3_9">
+        <dc:Bounds x="1580" y="536" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F39_1" bpmnElement="F39_1">
+        <di:waypoint x="142" y="208" />
+        <di:waypoint x="175" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_2" bpmnElement="F39_2">
+        <di:waypoint x="305" y="208" />
+        <di:waypoint x="340" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_3" bpmnElement="F39_3">
+        <di:waypoint x="415" y="243" />
+        <di:waypoint x="415" y="405" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_4" bpmnElement="F39_4">
+        <di:waypoint x="490" y="440" />
+        <di:waypoint x="605" y="440" />
+        <di:waypoint x="605" y="243" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_5" bpmnElement="F39_5">
+        <di:waypoint x="680" y="208" />
+        <di:waypoint x="720" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_6" bpmnElement="F39_6">
+        <di:waypoint x="746" y="182" />
+        <di:waypoint x="746" y="121" />
+        <di:waypoint x="830" y="121" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_7" bpmnElement="F39_7">
+        <di:waypoint x="772" y="208" />
+        <di:waypoint x="830" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_8" bpmnElement="F39_8">
+        <di:waypoint x="746" y="234" />
+        <di:waypoint x="746" y="295" />
+        <di:waypoint x="830" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_9" bpmnElement="F39_9">
+        <di:waypoint x="1015" y="121" />
+        <di:waypoint x="1091" y="121" />
+        <di:waypoint x="1091" y="182" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_10" bpmnElement="F39_10">
+        <di:waypoint x="1015" y="208" />
+        <di:waypoint x="1065" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_11" bpmnElement="F39_11">
+        <di:waypoint x="1015" y="295" />
+        <di:waypoint x="1091" y="295" />
+        <di:waypoint x="1091" y="234" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_12" bpmnElement="F39_12">
+        <di:waypoint x="1117" y="208" />
+        <di:waypoint x="1145" y="208" />
+        <di:waypoint x="1145" y="370" />
+        <di:waypoint x="1091" y="370" />
+        <di:waypoint x="1091" y="405" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_13" bpmnElement="F39_13">
+        <di:waypoint x="1166" y="440" />
+        <di:waypoint x="1205" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_14" bpmnElement="F39_14">
+        <di:waypoint x="1231" y="466" />
+        <di:waypoint x="1231" y="554" />
+        <di:waypoint x="825" y="554" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_15" bpmnElement="F39_15">
+        <di:waypoint x="650" y="554" />
+        <di:waypoint x="625" y="554" />
+        <di:waypoint x="625" y="243" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_16" bpmnElement="F39_16">
+        <di:waypoint x="1257" y="440" />
+        <di:waypoint x="1295" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_17" bpmnElement="F39_17">
+        <di:waypoint x="1375" y="475" />
+        <di:waypoint x="1375" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F39_18" bpmnElement="F39_18">
+        <di:waypoint x="1455" y="554" />
+        <di:waypoint x="1580" y="554" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

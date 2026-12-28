@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/DI"
+                  id="Definitions_ToBe_3_10"
+                  targetNamespace="http://zeintour.co.id/bpmn/to-be/gambar-3-10-bpmn-to-be-pencarian-dan-rekapitulasi-laporan"
+                  exporter="ZeinTour BPMN Audit Generator"
+                  exporterVersion="2.0">
+  <bpmn:collaboration id="Collab_ToBe_3_10">
+    <bpmn:participant id="Participant_ToBe_3_10" name="PT Zein Internasional" processRef="Process_ToBe_3_10" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_ToBe_3_10" name="Gambar 3.10 – BPMN To-Be Pencarian Data dan Rekapitulasi Laporan" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_ToBe_3_10">
+      <bpmn:lane id="Lane_Admin_3_10" name="Admin">
+        <bpmn:flowNodeRef>Start_3_10</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_AD_Login</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_AD_BukaLaporan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_AD_PilihTab</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_AD_Filter</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Ekspor</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_AD_PilihFormat</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem_3_10" name="Sistem Zein Tour">
+        <bpmn:flowNodeRef>T_S_AmbilData</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_S_TampilHasil</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_S_Generate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_MergeEnd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_3_10</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_3_10" name="Mulai">
+      <bpmn:outgoing>F310_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="T_AD_Login" name="Login ke Portal Admin">
+      <bpmn:incoming>F310_1</bpmn:incoming>
+      <bpmn:outgoing>F310_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_AD_BukaLaporan" name="Membuka Menu Laporan &amp; Rekapitulasi">
+      <bpmn:incoming>F310_2</bpmn:incoming>
+      <bpmn:outgoing>F310_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_AD_PilihTab" name="Memilih Tab Laporan (5 Modul)">
+      <bpmn:incoming>F310_3</bpmn:incoming>
+      <bpmn:outgoing>F310_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_AD_Filter" name="Mengisi Kata Kunci &amp; Filter Pencarian">
+      <bpmn:incoming>F310_4</bpmn:incoming>
+      <bpmn:outgoing>F310_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Ekspor" name="Ekspor laporan?">
+      <bpmn:incoming>F310_7</bpmn:incoming>
+      <bpmn:outgoing>F310_8</bpmn:outgoing>
+      <bpmn:outgoing>F310_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_AD_PilihFormat" name="Memilih Format Ekspor (PDF / CSV)">
+      <bpmn:incoming>F310_8</bpmn:incoming>
+      <bpmn:outgoing>F310_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="T_S_AmbilData" name="Mengambil &amp; Mengagregasi Data Basis Data">
+      <bpmn:incoming>F310_5</bpmn:incoming>
+      <bpmn:outgoing>F310_6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_S_TampilHasil" name="Menampilkan Hasil Pencarian &amp; Rekapitulasi">
+      <bpmn:incoming>F310_6</bpmn:incoming>
+      <bpmn:outgoing>F310_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_S_Generate" name="Menghasilkan &amp; Mengunduh File Laporan">
+      <bpmn:incoming>F310_9</bpmn:incoming>
+      <bpmn:outgoing>F310_10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_MergeEnd" name="">
+      <bpmn:incoming>F310_10</bpmn:incoming>
+      <bpmn:incoming>F310_11</bpmn:incoming>
+      <bpmn:outgoing>F310_12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_3_10" name="Selesai">
+      <bpmn:incoming>F310_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F310_1" sourceRef="Start_3_10" targetRef="T_AD_Login" />
+    <bpmn:sequenceFlow id="F310_2" sourceRef="T_AD_Login" targetRef="T_AD_BukaLaporan" />
+    <bpmn:sequenceFlow id="F310_3" sourceRef="T_AD_BukaLaporan" targetRef="T_AD_PilihTab" />
+    <bpmn:sequenceFlow id="F310_4" sourceRef="T_AD_PilihTab" targetRef="T_AD_Filter" />
+    <bpmn:sequenceFlow id="F310_5" sourceRef="T_AD_Filter" targetRef="T_S_AmbilData" />
+    <bpmn:sequenceFlow id="F310_6" sourceRef="T_S_AmbilData" targetRef="T_S_TampilHasil" />
+    <bpmn:sequenceFlow id="F310_7" sourceRef="T_S_TampilHasil" targetRef="GW_Ekspor" />
+    <bpmn:sequenceFlow id="F310_8" name="Ya" sourceRef="GW_Ekspor" targetRef="T_AD_PilihFormat" />
+    <bpmn:sequenceFlow id="F310_9" sourceRef="T_AD_PilihFormat" targetRef="T_S_Generate" />
+    <bpmn:sequenceFlow id="F310_10" sourceRef="T_S_Generate" targetRef="GW_MergeEnd" />
+    <bpmn:sequenceFlow id="F310_11" name="Tidak" sourceRef="GW_Ekspor" targetRef="GW_MergeEnd" />
+    <bpmn:sequenceFlow id="F310_12" sourceRef="GW_MergeEnd" targetRef="End_3_10" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ToBe_3_10">
+    <bpmndi:BPMNPlane id="BPMNPlane_ToBe_3_10" bpmnElement="Collab_ToBe_3_10">
+      <bpmndi:BPMNShape id="Shape_Participant_ToBe_3_10" bpmnElement="Participant_ToBe_3_10" isHorizontal="true">
+        <dc:Bounds x="20" y="72" width="1580" height="435" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Admin_3_10" bpmnElement="Lane_Admin_3_10" isHorizontal="true">
+        <dc:Bounds x="54" y="72" width="1546" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Sistem_3_10" bpmnElement="Lane_Sistem_3_10" isHorizontal="true">
+        <dc:Bounds x="54" y="272" width="1546" height="235" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_3_10" bpmnElement="Start_3_10">
+        <dc:Bounds x="110" y="152" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_AD_Login" bpmnElement="T_AD_Login">
+        <dc:Bounds x="182" y="135" width="135" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_AD_BukaLaporan" bpmnElement="T_AD_BukaLaporan">
+        <dc:Bounds x="355" y="135" width="155" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_AD_PilihTab" bpmnElement="T_AD_PilihTab">
+        <dc:Bounds x="550" y="135" width="155" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_AD_Filter" bpmnElement="T_AD_Filter">
+        <dc:Bounds x="745" y="135" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Ekspor" bpmnElement="GW_Ekspor" isMarkerVisible="true">
+        <dc:Bounds x="1060" y="144" width="52" height="52" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_AD_PilihFormat" bpmnElement="T_AD_PilihFormat">
+        <dc:Bounds x="1170" y="135" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_S_AmbilData" bpmnElement="T_S_AmbilData">
+        <dc:Bounds x="745" y="350" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_S_TampilHasil" bpmnElement="T_S_TampilHasil">
+        <dc:Bounds x="945" y="350" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_S_Generate" bpmnElement="T_S_Generate">
+        <dc:Bounds x="1170" y="350" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_MergeEnd" bpmnElement="GW_MergeEnd" isMarkerVisible="true">
+        <dc:Bounds x="1385" y="359" width="52" height="52" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_3_10" bpmnElement="End_3_10">
+        <dc:Bounds x="1495" y="367" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F310_1" bpmnElement="F310_1">
+        <di:waypoint x="146" y="170" />
+        <di:waypoint x="182" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F310_2" bpmnElement="F310_2">
+        <di:waypoint x="317" y="170" />
+        <di:waypoint x="355" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F310_3" bpmnElement="F310_3">
+        <di:waypoint x="510" y="170" />
+        <di:waypoint x="550" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F310_4" bpmnElement="F310_4">
+        <di:waypoint x="705" y="170" />
+        <di:waypoint x="745" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F310_5" bpmnElement="F310_5">
+        <di:waypoint x="825" y="205" />
+        <di:waypoint x="825" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F310_6" bpmnElement="F310_6">
+        <di:waypoint x="905" y="385" />
+        <di:waypoint x="945" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F310_7" bpmnElement="F310_7">
+        <di:waypoint x="1086" y="350" />
+        <di:waypoint x="1086" y="196" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F310_8" bpmnElement="F310_8">
+        <di:waypoint x="1112" y="170" />
+        <di:waypoint x="1170" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F310_9" bpmnElement="F310_9">
+        <di:waypoint x="1250" y="205" />
+        <di:waypoint x="1250" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F310_10" bpmnElement="F310_10">
+        <di:waypoint x="1330" y="385" />
+        <di:waypoint x="1385" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F310_11" bpmnElement="F310_11">
+        <di:waypoint x="1086" y="144" />
+        <di:waypoint x="1086" y="108" />
+        <di:waypoint x="1411" y="108" />
+        <di:waypoint x="1411" y="359" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F310_12" bpmnElement="F310_12">
+        <di:waypoint x="1437" y="385" />
+        <di:waypoint x="1495" y="385" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

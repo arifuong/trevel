@@ -159,7 +159,7 @@
     </header>
 
     {{-- Konten utama --}}
-    <main class="flex-grow w-full pb-12 animate-pageIn">
+    <main class="flex-grow w-full pb-24 md:pb-12 animate-pageIn">
         @if(!request()->routeIs('jamaah.dashboard'))
             <a href="{{ route('jamaah.dashboard') }}"
                x-data="{ showFloatBack: false }"
@@ -211,6 +211,10 @@
         :initials="auth()->user()?->initials ?? 'J'"
         :profile-url="route('jamaah.profile')"
         :logout-url="route('logout')" />
+
+    <x-mobile.bottom-nav
+        :items="$mobileSidebarItems"
+        label="Navigasi bawah portal jamaah" />
 
     @vite(['resources/js/app.js'])
     @stack('scripts')

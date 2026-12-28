@@ -303,17 +303,9 @@ body.ui-shell :where(input, textarea)::placeholder {
 @layer components {
     .container-page {
         width: 100%;
-        max-width: 78rem;
+        max-width: 88rem;
         margin-inline: auto;
-        padding-inline: 1rem;
-    }
-
-    @media (min-width: 640px) {
-        .container-page { padding-inline: 1.5rem; }
-    }
-
-    @media (min-width: 1024px) {
-        .container-page { padding-inline: 2rem; }
+        padding-inline: clamp(1rem, 3.5vw, 3rem);
     }
 
     .display-1 {
@@ -356,11 +348,7 @@ body.ui-shell :where(input, textarea)::placeholder {
     }
 
     .section {
-        padding-block: 4.5rem;
-    }
-
-    @media (min-width: 768px) {
-        .section { padding-block: 6.5rem; }
+        padding-block: clamp(2.5rem, 4vw, 4rem);
     }
 
     /* --- buttons ---------------------------------------------------- */
@@ -1759,3 +1747,147 @@ header#navbar [data-nav-item]:focus-visible {
 [aria-expanded="true"] .hdr-bar-1 { transform: rotate(45deg); }
 [aria-expanded="true"] .hdr-bar-2 { opacity: 0; }
 [aria-expanded="true"] .hdr-bar-3 { transform: rotate(-45deg); }
+
+/* ═══════════════════════════════════════════════════════════════
+   MOBILE ANIMATED TAB BAR (Jamaah & Agen)
+   Adapted from Animated Tab Bar.html to Zein Tour jade/ink theme
+   ═══════════════════════════════════════════════════════════════ */
+.mtb-svg-container {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.mtb-root {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 45;
+    display: flex;
+    justify-content: center;
+    padding: 0 0.75rem max(0.75rem, env(safe-area-inset-bottom, 0px));
+    pointer-events: none;
+}
+
+.mtb-menu {
+    --mtb-timeout: 0.65s;
+    --mtb-bg: #08241A;
+    pointer-events: auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    width: 100%;
+    max-width: 26rem;
+    height: 4.1rem;
+    padding: 0 0.75rem;
+    border-radius: 1.35rem;
+    background-color: var(--mtb-bg);
+    box-shadow: 0 14px 32px rgb(8 36 26 / 0.34), inset 0 1px 0 rgb(255 255 255 / 0.08);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mtb-menu.is-instant .mtb-item,
+.mtb-menu.is-instant .mtb-item::before,
+.mtb-menu.is-instant .mtb-border {
+    transition: none !important;
+}
+
+.mtb-item {
+    all: unset;
+    flex: 1;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    height: 100%;
+    cursor: pointer;
+    border-radius: 9999px;
+    will-change: transform;
+    text-decoration: none;
+    transition: transform var(--mtb-timeout) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mtb-item::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 3.15rem;
+    height: 3.15rem;
+    border-radius: 9999px;
+    transform: scale(0);
+    background-color: var(--bgColorItem, #1d6a4e);
+    box-shadow: 0 6px 16px rgb(8 36 26 / 0.32);
+    transition: background-color var(--mtb-timeout), transform var(--mtb-timeout) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mtb-item.is-active {
+    transform: translate3d(0, -1.05rem, 0);
+}
+
+.mtb-item.is-active::before {
+    transform: scale(1);
+}
+
+.mtb-icon {
+    width: 1.45rem;
+    height: 1.45rem;
+    stroke: rgb(255 255 255 / 0.85);
+    fill: none;
+    stroke-width: 1.8;
+    stroke-miterlimit: 10;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 400;
+    transition: stroke 0.25s ease;
+}
+
+.mtb-item.is-active .mtb-icon {
+    stroke: #ffffff;
+    animation: mtb-strok 1.2s cubic-bezier(0.4, 0, 0.2, 1) reverse;
+}
+
+.mtb-border {
+    position: absolute;
+    left: 0;
+    bottom: 96%;
+    width: 7.4rem;
+    height: 1.75rem;
+    background-color: var(--mtb-bg);
+    clip-path: url(#mtb-menu-clip-path);
+    -webkit-clip-path: url(#mtb-menu-clip-path);
+    will-change: transform;
+    transition: transform var(--mtb-timeout) cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+}
+
+.mtb-page-tint {
+    transition: background-color 0.55s ease;
+}
+
+@keyframes mtb-strok {
+    100% {
+        stroke-dashoffset: 400;
+    }
+}
+
+@media (min-width: 768px) {
+    .mtb-root {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mtb-item,
+    .mtb-item::before,
+    .mtb-border {
+        transition: none !important;
+    }
+    .mtb-item.is-active .mtb-icon {
+        animation: none !important;
+    }
+}

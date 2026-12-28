@@ -5,30 +5,6 @@
          ════════════════════════════════════════ -->
     <x-hero :company="$company" />
 
-    <!-- Ticker Marquee Strip (Template DNA: Testlit) -->
-    <div class="tpl-ticker" aria-hidden="true">
-        <div class="tpl-ticker-track">
-            @php
-                $tickerItems = [
-                    'Izin PPIU U.255/2020',
-                    'Izin PIHK 599/2021',
-                    'Akreditasi A IMS-SPPIU',
-                    'Hotel Ring 1 Haram',
-                    'Penerbangan Langsung',
-                    'Bimbingan Sesuai Sunnah',
-                    'Visa & Asuransi Resmi',
-                    'Manasik Terpadu Bandung',
-                ];
-            @endphp
-            @foreach(array_merge($tickerItems, $tickerItems) as $tickerLabel)
-                <span class="tpl-ticker-item">
-                    <span class="tpl-ticker-dot"></span>
-                    <span>{{ $tickerLabel }}</span>
-                </span>
-            @endforeach
-        </div>
-    </div>
-
 
     <!-- ════════════════════════════════════════
          2. TENTANG KAMI 
@@ -351,39 +327,50 @@
     <!-- ════════════════════════════════════════
          SECTION — AUTHORIZED / SERTIFIKASI & OTORISASI
          ════════════════════════════════════════ -->
-    <section id="authorized" class="section bg-white border-b border-border scroll-mt-24">
+    <section id="authorized" class="py-10 sm:py-12 bg-white border-b border-border scroll-mt-24 overflow-hidden">
         <div class="container-page">
-
-            <div data-reveal class="text-center max-w-2xl mx-auto mb-14">
-                <h2 class="display-2">Tersertifikasi dan terotorisasi resmi</h2>
-                <p class="text-sm text-text-body mt-4 leading-relaxed">
+            <div data-reveal class="text-center max-w-2xl mx-auto mb-6">
+                <h2 class="display-2 text-2xl sm:text-3xl">Tersertifikasi dan terotorisasi resmi</h2>
+                <p class="text-xs sm:text-sm text-text-body mt-2 leading-relaxed">
                     Perusahaan kami sudah tersertifikasi dan diotorisasi oleh lembaga-lembaga resmi berikut.
                 </p>
             </div>
 
-            <div data-reveal-stagger="80" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5 sm:gap-6 max-w-6xl mx-auto">
-                @foreach($authorized as $auth)
-                    <div data-reveal-child class="group bg-white rounded-2xl p-5 sm:p-6 border border-border hover:border-primary/30 hover:shadow-sm transition-colors duration-200 flex flex-col items-center justify-center text-center">
-                        <div class="w-full flex flex-col items-center">
-                            <div class="h-16 sm:h-20 w-full flex items-center justify-center mb-3.5">
-                                <img src="{{ asset($auth['logo']) }}" 
-                                     alt="{{ $auth['name'] }}" 
-                                     width="160"
-                                     height="80"
-                                     loading="lazy"
-                                     decoding="async"
-                                     class="max-h-full max-w-full object-contain opacity-100 transition-all duration-200 sm:grayscale sm:opacity-80 sm:group-hover:grayscale-0 sm:group-hover:opacity-100 sm:group-hover:scale-105">
-                            </div>
-                            <div class="min-h-[2.5rem] flex items-center justify-center w-full">
-                                <h3 class="font-display font-semibold text-xs sm:text-sm text-ink group-hover:text-primary transition-colors leading-snug">
-                                    {{ $auth['name'] }}
-                                </h3>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
+            <div class="flex items-center gap-3 sm:gap-4 mb-4">
+                <span class="h-px flex-1 bg-gradient-to-r from-transparent to-border-strong"></span>
+                <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted whitespace-nowrap">
+                    Legalitas &amp; Akreditasi Resmi
+                </span>
+                <span class="h-px flex-1 bg-gradient-to-l from-transparent to-border-strong"></span>
             </div>
+        </div>
 
+        <div class="relative w-full overflow-hidden">
+            <div class="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-24 bg-gradient-to-r from-white to-transparent z-10"></div>
+            <div class="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-24 bg-gradient-to-l from-white to-transparent z-10"></div>
+
+            <div class="flex w-max py-1" style="animation: tpl-marquee 85s linear infinite;" onmouseenter="this.style.animationPlayState='paused'" onmouseleave="this.style.animationPlayState='running'">
+                @php
+                    $authRepeat = max(3, (int) ceil(12 / max(1, count($authorized))));
+                @endphp
+                @for($copy = 0; $copy < 2; $copy++)
+                    <div class="flex items-center gap-3 sm:gap-4 pr-3 sm:pr-4 shrink-0" @if($copy === 1) aria-hidden="true" @endif>
+                        @for($r = 0; $r < $authRepeat; $r++)
+                            @foreach($authorized as $auth)
+                                <div title="{{ $auth['name'] }}" class="group w-36 sm:w-44 h-16 sm:h-20 px-4 py-2.5 rounded-xl bg-white border border-border shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200 flex items-center justify-center shrink-0">
+                                    <img src="{{ asset($auth['logo']) }}"
+                                         alt="{{ $copy === 0 && $r === 0 ? $auth['name'] : '' }}"
+                                         width="140"
+                                         height="56"
+                                         loading="lazy"
+                                         decoding="async"
+                                         class="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105">
+                                </div>
+                            @endforeach
+                        @endfor
+                    </div>
+                @endfor
+            </div>
         </div>
     </section>
 
@@ -391,118 +378,59 @@
     <!-- ════════════════════════════════════════
          SECTION — PARTNERSHIP (MITRA KERJA SAMA)
          ════════════════════════════════════════ -->
-    <section id="partnership" class="section bg-white border-b border-border scroll-mt-24">
+    <section id="partnership" class="py-10 sm:py-12 bg-white border-b border-border scroll-mt-24 overflow-hidden">
         <div class="container-page">
-
-            <div data-reveal class="text-center max-w-2xl mx-auto mb-14">
-                <h2 class="display-2">Hotel, maskapai, dan bank mitra</h2>
-                <p class="text-sm text-text-body mt-4 leading-relaxed">
+            <div data-reveal class="text-center max-w-2xl mx-auto mb-6">
+                <h2 class="display-2 text-2xl sm:text-3xl">Hotel, maskapai, dan bank mitra</h2>
+                <p class="text-xs sm:text-sm text-text-body mt-2 leading-relaxed">
                     Kami bekerja sama dengan yang terbaik. Kami bangga dengan mitra kami, yang bekerja bersama untuk memberikan layanan yang terbaik.
                 </p>
             </div>
 
-            <!-- Group 1: Hotel / Akomodasi -->
-            <div data-reveal class="mb-14">
-                <div class="flex items-center gap-3 mb-6 pb-2.5 border-b border-border-strong">
-                    <h3 class="font-display text-sm font-semibold text-text-main">
-                        {{ $partners['hotel']['title'] }}
-                    </h3>
-                    <span class="text-[10px] uppercase tracking-wider text-text-muted font-medium">
-                        (4 Mitra Pilihan)
-                    </span>
-                </div>
-                <div data-reveal-stagger="80" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                    @foreach($partners['hotel']['items'] as $item)
-                        <div data-reveal-child class="group bg-white rounded-2xl p-5 sm:p-6 border border-border hover:border-primary/30 hover:shadow-sm transition-colors duration-200 flex flex-col justify-between items-center text-center">
-                            <div class="w-full flex flex-col items-center">
-                                <div class="h-16 sm:h-20 w-full flex items-center justify-center mb-3.5">
-                                    <img src="{{ asset($item['logo']) }}" 
-                                         alt="{{ $item['name'] }}" 
-                                         width="160"
-                                         height="80"
+            <div class="flex items-center gap-3 sm:gap-4 mb-4">
+                <span class="h-px flex-1 bg-gradient-to-r from-transparent to-border-strong"></span>
+                <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted whitespace-nowrap">
+                    Hotel, Maskapai &amp; Bank Mitra
+                </span>
+                <span class="h-px flex-1 bg-gradient-to-l from-transparent to-border-strong"></span>
+            </div>
+        </div>
+
+        @php
+            $allPartners = array_merge(
+                $partners['hotel']['items'] ?? [],
+                $partners['airlines']['items'] ?? [],
+                $partners['bank']['items'] ?? []
+            );
+            $partnerRepeat = max(2, (int) ceil(14 / max(1, count($allPartners))));
+        @endphp
+
+        <div class="relative w-full overflow-hidden">
+            <div class="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-24 bg-gradient-to-r from-white to-transparent z-10"></div>
+            <div class="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-24 bg-gradient-to-l from-white to-transparent z-10"></div>
+
+            <div class="flex w-max py-1"
+                 style="animation: tpl-marquee 95s linear infinite reverse;"
+                 onmouseenter="this.style.animationPlayState='paused'"
+                 onmouseleave="this.style.animationPlayState='running'">
+                @for($copy = 0; $copy < 2; $copy++)
+                    <div class="flex items-center gap-3 sm:gap-4 pr-3 sm:pr-4 shrink-0" @if($copy === 1) aria-hidden="true" @endif>
+                        @for($r = 0; $r < $partnerRepeat; $r++)
+                            @foreach($allPartners as $item)
+                                <div title="{{ $item['name'] }}" class="group w-36 sm:w-44 h-16 sm:h-20 px-4 py-2.5 rounded-xl bg-white border border-border shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200 flex items-center justify-center shrink-0">
+                                    <img src="{{ asset($item['logo']) }}"
+                                         alt="{{ $copy === 0 && $r === 0 ? $item['name'] : '' }}"
+                                         width="140"
+                                         height="56"
                                          loading="lazy"
                                          decoding="async"
-                                         class="max-h-full max-w-full object-contain opacity-100 transition-all duration-200 sm:grayscale sm:opacity-80 sm:group-hover:grayscale-0 sm:group-hover:opacity-100 sm:group-hover:scale-105">
+                                         class="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105">
                                 </div>
-                                <div class="min-h-[2.5rem] flex items-center justify-center w-full">
-                                    <h4 class="font-display font-semibold text-xs sm:text-sm text-ink group-hover:text-primary transition-colors leading-snug">
-                                        {{ $item['name'] }}
-                                    </h4>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
+                            @endforeach
+                        @endfor
+                    </div>
+                @endfor
             </div>
-
-            <!-- Group 2: Maskapai Penerbangan -->
-            <div data-reveal class="mb-14">
-                <div class="flex items-center gap-3 mb-6 pb-2.5 border-b border-border-strong">
-                    <h3 class="font-display text-sm font-semibold text-text-main">
-                        {{ $partners['airlines']['title'] }}
-                    </h3>
-                    <span class="text-[10px] uppercase tracking-wider text-text-muted font-medium">
-                        (5 Maskapai Internasional)
-                    </span>
-                </div>
-                <div data-reveal-stagger="80" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
-                    @foreach($partners['airlines']['items'] as $item)
-                        <div data-reveal-child class="group bg-white rounded-2xl p-5 sm:p-6 border border-border hover:border-primary/30 hover:shadow-sm transition-colors duration-200 flex flex-col justify-between items-center text-center">
-                            <div class="w-full flex flex-col items-center">
-                                <div class="h-16 sm:h-20 w-full flex items-center justify-center mb-3.5">
-                                    <img src="{{ asset($item['logo']) }}" 
-                                         alt="{{ $item['name'] }}" 
-                                         width="160"
-                                         height="80"
-                                         loading="lazy"
-                                         decoding="async"
-                                         class="max-h-full max-w-full object-contain opacity-100 transition-all duration-200 sm:grayscale sm:opacity-80 sm:group-hover:grayscale-0 sm:group-hover:opacity-100 sm:group-hover:scale-105">
-                                </div>
-                                <div class="min-h-[2.5rem] flex items-center justify-center w-full">
-                                    <h4 class="font-display font-semibold text-xs sm:text-sm text-ink group-hover:text-primary transition-colors leading-snug">
-                                        {{ $item['name'] }}
-                                    </h4>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-
-            <!-- Group 3: Bank -->
-            <div data-reveal>
-                <div class="flex items-center gap-3 mb-6 pb-2.5 border-b border-border-strong">
-                    <h3 class="font-display text-sm font-semibold text-text-main">
-                        {{ $partners['bank']['title'] }}
-                    </h3>
-                    <span class="text-[10px] uppercase tracking-wider text-text-muted font-medium">
-                        (3 Bank Mitra)
-                    </span>
-                </div>
-                <div data-reveal-stagger="80" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-4 sm:gap-6 max-w-4xl mx-auto">
-                    @foreach($partners['bank']['items'] as $item)
-                        <div data-reveal-child class="group bg-white rounded-2xl p-5 sm:p-6 border border-border hover:border-primary/30 hover:shadow-sm transition-colors duration-200 flex flex-col justify-between items-center text-center">
-                            <div class="w-full flex flex-col items-center">
-                                <div class="h-16 sm:h-20 w-full flex items-center justify-center mb-3.5">
-                                    <img src="{{ asset($item['logo']) }}" 
-                                         alt="{{ $item['name'] }}" 
-                                         width="160"
-                                         height="80"
-                                         loading="lazy"
-                                         decoding="async"
-                                         class="max-h-full max-w-full object-contain opacity-100 transition-all duration-200 sm:grayscale sm:opacity-80 sm:group-hover:grayscale-0 sm:group-hover:opacity-100 sm:group-hover:scale-105">
-                                </div>
-                                <div class="min-h-[2.5rem] flex items-center justify-center w-full">
-                                    <h4 class="font-display font-semibold text-xs sm:text-sm text-ink group-hover:text-primary transition-colors leading-snug">
-                                        {{ $item['name'] }}
-                                    </h4>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-
         </div>
     </section>
 
@@ -617,7 +545,7 @@
         <!-- ════════════════════════════════════════
              6. SKEMA PERJALANAN (Udara & Darat)
              ════════════════════════════════════════ -->
-        <section id="skema-perjalanan" class="section relative z-10 scroll-mt-24">
+        <section id="skema-perjalanan" class="section !pb-6 sm:!pb-8 relative z-10 scroll-mt-24">
             <div class="container-page">
 
             <div data-reveal class="journey-head">
@@ -714,7 +642,7 @@
     <!-- ════════════════════════════════════════
          7. SECTION 3 — PELAYANAN DI ARAB SAUDI
          ════════════════════════════════════════ -->
-    <section id="layanan-saudi" class="section relative z-10 scroll-mt-24">
+    <section id="layanan-saudi" class="section !pt-6 sm:!pt-8 relative z-10 scroll-mt-24">
         <div class="container-page">
 
             <div data-reveal class="journey-head">
@@ -732,23 +660,24 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch mb-10">
 
                 <!-- PELAYANAN DI HOTEL -->
-                <article data-reveal class="journey-card">
-                    <div class="journey-card-head">
-                        <img class="journey-watermark" src="{{ asset('images/logo-zein-white.webp') }}" alt="" aria-hidden="true" loading="lazy">
-                        <div class="journey-icon">
-                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" /></svg>
-                        </div>
-                        <div>
-                            <span class="journey-kicker">Akomodasi</span>
-                            <h3 class="font-display text-lg font-semibold text-text-main">Pelayanan di hotel</h3>
+                <article data-reveal class="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
+                    <div class="relative h-44 sm:h-48 w-full overflow-hidden bg-dark">
+                        <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80"
+                             alt="Pelayanan di hotel"
+                             loading="lazy"
+                             decoding="async"
+                             class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark/90 via-dark/40 to-transparent"></div>
+                        <span class="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-xs px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-primary shadow-sm">
+                            Akomodasi
+                        </span>
+                        <div class="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                            <h3 class="font-display text-xl sm:text-2xl font-semibold text-white leading-tight">Pelayanan di hotel</h3>
+                            <p class="mt-0.5 text-xs text-white/80">Kenyamanan &amp; Fasilitas Akomodasi</p>
                         </div>
                     </div>
 
-                    <div class="journey-body">
-                        <div class="journey-sub">
-                            <h4>Kenyamanan &amp; Fasilitas Akomodasi</h4>
-                        </div>
-
+                    <div class="p-5 sm:p-6 flex-1 bg-white">
                         <ul class="journey-list">
                             @foreach($saudiServices['hotel']['points'] as $pt)
                                 <li class="journey-item">
@@ -761,23 +690,24 @@
                 </article>
 
                 <!-- IBADAH DAN ZIARAH -->
-                <article data-reveal class="journey-card">
-                    <div class="journey-card-head">
-                        <img class="journey-watermark" src="{{ asset('images/logo-zein-white.webp') }}" alt="" aria-hidden="true" loading="lazy">
-                        <div class="journey-icon">
-                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg>
-                        </div>
-                        <div>
-                            <span class="journey-kicker">Bimbingan</span>
-                            <h3 class="font-display text-lg font-semibold text-text-main">Ibadah dan ziarah</h3>
+                <article data-reveal class="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
+                    <div class="relative h-44 sm:h-48 w-full overflow-hidden bg-dark">
+                        <img src="https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=1000&q=80"
+                             alt="Ibadah dan ziarah"
+                             loading="lazy"
+                             decoding="async"
+                             class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark/90 via-dark/40 to-transparent"></div>
+                        <span class="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-xs px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-primary shadow-sm">
+                            Bimbingan
+                        </span>
+                        <div class="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                            <h3 class="font-display text-xl sm:text-2xl font-semibold text-white leading-tight">Ibadah dan ziarah</h3>
+                            <p class="mt-0.5 text-xs text-white/80">Bimbingan &amp; Pendampingan Ibadah</p>
                         </div>
                     </div>
 
-                    <div class="journey-body">
-                        <div class="journey-sub">
-                            <h4>Bimbingan &amp; Pendampingan Ibadah</h4>
-                        </div>
-
+                    <div class="p-5 sm:p-6 flex-1 bg-white">
                         <ul class="journey-list">
                             @foreach($saudiServices['ibadah_ziarah']['points'] as $pt)
                                 <li class="journey-item">
@@ -810,66 +740,78 @@
                     </div>
                 </div>
 
-                {{-- CARD MADINAH, MAKKAH, JEDDAH (Template DNA: Expanding Vertical Panels) --}}
-                <div class="tpl-panels">
+                {{-- CARD MADINAH, MAKKAH, JEDDAH --}}
+                @php
+                    $ziarahCards = [
+                        [
+                            'city' => 'Madinah',
+                            'subtitle' => 'Kota Nabi & Masjid Nabawi',
+                            'count' => count($saudiServices['tempat_ziarah']['locations']['Madinah']),
+                            'items' => $saudiServices['tempat_ziarah']['locations']['Madinah'],
+                            'image' => 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=900&q=80',
+                            'cols' => 'grid-cols-1',
+                        ],
+                        [
+                            'city' => 'Makkah',
+                            'subtitle' => 'Kota Suci & Masjidil Haram',
+                            'count' => count($saudiServices['tempat_ziarah']['locations']['Makkah']),
+                            'items' => $saudiServices['tempat_ziarah']['locations']['Makkah'],
+                            'image' => 'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=900&q=80',
+                            'cols' => 'grid-cols-1 sm:grid-cols-2',
+                        ],
+                        [
+                            'city' => 'Jeddah',
+                            'subtitle' => 'Gerbang Laut Merah & Sejarah',
+                            'count' => count($saudiServices['tempat_ziarah']['locations']['Jeddah']),
+                            'items' => $saudiServices['tempat_ziarah']['locations']['Jeddah'],
+                            'image' => 'https://images.unsplash.com/photo-1578895101408-1a36b834405b?auto=format&fit=crop&w=900&q=80',
+                            'cols' => 'grid-cols-1',
+                        ],
+                    ];
+                @endphp
 
-                    {{-- 1. Madinah --}}
-                    <div class="tpl-panel group flex h-full flex-col rounded-2xl border border-border bg-white p-6 sm:p-7">
-                        <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-border">
-                            <h4 class="font-display text-xl font-semibold text-text-main transition-colors group-hover:text-primary">
-                                Madinah
-                            </h4>
-                            <span class="inline-flex items-center gap-1.5 rounded-md border border-border bg-paper px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-primary">
-                                6 Tempat
-                            </span>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+                    @foreach($ziarahCards as $card)
+                        <div class="{{ $card['city'] === 'Makkah' ? 'lg:col-span-5' : ($card['city'] === 'Madinah' ? 'lg:col-span-4' : 'lg:col-span-3') }} group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
+                            {{-- Cover Image Header --}}
+                            <div class="relative h-40 sm:h-44 w-full overflow-hidden bg-dark">
+                                <img src="{{ $card['image'] }}"
+                                     alt="Ziarah {{ $card['city'] }}"
+                                     loading="lazy"
+                                     decoding="async"
+                                     class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110">
+                                <div class="absolute inset-0 bg-gradient-to-t from-dark/90 via-dark/35 to-transparent"></div>
+
+                                <span class="absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-xs px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-primary shadow-sm">
+                                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+                                    {{ $card['count'] }} Tempat
+                                </span>
+
+                                <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                                    <h4 class="font-display text-xl sm:text-2xl font-semibold text-white leading-tight">
+                                        {{ $card['city'] }}
+                                    </h4>
+                                    <p class="mt-0.5 text-[11px] sm:text-xs text-white/80">
+                                        {{ $card['subtitle'] }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {{-- Destinations List --}}
+                            <div class="p-4 sm:p-5 flex-1 bg-white">
+                                <ul class="grid {{ $card['cols'] }} gap-x-4 gap-y-2 text-xs sm:text-sm text-ink">
+                                    @foreach($card['items'] as $loc)
+                                        <li class="flex items-start gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-sage/60">
+                                            <span class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sage text-primary">
+                                                <svg class="h-2.5 w-2.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+                                            </span>
+                                            <span class="font-medium text-ink leading-snug">{{ $loc }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
                         </div>
-                        <ul class="space-y-3 text-xs sm:text-sm text-ink flex-1">
-                            @foreach($saudiServices['tempat_ziarah']['locations']['Madinah'] as $loc)
-                                <li class="flex items-center gap-2.5 group/item">
-                                    <span class="font-medium text-ink leading-relaxed">{{ $loc }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-
-                    {{-- 2. Makkah --}}
-                    <div class="tpl-panel group flex h-full flex-col rounded-2xl border border-border bg-white p-6 sm:p-7">
-                        <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-border">
-                            <h4 class="font-display text-xl font-semibold text-text-main transition-colors group-hover:text-primary">
-                                Makkah
-                            </h4>
-                            <span class="inline-flex items-center gap-1.5 rounded-md border border-border bg-paper px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-primary">
-                                11 Tempat
-                            </span>
-                        </div>
-                        <ul class="space-y-3 text-xs sm:text-sm text-ink flex-1">
-                            @foreach($saudiServices['tempat_ziarah']['locations']['Makkah'] as $loc)
-                                <li class="flex items-center gap-2.5 group/item">
-                                    <span class="font-medium text-ink leading-relaxed">{{ $loc }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-
-                    {{-- 3. Jeddah --}}
-                    <div class="tpl-panel group flex h-full flex-col rounded-2xl border border-border bg-white p-6 sm:p-7">
-                        <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-border">
-                            <h4 class="font-display text-xl font-semibold text-text-main transition-colors group-hover:text-primary">
-                                Jeddah
-                            </h4>
-                            <span class="inline-flex items-center gap-1.5 rounded-md border border-border bg-paper px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-primary">
-                                4 Tempat
-                            </span>
-                        </div>
-                        <ul class="space-y-3 text-xs sm:text-sm text-ink flex-1">
-                            @foreach($saudiServices['tempat_ziarah']['locations']['Jeddah'] as $loc)
-                                <li class="flex items-center gap-2.5 group/item">
-                                    <span class="font-medium text-ink leading-relaxed">{{ $loc }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-
+                    @endforeach
                 </div>
             </div>
 
@@ -882,28 +824,6 @@
          ════════════════════════════════════════ -->
     <section id="hak-jamaah" class="section relative z-10">
         <div class="container-page">
-
-            <!-- Staircase 3-Langkah Ringkas (Template DNA: Kos Randu Bandung) -->
-            <div data-reveal class="tpl-stairs mb-12 pt-4">
-                <article class="tpl-stair-card tpl-hatch">
-                    <span class="tpl-stair-num" aria-hidden="true">01</span>
-                    <span class="inline-flex items-center rounded-md bg-sage px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">Langkah 1</span>
-                    <h3 class="mt-3 font-display text-lg font-semibold text-text-main">Pilih Paket &amp; Jadwal</h3>
-                    <p class="mt-1.5 text-xs leading-relaxed text-text-body relative z-10">Tentukan program Umrah atau Haji Khusus sesuai kebutuhan dan tanggal keberangkatan.</p>
-                </article>
-                <article class="tpl-stair-card tpl-hatch">
-                    <span class="tpl-stair-num" aria-hidden="true">02</span>
-                    <span class="inline-flex items-center rounded-md bg-sage px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">Langkah 2</span>
-                    <h3 class="mt-3 font-display text-lg font-semibold text-text-main">Lengkapi Dokumen &amp; DP</h3>
-                    <p class="mt-1.5 text-xs leading-relaxed text-text-body relative z-10">Unggah paspor, KTP, KK, dan konfirmasi uang muka dengan pendampingan konsultan.</p>
-                </article>
-                <article class="tpl-stair-card tpl-hatch">
-                    <span class="tpl-stair-num" aria-hidden="true">03</span>
-                    <span class="inline-flex items-center rounded-md bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white">Langkah 3</span>
-                    <h3 class="mt-3 font-display text-lg font-semibold text-text-main">Manasik &amp; Berangkat</h3>
-                    <p class="mt-1.5 text-xs leading-relaxed text-text-body relative z-10">Ikuti manasik terpadu bersama pembimbing, lalu berangkat menuju Tanah Suci dengan tenang.</p>
-                </article>
-            </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
                 
@@ -992,22 +912,27 @@
                 display: grid;
                 grid-template-columns: minmax(0, 0.34fr) minmax(0, 1fr);
                 gap: 1.5rem;
-                align-items: start;
+                align-items: stretch;
             }
 
             /* Left Column: Width ≈ 307px */
             .zt-ref-left {
-                width: 100%;
                 display: flex;
                 flex-direction: column;
-                gap: 18px;
+                gap: 1.25rem;
+                height: 100%;
+            }
+            .zt-ref-left .zt-ref-quote-card {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
             }
 
             /* Video Card: 307px × 173px (16:9) */
             .zt-ref-video-card {
                 position: relative;
                 width: 100%;
-                aspect-ratio: 16 / 9;
                 aspect-ratio: 16 / 9;
                 border-radius: var(--radius-xl);
                 overflow: hidden;

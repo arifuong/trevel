@@ -5,7 +5,7 @@
  * draw-in and dynamic page tint. Tabs are real links: on tap the animation
  * plays first, then the browser navigates to the tab's URL.
  */
-const TAB_DURATION = 560;
+const TAB_DURATION = 0;
 
 function initMobileTabBar() {
     const root = document.querySelector('[data-mobile-tabbar]');

@@ -4,8 +4,9 @@
     $phone = $company['whatsapp'] ?? '6281222222562';
 @endphp
 
-<section id="hero" class="relative isolate overflow-hidden bg-dark text-white">
-    <div class="absolute inset-0 -z-10 overflow-hidden">
+<section id="hero" class="relative isolate -mt-16 sm:-mt-24 overflow-hidden bg-white text-ink">
+    {{-- Full-Bleed Atmospheric Hero Backdrop Ending Softly Above the Trust Strip --}}
+    <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <picture data-hero-backdrop class="block h-full w-full will-change-transform">
             <source type="image/webp"
                     srcset="{{ asset('images/hero-480.webp') }} 480w, {{ asset('images/hero-640.webp') }} 640w, {{ asset('images/hero-1200.webp') }} 1200w, {{ asset('images/hero-1920.webp') }} 1920w"
@@ -14,84 +15,102 @@
                  alt="Suasana Masjidil Haram di Makkah"
                  width="1920" height="1080"
                  fetchpriority="high" decoding="async"
-                 class="h-full w-full object-cover object-center saturate-[0.88]">
+                 class="h-full w-full object-cover object-top saturate-[0.92]">
         </picture>
-        <div class="absolute inset-0 bg-dark/65"></div>
+
+        {{-- Subtle top scrim so navbar stays crisp --}}
+        <div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-dark/45 to-transparent"></div>
+
+        {{-- Keep mosque clearly visible behind headline & buttons; fade to white cloud ONLY at the bottom edge --}}
+        <div class="absolute inset-x-0 bottom-0 h-24 sm:h-28 bg-gradient-to-t from-white via-white/85 to-transparent"></div>
+
+        {{-- Soft Organic Cloud Mist Blobs right along the bottom edge --}}
+        <div class="absolute -left-16 -bottom-10 h-36 w-[55%] rounded-full bg-white/95 blur-2xl"></div>
+        <div class="absolute -right-16 -bottom-10 h-40 w-[55%] rounded-full bg-white/95 blur-2xl"></div>
+        <div class="absolute left-1/4 -bottom-12 h-32 w-[50%] rounded-full bg-white/90 blur-2xl"></div>
     </div>
 
-    <div class="container-page flex min-h-[min(86dvh,700px)] flex-col justify-end">
-        <div class="grid items-end gap-10 pb-12 pt-16 lg:grid-cols-12 lg:pb-16 lg:pt-24">
-            <div class="lg:col-span-8">
-                <p class="hero-fade flex items-center gap-3 text-[11px] font-medium tracking-[0.14em] text-white/65 uppercase" style="--d: 80ms;">
-                    <span class="h-px w-8 bg-accent"></span>
-                    PT. Zein Internasional · Sejak 2012
-                </p>
-
-                <h1 class="hero-rise display-1 mt-5 max-w-[19ch] text-white" style="--d: 160ms;">
+    {{-- Clean Editorial Grid (High Contrast, Comfortable for Older Readers) --}}
+    <div class="container-page relative z-10 pt-28 sm:pt-40 lg:pt-48 pb-6 sm:pb-10">
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 items-start">
+            {{-- Left Column: Main Headline, Description & Clear CTAs --}}
+            <div class="lg:col-span-7 flex flex-col items-start gap-5 sm:gap-6">
+                <h1 class="hero-rise display-1 text-ink max-w-[18ch] leading-[1.08]" style="--d: 140ms;">
                     Umrah yang tenang, perjalanan yang pasti.
                 </h1>
 
-                <p class="hero-rise mt-5 max-w-[46ch] text-[15px] leading-relaxed text-white/75 sm:text-base" style="--d: 280ms;">
-                    Penyelenggara resmi Kemenag RI. Bimbingan sesuai Sunnah, penerbangan langsung, dan hotel di ring 1 Masjidil Haram.
+                <p class="hero-rise text-[15px] sm:text-base leading-relaxed text-text-body max-w-[52ch]" style="--d: 240ms;">
+                    Bimbingan ibadah sesuai Sunnah, penerbangan langsung tanpa transit, dan hotel ring 1 Masjidil Haram yang nyaman untuk seluruh keluarga termasuk orang tua.
                 </p>
 
-                <div class="hero-rise mt-8 flex flex-wrap items-center gap-3" style="--d: 400ms;">
-                    <a href="#paket" class="tpl-pill-btn bg-white text-ink hover:bg-sage">
+                <div class="hero-rise flex flex-wrap items-center gap-3 pt-1" style="--d: 340ms;">
+                    <a href="#paket" class="inline-flex h-11 sm:h-12 items-center justify-center gap-2.5 rounded-lg bg-primary px-6 text-sm font-semibold text-white shadow-xs transition-all hover:bg-primary/90 hover:shadow active:scale-[0.98]">
                         <span>Lihat paket keberangkatan</span>
-                        <span class="tpl-pill-arrow bg-primary text-white" aria-hidden="true">
-                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15 15 5m0 0H7m8 0v8"/></svg>
-                        </span>
+                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.167 10h11.666m0 0L10.833 5m5 5-5 5"/></svg>
                     </a>
                     <a href="https://wa.me/{{ $phone }}?text=Assalamu%27alaikum%20Zein%20Tour,%20saya%20ingin%20konsultasi%20paket%20Umrah"
                        target="_blank" rel="noopener noreferrer"
-                       class="btn btn-lg border-white/30 text-white hover:border-white/60 hover:bg-white/10">
+                       class="inline-flex h-11 sm:h-12 items-center justify-center rounded-lg border border-border-strong bg-white px-5 text-sm font-semibold text-ink transition-colors hover:border-primary/40 hover:bg-sage/50">
                         Konsultasi via WhatsApp
                     </a>
                 </div>
             </div>
 
-            <div class="hidden lg:col-span-4 lg:block">
-                <dl class="hero-fade ml-auto w-full max-w-[17rem] border-t border-white/20" style="--d: 520ms;">
-                    <div class="flex items-baseline justify-between gap-4 border-b border-white/15 py-3">
-                        <dt class="text-[11px] uppercase tracking-[0.12em] text-white/45">Izin PPIU</dt>
-                        <dd class="num text-[12px] font-medium text-white/90">U.255 / 2020</dd>
+            {{-- Right Column: Tagline & Official Licenses --}}
+            <div class="lg:col-span-4 lg:col-start-9 space-y-5 pt-1 lg:ml-auto lg:w-full">
+                <p class="hero-fade flex items-center gap-3 text-[11px] font-semibold tracking-[0.14em] text-primary uppercase" style="--d: 80ms;">
+                    <span class="h-px w-8 bg-accent"></span>
+                    PT. Zein Internasional · Sejak 2012
+                </p>
+
+                <p class="text-sm sm:text-[15px] leading-relaxed text-text-body max-w-xs">
+                    Penyelenggara Perjalanan Ibadah Umrah &amp; Haji Khusus resmi berizin Kemenag RI di Bandung Barat.
+                </p>
+
+                <dl class="hero-fade border-t border-border max-w-xs" style="--d: 320ms;">
+                    <div class="flex items-baseline justify-between gap-4 border-b border-border/70 py-2.5">
+                        <dt class="text-[11px] font-medium uppercase tracking-[0.1em] text-text-muted">Izin PPIU</dt>
+                        <dd class="num text-xs font-semibold text-ink">U.255 / 2020</dd>
                     </div>
-                    <div class="flex items-baseline justify-between gap-4 border-b border-white/15 py-3">
-                        <dt class="text-[11px] uppercase tracking-[0.12em] text-white/45">Izin PIHK</dt>
-                        <dd class="num text-[12px] font-medium text-white/90">599 / 2021</dd>
+                    <div class="flex items-baseline justify-between gap-4 border-b border-border/70 py-2.5">
+                        <dt class="text-[11px] font-medium uppercase tracking-[0.1em] text-text-muted">Izin PIHK</dt>
+                        <dd class="num text-xs font-semibold text-ink">599 / 2021</dd>
                     </div>
-                    <div class="flex items-baseline justify-between gap-4 py-3">
-                        <dt class="text-[11px] uppercase tracking-[0.12em] text-white/45">Akreditasi</dt>
-                        <dd class="text-[12px] font-medium text-accent">A — IMS-SPPIU</dd>
+                    <div class="flex items-baseline justify-between gap-4 py-2.5">
+                        <dt class="text-[11px] font-medium uppercase tracking-[0.1em] text-text-muted">Akreditasi</dt>
+                        <dd class="text-xs font-semibold text-primary">A — IMS-SPPIU</dd>
                     </div>
                 </dl>
             </div>
         </div>
 
-        <div class="grid border-t border-white/15 sm:grid-cols-3">
-            <div class="flex items-start gap-3 py-5 sm:pr-8">
-                <svg class="mt-0.5 h-4 w-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
+        {{-- Bottom Trust Highlights Strip --}}
+        <div class="mt-8 sm:mt-10 grid border-t border-border sm:grid-cols-3">
+            <div class="flex items-start gap-3 py-4 sm:pr-8">
+                <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sage text-primary">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
+                </span>
                 <div>
-                    <p class="text-[13px] font-medium text-white">Penerbangan langsung</p>
-                    <p class="mt-0.5 text-[12px] text-white/55">Tanpa transit, jadwal terkonfirmasi</p>
+                    <p class="text-[13px] font-semibold text-ink">Penerbangan langsung</p>
+                    <p class="mt-0.5 text-xs text-text-muted">Tanpa transit, jadwal terkonfirmasi</p>
                 </div>
             </div>
-            <div class="flex items-start gap-3 border-t border-white/10 py-5 sm:border-l sm:border-t-0 sm:px-8">
-                <svg class="mt-0.5 h-4 w-4 shrink-0 text-accent" viewBox="0 0 48 48" aria-hidden="true">
-                    <path fill="currentColor" d="M8.5 8h31A2.5 2.5 0 0 1 42 10.5V13H6v-2.5A2.5 2.5 0 0 1 8.5 8ZM9 15h30v22H9zM5.5 37h37a1.5 1.5 0 0 1 0 3h-37a1.5 1.5 0 0 1 0-3Z"/>
-                    <path fill="#fff" d="M14 18h6v5h-6zM22 18h6v5h-6zM30 18h5v5h-5zM14 26h6v5h-6zM22 26h6v5h-6zM30 26h5v5h-5z"/>
-                    <path fill="#fff" d="M20.5 37v-4a3.5 3.5 0 0 1 7 0v4z"/>
-                </svg>
+            <div class="flex items-start gap-3 border-t border-border/70 py-4 sm:border-l sm:border-t-0 sm:px-8">
+                <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sage text-primary">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/></svg>
+                </span>
                 <div>
-                    <p class="text-[13px] font-medium text-white">Hotel ring 1</p>
-                    <p class="mt-0.5 text-[12px] text-white/55">Makkah dan Madinah</p>
+                    <p class="text-[13px] font-semibold text-ink">Hotel ring 1</p>
+                    <p class="mt-0.5 text-xs text-text-muted">Dekat Masjidil Haram &amp; Nabawi</p>
                 </div>
             </div>
-            <div class="flex items-start gap-3 border-t border-white/10 py-5 sm:border-l sm:border-t-0 sm:pl-8">
-                <svg class="mt-0.5 h-4 w-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.8.9.7a3 3 0 0 0 4.2 0 2.4 2.4 0 0 0 0-3.6A3.4 3.4 0 0 0 12 12a3.4 3.4 0 0 1-2-.7 2.4 2.4 0 0 1 0-3.6 3 3 0 0 1 4.2 0l.4.3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+            <div class="flex items-start gap-3 border-t border-border/70 py-4 sm:border-l sm:border-t-0 sm:pl-8">
+                <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sage text-primary">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+                </span>
                 <div>
-                    <p class="text-[13px] font-medium text-white">Pembimbing bersertifikat</p>
-                    <p class="mt-0.5 text-[12px] text-white/55">Bimbingan ibadah sesuai Sunnah</p>
+                    <p class="text-[13px] font-semibold text-ink">Pembimbing bersertifikat</p>
+                    <p class="mt-0.5 text-xs text-text-muted">Bimbingan ibadah sesuai Sunnah</p>
                 </div>
             </div>
         </div>

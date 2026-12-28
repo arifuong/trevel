@@ -7,10 +7,6 @@
 
 <div class="md:hidden flex h-14 items-center justify-between px-4">
     <div class="flex items-center gap-2">
-        <button type="button" @click="mobileSidebarOpen = true" class="inline-flex h-11 w-11 items-center justify-center rounded-md text-white/80 transition-colors hover:bg-white/10 hover:text-white" :aria-expanded="mobileSidebarOpen ? 'true' : 'false'" aria-controls="mobile-sidebar" aria-label="Buka menu">
-            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
-
         <a href="{{ route('home') }}" class="flex min-h-11 items-center" aria-label="Kembali ke beranda Zein Tour">
             <img src="{{ asset('images/logo-zein.webp') }}" alt="Zein Tour" class="h-7 w-auto brightness-0 invert object-contain" width="96" height="28">
         </a>

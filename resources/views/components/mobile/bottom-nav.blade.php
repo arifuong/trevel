@@ -91,12 +91,18 @@
                             </svg>
                             @break
                         @default
-                            <svg class="mtb-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <circle cx="12" cy="12" r="9" />
-                                <path d="M8.5 12h.01" />
-                                <path d="M12 12h.01" />
-                                <path d="M15.5 12h.01" />
-                            </svg>
+                            @if(!empty($tab['icon']) && $tab['icon'] !== '__clock__')
+                                <svg class="mtb-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <path d="{{ $tab['icon'] }}" />
+                                </svg>
+                            @else
+                                <svg class="mtb-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M8.5 12h.01" />
+                                    <path d="M12 12h.01" />
+                                    <path d="M15.5 12h.01" />
+                                </svg>
+                            @endif
                     @endswitch
                 </a>
             @endforeach

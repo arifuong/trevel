@@ -370,19 +370,6 @@
                         Agen
                     </span>
                 </a>
-
-                <button type="button"
-                        @click="agenMenuOpen = !agenMenuOpen"
-                        class="inline-flex items-center justify-center p-2 rounded-lg text-white/85 hover:text-white hover:bg-white/10 focus:outline-none cursor-pointer"
-                        :aria-expanded="agenMenuOpen.toString()"
-                        aria-label="Buka menu navigasi agen">
-                    <svg x-show="!agenMenuOpen" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-                    </svg>
-                    <svg x-show="agenMenuOpen" x-cloak class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
             </div>
         </div>
 
@@ -720,11 +707,11 @@
 
         </div>
 
-        {{-- Bar Navigasi Bawah Mobile (4 Tab: 3 Tab Utama + Fitur Lainnya) --}}
+        {{-- Bar Navigasi Bawah Mobile (Admin) --}}
         <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 backdrop-blur-lg lg:hidden"
              style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));">
             
-            <div class="grid {{ $userRole === 'agen' ? 'grid-cols-3' : 'grid-cols-4' }} items-center h-16 px-1 max-w-md mx-auto relative">
+            <div class="grid grid-cols-4 items-center h-16 px-1 max-w-md mx-auto relative">
                 @foreach($adminNavItems as $nav)
                     @if(!empty($nav['is_bottom_tab']))
                         @php
@@ -752,7 +739,6 @@
                     @endif
                 @endforeach
 
-                @if($userRole !== 'agen')
                 {{-- 4. Fitur Lainnya (Drawer Toggle) --}}
                 <button type="button" 
                         @click="showMoreMenu = !showMoreMenu"
@@ -770,12 +756,30 @@
                         Fitur Lainnya
                     </span>
                 </button>
-                @endif
 
             </div>
         </nav>
 
     </div>
+
+    {{-- Animated Mobile Bottom Tab Bar khusus Agen --}}
+    @if($userRole === 'agen')
+        @php
+            $agenBottomTabs = collect($adminNavItems)
+                ->filter(fn ($nav) => !empty($nav['is_bottom_tab']))
+                ->map(fn ($nav) => [
+                    'label' => $nav['tab_label'] ?? $nav['name'],
+                    'url' => route($nav['route']),
+                    'active' => request()->routeIs($nav['pattern']),
+                    'icon' => $nav['icon_svg'] ?? null,
+                ])
+                ->values()
+                ->all();
+        @endphp
+        <x-mobile.bottom-nav
+            :items="$agenBottomTabs"
+            label="Navigasi bawah portal agen" />
+    @endif
 
     {{-- Toast Notification System (Global for all admin actions & flash messages) --}}
     <x-toast-notification />

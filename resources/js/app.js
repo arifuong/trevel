@@ -765,8 +765,22 @@ document.addEventListener('DOMContentLoaded', () => {
             document.fonts.ready.then(remeasure).catch(() => {});
         }
 
+        // Recalculate offsets when images, accordions or dynamic content change
+        // the document height (avoids the underline drifting after layout shifts).
+        if (typeof ResizeObserver !== 'undefined') {
+            const bodyObserver = new ResizeObserver(() => {
+                measure();
+                updateActiveSection();
+            });
+            bodyObserver.observe(document.body);
+        }
+
+        // Defer the first measurement until layout has settled so sections
+        // inserted/loaded after DOMContentLoaded are already in place.
         measure();
         updateActiveSection();
+        window.requestAnimationFrame(remeasure);
+        window.setTimeout(remeasure, 400);
     };
 
     initLandingScrollSpy();

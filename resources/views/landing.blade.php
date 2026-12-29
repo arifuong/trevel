@@ -272,51 +272,73 @@
     <!-- ════════════════════════════════════════
          4. SECTION 2 — LEGALITAS & SERTIFIKASI
          ════════════════════════════════════════ -->
-    <section id="legalitas" class="section relative fixed-bg-section overflow-hidden scroll-mt-24" style="background-image: url('{{ asset('images/hero-1920.webp') }}');">
-        <!-- Universal Parallax Background Layer (Always visible, hardware-accelerated, no-repeat) -->
-        <div class="parallax-bg-layer" aria-hidden="true">
-            <div class="parallax-bg-img" style="background-image: url('{{ asset('images/hero-1920.webp') }}');"></div>
+    <section id="legalitas" class="section legalitas-section relative overflow-hidden scroll-mt-24">
+        <div class="legalitas-bg" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=1600&h=1000&q=75"
+                 srcset="https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=800&h=500&q=70 800w,
+                         https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=1200&h=750&q=72 1200w,
+                         https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=1600&h=1000&q=75 1600w"
+                 sizes="100vw"
+                 alt=""
+                 width="1600" height="1000"
+                 loading="lazy" decoding="async">
         </div>
-
-        <!-- Overlay Tipis Transparan Alami -->
-        <div class="absolute -top-[2px] -bottom-[2px] inset-x-0 bg-dark/40 pointer-events-none z-1" aria-hidden="true"></div>
+        <div class="legalitas-overlay" aria-hidden="true"></div>
+        <div class="legalitas-clouds" aria-hidden="true">
+            <span class="legalitas-cloud legalitas-cloud--1"></span>
+            <span class="legalitas-cloud legalitas-cloud--2"></span>
+            <span class="legalitas-cloud legalitas-cloud--3"></span>
+        </div>
+        <div class="legalitas-mist" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
 
         <div class="relative z-10 container-page">
 
-            <div data-reveal class="text-center max-w-2xl mx-auto mb-14">
-                <h2 class="display-2 text-white">
+            <div data-reveal class="legalitas-head">
+                <p class="legalitas-eyebrow">
+                    <span class="legalitas-eyebrow-line" aria-hidden="true"></span>
+                    Legalitas &amp; Perizinan Resmi
+                </p>
+                <h2 class="display-2 legalitas-title">
                     Terdaftar Resmi di Kementerian Agama RI
                 </h2>
-                <p class="text-sm text-white/75 mt-4 leading-relaxed max-w-xl mx-auto">
+                <p class="legalitas-subtitle">
                     Keamanan dan kepastian keberangkatan Anda terjamin dengan izin operasional resmi dan akreditasi A.
                 </p>
             </div>
-            
-            <div data-reveal-stagger="100" class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+
+            <div data-reveal-stagger="90" class="legalitas-grid">
                 @foreach($legalities as $legality)
-                    <div data-reveal-child class="h-full bg-white rounded-[16px] p-5 sm:p-6 border border-slate-100 flex flex-col justify-between shadow-[0_10px_30px_rgba(0,0,0,0.12)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,0,0,0.18)]">
-                        <div>
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-[#064E3B] text-white text-[11px] font-bold tracking-wide leading-none mb-4">
-                                {{ $legality['badge'] }}
-                            </span>
-                            <h3 class="font-sans text-[15px] sm:text-base font-semibold text-slate-900 leading-snug mb-1">{{ $legality['title'] }}</h3>
-                            <p class="text-xs font-semibold text-[#064E3B] tracking-tight mb-3">{{ $legality['number'] }}</p>
-                            <p class="text-xs text-slate-500 leading-relaxed">{{ $legality['description'] }}</p>
-                        </div>
-                        <div class="pt-3.5 mt-5 border-t border-slate-100 flex items-center justify-between text-xs">
-                            <span class="text-[#064E3B] font-semibold">Terverifikasi</span>
-                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#064E3B] text-white shrink-0" aria-hidden="true">
-                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <article data-reveal-child class="legalitas-card">
+                        <div class="legalitas-card-top">
+                            <span class="legalitas-badge">{{ $legality['badge'] }}</span>
+                            <span class="legalitas-seal" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
                             </span>
                         </div>
-                    </div>
+                        <h3 class="legalitas-card-title">{{ $legality['title'] }}</h3>
+                        <p class="legalitas-card-number">{{ $legality['number'] }}</p>
+                        <p class="legalitas-card-desc">{{ $legality['description'] }}</p>
+                        <div class="legalitas-card-foot">
+                            <span class="legalitas-card-status">
+                                <span class="legalitas-dot" aria-hidden="true"></span>
+                                Terverifikasi
+                            </span>
+                            <svg class="legalitas-card-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15 15 5m0 0H7m8 0v8" /></svg>
+                        </div>
+                    </article>
                 @endforeach
             </div>
 
-            <div class="mt-10 text-center">
-                <a href="{{ route('legalitas') }}" class="inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#064E3B] hover:bg-[#04392b] text-white text-xs sm:text-sm font-semibold px-6 py-3.5 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200">
+            <div class="legalitas-cta">
+                <a href="{{ route('legalitas') }}" class="legalitas-cta-btn">
                     <span>Lihat Dokumen SK &amp; Prinsip 5 Pasti Umrah</span>
-                    <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                    <span class="legalitas-cta-icon" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 10h12m-5-5 5 5-5 5" /></svg>
+                    </span>
                 </a>
             </div>
 

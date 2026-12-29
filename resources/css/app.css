@@ -1229,6 +1229,450 @@ header#navbar [data-nav-item]:focus-visible {
 }
 
 /* ==================================================================
+   LEGALITAS / KEMENAG SECTION (Unsplash backdrop + drifting mist)
+   ================================================================== */
+
+.legalitas-section {
+    isolation: isolate;
+    background-color: var(--color-dark);
+}
+
+.legalitas-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.legalitas-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+    transform: scale(1.04);
+    animation: legalitas-bg-zoom 28s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+@keyframes legalitas-bg-zoom {
+    from { transform: scale(1.04); }
+    to { transform: scale(1.1); }
+}
+
+.legalitas-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(85% 55% at 50% 0%, rgb(157 186 78 / 0.16), transparent 68%),
+        linear-gradient(180deg, rgb(6 30 22 / 0.88) 0%, rgb(6 30 22 / 0.72) 38%, rgb(6 30 22 / 0.82) 72%, rgb(6 30 22 / 0.93) 100%);
+}
+
+/* Soft drifting cloud / mist layers, echoing the sky above the Haram */
+.legalitas-clouds {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.legalitas-cloud {
+    position: absolute;
+    width: clamp(280px, 38vw, 560px);
+    height: clamp(110px, 13vw, 200px);
+    border-radius: 999px;
+    opacity: 0.78;
+    filter: blur(22px);
+    background:
+        radial-gradient(ellipse 36% 56% at 30% 56%, rgb(255 255 255 / 0.34), transparent 70%),
+        radial-gradient(ellipse 30% 50% at 54% 40%, rgb(255 255 255 / 0.28), transparent 72%),
+        radial-gradient(ellipse 32% 52% at 76% 60%, rgb(255 255 255 / 0.22), transparent 74%);
+    will-change: transform;
+    animation: legalitas-cloud-drift 26s ease-in-out infinite alternate;
+}
+
+.legalitas-cloud--1 {
+    top: -3.5rem;
+    left: -5rem;
+}
+
+.legalitas-cloud--2 {
+    top: 18%;
+    right: -6rem;
+    opacity: 0.55;
+    animation-duration: 32s;
+    animation-delay: -9s;
+}
+
+.legalitas-cloud--3 {
+    bottom: -4rem;
+    left: 22%;
+    opacity: 0.48;
+    animation-duration: 38s;
+    animation-delay: -16s;
+}
+
+@keyframes legalitas-cloud-drift {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(70px, 14px, 0) scale(1.08); }
+}
+
+/* White cloud mist along the bottom edge, matching the hero's cloud fade */
+.legalitas-mist {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 2;
+    height: 8rem;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.legalitas-mist::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(255 255 255 / 0.96) 0%, rgb(255 255 255 / 0.7) 32%, rgb(255 255 255 / 0) 100%);
+}
+
+.legalitas-mist span {
+    position: absolute;
+    bottom: -2.5rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.95);
+    filter: blur(24px);
+    will-change: transform;
+    animation: legalitas-mist-breathe 14s ease-in-out infinite alternate;
+}
+
+.legalitas-mist span:nth-child(1) {
+    left: -4rem;
+    width: 55%;
+    height: 7rem;
+}
+
+.legalitas-mist span:nth-child(2) {
+    right: -4rem;
+    width: 55%;
+    height: 8rem;
+    bottom: -3rem;
+    animation-delay: -5s;
+}
+
+.legalitas-mist span:nth-child(3) {
+    left: 25%;
+    width: 50%;
+    height: 6rem;
+    bottom: -2.8rem;
+    background: rgb(255 255 255 / 0.88);
+    animation-delay: -9s;
+}
+
+@keyframes legalitas-mist-breathe {
+    from { transform: translate3d(0, 6px, 0) scale(1); }
+    to { transform: translate3d(0, -4px, 0) scale(1.06); }
+}
+
+.legalitas-head {
+    max-width: 44rem;
+    margin: 0 auto 2.5rem;
+    text-align: center;
+}
+
+.legalitas-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    color: rgb(255 255 255 / 0.72);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.legalitas-eyebrow-line {
+    display: inline-block;
+    width: 1.75rem;
+    height: 1px;
+    background: var(--color-accent);
+}
+
+.legalitas-title {
+    color: #fff;
+    font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.7rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 18px rgb(0 0 0 / 0.35);
+}
+
+.legalitas-subtitle {
+    max-width: 36rem;
+    margin: 0.9rem auto 0;
+    color: rgb(255 255 255 / 0.82);
+    font-size: 0.875rem;
+    line-height: 1.7;
+}
+
+.legalitas-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.125rem;
+}
+
+.legalitas-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.25rem 1.25rem 1rem;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.7);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #ffffff 0%, #fbfdf9 100%);
+    box-shadow:
+        0 18px 40px -24px rgb(0 0 0 / 0.55),
+        0 2px 6px rgb(0 0 0 / 0.12);
+    transition:
+        transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.3s ease;
+}
+
+.legalitas-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+}
+
+.legalitas-card:hover {
+    transform: translateY(-4px);
+    box-shadow:
+        0 26px 50px -24px rgb(0 0 0 / 0.62),
+        0 4px 10px rgb(0 0 0 / 0.14);
+}
+
+.legalitas-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+}
+
+.legalitas-badge {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 0.28rem 0.6rem;
+    border: 1px solid rgb(20 82 60 / 0.14);
+    border-radius: 999px;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.25;
+    text-transform: uppercase;
+}
+
+.legalitas-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.legalitas-seal svg {
+    width: 0.72rem;
+    height: 0.72rem;
+}
+
+.legalitas-card-title {
+    margin: 0 0 0.4rem;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+}
+
+.legalitas-card-number {
+    align-self: flex-start;
+    max-width: 100%;
+    margin: 0 0 0.6rem;
+    padding: 0.22rem 0.5rem;
+    border-radius: 6px;
+    background: var(--color-sage);
+    color: var(--color-primary-hover);
+    font-size: 0.69rem;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+    overflow-wrap: anywhere;
+}
+
+.legalitas-card-desc {
+    flex: 1;
+    margin: 0 0 0.9rem;
+    color: var(--color-text-body);
+    font-size: 0.78rem;
+    line-height: 1.65;
+}
+
+.legalitas-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.legalitas-card-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-primary);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.legalitas-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 3px rgb(157 186 78 / 0.2);
+}
+
+.legalitas-card-arrow {
+    width: 0.9rem;
+    height: 0.9rem;
+    flex: none;
+    color: var(--color-text-muted);
+    transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.legalitas-card:hover .legalitas-card-arrow {
+    color: var(--color-primary);
+    transform: translate(2px, -2px);
+}
+
+.legalitas-cta {
+    margin-top: 2.25rem;
+    text-align: center;
+}
+
+.legalitas-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.5rem 0.55rem 0.5rem 1.45rem;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    box-shadow: 0 18px 36px -20px rgb(0 0 0 / 0.6);
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        background-color 0.25s ease;
+}
+
+.legalitas-cta-btn:hover {
+    background: var(--color-sage);
+    transform: translateY(-2px);
+    box-shadow: 0 22px 42px -20px rgb(0 0 0 / 0.7);
+}
+
+.legalitas-cta-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: #fff;
+    transition: transform 0.25s ease;
+}
+
+.legalitas-cta-btn:hover .legalitas-cta-icon {
+    transform: translateX(3px);
+}
+
+.legalitas-cta-icon svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+@media (max-width: 1023px) {
+    .legalitas-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.9rem;
+    }
+}
+
+@media (max-width: 575px) {
+    .legalitas-head {
+        margin-bottom: 1.75rem;
+    }
+
+    .legalitas-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .legalitas-card {
+        padding: 1.05rem 1.05rem 0.9rem;
+    }
+
+    .legalitas-card-desc {
+        font-size: 0.8rem;
+    }
+
+    .legalitas-cloud {
+        opacity: 0.42;
+        filter: blur(18px);
+    }
+
+    .legalitas-cta-btn {
+        width: 100%;
+        justify-content: space-between;
+        padding-left: 1.1rem;
+        border-radius: 18px;
+        font-size: 0.76rem;
+        text-align: left;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .legalitas-bg img,
+    .legalitas-cloud,
+    .legalitas-mist span {
+        animation: none !important;
+    }
+
+    .legalitas-card,
+    .legalitas-card-arrow,
+    .legalitas-cta-btn,
+    .legalitas-cta-icon {
+        transition: none !important;
+    }
+}
+
+/* ==================================================================
    LOGIN
    ================================================================== */
 
@@ -1728,6 +2172,192 @@ header#navbar [data-nav-item]:focus-visible {
 .hdr-dropdown-wrapper:hover .hdr-chevron,
 .hdr-dropdown-wrapper:focus-within .hdr-chevron {
     transform: rotate(180deg);
+}
+
+/* Mega dropdown: tidy equal cards with template-style hover motion */
+.hdr-mega-panel {
+    width: 560px;
+    padding: 0.7rem;
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow:
+        0 26px 60px -28px rgb(8 36 26 / 0.32),
+        0 10px 24px -16px rgb(8 36 26 / 0.18);
+}
+
+.hdr-mega-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hdr-mega-grid > li {
+    display: flex;
+}
+
+.hdr-mega-item {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    min-height: 74px;
+    padding: 0.7rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--color-ink);
+    text-decoration: none;
+    transition:
+        border-color 0.35s ease,
+        box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hdr-mega-item::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(125deg, var(--color-primary-light) 0%, var(--color-sage) 55%, #ffffff 100%);
+    transform: translateY(101%);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hdr-mega-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-paper);
+    color: var(--color-primary);
+    box-shadow: var(--shadow-2xs);
+    transition:
+        background-color 0.35s ease,
+        border-color 0.35s ease,
+        color 0.35s ease,
+        transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.35s ease;
+}
+
+.hdr-mega-icon svg {
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+.hdr-mega-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+    text-align: left;
+}
+
+.hdr-mega-title {
+    color: var(--color-ink);
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.25;
+    transition: color 0.3s ease;
+}
+
+.hdr-mega-desc {
+    color: var(--color-text-muted);
+    font-size: 0.7rem;
+    line-height: 1.35;
+}
+
+.hdr-mega-arrow {
+    flex: none;
+    width: 0.95rem;
+    height: 0.95rem;
+    margin-left: auto;
+    color: var(--color-primary);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+        opacity 0.3s ease,
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+    .hdr-mega-item:hover {
+        border-color: rgb(20 82 60 / 0.28);
+        box-shadow: 0 14px 26px -18px rgb(8 36 26 / 0.42);
+        transform: translateY(-2px);
+    }
+
+    .hdr-mega-item:hover::before {
+        transform: translateY(0);
+    }
+
+    .hdr-mega-item:hover .hdr-mega-icon {
+        border-color: var(--color-primary);
+        background: var(--color-primary);
+        color: #fff;
+        box-shadow: 0 8px 16px -8px rgb(8 36 26 / 0.45);
+        transform: rotate(-6deg) scale(1.06);
+    }
+
+    .hdr-mega-item:hover .hdr-mega-title {
+        color: var(--color-primary);
+    }
+
+    .hdr-mega-item:hover .hdr-mega-arrow {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.hdr-mega-item:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.hdr-mega-item:focus-visible::before {
+    transform: translateY(0);
+}
+
+.hdr-mega-item:focus-visible .hdr-mega-icon {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.hdr-mega-item:focus-visible .hdr-mega-arrow {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.hdr-mega-item:active {
+    transform: translateY(0) scale(0.99);
+}
+
+@media (max-width: 1279px) {
+    .hdr-mega-panel {
+        width: 500px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hdr-mega-item,
+    .hdr-mega-item::before,
+    .hdr-mega-icon,
+    .hdr-mega-title,
+    .hdr-mega-arrow {
+        transition: none !important;
+    }
 }
 
 .hdr-bar {

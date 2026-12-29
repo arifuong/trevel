@@ -13,22 +13,23 @@
     $phone = $company['whatsapp'] ?? '6281222222562';
 
     $navItems = [
-        ['title' => 'Beranda', 'url' => $isHome ? '#hero' : route('home'), 'is_active' => $isHome],
-        ['title' => 'Profil', 'url' => route('profil'), 'is_active' => $isProfil],
-        ['title' => 'Legalitas', 'url' => route('legalitas'), 'is_active' => $isLegalitas],
-        ['title' => 'Paket', 'url' => route('paket'), 'is_active' => $isPaket],
-        ['title' => 'Galeri', 'url' => route('galeri'), 'is_active' => $isGaleri],
+        ['title' => 'Beranda', 'url' => $isHome ? '#hero' : route('home'), 'is_active' => $isHome, 'section' => 'hero'],
+        ['title' => 'Profil', 'url' => route('profil'), 'is_active' => $isProfil, 'section' => 'profil'],
+        ['title' => 'Legalitas', 'url' => route('legalitas'), 'is_active' => $isLegalitas, 'section' => 'legalitas'],
+        ['title' => 'Paket', 'url' => route('paket'), 'is_active' => $isPaket, 'section' => 'paket'],
+        ['title' => 'Galeri', 'url' => route('galeri'), 'is_active' => $isGaleri, 'section' => 'galeri'],
         [
             'title' => 'Layanan',
             'is_active' => false,
+            'section' => 'layanan',
             'children' => [
-                ['title' => 'Skema pendaftaran', 'url' => $isHome ? '#skema-pendaftaran' : route('home') . '#skema-pendaftaran', 'is_active' => false],
-                ['title' => 'Skema perjalanan', 'url' => $isHome ? '#skema-perjalanan' : route('home') . '#skema-perjalanan', 'is_active' => false],
-                ['title' => 'Layanan di Saudi', 'url' => $isHome ? '#layanan-saudi' : route('home') . '#layanan-saudi', 'is_active' => false],
-                ['title' => 'Hak & syarat jamaah', 'url' => $isHome ? '#hak-jamaah' : route('home') . '#hak-jamaah', 'is_active' => false],
+                ['title' => 'Skema pendaftaran', 'url' => $isHome ? '#skema-pendaftaran' : route('home') . '#skema-pendaftaran', 'is_active' => false, 'section' => 'skema-pendaftaran'],
+                ['title' => 'Skema perjalanan', 'url' => $isHome ? '#skema-perjalanan' : route('home') . '#skema-perjalanan', 'is_active' => false, 'section' => 'skema-perjalanan'],
+                ['title' => 'Layanan di Saudi', 'url' => $isHome ? '#layanan-saudi' : route('home') . '#layanan-saudi', 'is_active' => false, 'section' => 'layanan-saudi'],
+                ['title' => 'Hak & syarat jamaah', 'url' => $isHome ? '#hak-jamaah' : route('home') . '#hak-jamaah', 'is_active' => false, 'section' => 'hak-jamaah'],
             ],
         ],
-        ['title' => 'Kontak', 'url' => route('kontak'), 'is_active' => $isKontak],
+        ['title' => 'Kontak', 'url' => route('kontak'), 'is_active' => $isKontak, 'section' => 'kontak'],
     ];
 @endphp
 
@@ -57,7 +58,7 @@
                             <a href="{{ $item['url'] }}"
                                data-nav-item
                                data-scrollspy-link
-                               data-section="{{ ltrim(parse_url($item['url'], PHP_URL_FRAGMENT) ?? '', '#') }}"
+                               data-section="{{ $item['section'] ?? ltrim(parse_url($item['url'], PHP_URL_FRAGMENT) ?? '', '#') }}"
                                data-active="{{ $item['is_active'] ? 'true' : 'false' }}"
                                class="nav-link rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-sage hover:text-ink">
                                 {{ $item['title'] }}
@@ -87,8 +88,14 @@
                                     </svg>
                                 </button>
                                 <div id="layanan-dropdown" class="hdr-dropdown-content" x-show="open" x-cloak>
-                                    <div class="w-[420px] rounded-lg border border-border bg-white p-1.5 shadow-lg">
-                                        <ul class="grid grid-cols-2 gap-1.5 rounded-md border border-border bg-paper/60 p-2">
+                                    <div class="hdr-mega-panel"
+                                         x-transition:enter="transition ease-out duration-200"
+                                         x-transition:enter-start="opacity-0 -translate-y-2"
+                                         x-transition:enter-end="opacity-100 translate-y-0"
+                                         x-transition:leave="transition ease-in duration-150"
+                                         x-transition:leave-start="opacity-100 translate-y-0"
+                                         x-transition:leave-end="opacity-0 -translate-y-1">
+                                        <ul class="hdr-mega-grid">
                                             @foreach($item['children'] as $child)
                                                 @php
                                                     $childDesc = match($child['title']) {
@@ -102,27 +109,24 @@
                                                     <a href="{{ $child['url'] }}"
                                                        data-nav-item
                                                        data-scrollspy-link
-                                                       data-section="{{ ltrim(parse_url($child['url'], PHP_URL_FRAGMENT) ?? '', '#') }}"
-                                                       class="flex flex-row items-center gap-x-2.5 rounded-sm p-2 transition-colors hover:bg-sage focus:bg-sage">
-                                                        <div class="flex aspect-square size-10 shrink-0 items-center justify-center rounded-md border border-border bg-white text-primary shadow-2xs">
-                                                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                       data-section="{{ $child['section'] ?? ltrim(parse_url($child['url'], PHP_URL_FRAGMENT) ?? '', '#') }}"
+                                                       class="hdr-mega-item">
+                                                        <span class="hdr-mega-icon" aria-hidden="true">
+                                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
                                                             </svg>
-                                                        </div>
-                                                        <div class="flex flex-col items-start justify-center text-left min-w-0">
-                                                            <span class="text-sm font-medium text-ink leading-tight">{{ $child['title'] }}</span>
-                                                            <span class="text-[11px] text-text-muted leading-snug">{{ $childDesc }}</span>
-                                                        </div>
+                                                        </span>
+                                                        <span class="hdr-mega-copy">
+                                                            <span class="hdr-mega-title">{{ $child['title'] }}</span>
+                                                            <span class="hdr-mega-desc">{{ $childDesc }}</span>
+                                                        </span>
+                                                        <svg class="hdr-mega-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 10h12m-5-5 5 5-5 5"/>
+                                                        </svg>
                                                     </a>
                                                 </li>
                                             @endforeach
                                         </ul>
-                                        <div class="px-2.5 py-2">
-                                            <p class="text-xs text-text-muted">
-                                                Butuh bantuan memilih paket?
-                                                <a href="https://wa.me/{{ $phone }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-ink hover:underline">Konsultasi via WhatsApp</a>
-                                            </p>
-                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -192,7 +196,7 @@
                         <a href="{{ $item['url'] }}"
                            data-nav-item
                            data-scrollspy-link
-                           data-section="{{ ltrim(parse_url($item['url'], PHP_URL_FRAGMENT) ?? '', '#') }}"
+                           data-section="{{ $item['section'] ?? ltrim(parse_url($item['url'], PHP_URL_FRAGMENT) ?? '', '#') }}"
                            @click="mobileOpen = false; document.body.style.overflow = ''"
                            class="flex items-center justify-between rounded-md p-2.5 text-sm font-medium transition-colors hover:bg-sage {{ $item['is_active'] ? 'bg-sage/60 text-primary' : 'text-ink' }}">
                             {{ $item['title'] }}
@@ -204,7 +208,7 @@
                             <a href="{{ $child['url'] }}"
                                @click="mobileOpen = false; document.body.style.overflow = ''"
                                data-scrollspy-link
-                               data-section="{{ ltrim(parse_url($child['url'], PHP_URL_FRAGMENT) ?? '', '#') }}"
+                               data-section="{{ $child['section'] ?? ltrim(parse_url($child['url'], PHP_URL_FRAGMENT) ?? '', '#') }}"
                                class="flex items-center gap-x-2.5 rounded-sm p-2 transition-colors hover:bg-sage">
                                 <span class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-paper text-primary">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>

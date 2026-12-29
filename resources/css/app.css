@@ -2016,104 +2016,72 @@ header#navbar [data-nav-item]:focus-visible {
     }
 }
 
-/* 5. Staircase 3-Step Cards with Giant Numbers (Kos Randu Bandung) */
-.tpl-stairs {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    align-items: end;
-}
-
-@media (min-width: 768px) {
-    .tpl-stairs {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1.25rem;
-    }
-
-    .tpl-stair-card:nth-child(2) {
-        transform: translateY(-0.75rem);
-    }
-
-    .tpl-stair-card:nth-child(3) {
-        transform: translateY(-1.5rem);
-    }
-}
-
-.tpl-stair-card {
+/* 5. Journey Timeline — tujuh tahap menuju Baitullah
+   Mobile/tablet: timeline vertikal ringkas (poin saja, tanpa deskripsi).
+   Desktop: layar ditahan, jalan bergeser ke samping mengikuti scroll
+   (DNA "Dekat ke kampus, dekat ke makan" — Kos Randu Bandung). */
+.tpl-journey {
+    --journey-node: 2.5rem;
+    --journey-gap: 1.15rem;
+    --journey-ease: cubic-bezier(0.22, 1, 0.36, 1);
     position: relative;
-    overflow: hidden;
-    border-radius: var(--radius-2xl);
-    border: 1px solid var(--color-border);
-    background: var(--color-paper);
-    padding: 1.5rem;
-    transition: border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
-.tpl-stair-card:hover {
-    border-color: var(--color-primary);
-    box-shadow: var(--shadow-sm);
-}
-
-.tpl-stair-num {
-    position: absolute;
-    right: 0.75rem;
-    bottom: -0.65rem;
-    font-family: var(--font-display);
-    font-size: 4.75rem;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.05em;
-    color: rgb(20 82 60 / 0.08);
-    pointer-events: none;
-    user-select: none;
-}
-
-/* 5b. Vertical Step Timeline with Hollow Ring Nodes & Unsplash Photos */
-.tpl-timeline {
-    --tpl-node-size: 2.5rem;
-    --tpl-gap: 1.1rem;
+.tpl-journey-viewport {
     display: flex;
     flex-direction: column;
-    gap: var(--tpl-gap);
+    gap: 2rem;
+    padding: 2.5rem 0 2.75rem;
+}
+
+.tpl-journey-track {
+    position: relative;
+}
+
+.tpl-journey-road {
+    display: flex;
+    flex-direction: column;
+    gap: var(--journey-gap);
     margin: 0;
-    padding: 0;
+    padding: 0 clamp(1rem, 3.5vw, 3rem);
     list-style: none;
 }
 
-.tpl-timeline-item {
-    --tpl-line-a: rgb(20 82 60 / 0.55);
-    --tpl-line-b: rgb(20 82 60 / 0.22);
+.tpl-journey-stop {
+    --journey-line-a: rgb(20 82 60 / 0.55);
+    --journey-line-b: rgb(20 82 60 / 0.22);
     position: relative;
-    padding-left: calc(var(--tpl-node-size) + 0.85rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding-left: calc(var(--journey-node) + 0.9rem);
 }
 
-.tpl-timeline-item:hover,
-.tpl-timeline-item:focus-within {
-    --tpl-line-a: var(--color-primary);
-    --tpl-line-b: rgb(20 82 60 / 0.35);
+.tpl-journey-stop:hover,
+.tpl-journey-stop:focus-within {
+    --journey-line-a: var(--color-primary);
+    --journey-line-b: rgb(20 82 60 / 0.35);
 }
 
-/* Garis penghubung antar langkah (vertikal di mobile/tablet) */
-.tpl-timeline-item::before {
+/* Garis penghubung vertikal (mobile/tablet) */
+.tpl-journey-stop::before {
     content: '';
     position: absolute;
-    left: calc(var(--tpl-node-size) / 2 - 1px);
-    top: calc(var(--tpl-node-size) / 2);
-    bottom: calc(-1 * (var(--tpl-gap) + var(--tpl-node-size) / 2));
+    left: calc(var(--journey-node) / 2 - 1px);
+    top: calc(var(--journey-node) / 2);
+    bottom: calc(-1 * (var(--journey-gap) + var(--journey-node) / 2));
     width: 2px;
     border-radius: 999px;
-    background: linear-gradient(180deg, var(--tpl-line-a) 0%, var(--tpl-line-b) 100%);
-    transition: background 0.3s ease, border-color 0.3s ease;
+    background: linear-gradient(180deg, var(--journey-line-a) 0%, var(--journey-line-b) 100%);
+    transition: background 0.3s ease;
 }
 
-.tpl-timeline-item:last-child::before {
-    bottom: auto;
-    height: calc(var(--tpl-node-size) / 2 + 0.75rem);
-    background: linear-gradient(180deg, var(--tpl-line-a) 0%, rgb(20 82 60 / 0) 100%);
+.tpl-journey-stop:last-child::before {
+    display: none;
 }
 
 /* Lingkaran berlubang (ring) bernomor langkah */
-.tpl-timeline-node {
+.tpl-journey-node {
     position: absolute;
     left: 0;
     top: 0;
@@ -2121,8 +2089,8 @@ header#navbar [data-nav-item]:focus-visible {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--tpl-node-size);
-    height: var(--tpl-node-size);
+    width: var(--journey-node);
+    height: var(--journey-node);
     border-radius: 999px;
     border: 2px solid var(--color-primary);
     background: #fff;
@@ -2136,64 +2104,65 @@ header#navbar [data-nav-item]:focus-visible {
     transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.tpl-timeline-item:hover .tpl-timeline-node,
-.tpl-timeline-item:focus-within .tpl-timeline-node {
+.tpl-journey-stop:hover .tpl-journey-node,
+.tpl-journey-stop:focus-within .tpl-journey-node {
     background: var(--color-primary);
     color: #fff;
     transform: scale(1.08);
     box-shadow: 0 0 0 5px rgb(20 82 60 / 0.14), 0 8px 18px -6px rgb(20 82 60 / 0.45);
 }
 
-.tpl-timeline-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border-radius: var(--radius-2xl);
-    border: 1px solid var(--color-border);
-    background: var(--color-paper);
-    box-shadow: var(--shadow-2xs);
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+/* Tujuan akhir: node selalu terisi */
+.tpl-journey-node--final {
+    background: var(--color-primary);
+    color: var(--color-gold-light);
+    box-shadow: 0 0 0 5px rgb(20 82 60 / 0.1), 0 8px 18px -8px rgb(20 82 60 / 0.5);
 }
 
-.tpl-timeline-card:hover {
-    transform: translateX(5px);
-    border-color: rgb(20 82 60 / 0.45);
-    box-shadow: var(--shadow-md);
+.tpl-journey-node--final svg {
+    width: 0.95rem;
+    height: 0.95rem;
 }
 
-.tpl-timeline-media {
+/* Kartu foto langkah */
+.tpl-journey-media {
     position: relative;
     overflow: hidden;
     aspect-ratio: 16 / 9;
+    max-height: 17rem;
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--color-border);
     background: var(--color-sage);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.4s var(--journey-ease), border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.tpl-timeline-media::after {
+.tpl-journey-media::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgb(8 36 26 / 0) 45%, rgb(8 36 26 / 0.55) 100%);
+    background: linear-gradient(180deg, rgb(8 36 26 / 0) 48%, rgb(8 36 26 / 0.58) 100%);
     pointer-events: none;
 }
 
-.tpl-timeline-media img {
+.tpl-journey-media img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.7s var(--journey-ease), opacity 0.4s ease;
 }
 
-.tpl-timeline-card:hover .tpl-timeline-media img {
+.tpl-journey-stop:hover .tpl-journey-media img,
+.tpl-journey-stop:focus-within .tpl-journey-media img {
     transform: scale(1.06);
 }
 
-.tpl-timeline-tag {
+.tpl-journey-tag {
     position: absolute;
-    left: 0.75rem;
-    bottom: 0.7rem;
+    left: 0.8rem;
+    bottom: 0.75rem;
     z-index: 1;
     font-size: 0.625rem;
     font-weight: 700;
@@ -2203,299 +2172,228 @@ header#navbar [data-nav-item]:focus-visible {
     text-shadow: 0 1px 6px rgb(8 36 26 / 0.45);
 }
 
-.tpl-timeline-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.375rem;
-    padding: 1rem 1.15rem 1.1rem;
+/* Panel tujuan akhir Baitullah */
+.tpl-journey-media--final {
+    background: linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    border-color: rgb(20 82 60 / 0.3);
 }
 
-.tpl-timeline-title {
+.tpl-journey-media--final::after {
+    background: linear-gradient(180deg, rgb(9 42 31 / 0.08) 0%, rgb(9 42 31 / 0.46) 45%, rgb(9 42 31 / 0.94) 100%);
+}
+
+.tpl-journey-media--final img {
+    object-position: 50% 68%;
+    opacity: 0.68;
+}
+
+.tpl-journey-stop:hover .tpl-journey-media--final img,
+.tpl-journey-stop:focus-within .tpl-journey-media--final img {
+    transform: scale(1.07);
+    opacity: 0.82;
+}
+
+.tpl-journey-final-copy {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 0.95rem;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    color: #fff;
+}
+
+.tpl-journey-final-eyebrow {
+    font-size: 0.5625rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-gold-light);
+}
+
+.tpl-journey-final-quote {
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+}
+
+/* Poin tahap: hanya judul, tanpa deskripsi */
+.tpl-journey-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.tpl-journey-title {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
     font-weight: 600;
     line-height: 1.3;
     color: var(--color-text-main);
+    text-wrap: balance;
 }
 
-.tpl-timeline-desc {
-    font-size: 0.8125rem;
-    line-height: 1.65;
-    color: var(--color-text-body);
-}
-
+/* Tablet & desktop (mode gerak dikurangi): kartu ringkas mendatar — foto di kiri, judul di kanan */
 @media (min-width: 640px) {
-    .tpl-timeline {
-        --tpl-gap: 1.25rem;
+    .tpl-journey-stop {
+        display: grid;
+        grid-template-columns: 15rem minmax(0, 1fr);
+        align-items: center;
+        column-gap: 1.15rem;
+        row-gap: 0;
+        padding-left: calc(var(--journey-node) + 1rem);
     }
 
-    .tpl-timeline-card {
-        flex-direction: row;
-        align-items: stretch;
-    }
-
-    .tpl-timeline-media {
-        flex: 0 0 13rem;
+    .tpl-journey-media {
+        grid-column: 1;
+        grid-row: 1;
+        height: 9.5rem;
         aspect-ratio: auto;
     }
 
-    .tpl-timeline-body {
-        padding: 1.15rem 1.35rem;
-    }
-
-    .tpl-timeline-title {
-        font-size: 1.0625rem;
-    }
-
-    .tpl-timeline-desc {
-        font-size: 0.875rem;
-    }
-}
-
-/* Desktop: timeline landscape grid 4 kolom dengan alur ular
-   01 → 02 → 03 → 04 ↘ (turun) ← 05 ← 06 ← 07 */
-@media (min-width: 1024px) {
-    .tpl-timeline {
-        --tpl-gap: 1.5rem;
-        --tpl-row-gap: 2rem;
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        column-gap: var(--tpl-gap);
-        row-gap: var(--tpl-row-gap);
-        align-items: stretch;
-    }
-
-    .tpl-timeline-item {
-        padding-left: 0;
-        padding-top: calc(var(--tpl-node-size) + 1rem);
-    }
-
-    /* Baris kedua mengalir balik kanan → kiri: 05 di bawah 04, 06 di bawah 03, 07 di bawah 02 */
-    .tpl-timeline-item:nth-child(5) {
-        grid-row: 2;
-        grid-column: 4;
-    }
-
-    .tpl-timeline-item:nth-child(6) {
-        grid-row: 2;
-        grid-column: 3;
-    }
-
-    .tpl-timeline-item:nth-child(7) {
-        grid-row: 2;
+    .tpl-journey-label {
         grid-column: 2;
-    }
-
-    /* Baris 1: garis horizontal dari node ini menuju node berikutnya (ke kanan) */
-    .tpl-timeline-item::before {
-        left: calc(var(--tpl-node-size) / 2);
-        right: calc(-1 * (var(--tpl-gap) + var(--tpl-node-size) / 2));
-        top: calc(var(--tpl-node-size) / 2 - 1px);
-        bottom: auto;
-        width: auto;
-        height: 2px;
-        border: 0;
-        border-radius: 0;
-        background: linear-gradient(90deg, var(--tpl-line-a) 0%, var(--tpl-line-b) 100%);
-    }
-
-    /* Belokan ular: node 04 turun lewat sisi kanan lalu masuk ke node 05 di baris kedua */
-    .tpl-timeline-item:nth-child(4)::before {
-        left: calc(var(--tpl-node-size) / 2);
-        right: -0.75rem;
-        top: calc(var(--tpl-node-size) / 2);
-        bottom: calc(-1 * (var(--tpl-row-gap) + var(--tpl-node-size) / 2));
-        width: auto;
-        height: auto;
-        border: 0;
-        border-top: 2px solid var(--tpl-line-a);
-        border-right: 2px solid var(--tpl-line-a);
-        border-bottom: 2px solid var(--tpl-line-a);
-        border-radius: 0 1.15rem 1.15rem 0;
-        background: none;
-    }
-
-    /* Baris 2: garis horizontal dari node ini menuju node berikutnya (ke kiri) */
-    .tpl-timeline-item:nth-child(5)::before,
-    .tpl-timeline-item:nth-child(6)::before {
-        left: calc(-100% - var(--tpl-gap) + var(--tpl-node-size) / 2);
-        right: auto;
-        top: calc(var(--tpl-node-size) / 2 - 1px);
-        bottom: auto;
-        width: calc(100% + var(--tpl-gap));
-        height: 2px;
-        border: 0;
-        border-radius: 0;
-        background: linear-gradient(270deg, var(--tpl-line-a) 0%, var(--tpl-line-b) 100%);
-    }
-
-    /* Ujung akhir (langkah 07): garis memudar ke kiri */
-    .tpl-timeline-item:nth-child(7)::before {
-        left: calc(var(--tpl-node-size) / 2 - 2.1rem);
-        right: auto;
-        top: calc(var(--tpl-node-size) / 2 - 1px);
-        bottom: auto;
-        width: 2.1rem;
-        height: 2px;
-        border: 0;
-        border-radius: 0;
-        background: linear-gradient(270deg, var(--tpl-line-a) 0%, rgb(20 82 60 / 0) 100%);
-    }
-
-    .tpl-timeline-card {
-        flex-direction: column;
-        height: 100%;
-    }
-
-    .tpl-timeline-card:hover {
-        transform: translateY(-5px);
-    }
-
-    .tpl-timeline-media {
-        flex: none;
-        aspect-ratio: 16 / 9;
-    }
-
-    .tpl-timeline-body {
-        justify-content: flex-start;
-        padding: 1.15rem 1.3rem 1.35rem;
-    }
-
-    .tpl-timeline-desc {
-        font-size: 0.8125rem;
+        grid-row: 1;
     }
 }
 
-/* Pengisi kolom kiri baris kedua di desktop: panel penutup bertema Baitullah */
-.tpl-timeline-fill {
-    display: none;
-}
+/* Desktop: layar ditahan, jalan bergeser ke samping mengikuti scroll */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .tpl-journey {
+        --journey-node: 2.75rem;
+        --journey-row-gap: 0.75rem;
+        --journey-stop-w: clamp(18rem, 25vw, 25rem);
+        --journey-gap-x: clamp(1.75rem, 3vw, 3rem);
+        --journey-media-h: clamp(12rem, 46vh, 26rem);
+    }
 
-@media (min-width: 1024px) {
-    .tpl-timeline-fill {
-        position: relative;
-        grid-row: 2;
-        grid-column: 1;
+    .tpl-journey-viewport {
+        position: sticky;
+        top: 0;
+        z-index: 1;
         display: flex;
         flex-direction: column;
-        justify-content: flex-end;
+        justify-content: center;
+        gap: clamp(0.85rem, 1.8vh, 1.4rem);
+        height: 100vh;
+        padding: 5.75rem 0 1.25rem;
         overflow: hidden;
-        margin-top: calc(var(--tpl-node-size) + 1rem);
-        border-radius: var(--radius-2xl);
-        border: 1px solid rgb(20 82 60 / 0.3);
-        background: linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
-        box-shadow: var(--shadow-sm);
-        isolation: isolate;
+        background: #fff;
     }
 
-    /* Cincin berlubang dekoratif, senada dengan node langkah */
-    .tpl-timeline-fill::before,
-    .tpl-timeline-fill::after {
-        content: '';
-        position: absolute;
-        z-index: 1;
-        border-radius: 999px;
-        border: 1.5px solid rgb(255 255 255 / 0.16);
-        pointer-events: none;
+    /* Full-bleed: kartu menempel tepi kiri/kanan viewport, tanpa padding samping */
+    .tpl-journey-track {
+        width: max-content;
+        will-change: transform;
     }
 
-    .tpl-timeline-fill::before {
-        width: 11.5rem;
-        height: 11.5rem;
-        right: -3.5rem;
-        top: -3.5rem;
+    .tpl-journey-road {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: var(--journey-gap-x);
+        padding: 0;
     }
 
-    .tpl-timeline-fill::after {
-        width: 6.5rem;
-        height: 6.5rem;
-        right: -1rem;
-        top: -1rem;
-        border-color: rgb(217 231 172 / 0.4);
+    .tpl-journey-stop {
+        flex: 0 0 auto;
+        width: var(--journey-stop-w);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: var(--journey-media-h) var(--journey-node) auto;
+        align-items: stretch;
+        justify-items: center;
+        column-gap: 0;
+        row-gap: var(--journey-row-gap);
+        padding-left: 0;
     }
 
-    .tpl-timeline-fill-media {
-        position: absolute;
-        inset: 0;
-        z-index: 0;
-    }
-
-    .tpl-timeline-fill-media img {
+    .tpl-journey-media {
+        grid-column: 1;
+        grid-row: 1;
         width: 100%;
         height: 100%;
-        object-fit: cover;
-        object-position: 58% 62%;
-        opacity: 0.5;
-        transform: scale(1.03);
-        transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+        max-height: none;
+        aspect-ratio: auto;
     }
 
-    .tpl-timeline-fill-media::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(180deg, rgb(9 42 31 / 0.3) 0%, rgb(9 42 31 / 0.55) 42%, rgb(9 42 31 / 0.96) 100%);
-    }
-
-    .tpl-timeline-fill:hover .tpl-timeline-fill-media img {
-        transform: scale(1.09);
-        opacity: 0.66;
-    }
-
-    .tpl-timeline-fill-body {
+    .tpl-journey-node {
         position: relative;
-        z-index: 2;
-        display: flex;
-        flex-direction: column;
-        gap: 0.45rem;
-        padding: 1.15rem 1.3rem 1.35rem;
+        left: auto;
+        top: auto;
+        grid-column: 1;
+        grid-row: 2;
+        justify-self: center;
     }
 
-    .tpl-timeline-fill-eyebrow {
-        font-size: 0.625rem;
-        font-weight: 700;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: var(--color-gold-light);
+    .tpl-journey-label {
+        grid-column: 1;
+        grid-row: 3;
+        max-width: 17.5rem;
+        text-align: center;
     }
 
-    .tpl-timeline-fill-quote {
-        font-family: var(--font-display);
-        font-size: 1.2rem;
-        font-weight: 600;
-        line-height: 1.25;
-        color: #fff;
-        text-wrap: balance;
+    .tpl-journey-title {
+        font-size: clamp(1rem, 1.15vw, 1.125rem);
     }
 
-    .tpl-timeline-fill-meaning {
-        font-size: 0.8125rem;
-        line-height: 1.55;
-        color: rgb(255 255 255 / 0.78);
+    /* Garis jalan horizontal: menghubungkan ring node ke ring node berikutnya */
+    .tpl-journey-stop::before {
+        display: block;
+        left: calc(50% + var(--journey-node) / 2);
+        right: calc(-1 * (var(--journey-gap-x) + 50% - var(--journey-node) / 2));
+        top: calc(var(--journey-media-h) + var(--journey-row-gap) + var(--journey-node) / 2 - 1px);
+        bottom: auto;
+        width: auto;
+        height: 2px;
+        border-radius: 0;
+        background: linear-gradient(90deg, var(--journey-line-a) 0%, var(--journey-line-b) 100%);
+    }
+
+    .tpl-journey-stop:last-child::before {
+        display: none;
+    }
+
+    /* Kartu terangkat saat hover */
+    .tpl-journey-stop:hover .tpl-journey-media,
+    .tpl-journey-stop:focus-within .tpl-journey-media {
+        transform: translateY(-6px);
+        border-color: rgb(20 82 60 / 0.45);
+        box-shadow: var(--shadow-md);
+    }
+}
+
+/* Layar pendek: kecilkan panggung agar seluruh tahapan tetap muat saat ditahan */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) and (max-height: 720px) {
+    .tpl-journey {
+        --journey-media-h: clamp(10rem, 40vh, 18rem);
+        --journey-stop-w: clamp(17rem, 23vw, 22rem);
+    }
+
+    .tpl-journey-viewport {
+        gap: 0.85rem;
+        padding-top: 5.5rem;
+        padding-bottom: 0.9rem;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tpl-timeline-node,
-    .tpl-timeline-card,
-    .tpl-timeline-media img,
-    .tpl-timeline-fill-media img {
+    .tpl-journey-node,
+    .tpl-journey-media,
+    .tpl-journey-media img {
         transition: none;
     }
 
-    .tpl-timeline-card:hover,
-    .tpl-timeline-item:hover .tpl-timeline-node {
+    .tpl-journey-stop:hover .tpl-journey-node,
+    .tpl-journey-stop:focus-within .tpl-journey-node,
+    .tpl-journey-stop:hover .tpl-journey-media,
+    .tpl-journey-stop:focus-within .tpl-journey-media,
+    .tpl-journey-stop:hover .tpl-journey-media img,
+    .tpl-journey-stop:focus-within .tpl-journey-media img {
         transform: none;
-    }
-
-    .tpl-timeline-card:hover .tpl-timeline-media img {
-        transform: none;
-    }
-
-    .tpl-timeline-fill:hover .tpl-timeline-fill-media img {
-        transform: scale(1.03);
     }
 }
 

@@ -1206,6 +1206,74 @@ document.addEventListener('DOMContentLoaded', () => {
         updateParallax();
     };
 
+    /* =============================================
+       JOURNEY TIMELINE (SECTION #skema-pendaftaran)
+       Layar ditahan (sticky) lalu jalan bergeser ke samping
+       mengikuti scroll. Fallback: timeline vertikal biasa.
+       ============================================= */
+    const initJourney = () => {
+        const journey = document.querySelector('[data-journey]');
+        const track = journey ? journey.querySelector('[data-journey-track]') : null;
+        if (!journey || !track) return;
+
+        const desktopQuery = window.matchMedia('(min-width: 1024px)');
+        // 1 px gulir = 0,9 px geser horizontal (sedikit lebih responsif dari 1:1).
+        const GLIDE_RATIO = 0.9;
+        let active = false;
+        let distance = 0;
+        let travel = 0;
+
+        const update = () => {
+            if (!active || travel <= 0) return;
+            // Saat sticky, tepi atas journey bergerak dari 0 ke -travel relatif viewport.
+            const top = journey.getBoundingClientRect().top;
+            const progress = Math.min(1, Math.max(0, -top / travel));
+            track.style.transform = `translate3d(${(-distance * progress).toFixed(2)}px, 0, 0)`;
+        };
+
+        const measure = () => {
+            active = desktopQuery.matches && !prefersReducedMotion;
+            journey.classList.toggle('is-journey-active', active);
+
+            if (!active) {
+                journey.style.height = '';
+                track.style.transform = '';
+                travel = 0;
+                return;
+            }
+
+            // Ukur tanpa transform agar lebar alami track terbaca.
+            track.style.transform = '';
+            distance = Math.max(0, track.scrollWidth - journey.clientWidth);
+            travel = Math.round(distance * GLIDE_RATIO);
+
+            // Tinggi ekstra = panjang gulir yang dibutuhkan untuk menggeser track penuh.
+            journey.style.height = travel > 0 ? `${window.innerHeight + travel}px` : '';
+            update();
+        };
+
+        registerScrollTask(update);
+
+        let resizeTicking = false;
+        window.addEventListener('resize', () => {
+            if (resizeTicking) return;
+            resizeTicking = true;
+            window.requestAnimationFrame(() => {
+                resizeTicking = false;
+                measure();
+            });
+        }, { passive: true });
+
+        window.addEventListener('load', measure, { once: true });
+        window.addEventListener('zein:layoutchange', measure);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(measure).catch(() => {});
+        }
+
+        measure();
+    };
+
     initParallax();
+    initJourney();
 });
 

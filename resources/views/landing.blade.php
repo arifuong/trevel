@@ -460,17 +460,18 @@
     <!-- ════════════════════════════════════════
          5. ALUR PENDAFTARAN (Skema Pendaftaran)
          ════════════════════════════════════════ -->
-    <section id="skema-pendaftaran" class="section bg-white border-b border-border scroll-mt-24">
-        <div class="container-page">
+    <section id="skema-pendaftaran" class="bg-white border-b border-border scroll-mt-24">
+        <!-- Journey timeline: mengalir vertikal di mobile/tablet, bergeser ke samping mengikuti scroll di desktop -->
+        <div class="tpl-journey" data-journey>
+            <div class="tpl-journey-viewport">
+                <div class="container-page">
+                    <h2 data-reveal class="display-2 max-w-2xl">Tujuh tahap menuju Tanah Suci</h2>
+                </div>
 
-            <!-- Header Tahapan -->
-            <h2 data-reveal class="display-2 max-w-2xl">Tujuh tahap menuju Tanah Suci</h2>
-
-            <!-- Timeline: vertikal di mobile/tablet, grid landscape 4 + 3 (pola ular) di desktop -->
-            <div class="mt-8 lg:mt-10">
-                <x-stepper :steps="$registrationSteps" />
+                <div class="tpl-journey-track" data-journey-track>
+                    <x-stepper :steps="$registrationSteps" />
+                </div>
             </div>
-
         </div>
     </section>
 

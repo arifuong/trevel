@@ -91,9 +91,6 @@
     <!-- Footer Component -->
     <x-footer :company="$company ?? null" />
 
-    <!-- Floating WhatsApp CTA -->
-    <x-whatsapp-float :phone="$company['whatsapp'] ?? '6281222222562'" />
-
     <!-- Scroll To Top Button -->
     <button id="scroll-top" 
             aria-label="Kembali ke atas"

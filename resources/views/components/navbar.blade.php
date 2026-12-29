@@ -34,25 +34,33 @@
 @endphp
 
 <header id="navbar"
-        class="hdr-shell fixed inset-x-0 top-0 z-50 border-b border-border/70 bg-white/90 backdrop-blur-lg"
-        x-data="{ mobileOpen: false, scrolled: false }"
-        x-init="scrolled = window.scrollY > 10; window.addEventListener('scroll', () => { scrolled = window.scrollY > 10 }, { passive: true })"
-        :class="{ 'is-scrolled bg-white/95 border-border': scrolled }"
+        class="hdr-shell fixed inset-x-0 top-0 z-50 px-3 sm:px-5 lg:px-6"
+        x-data="{ mobileOpen: false, scrolled: false, isHeroPage: {{ $isHome ? 'true' : 'false' }} }"
+        x-init="scrolled = window.scrollY > 40; window.addEventListener('scroll', () => { scrolled = window.scrollY > 40 }, { passive: true })"
+        :class="{
+            'is-scrolled pt-3': scrolled || !isHeroPage,
+            'is-solid-pill': !isHeroPage,
+            'is-hero-top pt-2': !scrolled && isHeroPage
+        }"
         @close-mobile-menu.window="mobileOpen = false"
         @keydown.escape.window="mobileOpen = false">
 
     {{-- Primary navigation --}}
     <div class="w-full">
-        <div class="container-page flex h-14 items-center justify-between gap-4">
-            <div class="flex items-center gap-5 min-w-0">
-                <a href="{{ route('home') }}" class="flex shrink-0 items-center rounded-md p-1.5 transition-colors hover:bg-sage" aria-label="Beranda PT. Zein Internasional">
-                    <img src="{{ asset('images/logo-zein.webp') }}"
-                         alt="PT. Zein Internasional"
-                         width="150" height="60"
-                         class="h-7 w-auto object-contain sm:h-8">
+        <div class="hdr-bar-shell mx-auto flex h-[4.5rem] max-w-[92rem] items-center justify-between gap-4 border sm:h-[4.75rem]"
+             :class="(scrolled || !isHeroPage) ? 'rounded-full px-4 sm:px-5 lg:px-6' : 'rounded-full px-2 sm:px-4 lg:px-6'">
+            <div class="flex items-center gap-4 xl:gap-6 min-w-0">
+                <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3 rounded-full py-1.5 pl-1 pr-2.5 transition-opacity hover:opacity-90" aria-label="Beranda PT. Zein Internasional">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white p-1.5 shadow-sm sm:h-12 sm:w-12">
+                        <img src="{{ asset('images/logo-zein.webp') }}"
+                             alt="PT. Zein Internasional"
+                             width="150" height="60"
+                             class="h-full w-full object-contain">
+                    </span>
+                    <span class="hidden font-display text-base font-semibold tracking-tight text-white xl:inline">Zein Tour</span>
                 </a>
 
-                <nav class="hidden items-center space-x-1 lg:flex" aria-label="Navigasi utama">
+                <nav class="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
                     @foreach($navItems as $item)
                         @if(empty($item['children']))
                             <a href="{{ $item['url'] }}"
@@ -60,7 +68,7 @@
                                data-scrollspy-link
                                data-section="{{ $item['section'] ?? ltrim(parse_url($item['url'], PHP_URL_FRAGMENT) ?? '', '#') }}"
                                data-active="{{ $item['is_active'] ? 'true' : 'false' }}"
-                               class="nav-link rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-sage hover:text-ink">
+                               class="hdr-nav-link whitespace-nowrap">
                                 {{ $item['title'] }}
                             </a>
                         @else
@@ -80,10 +88,10 @@
                                         data-scrollspy-link
                                         data-section="layanan"
                                         data-active="{{ $item['is_active'] ? 'true' : 'false' }}"
-                                        class="nav-link inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-3 py-1.5 text-sm font-medium transition-colors hover:bg-sage hover:text-ink cursor-pointer"
+                                        class="hdr-nav-link whitespace-nowrap bg-transparent cursor-pointer"
                                         aria-expanded="false">
                                     <span>{{ $item['title'] }}</span>
-                                    <svg class="hdr-chevron ml-1 h-3 w-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2">
+                                    <svg class="hdr-chevron h-3.5 w-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 7.5 10 12.5 15 7.5" />
                                     </svg>
                                 </button>
@@ -127,6 +135,12 @@
                                                 </li>
                                             @endforeach
                                         </ul>
+                                        <a href="{{ $isHome ? '#skema-pendaftaran' : route('home') . '#skema-pendaftaran' }}" class="hdr-mega-footer">
+                                            <span>Semua layanan &amp; alur pendaftaran</span>
+                                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 10h12m-5-5 5 5-5 5"/>
+                                            </svg>
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -135,36 +149,36 @@
                 </nav>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2.5">
                 @auth
                     @if(auth()->user()->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="btn btn-primary btn-sm hidden sm:inline-flex">
+                        <a href="{{ route('admin.dashboard') }}" class="hdr-auth-btn hdr-auth-btn--register hidden h-11 items-center justify-center rounded-full bg-gold-light px-6 text-[0.9375rem] font-semibold text-dark sm:inline-flex">
                             Panel admin
                         </a>
                     @elseif(auth()->user()->isAgen())
-                        <a href="{{ route('agen.bookings.index') }}" class="btn btn-primary btn-sm hidden sm:inline-flex">
+                        <a href="{{ route('agen.bookings.index') }}" class="hdr-auth-btn hdr-auth-btn--register hidden h-11 items-center justify-center rounded-full bg-gold-light px-6 text-[0.9375rem] font-semibold text-dark sm:inline-flex">
                             Portal agen
                         </a>
                     @else
-                        <a href="{{ route('jamaah.dashboard') }}" class="btn btn-primary btn-sm hidden items-center gap-2 sm:inline-flex">
-                            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-white/15 text-[10px] font-semibold">
+                        <a href="{{ route('jamaah.dashboard') }}" class="hdr-auth-btn hdr-auth-btn--register hidden h-11 items-center justify-center gap-2 rounded-full bg-gold-light px-6 text-[0.9375rem] font-semibold text-dark sm:inline-flex">
+                            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-dark/10 text-xs font-bold">
                                 {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                             </span>
                             Portal saya
                         </a>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" class="hidden h-9 items-center justify-center rounded-md border border-border-strong bg-white px-4 text-sm font-medium text-ink transition-colors hover:bg-sage sm:inline-flex">
+                    <a href="{{ route('login') }}" class="hdr-auth-btn hdr-auth-btn--login hidden h-11 items-center justify-center rounded-full border border-white/30 bg-white/10 px-6 text-[0.9375rem] font-medium text-white backdrop-blur-sm sm:inline-flex">
                         Masuk
                     </a>
-                    <a href="{{ route('register') }}" class="hidden h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-hover sm:inline-flex">
+                    <a href="{{ route('register') }}" class="hdr-auth-btn hdr-auth-btn--register hidden h-11 items-center justify-center rounded-full bg-gold-light px-6 text-[0.9375rem] font-semibold text-dark sm:inline-flex">
                         Daftar
                     </a>
                 @endauth
 
                 <button type="button"
                         @click="mobileOpen = !mobileOpen; document.body.style.overflow = mobileOpen ? 'hidden' : ''"
-                        class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border-strong bg-white text-ink transition-colors hover:bg-sage lg:hidden"
+                        class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20 lg:hidden"
                         :aria-expanded="mobileOpen ? 'true' : 'false'"
                         aria-controls="mobile-nav-drawer"
                         aria-label="Buka menu navigasi">

@@ -35,8 +35,50 @@
         .brow-path {
             transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
         }
+        .role-switcher {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            border-radius: 9999px;
+            border: 1px solid #dce4d4;
+            background: #f0f3ea;
+            padding: 4px;
+        }
+        .role-slider {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            width: calc((100% - 8px) / 4);
+            border-radius: 9999px;
+            background: linear-gradient(180deg, #1d6a4e 0%, #14523c 100%);
+            box-shadow: 0 6px 14px -6px rgba(8, 36, 26, 0.5);
+            transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+            z-index: 1;
+        }
+        .role-tab {
+            position: relative;
+            z-index: 2;
+            border: 0;
+            border-radius: 9999px;
+            background: transparent;
+            padding: 10px 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #4c5b53;
+            cursor: pointer;
+            transition: color 200ms ease;
+        }
+        .role-tab:hover {
+            color: #122b21;
+        }
+        .role-tab.is-active {
+            font-weight: 600;
+            color: #ffffff;
+        }
         @media (prefers-reduced-motion: reduce) {
-            .mouth-path, .brow-path {
+            .mouth-path, .brow-path, .role-slider {
                 transition: none !important;
             }
         }
@@ -49,104 +91,27 @@
             data-auth-error="{{ $errors->any() || session('error') ? '1' : '0' }}"
             class="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-[#e4e4e7] bg-white text-[#09090b] shadow-[0_2px_12px_-4px_rgb(9_9_11/0.08)] md:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]"
         >
-            {{-- Lookout Left Pane — disembunyikan sepenuhnya di mobile (wajah tidak ditampilkan) --}}
-            <aside class="hidden flex-col items-center justify-center gap-6 bg-[#f4f4f5]/60 px-8 py-12 md:flex" aria-label="Ilustrasi pendamping">
-                <div
-                    id="lookout-host"
-                    data-slot="lookout"
-                    class="pointer-events-none inline-block select-none"
-                    style="width: 176px; height: 176px;"
+            {{-- Kaaba Left Pane — disembunyikan di mobile agar form tetap fokus --}}
+            <aside class="relative hidden overflow-hidden bg-dark md:flex md:flex-col md:justify-end" aria-label="Suasana Ka'bah di Masjidil Haram">
+                <img
+                    src="https://images.unsplash.com/photo-1592326871020-04f58c1a52f3?auto=format&fit=crop&w=1080&q=85"
+                    onerror="this.onerror=null;this.src='{{ asset('images/hero-1200.webp') }}';"
+                    alt="Ka'bah di Masjidil Haram, Makkah"
+                    class="absolute inset-0 h-full w-full object-cover object-center"
+                    loading="eager"
                 >
-                    <svg viewBox="0 0 120 120" width="176" height="176" aria-hidden="true" focusable="false" class="block overflow-visible">
-                        <defs>
-                            <clipPath id="lookout-clip-0">
-                                <ellipse cx="41" cy="64" rx="13.5" ry="15.5"></ellipse>
-                            </clipPath>
-                            <clipPath id="lookout-clip-1">
-                                <ellipse cx="79" cy="64" rx="13.5" ry="15.5"></ellipse>
-                            </clipPath>
-                        </defs>
-
-                        <!-- Head -->
-                        <circle cx="60" cy="62" r="52" class="fill-white stroke-[#e4e4e7]" stroke-width="1.5"></circle>
-
-                        <!-- Left Eye -->
-                        <g data-slot="eye">
-                            <ellipse cx="41" cy="64" rx="13.5" ry="15.5" class="fill-white stroke-[#e4e4e7]" stroke-width="1"></ellipse>
-                            <g id="pupil-0">
-                                <circle cx="41" cy="64" r="7.5" style="fill: #6366f1;"></circle>
-                                <circle cx="41" cy="64" r="3.6" class="fill-[#09090b]"></circle>
-                                <circle cx="38.4" cy="61" r="2" class="fill-white" opacity="0.95"></circle>
-                            </g>
-                            <g clip-path="url(#lookout-clip-0)">
-                                <rect
-                                    id="lid-0"
-                                    x="26"
-                                    y="48"
-                                    width="30"
-                                    height="34"
-                                    class="fill-white"
-                                    style="transform: translateY(-20px);"
-                                ></rect>
-                            </g>
-                        </g>
-
-                        <!-- Right Eye -->
-                        <g data-slot="eye">
-                            <ellipse cx="79" cy="64" rx="13.5" ry="15.5" class="fill-white stroke-[#e4e4e7]" stroke-width="1"></ellipse>
-                            <g id="pupil-1">
-                                <circle cx="79" cy="64" r="7.5" style="fill: #6366f1;"></circle>
-                                <circle cx="79" cy="64" r="3.6" class="fill-[#09090b]"></circle>
-                                <circle cx="76.4" cy="61" r="2" class="fill-white" opacity="0.95"></circle>
-                            </g>
-                            <g clip-path="url(#lookout-clip-1)">
-                                <rect
-                                    id="lid-1"
-                                    x="64"
-                                    y="48"
-                                    width="30"
-                                    height="34"
-                                    class="fill-white"
-                                    style="transform: translateY(-20px);"
-                                ></rect>
-                            </g>
-                        </g>
-
-                        <!-- Eyebrows -->
-                        <path
-                            id="brow-left"
-                            d="M30 44 Q41 38.5 52 44"
-                            fill="none"
-                            stroke-width="2.6"
-                            stroke-linecap="round"
-                            class="brow-path stroke-[#09090b]"
-                            style="transform: translateY(-2px) rotate(-6deg); transform-origin: 41px 42px;"
-                        ></path>
-                        <path
-                            id="brow-right"
-                            d="M68 44 Q79 38.5 90 44"
-                            fill="none"
-                            stroke-width="2.6"
-                            stroke-linecap="round"
-                            class="brow-path stroke-[#09090b]"
-                            style="transform: translateY(-2px) rotate(6deg); transform-origin: 79px 42px;"
-                        ></path>
-
-                        <!-- Mouth -->
-                        <path
-                            id="mouth"
-                            d="M54 92 Q60 90 66 92 Q60 90 54 92"
-                            fill="none"
-                            stroke-width="2.6"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            class="mouth-path stroke-[#09090b]"
-                        ></path>
-                    </svg>
+                <div class="absolute inset-0 bg-gradient-to-t from-dark/90 via-dark/35 to-dark/15"></div>
+                <div class="relative z-10 flex flex-col gap-3 p-8 text-white">
+                    <span class="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-light backdrop-blur-sm">
+                        PT. Zein Internasional
+                    </span>
+                    <h2 class="font-display text-2xl font-semibold leading-tight text-white">
+                        Perjalanan ibadah yang tenang, bimbingan sesuai Sunnah.
+                    </h2>
+                    <p class="max-w-[34ch] text-xs leading-relaxed text-white/80">
+                        Masuk ke portal untuk memantau pendaftaran, dokumen keberangkatan, dan jadwal perjalanan Anda.
+                    </p>
                 </div>
-                <p class="max-w-[22ch] text-center text-sm text-pretty text-[#71717a]">
-                    Saya membaca seiring Anda mengetik. Saya tidak akan melihat password Anda.
-                </p>
             </aside>
 
             {{-- Form Right Pane --}}
@@ -162,7 +127,15 @@
 
                 <div>
                     <h1 class="font-sans text-2xl font-semibold tracking-tight text-[#09090b]">Masuk ke akun Anda</h1>
-                    <p class="mt-1 text-sm text-[#71717a]">Masuk untuk melanjutkan ke Portal Zein Tour.</p>
+                    <p class="mt-1 text-sm text-[#71717a]">Pilih peran Anda lalu masuk ke Portal Zein Tour.</p>
+                </div>
+
+                <div class="role-switcher" role="tablist" aria-label="Pilih peran akun">
+                    <span id="role-slider" class="role-slider" aria-hidden="true"></span>
+                    <button type="button" data-role-tab="jamaah" data-role-index="0" class="role-tab is-active">Jamaah</button>
+                    <button type="button" data-role-tab="agen" data-role-index="1" class="role-tab">Agen</button>
+                    <button type="button" data-role-tab="admin" data-role-index="2" class="role-tab">Admin</button>
+                    <button type="button" data-role-tab="super_admin" data-role-index="3" class="role-tab">Super Admin</button>
                 </div>
 
                 @if(session('success'))
@@ -762,6 +735,39 @@
                 decide();
                 paint();
             }
+        })();
+    </script>
+    <script>
+        (function () {
+            var slider = document.getElementById('role-slider');
+            var tabs = document.querySelectorAll('[data-role-tab]');
+            var label = document.getElementById('submit-label');
+            var roleLabels = {
+                jamaah: 'Masuk sebagai Jamaah',
+                agen: 'Masuk sebagai Agen',
+                admin: 'Masuk sebagai Admin',
+                super_admin: 'Masuk sebagai Super Admin'
+            };
+
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    var idx = parseInt(tab.getAttribute('data-role-index') || '0', 10);
+                    var role = tab.getAttribute('data-role-tab');
+
+                    if (slider) {
+                        slider.style.transform = 'translateX(' + (idx * 100) + '%)';
+                    }
+
+                    tabs.forEach(function (btn) {
+                        btn.classList.remove('is-active');
+                    });
+                    tab.classList.add('is-active');
+
+                    if (label && roleLabels[role]) {
+                        label.textContent = roleLabels[role];
+                    }
+                });
+            });
         })();
     </script>
 </body>

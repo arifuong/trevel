@@ -400,7 +400,7 @@
     <!-- ════════════════════════════════════════
          SECTION — PARTNERSHIP (MITRA KERJA SAMA)
          ════════════════════════════════════════ -->
-    <section id="partnership" class="py-10 sm:py-12 bg-white border-b border-border scroll-mt-24 overflow-hidden">
+    <section id="partnership" class="pt-10 pb-6 sm:pt-12 sm:pb-7 bg-white border-b border-border scroll-mt-24 overflow-hidden">
         <div class="container-page">
             <div data-reveal class="text-center max-w-2xl mx-auto mb-6">
                 <h2 class="display-2 text-2xl sm:text-3xl">Hotel, maskapai, dan bank mitra</h2>
@@ -465,7 +465,7 @@
         <div class="tpl-journey" data-journey>
             <div class="tpl-journey-viewport">
                 <div class="container-page">
-                    <h2 data-reveal class="display-2 max-w-2xl">Tujuh tahap menuju Tanah Suci</h2>
+                    <h2 data-reveal class="display-2 tpl-journey-heading">Tujuh tahap menuju Tanah Suci</h2>
                 </div>
 
                 <div class="tpl-journey-track" data-journey-track>
@@ -1701,30 +1701,6 @@
         </script>
     @endpush
 
-
-    <!-- Kontak kantor -->
-    <section id="kontak" class="section bg-white border-t border-border">
-        <div class="container-page">
-
-            <div data-reveal class="mb-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                <div class="max-w-xl">
-                    <h2 class="display-2">Bicarakan rencana ibadah Anda.</h2>
-                    <p class="mt-4 text-sm leading-relaxed text-text-body">
-                        Kunjungi kantor kami di Bandung Barat atau hubungi konsultan untuk konsultasi jadwal dan estimasi biaya.
-                    </p>
-                </div>
-                <a href="https://wa.me/{{ $company['whatsapp'] ?? '6281222222562' }}?text=Assalamu%27alaikum%20PT.%20Zein%20Internasional,%20saya%20ingin%20konsultasi%20jadwal%20Umrah"
-                   target="_blank" rel="noopener noreferrer"
-                   class="btn btn-primary shrink-0">
-                    WhatsApp konsultan
-                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.03 6.17a5.77 5.77 0 0 0-4.75 8.92l-.71 2.6 2.66-.7a5.77 5.77 0 1 0 2.8-10.82Zm3.39 8.18c-.14.4-.84.77-1.17.82-.31.05-.63.07-1.02-.05-.38-.13-.86-.29-1.49-.57a8.9 8.9 0 0 1-2.37-2.12c-.56-.75-.56-1.43-.56-1.43 0-.68.35-1.01.48-1.14.13-.14.28-.17.37-.17h.26c.09 0 .2-.03.31.24.12.28.4.96.43 1.03.03.07.06.15.01.24-.04.1-.07.15-.14.23-.07.08-.14.18-.2.24-.07.06-.15.14-.06.27.08.14.36.59.77.95.53.47.97.61 1.1.68.15.07.23.06.31-.03.09-.1.35-.4.44-.54.09-.14.18-.12.31-.07.13.05.8.38.94.45.14.07.23.1.26.16.04.06.04.34-.1.74Z"/></svg>
-                </a>
-            </div>
-
-            <x-contact-card :company="$company" />
-
-        </div>
-    </section>
 
 @push('styles')
 <style>

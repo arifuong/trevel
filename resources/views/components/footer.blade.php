@@ -12,25 +12,7 @@
     $igUrl = $company['social_media']['instagram'] ?? 'https://www.instagram.com/zeintour_official/';
 @endphp
 
-<footer class="bg-ink text-white">
-    {{-- Closing action --}}
-    <div class="border-b border-white/10">
-        <div class="container-page flex flex-col gap-6 py-12 md:flex-row md:items-center md:justify-between md:py-14">
-            <div>
-                <p class="text-[11px] uppercase tracking-[0.16em] text-accent">Rencana keberangkatan</p>
-                <h2 class="display-3 mt-2 max-w-[24ch] text-white">Bicarakan tanggal dan paket yang Anda inginkan.</h2>
-            </div>
-            <div class="flex flex-wrap items-center gap-5">
-                <a href="https://wa.me/{{ $phone }}?text=Assalamu%27alaikum%20Zein%20Tour,%20saya%20ingin%20merencanakan%20keberangkatan"
-                   target="_blank" rel="noopener noreferrer"
-                   class="btn btn-lg bg-accent text-ink hover:bg-gold-light">
-                    WhatsApp {{ $displayWa }}
-                </a>
-                <a href="tel:{{ $phoneCall }}" class="link-arrow text-white">Telepon {{ $displayPhone }}</a>
-            </div>
-        </div>
-    </div>
-
+<footer id="kontak" class="bg-ink text-white">
     <div class="container-page grid gap-10 py-14 lg:grid-cols-12 lg:gap-8">
         <div class="lg:col-span-4">
             <img src="{{ asset('images/logo-zein-white.webp') }}"
@@ -85,22 +67,19 @@
         </div>
 
         <div class="lg:col-span-3">
-            <h3 class="text-[12px] font-semibold tracking-[0.08em] text-white">Izin resmi</h3>
-            <dl class="mt-4 border-t border-white/15 text-[13px]">
-                <div class="flex items-baseline justify-between gap-3 border-b border-white/10 py-2.5">
-                    <dt class="text-white/45">PPIU Kemenag</dt>
-                    <dd class="num text-white/85">U.255 / 2020</dd>
-                </div>
-                <div class="flex items-baseline justify-between gap-3 border-b border-white/10 py-2.5">
-                    <dt class="text-white/45">PIHK Kemenag</dt>
-                    <dd class="num text-white/85">599 / 2021</dd>
-                </div>
-                <div class="flex items-baseline justify-between gap-3 py-2.5">
-                    <dt class="text-white/45">Akreditasi</dt>
-                    <dd class="text-accent">A · IMS-SPPIU</dd>
-                </div>
-            </dl>
-            <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[12px]">
+            <h3 class="text-[12px] font-semibold tracking-[0.08em] text-white">Peta lokasi kantor</h3>
+            <div class="mt-4 overflow-hidden rounded-xl border border-white/15 bg-white/5">
+                <iframe
+                    class="h-44 w-full border-0"
+                    src="https://www.google.com/maps?q=-6.8522932,107.5689498&z=17&output=embed"
+                    allowfullscreen=""
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    title="Peta lokasi kantor PT. Zein Internasional">
+                </iframe>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[12px]">
+                <a href="{{ $mapsUrl }}" target="_blank" rel="noopener noreferrer" class="text-accent transition-colors hover:text-gold-light">Buka di Google Maps →</a>
                 <a href="{{ route('legalitas') }}" class="text-white/45 transition-colors hover:text-white">Kebijakan privasi</a>
                 <a href="{{ route('legalitas') }}" class="text-white/45 transition-colors hover:text-white">Syarat &amp; ketentuan</a>
             </div>

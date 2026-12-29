@@ -4,7 +4,7 @@
     $phone = $company['whatsapp'] ?? '6281222222562';
 @endphp
 
-<section id="hero" class="relative isolate -mt-16 sm:-mt-24 overflow-hidden bg-white text-ink">
+<section id="hero" class="relative isolate -mt-20 overflow-hidden bg-white text-ink">
     {{-- Full-Bleed Atmospheric Hero Backdrop Ending Softly Above the Trust Strip --}}
     <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <picture data-hero-backdrop class="block h-full w-full will-change-transform">
@@ -15,11 +15,14 @@
                  alt="Suasana Masjidil Haram di Makkah"
                  width="1920" height="1080"
                  fetchpriority="high" decoding="async"
-                 class="h-full w-full object-cover object-top saturate-[0.92]">
+                 class="h-full w-full object-cover object-[center_70%] saturate-[0.92]">
         </picture>
 
         {{-- Subtle top scrim so navbar stays crisp --}}
-        <div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-dark/45 to-transparent"></div>
+        <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-dark/65 to-transparent"></div>
+
+        {{-- Soft directional scrim so white hero typography reads crisply over the mosque --}}
+        <div class="absolute inset-0 bg-gradient-to-r from-dark/70 via-dark/35 to-dark/20"></div>
 
         {{-- Keep mosque clearly visible behind headline & buttons; fade to white cloud ONLY at the bottom edge --}}
         <div class="absolute inset-x-0 bottom-0 h-24 sm:h-28 bg-gradient-to-t from-white via-white/85 to-transparent"></div>
@@ -31,54 +34,59 @@
     </div>
 
     {{-- Clean Editorial Grid (High Contrast, Comfortable for Older Readers) --}}
-    <div class="container-page relative z-10 pt-28 sm:pt-40 lg:pt-48 pb-6 sm:pb-10">
+    <div class="container-page relative z-10 pt-32 sm:pt-44 lg:pt-52 pb-6 sm:pb-10">
         <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 items-start">
             {{-- Left Column: Main Headline, Description & Clear CTAs --}}
             <div class="lg:col-span-7 flex flex-col items-start gap-5 sm:gap-6">
-                <h1 class="hero-rise display-1 text-ink max-w-[18ch] leading-[1.08]" style="--d: 140ms;">
-                    Umrah yang tenang, perjalanan yang pasti.
+                <h1 class="hero-rise font-display text-[2.5rem] sm:text-[3.5rem] lg:text-[4.25rem] font-extrabold tracking-[-0.03em] leading-[1.03] text-white max-w-[14ch] drop-shadow-[0_2px_18px_rgba(8,36,26,0.45)]" style="--d: 140ms;">
+                    Umrah yang<br>
+                    tenang,<br>
+                    <span class="text-gold-light">perjalanan</span><br>
+                    yang pasti.
                 </h1>
 
-                <p class="hero-rise text-[15px] sm:text-base leading-relaxed text-text-body max-w-[52ch]" style="--d: 240ms;">
+                <p class="hero-rise text-[15px] sm:text-base font-medium leading-relaxed text-white/90 max-w-[48ch] drop-shadow-[0_1px_10px_rgba(8,36,26,0.45)]" style="--d: 240ms;">
                     Bimbingan ibadah sesuai Sunnah, penerbangan langsung tanpa transit, dan hotel ring 1 Masjidil Haram yang nyaman untuk seluruh keluarga termasuk orang tua.
                 </p>
 
                 <div class="hero-rise flex flex-wrap items-center gap-3 pt-1" style="--d: 340ms;">
-                    <a href="#paket" class="inline-flex h-11 sm:h-12 items-center justify-center gap-2.5 rounded-lg bg-primary px-6 text-sm font-semibold text-white shadow-xs transition-all hover:bg-primary/90 hover:shadow active:scale-[0.98]">
+                    <a href="#paket" class="group inline-flex h-12 items-center justify-center gap-3 rounded-full bg-white pl-6 pr-1.5 text-sm font-semibold text-dark shadow-md transition-all hover:shadow-lg active:scale-[0.98]">
                         <span>Lihat paket keberangkatan</span>
-                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.167 10h11.666m0 0L10.833 5m5 5-5 5"/></svg>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-transform duration-300 group-hover:rotate-45">
+                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 14L14 6M14 6H7.5M14 6V12.5"/></svg>
+                        </span>
                     </a>
                     <a href="https://wa.me/{{ $phone }}?text=Assalamu%27alaikum%20Zein%20Tour,%20saya%20ingin%20konsultasi%20paket%20Umrah"
                        target="_blank" rel="noopener noreferrer"
-                       class="inline-flex h-11 sm:h-12 items-center justify-center rounded-lg border border-border-strong bg-white px-5 text-sm font-semibold text-ink transition-colors hover:border-primary/40 hover:bg-sage/50">
+                       class="inline-flex h-12 items-center justify-center rounded-lg border border-white/35 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-white/60 hover:bg-white/20">
                         Konsultasi via WhatsApp
                     </a>
                 </div>
             </div>
 
             {{-- Right Column: Tagline & Official Licenses --}}
-            <div class="lg:col-span-4 lg:col-start-9 space-y-5 pt-1 lg:ml-auto lg:w-full">
-                <p class="hero-fade flex items-center gap-3 text-[11px] font-semibold tracking-[0.14em] text-primary uppercase" style="--d: 80ms;">
-                    <span class="h-px w-8 bg-accent"></span>
+            <div class="lg:col-span-4 lg:col-start-9 space-y-5 pt-2 lg:ml-auto lg:w-full">
+                <p class="hero-fade flex items-center gap-3 text-[11px] font-bold tracking-[0.14em] text-gold-light uppercase drop-shadow-[0_1px_8px_rgba(8,36,26,0.5)]" style="--d: 80ms;">
+                    <span class="h-px w-8 bg-gold-light"></span>
                     PT. Zein Internasional · Sejak 2012
                 </p>
 
-                <p class="text-sm sm:text-[15px] leading-relaxed text-text-body max-w-xs">
+                <p class="text-sm sm:text-[15px] font-medium leading-relaxed text-white/90 max-w-xs drop-shadow-[0_1px_8px_rgba(8,36,26,0.5)]">
                     Penyelenggara Perjalanan Ibadah Umrah &amp; Haji Khusus resmi berizin Kemenag RI di Bandung Barat.
                 </p>
 
-                <dl class="hero-fade border-t border-border max-w-xs" style="--d: 320ms;">
-                    <div class="flex items-baseline justify-between gap-4 border-b border-border/70 py-2.5">
-                        <dt class="text-[11px] font-medium uppercase tracking-[0.1em] text-text-muted">Izin PPIU</dt>
-                        <dd class="num text-xs font-semibold text-ink">U.255 / 2020</dd>
+                <dl class="hero-fade border-t border-white/25 max-w-xs" style="--d: 320ms;">
+                    <div class="flex items-baseline justify-between gap-4 border-b border-white/20 py-2.5">
+                        <dt class="text-[11px] font-semibold uppercase tracking-[0.1em] text-white/80">Izin PPIU</dt>
+                        <dd class="num text-xs font-bold text-white">U.255 / 2020</dd>
                     </div>
-                    <div class="flex items-baseline justify-between gap-4 border-b border-border/70 py-2.5">
-                        <dt class="text-[11px] font-medium uppercase tracking-[0.1em] text-text-muted">Izin PIHK</dt>
-                        <dd class="num text-xs font-semibold text-ink">599 / 2021</dd>
+                    <div class="flex items-baseline justify-between gap-4 border-b border-white/20 py-2.5">
+                        <dt class="text-[11px] font-semibold uppercase tracking-[0.1em] text-white/80">Izin PIHK</dt>
+                        <dd class="num text-xs font-bold text-white">599 / 2021</dd>
                     </div>
                     <div class="flex items-baseline justify-between gap-4 py-2.5">
-                        <dt class="text-[11px] font-medium uppercase tracking-[0.1em] text-text-muted">Akreditasi</dt>
-                        <dd class="text-xs font-semibold text-primary">A — IMS-SPPIU</dd>
+                        <dt class="text-[11px] font-semibold uppercase tracking-[0.1em] text-white/80">Akreditasi</dt>
+                        <dd class="text-xs font-bold text-gold-light">A — IMS-SPPIU</dd>
                     </div>
                 </dl>
             </div>

@@ -463,87 +463,12 @@
     <section id="skema-pendaftaran" class="section bg-white border-b border-border scroll-mt-24">
         <div class="container-page">
 
-            <!-- Staircase 3-Langkah Ringkas (Template DNA: Kos Randu Bandung) -->
-            <div data-reveal class="tpl-stairs mb-12 pt-4">
-                <article class="tpl-stair-card tpl-hatch">
-                    <span class="tpl-stair-num" aria-hidden="true">01</span>
-                    <span class="inline-flex items-center rounded-md bg-sage px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">Langkah 1</span>
-                    <h3 class="mt-3 font-display text-lg font-semibold text-text-main">Pilih Paket &amp; Jadwal</h3>
-                    <p class="mt-1.5 text-xs leading-relaxed text-text-body relative z-10">Tentukan program Umrah atau Haji Khusus sesuai kebutuhan dan tanggal keberangkatan.</p>
-                </article>
-                <article class="tpl-stair-card tpl-hatch">
-                    <span class="tpl-stair-num" aria-hidden="true">02</span>
-                    <span class="inline-flex items-center rounded-md bg-sage px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">Langkah 2</span>
-                    <h3 class="mt-3 font-display text-lg font-semibold text-text-main">Lengkapi Dokumen &amp; DP</h3>
-                    <p class="mt-1.5 text-xs leading-relaxed text-text-body relative z-10">Unggah paspor, KTP, KK, dan konfirmasi uang muka dengan pendampingan konsultan.</p>
-                </article>
-                <article class="tpl-stair-card tpl-hatch">
-                    <span class="tpl-stair-num" aria-hidden="true">03</span>
-                    <span class="inline-flex items-center rounded-md bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white">Langkah 3</span>
-                    <h3 class="mt-3 font-display text-lg font-semibold text-text-main">Manasik &amp; Berangkat</h3>
-                    <p class="mt-1.5 text-xs leading-relaxed text-text-body relative z-10">Ikuti manasik terpadu bersama pembimbing, lalu berangkat menuju Tanah Suci dengan tenang.</p>
-                </article>
-            </div>
+            <!-- Header Tahapan -->
+            <h2 data-reveal class="display-2 max-w-2xl">Tujuh tahap menuju Tanah Suci</h2>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-                
-                <!-- Kiri: Info Sticky (Diam saat scroll pada desktop) -->
-                <div class="lg:col-span-4">
-                    <div class="lg:sticky lg:top-28 space-y-4">
-                        <div data-reveal class="space-y-4">
-                            <h2 class="display-2">Tujuh tahap menuju Tanah Suci</h2>
-                            <p class="mt-4 text-sm leading-relaxed text-text-body">
-                                Proses registrasi yang transparan dan terstruktur, didampingi konsultan resmi dari awal hingga kepulangan.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Kanan: Daftar Tahapan -->
-                <div class="lg:col-span-8">
-                    <x-stepper :steps="$registrationSteps" />
-                </div>
-            </div>
-
-            <!-- Box Konsultasi Dokumen (Template DNA: Ticket Tear-Line) -->
-            <div data-reveal class="mt-12 sm:mt-16">
-                <div class="tpl-ticket p-5 sm:p-7 md:p-8 transition-colors duration-200 hover:border-primary/40">
-                    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6 lg:gap-8">
-                        
-                        <!-- Kiri: Icon Dokumen / Konsultasi -->
-                        <div class="shrink-0 flex items-center">
-                            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-primary transition-colors duration-200 sm:h-14 sm:w-14">
-                                <svg class="w-6 h-6 sm:w-7 sm:h-7 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 9h5.25m-5.25 3h3m-6.75-15h6.75l4.5 4.5v12.75a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V5.25A2.25 2.25 0 016 3z" />
-                                </svg>
-                            </div>
-                        </div>
-
-                        <!-- Tengah/Kiri: Teks (Judul di atas, Deskripsi tepat di bawahnya) -->
-                        <div class="flex-1 space-y-1 text-left">
-                            <h3 class="font-display text-lg font-semibold text-text-main">
-                                Butuh panduan pengurusan paspor & dokumen?
-                            </h3>
-                            <p class="text-xs sm:text-sm text-text-body leading-relaxed max-w-2xl">
-                                Konsultan resmi Zeintour siap mendampingi verifikasi berkas, pembuatan paspor baru, hingga suntik meningitis agar ibadah Anda tenang dan lancar.
-                            </p>
-                        </div>
-
-                        <!-- Kanan: Tombol Konsultasi Dokumen dengan Tear-Line -->
-                        <div class="tpl-tear shrink-0 w-full sm:w-auto flex items-center">
-                            <a href="https://wa.me/{{ $company['whatsapp'] ?? '6281222222562' }}?text=Assalamu%27alaikum,%20mohon%20panduan%20dokumen%20pendaftaran%20Umrah" 
-                               target="_blank" 
-                               rel="noopener noreferrer" 
-                               class="btn btn-primary w-full sm:w-auto">
-                                Konsultasi dokumen
-                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                                </svg>
-                            </a>
-                        </div>
-
-                    </div>
-                </div>
+            <!-- Timeline: vertikal di mobile/tablet, grid landscape 4 + 3 (pola ular) di desktop -->
+            <div class="mt-8 lg:mt-10">
+                <x-stepper :steps="$registrationSteps" />
             </div>
 
         </div>

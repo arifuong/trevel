@@ -1,360 +1,304 @@
 <x-layouts.main :title="'Profil Perusahaan — PT. Zein Internasional (Zeintour)'" :company="$company">
 
-    {{-- ═══════════════════════════════════════════════════════════════
-         1. HEADER HALAMAN & PENGANTAR (bg-white)
-    ═══════════════════════════════════════════════════════════════ --}}
-    <div class="bg-white border-b border-border pt-8 pb-14 sm:pb-20">
-        <div class="container-page">
-            <x-breadcrumb :items="[['title' => 'Profil Perusahaan']]" />
+    @push('styles')
+        <link rel="stylesheet" href="{{ asset('css/profil.css') }}?v={{ @filemtime(public_path('css/profil.css')) ?: '1' }}">
+    @endpush
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center mt-6">
-                <div data-reveal class="lg:col-span-7 space-y-5 min-w-0">
-                    <p class="eyebrow">Profil Perusahaan</p>
-                    <h1 class="display-1 text-ink max-sm:text-[1.75rem]">
-                        PT. ZEIN INTERNASIONAL
-                    </h1>
-                    
-                    <p class="text-sm text-ink font-medium leading-relaxed">
-                        {{ $company['about_summary'] ?? 'PT. ZEIN INTERNASIONAL (Zeintour) adalah salah satu perusahaan penyelenggara perjalanan Ibadah Umrah yang didirikan pada 19 Oktober 2012 di Bandung oleh H. Zenal Abidin, dengan motivasi membangun dua kebaikan (kebaikan dunia dan akhirat).' }}
-                    </p>
+    @php
+        $profileName = $company['name'] ?? 'PT. ZEIN INTERNASIONAL';
+        $waNumber = preg_replace('/\D+/', '', (string) ($company['whatsapp'] ?? '6281222222562'));
+        if (str_starts_with($waNumber, '0')) {
+            $waNumber = '62' . substr($waNumber, 1);
+        }
+        $waDisplay = $company['whatsapp_formatted'] ?? '+62 812 2222 2562';
+        $officeHours = $company['office_hours'] ?? 'Senin - Sabtu: 08.30 - 17.00 WIB';
+        $officeHoursParts = array_map('trim', explode(':', $officeHours, 2));
+        $waGeneralText = rawurlencode("Assalamu’alaikum, saya ingin konsultasi paket Umrah dan Haji Khusus Zeintour.");
+    @endphp
 
-                    <p class="text-sm text-text-body leading-relaxed">
-                        {{ $company['about_description'] ?? 'Berdasarkan motivasi tersebut, Zeintour bertekad untuk menjadi pelayan para tamu Allah SWT, memberikan kemudahan atas segala hal yang berkaitan dengan proses pelaksanaan ibadahnya, mulai dari persiapan keberangkatan, pelaksanaan ibadah di Tanah Suci, sampai kembali ke tanah air dengan ikhlas dan tawakal kepadaNya, agar semua rangkaian ibadahnya diterima Allah SWT.' }}
-                    </p>
+    <div class="profil-tpl">
 
-                    <!-- Legalitas Izin Resmi -->
-                    <div class="pt-2 grid grid-cols-1 gap-3">
-                        <div class="group relative overflow-hidden bg-white rounded-2xl p-4 border border-border transition-all duration-300 hover:border-border-strong hover:shadow-md">
-                            <svg aria-hidden="true" class="absolute -right-4 -bottom-4 w-20 h-20 text-primary/[0.06] transition-transform duration-500 group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24"><path d="M12 1.75 4.5 4.9v5.6c0 4.9 3.2 9.5 7.5 11.75 4.3-2.25 7.5-6.85 7.5-11.75V4.9L12 1.75Zm0 2.06 5.5 2.3v4.39c0 3.82-2.4 7.55-5.5 9.5-3.1-1.95-5.5-5.68-5.5-9.5V6.11l5.5-2.3Z"/></svg>
-                            <div class="relative flex items-start gap-3">
-                                <span class="w-9 h-9 shrink-0 rounded-xl bg-primary text-white grid place-items-center shadow-sm">
-                                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+        {{-- Simbol & gradasi bersama --}}
+        <svg class="pp-defs" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="pp-brass" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#f4fbc8"/>
+                    <stop offset=".5" stop-color="#c4d600"/>
+                    <stop offset="1" stop-color="#6f8a1e"/>
+                </linearGradient>
+            </defs>
+        </svg>
+
+        {{-- ═══════════════════════════════════════════════════════════
+             1. HERO: PROFIL PERUSAHAAN
+        ═══════════════════════════════════════════════════════════ --}}
+        <section class="pp-hero">
+            <div class="pp-wrap">
+                <nav class="pp-crumb" aria-label="Breadcrumb">
+                    <a href="{{ route('home') }}">
+                        <span class="inline-flex items-center gap-1.5">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/>
+                            </svg>
+                            Beranda
+                        </span>
+                    </a>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+                    </svg>
+                    <span aria-current="page">Profil Perusahaan</span>
+                </nav>
+
+                <div class="pp-hero__grid">
+                    <div class="pp-hero__copy" data-reveal>
+                        <p class="pp-eyebrow">Profil Perusahaan</p>
+                        <h1 class="pp-title">PT. ZEIN<br>INTERNASIONAL</h1>
+
+                        <p class="pp-lead pp-lead--ink">
+                            {{ $company['about_summary'] ?? 'PT. ZEIN INTERNASIONAL (Zeintour) adalah salah satu perusahaan penyelenggara perjalanan Ibadah Umrah yang didirikan pada 19 Oktober 2012 di Bandung oleh H. Zenal Abidin, dengan motivasi membangun dua kebaikan (kebaikan dunia dan akhirat).' }}
+                        </p>
+                        <p class="pp-lead">
+                            {{ $company['about_description'] ?? 'Berdasarkan motivasi tersebut, Zeintour bertekad untuk menjadi pelayan para tamu Allah SWT, memberikan kemudahan atas segala hal yang berkaitan dengan proses pelaksanaan ibadahnya, mulai dari persiapan keberangkatan, pelaksanaan ibadah di Tanah Suci, sampai kembali ke tanah air dengan ikhlas dan tawakal kepadaNya, agar semua rangkaian ibadahnya diterima Allah SWT.' }}
+                        </p>
+
+                        <div class="pp-legal">
+                            <div class="pp-legal__item">
+                                <span class="pp-legal__icon" aria-hidden="true">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
                                 </span>
-                                <div class="min-w-0">
-                                    <span class="text-[10px] uppercase font-semibold tracking-[0.12em] text-text-muted block">Penyelenggara Perjalanan Ibadah Umrah (PPIU)</span>
-                                    <span class="text-primary font-mono font-semibold num text-xs mt-1.5 block leading-relaxed">{{ $company['ppiu_number'] ?? $company['ppiu'] ?? 'IZIN KEMENAG RI NOMOR U.255 TAHUN 2020' }}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="group relative overflow-hidden bg-white rounded-2xl p-4 border border-border transition-all duration-300 hover:border-border-strong hover:shadow-md">
-                            <svg aria-hidden="true" class="absolute -right-4 -bottom-4 w-20 h-20 text-primary/[0.06] transition-transform duration-500 group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2c-3.6 0-6.5 2.9-6.5 6.5V21h13V8.5C18.5 4.9 15.6 2 12 2Zm-1.5 17v-2.25a1.5 1.5 0 0 1 3 0V19h-3Zm6.5 0h-1.75v-2.25a3 3 0 0 0-6 0V19H6V8.5C6 5.14 8.3 3.5 12 3.5s6 1.64 6 5V19Z"/></svg>
-                            <div class="relative flex items-start gap-3">
-                                <span class="w-9 h-9 shrink-0 rounded-xl bg-primary text-white grid place-items-center shadow-sm">
-                                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.5M4.5 21V10.5M3 21h18"/></svg>
+                                <span>
+                                    <span class="pp-legal__label">Penyelenggara Perjalanan Ibadah Umrah (PPIU)</span>
+                                    <span class="pp-legal__num">{{ $company['ppiu_number'] ?? $company['ppiu'] ?? 'IZIN KEMENAG RI NOMOR U.255 TAHUN 2020' }}</span>
                                 </span>
-                                <div class="min-w-0">
-                                    <span class="text-[10px] uppercase font-semibold tracking-[0.12em] text-text-muted block">Penyelenggara Ibadah Haji Khusus (PIHK)</span>
-                                    <span class="text-primary font-mono font-semibold num text-xs mt-1.5 block leading-relaxed">{{ $company['pihk_number'] ?? $company['pihk'] ?? 'IZIN KEMENAG RI NOMOR 599 TAHUN 2021' }}</span>
-                                </div>
                             </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div data-reveal class="lg:col-span-5">
-                    @php
-                        $heroImg = !empty($profileHero?->thumbnail_url)
-                            ? $profileHero->thumbnail_url
-                            : ($company['hero_image_url'] ?? 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format,webp&fit=crop&w=800&q=75');
-                        $heroTitle = $profileHero?->title ?? 'Gedung Kantor Pusat PT. Zein Internasional';
-                    @endphp
-                    <div class="relative">
-                        {{-- Bingkai sage bergeser untuk memberi kedalaman editorial --}}
-                        <div aria-hidden="true" class="absolute -inset-2.5 sm:-inset-3 rounded-3xl border border-border bg-sage/70 rotate-[-1.5deg]"></div>
-
-                        <div data-scroll-zoom class="relative rounded-3xl overflow-hidden border border-border shadow-lg bg-sage aspect-[4/3] sm:aspect-[16/11]">
-                            <img src="{{ $heroImg }}"
-                                 alt="{{ $heroTitle }}"
-                                 width="800"
-                                 height="600"
-                                 loading="lazy"
-                                 decoding="async"
-                                 class="w-full h-full object-cover">
-                            <div class="absolute inset-0" style="background: linear-gradient(to top, rgba(8,36,26,.9) 0%, rgba(8,36,26,.45) 32%, rgba(8,36,26,0) 62%);"></div>
-
-                            {{-- Chip legalitas di atas foto --}}
-                            <div class="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur">
-                                <svg class="w-3.5 h-3.5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
-                                <span class="text-[10px] font-semibold uppercase tracking-[0.1em] text-primary">Izin Resmi Kemenag RI</span>
-                            </div>
-
-                            {{-- Caption foto --}}
-                            <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end gap-3">
-                                <div class="min-w-0">
-                                    <span class="text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">Kantor Pusat</span>
-                                    <p class="mt-1 font-display text-sm sm:text-base font-semibold text-white leading-snug">{{ $heroTitle }}</p>
-                                </div>
-                                <span class="ml-auto shrink-0 w-9 h-9 rounded-full border border-white/30 bg-white/10 backdrop-blur grid place-items-center text-white">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
+                            <div class="pp-legal__item">
+                                <span class="pp-legal__icon" aria-hidden="true">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.5M4.5 21V10.5M3 21h18"/></svg>
+                                </span>
+                                <span>
+                                    <span class="pp-legal__label">Penyelenggara Ibadah Haji Khusus (PIHK)</span>
+                                    <span class="pp-legal__num">{{ $company['pihk_number'] ?? $company['pihk'] ?? 'IZIN KEMENAG RI NOMOR 599 TAHUN 2021' }}</span>
                                 </span>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            {{-- Strip Statistik (Horizontal Row Rapi & Bersih) --}}
-            <div data-reveal class="mt-14 pt-8 border-t border-border">
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
-                    @foreach($company['stats'] ?? [] as $stat)
-                        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
-                            <span class="font-display text-3xl sm:text-4xl font-semibold num text-ink tracking-tight">
-                                {{ $stat['number'] }}{{ $stat['suffix'] ?? '' }}
+                    <div class="pp-hero__media" data-reveal>
+                        @php
+                            $heroImg = !empty($profileHero?->thumbnail_url)
+                                ? $profileHero->thumbnail_url
+                                : ($company['hero_image_url'] ?? 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format,webp&fit=crop&w=800&q=75');
+                            $heroTitle = $profileHero?->title ?? 'Gedung Kantor Pusat PT. Zein Internasional';
+                        @endphp
+                        <figure class="pp-hero__photo pp-cut">
+                            <img src="{{ $heroImg }}" alt="{{ $heroTitle }}" width="900" height="700" loading="eager" decoding="async" fetchpriority="high">
+                            <span class="pp-hero__chip">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                                Izin Resmi Kemenag RI
                             </span>
-                            <span class="text-xs text-text-muted leading-tight">{{ $stat['label'] }}</span>
+                            <figcaption class="pp-hero__caption">
+                                <span>
+                                    <span class="pp-hero__caption-kicker">Kantor Pusat</span>
+                                    <span class="pp-hero__caption-title">{{ $heroTitle }}</span>
+                                </span>
+                                <span class="pp-hero__pin" aria-hidden="true">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
+                                </span>
+                            </figcaption>
+                        </figure>
+                    </div>
+                </div>
+
+                <div class="pp-stats" data-reveal>
+                    @foreach($company['stats'] ?? [] as $stat)
+                        <div class="pp-stat">
+                            <span class="pp-stat__num">{{ $stat['number'] }}{{ $stat['suffix'] ?? '' }}</span>
+                            <span class="pp-stat__label">{{ $stat['label'] }}</span>
                         </div>
                     @endforeach
                 </div>
             </div>
-        </div>
-    </div>
+        </section>
 
-    {{-- ═══════════════════════════════════════════════════════════════
-         2. VISI & MISI ZEINTOUR (bg-white)
-    ═══════════════════════════════════════════════════════════════ --}}
-    <section class="section bg-white border-b border-border">
-        <div class="container-page">
-            
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-                
-                {{-- Visi --}}
-                <div data-reveal class="lg:col-span-5 panel p-7 sm:p-9 space-y-4">
-                    <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary block">
-                        VISI ZEINTOUR
-                    </span>
-                    <blockquote class="font-display text-xl sm:text-2xl font-semibold text-ink leading-snug italic">
-                        "{{ $company['visi'] ?? 'Menjadi penyelenggara Haji dan Umrah dengan pelayanan terbaik berbasis Al Qur\'an di Indonesia.' }}"
-                    </blockquote>
-                    <p class="text-sm text-text-body leading-relaxed pt-2">
-                        Komitmen kami dalam membimbing ibadah para tamu Allah SWT berlandaskan nilai-nilai murni Al-Qur'an dan Sunnah Rasulullah ﷺ.
-                    </p>
-                </div>
-
-                {{-- Misi --}}
-                <div data-reveal class="lg:col-span-7 space-y-6">
-                    <div>
-                        <h2 class="display-3 text-ink">
-                            Misi Utama Pelayanan Ibadah
-                        </h2>
+        {{-- ═══════════════════════════════════════════════════════════
+             2. VISI & MISI
+        ═══════════════════════════════════════════════════════════ --}}
+        <section class="pp-section" id="visi-misi">
+            <div class="pp-wrap">
+                <div class="pp-visi__grid">
+                    <div class="pp-visi__card pp-berpola" data-reveal>
+                        <span class="pp-eyebrow pp-eyebrow--light">VISI ZEINTOUR</span>
+                        <blockquote class="pp-visi__quote">
+                            "{{ $company['visi'] ?? 'Menjadi penyelenggara Haji dan Umrah dengan pelayanan terbaik berbasis Al Qur\'an di Indonesia.' }}"
+                        </blockquote>
+                        <p class="pp-visi__note">
+                            Komitmen kami dalam membimbing ibadah para tamu Allah SWT berlandaskan nilai-nilai murni Al-Qur'an dan Sunnah Rasulullah ﷺ.
+                        </p>
                     </div>
-                    
-                    <div class="space-y-4">
+
+                    <div class="pp-visi__side" data-reveal>
+                        <h2 class="pp-h2">Misi Utama Pelayanan Ibadah</h2>
+
                         @php
                             $misiList = $company['misi'] ?? [
                                 [
                                     'num' => '01',
-                                    'desc' => 'Membantu para calon Jemaah Umrah/Haji dalam pelaksanaan ibadahnya agar benar dan sempurna untuk mencapai ibadah yang mabrur.'
+                                    'desc' => 'Membantu para calon Jemaah Umrah/Haji dalam pelaksanaan ibadahnya agar benar dan sempurna untuk mencapai ibadah yang mabrur.',
                                 ],
                                 [
                                     'num' => '02',
-                                    'desc' => 'Mengembangkan perusahaan penyelenggara perjalanan ibadah Umrah/Haji yang baik, serta menjadi pembimbing ibadah yang siqah dengan pelayanan prima.'
+                                    'desc' => 'Mengembangkan perusahaan penyelenggara perjalanan ibadah Umrah/Haji yang baik, serta menjadi pembimbing ibadah yang siqah dengan pelayanan prima.',
                                 ],
                                 [
                                     'num' => '03',
-                                    'desc' => "Mengembangkan Ukhuwah Islamiyah, Silaturrahim dan kerja sama untuk mencapai kehidupan yang rahmatan lil 'alamin."
+                                    'desc' => "Mengembangkan Ukhuwah Islamiyah, Silaturrahim dan kerja sama untuk mencapai kehidupan yang rahmatan lil 'alamin.",
                                 ],
                             ];
                         @endphp
 
-                        @foreach($misiList as $idx => $misi)
-                            @php
-                                $mNum = is_array($misi) && isset($misi['num']) ? $misi['num'] : sprintf('%02d', $idx + 1);
-                                $mDesc = is_array($misi) ? ($misi['desc'] ?? '') : $misi;
-                            @endphp
-                            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_25px_rgba(0,0,0,0.06)] transition-all duration-300 flex items-start gap-4">
-                                <span class="font-serif text-2xl sm:text-3xl font-extrabold text-primary/30 tracking-tighter leading-none shrink-0 pt-0.5" aria-hidden="true">
-                                    {{ $mNum }}
-                                </span>
-                                <div class="flex-1">
-                                    <p class="text-xs sm:text-sm text-ink font-medium leading-relaxed">{{ $mDesc }}</p>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- ═══════════════════════════════════════════════════════════════
-         3. VIDEO PROFIL PERUSAHAAN (bg-dark)
-    ═══════════════════════════════════════════════════════════════ --}}
-    @php
-        $videoEmbedUrl = $profileVideo?->embed_url ?? ($company['youtube_embed_url'] ?? null);
-        $videoTitle = $profileVideo?->title ?? ($company['video_title'] ?? 'Profil PT. Zein Internasional');
-        $videoCaption = $profileVideo?->caption ?? 'Saksikan komitmen dedikasi kami dalam melayani para tamu Allah menuju Baitullah dengan bimbingan ibadah yang mabrur.';
-    @endphp
-    @if(!empty($videoEmbedUrl))
-    <section class="py-16 sm:py-24 bg-dark text-white border-b border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-                <div data-reveal class="lg:col-span-5 space-y-4">
-                    <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.25em] text-accent block">
-                        VIDEO PROFIL RESMI
-                    </span>
-                    <h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight leading-tight">
-                        {{ $videoTitle }}
-                    </h2>
-                    <p class="text-xs sm:text-sm text-text-muted leading-relaxed">
-                        {{ $videoCaption }}
-                    </p>
-                    <div class="pt-2">
-                        <a href="https://www.youtube.com/@ZEINTV7" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-semibold text-accent hover:text-accent transition-colors">
-                            <span>Kunjungi Saluran YouTube Resmi (@ZEINTV7)</span>
-                            <span>&rarr;</span>
-                        </a>
-                    </div>
-                </div>
-
-                <div data-reveal class="lg:col-span-7">
-                    <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-white/15 aspect-video bg-black"
-                         x-data="{ isPlaying: false }">
-                        <template x-if="!isPlaying">
-                            <div class="relative w-full h-full group cursor-pointer"
-                                 @click="isPlaying = true">
+                        <div class="pp-misi-list">
+                            @foreach($misiList as $idx => $misi)
                                 @php
-                                    $videoThumb = $profileVideo?->thumbnail_url ?? (!empty($company['youtube_video_id']) ? "https://img.youtube.com/vi/{$company['youtube_video_id']}/hqdefault.jpg" : 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fm=webp&fit=crop&w=1280&q=75');
+                                    $mNum = is_array($misi) && isset($misi['num']) ? $misi['num'] : sprintf('%02d', $idx + 1);
+                                    $mDesc = is_array($misi) ? ($misi['desc'] ?? '') : $misi;
                                 @endphp
-                                <img src="{{ $videoThumb }}" 
-                                     alt="{{ $videoTitle }}" 
-                                     width="640" 
-                                     height="360" 
-                                     loading="lazy" 
-                                     decoding="async" 
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
-                                
-                                <div class="absolute inset-0 bg-black/45 group-hover:bg-black/30 transition-colors"></div>
-
-                                <div class="absolute inset-0 flex items-center justify-center z-10">
-                                    <button type="button" 
-                                            class="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-status-danger/90 text-white flex items-center justify-center shadow-2xl group-hover:scale-110 group-hover:bg-status-danger active:scale-95 transition-all duration-300 border-2 border-white/60 backdrop-blur-xs focus:outline-none cursor-pointer"
-                                            aria-label="Putar video {{ $videoTitle }}">
-                                        <svg class="w-7 h-7 sm:w-8 sm:h-8 fill-current ml-1" viewBox="0 0 24 24">
-                                            <path d="M8 5v14l11-7z"/>
-                                        </svg>
-                                    </button>
-                                </div>
-
-                                <div class="absolute bottom-4 inset-x-4 flex items-center justify-center pointer-events-none z-10">
-                                    <span class="text-xs font-semibold text-white/90 bg-black/50 px-3.5 py-1 rounded-full backdrop-blur-xs border border-white/10">
-                                        Klik untuk Memutar Video Profil
-                                    </span>
-                                </div>
-                            </div>
-                        </template>
-                        
-                        <template x-if="isPlaying">
-                            <iframe
-                                src="{{ $videoEmbedUrl }}{{ str_contains($videoEmbedUrl, '?') ? '&' : '?' }}autoplay=1&rel=0"
-                                title="{{ $videoTitle }}"
-                                frameborder="0"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                allowfullscreen
-                                class="w-full h-full rounded-3xl"
-                            ></iframe>
-                        </template>
+                                <article class="pp-misi">
+                                    <span class="pp-misi__num" aria-hidden="true">{{ $mNum }}</span>
+                                    <p>{{ $mDesc }}</p>
+                                </article>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
-    @endif
+        </section>
 
-    {{-- ═══════════════════════════════════════════════════════════════
-         4. TUJUAN BERDIRINYA ZEINTOUR (bg-white)
-    ═══════════════════════════════════════════════════════════════ --}}
-    <section class="py-20 sm:py-28 bg-white border-b border-border">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div data-reveal class="text-center max-w-2xl mx-auto mb-14">
-                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.25em] text-primary block mb-2">
-                    TUJUAN PERUSAHAAN
-                </span>
-                <h2 class="font-serif text-2xl sm:text-4xl font-bold text-ink tracking-tight">
-                    Tujuan Berdirinya Zeintour
-                </h2>
-                <p class="text-xs sm:text-sm text-text-body mt-3 leading-relaxed">
-                    Landasan niat dan arah pengembangan PT. Zein Internasional.
-                </p>
-            </div>
+        {{-- ═══════════════════════════════════════════════════════════
+             3. VIDEO PROFIL PERUSAHAAN
+        ═══════════════════════════════════════════════════════════ --}}
+        @php
+            $videoEmbedUrl = $profileVideo?->embed_url ?? ($company['youtube_embed_url'] ?? null);
+            $videoTitle = $profileVideo?->title ?? ($company['video_title'] ?? 'Profil PT. Zein Internasional');
+            $videoCaption = $profileVideo?->caption ?? 'Saksikan komitmen dedikasi kami dalam melayani para tamu Allah menuju Baitullah dengan bimbingan ibadah yang mabrur.';
+        @endphp
+        @if(!empty($videoEmbedUrl))
+            <section class="pp-section" id="video-profil">
+                <div class="pp-wrap">
+                    <div class="pp-video pp-berpola" data-reveal>
+                        <div class="pp-video__copy">
+                            <span class="pp-eyebrow pp-eyebrow--light">VIDEO PROFIL RESMI</span>
+                            <h2 class="pp-h2 pp-h2--cream">{{ $videoTitle }}</h2>
+                            <p>{{ $videoCaption }}</p>
+                            <a href="https://www.youtube.com/@ZEINTV7" target="_blank" rel="noopener noreferrer" class="pp-link-arrow">
+                                <span>Kunjungi Saluran YouTube Resmi (@ZEINTV7)</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        </div>
 
-            <div data-reveal-stagger="90" class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+                        <div class="pp-video__player" x-data="{ isPlaying: false }">
+                            <template x-if="!isPlaying">
+                                <div class="pp-video__thumb" @click="isPlaying = true">
+                                    @php
+                                        $videoThumb = $profileVideo?->thumbnail_url ?? (!empty($company['youtube_video_id']) ? "https://img.youtube.com/vi/{$company['youtube_video_id']}/hqdefault.jpg" : 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fm=webp&fit=crop&w=1280&q=75');
+                                    @endphp
+                                    <img src="{{ $videoThumb }}" alt="{{ $videoTitle }}" width="640" height="360" loading="lazy" decoding="async">
+                                    <span class="pp-video__shade"></span>
+                                    <button type="button" class="pp-video__play" aria-label="Putar video {{ $videoTitle }}">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                                    </button>
+                                    <span class="pp-video__hint">Klik untuk Memutar Video Profil</span>
+                                </div>
+                            </template>
+
+                            <template x-if="isPlaying">
+                                <iframe
+                                    src="{{ $videoEmbedUrl }}{{ str_contains($videoEmbedUrl, '?') ? '&' : '?' }}autoplay=1&rel=0"
+                                    title="{{ $videoTitle }}"
+                                    frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    allowfullscreen
+                                ></iframe>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        @endif
+
+        {{-- ═══════════════════════════════════════════════════════════
+             4. TUJUAN BERDIRINYA ZEINTOUR
+        ═══════════════════════════════════════════════════════════ --}}
+        <section class="pp-section" id="tujuan">
+            <div class="pp-wrap">
+                <div class="pp-section-head" data-reveal>
+                    <span class="pp-eyebrow">TUJUAN PERUSAHAAN</span>
+                    <h2 class="pp-h2">Tujuan Berdirinya Zeintour</h2>
+                    <p class="pp-section-lead">Landasan niat dan arah pengembangan PT. Zein Internasional.</p>
+                </div>
+
                 @php
                     $tujuanList = $company['tujuan'] ?? [
                         [
                             'num' => '01',
                             'title' => 'Dua Kebaikan',
-                            'desc' => 'Mengelola usaha penyelenggara perjalanan ibadah yang berdimensi dua kebaikan.'
+                            'desc' => 'Mengelola usaha penyelenggara perjalanan ibadah yang berdimensi dua kebaikan.',
                         ],
                         [
                             'num' => '02',
                             'title' => 'Pendapatan Barokah',
-                            'desc' => 'Menjadi salah satu sumber pendapatan yang barokah.'
+                            'desc' => 'Menjadi salah satu sumber pendapatan yang barokah.',
                         ],
                         [
                             'num' => '03',
                             'title' => 'Pengembangan Usaha',
-                            'desc' => 'Menjadi pintu masuk untuk mengembangkan berbagai usaha lain yang berkaitan.'
+                            'desc' => 'Menjadi pintu masuk untuk mengembangkan berbagai usaha lain yang berkaitan.',
                         ],
                     ];
 
-                    // Judul ringkas pendukung; data utama tetap berasal dari $company['tujuan'].
                     $tujuanTitles = ['Dua Kebaikan', 'Pendapatan Barokah', 'Pengembangan Usaha'];
                     $tujuanIcons = ['heart', 'coins', 'growth'];
                 @endphp
 
-                @foreach($tujuanList as $idx => $tujuan)
-                    @php
-                        $tNum = is_array($tujuan) && isset($tujuan['num']) ? $tujuan['num'] : sprintf('%02d', $idx + 1);
-                        $tDesc = is_array($tujuan) ? ($tujuan['desc'] ?? '') : $tujuan;
-                        $tTitle = is_array($tujuan) && !empty($tujuan['title'])
-                            ? $tujuan['title']
-                            : ($tujuanTitles[$idx] ?? 'Tujuan ' . ($idx + 1));
-                        $tIcon = $tujuanIcons[$idx] ?? 'growth';
-                    @endphp
-                    <div data-reveal-child class="group relative overflow-hidden bg-white rounded-3xl p-6 sm:p-8 border border-border shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-border-strong hover:shadow-lg">
-                        {{-- Angka besar sebagai penanda urutan --}}
-                        <span aria-hidden="true" class="pointer-events-none absolute -right-2 -top-5 font-display text-[5.5rem] font-bold leading-none text-sage select-none transition-colors duration-300 group-hover:text-primary-light">
-                            {{ $tNum }}
-                        </span>
-
-                        <div class="relative flex flex-col h-full">
-                            <span class="w-11 h-11 rounded-2xl bg-sage text-primary grid place-items-center mb-5 transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
+                <div class="pp-tujuan__grid" data-reveal-stagger="90">
+                    @foreach($tujuanList as $idx => $tujuan)
+                        @php
+                            $tNum = is_array($tujuan) && isset($tujuan['num']) ? $tujuan['num'] : sprintf('%02d', $idx + 1);
+                            $tDesc = is_array($tujuan) ? ($tujuan['desc'] ?? '') : $tujuan;
+                            $tTitle = is_array($tujuan) && !empty($tujuan['title'])
+                                ? $tujuan['title']
+                                : ($tujuanTitles[$idx] ?? 'Tujuan ' . ($idx + 1));
+                            $tIcon = $tujuanIcons[$idx] ?? 'growth';
+                        @endphp
+                        <article class="pp-tujuan__card" data-reveal-child>
+                            <span class="pp-tujuan__num" aria-hidden="true">{{ $tNum }}</span>
+                            <span class="pp-tujuan__icon" aria-hidden="true">
                                 @if($tIcon === 'heart')
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>
                                 @elseif($tIcon === 'coins')
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.75A.75.75 0 0 1 3 4.5h.75m-.75 0h-.75m3 0h.75m-.75 0h-.75m0 0v2.25m0-2.25h3.75m0 0h.75m-.75 0h-.75m0 0v2.25m0-2.25h3.75m0 0h.75m-.75 0h.75m0 0v2.25m0-2.25h3.75m0 0h.75m-.75 0h-.75m0 0v2.25m0-2.25h3.75m0 0h.75m-.75 0h-.75"/></svg>
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.75A.75.75 0 0 1 3 4.5h.75m-.75 0h-.75m3 0h.75m-.75 0h-.75m0 0v2.25m0-2.25h3.75m0 0h.75m-.75 0h-.75m0 0v2.25m0-2.25h3.75m0 0h.75m-.75 0h.75m0 0v2.25m0-2.25h3.75m0 0h.75m-.75 0h-.75m0 0v2.25m0-2.25h3.75m0 0h.75m-.75 0h-.75"/></svg>
                                 @else
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941"/></svg>
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941"/></svg>
                                 @endif
                             </span>
-
-                            <h3 class="font-display text-base sm:text-lg font-semibold text-ink tracking-tight">{{ $tTitle }}</h3>
-                            <p class="mt-2 text-xs sm:text-sm text-text-body leading-relaxed">{{ $tDesc }}</p>
-                        </div>
-                    </div>
-                @endforeach
+                            <h3>{{ $tTitle }}</h3>
+                            <p>{{ $tDesc }}</p>
+                        </article>
+                    @endforeach
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    {{-- ═══════════════════════════════════════════════════════════════
-         5. KEUNGGULAN ZEINTOUR (bg-white)
-    ═══════════════════════════════════════════════════════════════ --}}
-    <section class="py-20 sm:py-28 bg-white border-b border-border">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div data-reveal class="text-center max-w-2xl mx-auto mb-14">
-                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.25em] text-primary block mb-2">
-                    MENGAPA MEMILIH KAMI
-                </span>
-                <h2 class="font-serif text-2xl sm:text-4xl font-bold text-ink tracking-tight">
-                    Keunggulan Zeintour
-                </h2>
-                <p class="text-xs sm:text-sm text-text-body mt-3 leading-relaxed">
-                    Standar keunggulan pelayanan yang kami persembahkan untuk kenyamanan ibadah Anda.
-                </p>
-            </div>
+        {{-- ═══════════════════════════════════════════════════════════
+             5. KEUNGGULAN ZEINTOUR
+        ═══════════════════════════════════════════════════════════ --}}
+        <section class="pp-section" id="keunggulan">
+            <div class="pp-wrap">
+                <div class="pp-section-head" data-reveal>
+                    <span class="pp-eyebrow">MENGAPA MEMILIH KAMI</span>
+                    <h2 class="pp-h2">Keunggulan Zeintour</h2>
+                    <p class="pp-section-lead">Standar keunggulan pelayanan yang kami persembahkan untuk kenyamanan ibadah Anda.</p>
+                </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 @php
                     $keunggulanList = [
                         [
@@ -390,56 +334,178 @@
                     ];
                 @endphp
 
-                @foreach($keunggulanList as $keunggulan)
-                    <div data-reveal-child class="bg-white rounded-3xl p-6 sm:p-7 shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_25px_rgba(0,0,0,0.06)] transition-all duration-300 flex flex-col justify-between">
-                        <div>
-                            <div class="w-10 h-10 rounded-2xl bg-primary-light text-primary flex items-center justify-center mb-4">
+                <div class="pp-adv__grid" data-reveal-stagger="70">
+                    @foreach($keunggulanList as $keunggulan)
+                        <article class="pp-adv" data-reveal-child>
+                            <span class="pp-adv__icon" aria-hidden="true">
                                 @if($keunggulan['icon'] === 'currency')
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 @elseif($keunggulan['icon'] === 'sliders')
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" /></svg>
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"/></svg>
                                 @elseif($keunggulan['icon'] === 'kaaba')
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 0c-3 0-5 2.2-5 5.5V21h10V9.5C17 6.2 15 4 12 4z" /><path stroke-linecap="round" stroke-linejoin="round" d="M10 21v-4a2 2 0 0 1 4 0v4" /><path stroke-linecap="round" stroke-linejoin="round" d="M4 12v9m16-9v9M2 21h20" /></svg>
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 0c-3 0-5 2.2-5 5.5V21h10V9.5C17 6.2 15 4 12 4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 21v-4a2 2 0 0 1 4 0v4"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 12v9m16-9v9M2 21h20"/></svg>
                                 @elseif($keunggulan['icon'] === 'bolt')
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" /></svg>
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
                                 @elseif($keunggulan['icon'] === 'lounge')
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693l-1.57-.393m15.6 0a4.5 4.5 0 01-.2 1.408M4.2 15.3a4.5 4.5 0 00-.2 1.408M4 16.708V20.25a.75.75 0 00.75.75h14.5a.75.75 0 00.75-.75v-3.542" /></svg>
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693l-1.57-.393m15.6 0a4.5 4.5 0 01-.2 1.408M4.2 15.3a4.5 4.5 0 00-.2 1.408M4 16.708V20.25a.75.75 0 00.75.75h14.5a.75.75 0 00.75-.75v-3.542M18.75 5.25v3.375"/></svg>
                                 @elseif($keunggulan['icon'] === 'guide')
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
                                 @endif
+                            </span>
+                            <div>
+                                <h3>{{ $keunggulan['title'] }}</h3>
+                                <p>{{ $keunggulan['desc'] }}</p>
                             </div>
-                            <h3 class="font-serif text-base font-bold text-ink mb-2">{{ $keunggulan['title'] }}</h3>
-                            <p class="text-xs sm:text-sm text-text-body leading-relaxed">{{ $keunggulan['desc'] }}</p>
-                        </div>
-                    </div>
-                @endforeach
+                        </article>
+                    @endforeach
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    {{-- ═══════════════════════════════════════════════════════════════
-         6. BANNER AJAKAN KONSULTASI (bg-ink)
-    ═══════════════════════════════════════════════════════════════ --}}
-    <section class="py-20 bg-ink text-white">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
-            <h2 class="display-2 text-white">
-                Siap Melangkah Menuju Baitullah Bersama Zeintour?
-            </h2>
-            <p class="text-sm text-white/75 leading-relaxed max-w-2xl mx-auto">
-                Hubungi konsultan ibadah kami untuk informasi jadwal manasik, ketersediaan seat, atau konsultasi paket Umrah dan Haji Khusus.
-            </p>
-            <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-                <a href="{{ route('paket') }}" class="btn btn-lg bg-white text-ink hover:bg-sage w-full sm:w-auto">
-                    Lihat Pilihan Paket
-                </a>
-                <a href="https://wa.me/{{ $company['whatsapp'] ?? '6281222222562' }}?text=Assalamu%27alaikum,%20saya%20ingin%20konsultasi%20paket%20Umrah%20Zeintour"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-full text-xs sm:text-sm font-medium text-white bg-white/10 hover:bg-white/20 border border-white/30 transition-colors">
-                    Konsultasi via WhatsApp
-                </a>
+        {{-- ═══════════════════════════════════════════════════════════
+             6. KONSULTASI & KONTAK (gaya "Masih ragu? Tanya dulu saja")
+        ═══════════════════════════════════════════════════════════ --}}
+        <section class="pp-contact" id="kontak">
+            <div class="pp-wrap pp-contact__in">
+                <div class="pp-contact__copy" data-reveal>
+                    <h2 class="pp-contact__title">Siap Melangkah Menuju Baitullah Bersama Zeintour?</h2>
+                    <p class="pp-contact__lead">
+                        Hubungi konsultan ibadah kami untuk informasi jadwal manasik, ketersediaan seat, atau konsultasi paket Umrah dan Haji Khusus.
+                    </p>
+
+                    <form class="pp-tanya" data-pp-tanya>
+                        <fieldset>
+                            <legend>Mau tanya soal apa?</legend>
+                            <label>
+                                <input type="checkbox" value="jadwal dan harga" checked>
+                                <span>Jadwal dan harga</span>
+                            </label>
+                            <label>
+                                <input type="checkbox" value="jarak hotel">
+                                <span>Jarak hotel</span>
+                            </label>
+                            <label>
+                                <input type="checkbox" value="kamar untuk lansia">
+                                <span>Kamar untuk lansia</span>
+                            </label>
+                            <label>
+                                <input type="checkbox" value="dokumen dan vaksin">
+                                <span>Dokumen dan vaksin</span>
+                            </label>
+                        </fieldset>
+
+                        <output class="pp-tanya__pesan">
+                            <small>Pesan yang terkirim</small>
+                            <span data-pp-pesan>Assalamu’alaikum, saya mau tanya soal jadwal dan harga. Jumlah jamaah: ... orang. Rencana berangkat bulan: ...</span>
+                        </output>
+
+                        <div class="pp-contact__actions">
+                            <a class="pp-btn pp-btn--lg" data-pp-kirim
+                               href="https://wa.me/{{ $waNumber }}?text={{ rawurlencode("Assalamu’alaikum, saya mau tanya soal jadwal dan harga. Jumlah jamaah: ... orang. Rencana berangkat bulan: ...") }}"
+                               target="_blank" rel="noopener noreferrer">
+                                <span>Konsultasi via WhatsApp</span>
+                                <svg class="pp-btn__arr" viewBox="0 0 40 40" aria-hidden="true">
+                                    <path class="pp-btn__bintang" d="m20 1.5 5.4 5.4h7.7v7.7L38.5 20l-5.4 5.4v7.7h-7.7L20 38.5l-5.4-5.4H6.9v-7.7L1.5 20l5.4-5.4V6.9h7.7z"/>
+                                    <path class="pp-btn__ikon" d="M28.5 19.5a8.5 8.5 0 0 1-12.4 7L11.5 28l1.4-4.4a8.5 8.5 0 1 1 15.6-4.1z"/>
+                                </svg>
+                            </a>
+                            <a class="pp-btn pp-btn--line pp-btn--lg" href="{{ route('paket') }}">
+                                <span>Lihat Pilihan Paket</span>
+                                <svg class="pp-btn__arr" viewBox="0 0 40 40" aria-hidden="true">
+                                    <path class="pp-btn__bintang" d="m20 1.5 5.4 5.4h7.7v7.7L38.5 20l-5.4 5.4v7.7h-7.7L20 38.5l-5.4-5.4H6.9v-7.7L1.5 20l5.4-5.4V6.9h7.7z"/>
+                                    <path class="pp-btn__ikon" d="M12.5 20h14.5M21 14l6 6-6 6"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </form>
+
+                    <a class="pp-contact__phone" href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener noreferrer">
+                        {{ $waDisplay }}
+                    </a>
+
+                    <dl class="pp-contact__list">
+                        <div>
+                            <dt>Kantor</dt>
+                            <dd>
+                                {{ $company['address_line1'] ?? 'Jl. Cihanjuang Kp. Karangsari No.15' }}<br>
+                                {{ $company['address_line2'] ?? 'Parongpong Bandung Barat 40559' }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Jam layanan</dt>
+                            <dd>
+                                {{ $officeHoursParts[0] ?? $officeHours }}<br>
+                                {{ $officeHoursParts[1] ?? '' }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Nama perusahaan</dt>
+                            <dd>{{ $profileName }}</dd>
+                        </div>
+                        <div>
+                            <dt>Rekening resmi</dt>
+                            <dd>Hanya atas nama<br>{{ $profileName }}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <figure class="pp-contact__photo pp-cut" data-reveal>
+                    <img src="{{ asset('images/profil-kontak-baitullah.jpg') }}"
+                         alt="Suasana Masjidil Haram dan Ka'bah dengan Menara Jam Makkah"
+                         width="1200"
+                         height="1800"
+                         loading="lazy"
+                         decoding="async">
+                </figure>
             </div>
-        </div>
-    </section>
+        </section>
+    </div>
+
+    @push('scripts')
+        <script>
+            (function () {
+                const form = document.querySelector('[data-pp-tanya]');
+                if (!form) return;
+
+                const nomor = @json($waNumber);
+                const output = form.querySelector('[data-pp-pesan]');
+                const tombolKirim = form.querySelector('[data-pp-kirim]');
+                const penutup = 'Jumlah jamaah: ... orang. Rencana berangkat bulan: ...';
+
+                const susunPesan = () => {
+                    const topik = Array.from(form.querySelectorAll('input[type="checkbox"]:checked')).map((input) => input.value);
+                    let pesan;
+
+                    if (!topik.length) {
+                        pesan = 'Assalamu’alaikum, saya mau tanya paket umroh. ' + penutup;
+                    } else {
+                        const daftar = topik.length > 1
+                            ? topik.slice(0, -1).join(', ') + (topik.length > 2 ? ',' : '') + ' dan ' + topik[topik.length - 1]
+                            : topik[0];
+                        pesan = 'Assalamu’alaikum, saya mau tanya soal ' + daftar + '. ' + penutup;
+                    }
+
+                    if (output) output.textContent = pesan;
+                    if (tombolKirim) tombolKirim.href = 'https://wa.me/' + nomor + '?text=' + encodeURIComponent(pesan);
+                };
+
+                form.addEventListener('change', susunPesan);
+                susunPesan();
+            })();
+
+            // Tombol chat melayang disembunyikan saat CTA kontak sudah terlihat,
+            // agar tidak menutupi tombol WhatsApp di dalam halaman.
+            (function () {
+                const wa = document.querySelector('.pp-wa');
+                const contact = document.querySelector('.pp-contact');
+                if (!wa || !contact || !('IntersectionObserver' in window)) return;
+                new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        wa.classList.toggle('is-hidden', entry.isIntersecting);
+                    });
+                }, { rootMargin: '0px 0px -22% 0px' }).observe(contact);
+            })();
+        </script>
+    @endpush
 
 </x-layouts.main>

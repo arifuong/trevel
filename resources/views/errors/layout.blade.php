@@ -13,7 +13,7 @@
             min-height: 100vh;
             background: #ffffff;
             color: #0b1f17;
-            font-family: 'Plus Jakarta Sans', 'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
+            font-family: 'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
             -webkit-font-smoothing: antialiased;
         }
         .err-shell {

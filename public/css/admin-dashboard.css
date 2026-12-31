@@ -1,4 +1,3 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
 /* ==========================================================================
    Admin Dashboard â€” Fernly-inspired calm workspace, Zein Tour palette
@@ -38,7 +37,7 @@ body:has(.fy-dash) {
     --fy-deep: color-mix(in srgb, var(--fy-950) 55%, #000);
     --fy-swirl: color-mix(in srgb, var(--fy-400) 22%, transparent);
 
-    font-family: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     font-size: 15px;
     line-height: 1.45;
     color: var(--fy-foreground);

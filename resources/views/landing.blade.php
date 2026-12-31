@@ -11,157 +11,77 @@
          ════════════════════════════════════════ -->
     <section id="profil" class="section bg-white border-b border-border">
         <div class="container-page">
-
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-                
-                <!-- Kolom Kiri -->
                 <div data-reveal class="lg:col-span-6">
-                    <h2 class="display-2">
-                        Dua belas tahun melayani tamu Allah.
-                    </h2>
-
-                    <p class="lede mt-5">
+                    <h2 class="legalitas-title">Dua belas tahun melayani tamu Allah.</h2>
+                    <p class="legalitas-lead mt-6">
                         PT. Zein Internasional (Zeintour) didirikan pada 19 Oktober 2012 di Bandung oleh H. Zenal Abidin, dengan motivasi membangun dua kebaikan: kebaikan dunia dan akhirat.
                     </p>
-                    <p class="mt-4 text-sm leading-relaxed text-text-body">
+                    <p class="legalitas-lead mt-4">
                         Dari motivasi itu, Zeintour bertekad menjadi pelayan para tamu Allah — memudahkan persiapan keberangkatan, pelaksanaan ibadah di Tanah Suci, hingga kepulangan ke tanah air dengan ikhlas dan tawakal.
                     </p>
 
-                    <dl class="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 pt-4">
-                        <div class="tpl-folder-card tpl-hatch" data-tab="Berdiri">
-                            <dt class="sr-only">Berdiri</dt>
-                            <dd class="font-display text-2xl font-semibold text-text-main num">2012</dd>
-                        </div>
-                        <div class="tpl-folder-card tpl-hatch" data-tab="Izin PPIU">
-                            <dt class="sr-only">Izin PPIU</dt>
-                            <dd class="font-display text-xl font-semibold text-text-main num">U.255/2020</dd>
-                        </div>
-                        <div class="tpl-folder-card tpl-hatch" data-tab="Kantor">
-                            <dt class="sr-only">Kantor</dt>
-                            <dd class="font-display text-xl font-semibold text-text-main">Bandung Barat</dd>
-                        </div>
-                        <div class="tpl-folder-card tpl-hatch" data-tab="Layanan">
-                            <dt class="sr-only">Layanan</dt>
-                            <dd class="font-display text-xl font-semibold text-text-main">Umrah &amp; Haji</dd>
-                        </div>
-                    </dl>
-
                     <div class="mt-8 flex flex-wrap items-center gap-6">
-                        <a href="{{ route('profil') }}" class="btn btn-primary">
+                        <a href="{{ route('profil') }}" class="legalitas-link">
                             Profil lengkap
-                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
                         </a>
-
                         <div class="flex items-center gap-3 border-l border-border pl-6">
-                            <div class="flex h-9 w-9 items-center justify-center rounded-md bg-sage font-display text-xs font-semibold text-primary">
-                                ZA
-                            </div>
+                            <div class="flex h-9 w-9 items-center justify-center rounded-md bg-sage font-sans text-xs font-semibold text-black">ZA</div>
                             <div>
-                                <span class="block text-[10px] font-medium uppercase tracking-[0.12em] text-text-muted">Pimpinan</span>
-                                <span class="block font-display text-sm font-semibold text-text-main">H. Zenal Abidin, M.Si</span>
+                                <span class="faq-tpl__meta block m-0">Pimpinan</span>
+                                <span class="block font-sans text-sm font-semibold text-black">H. Zenal Abidin, M.Si</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Kolom Kanan (Video YouTube Embed Responsif 16:9 / Fallback) -->
                 <div data-reveal class="lg:col-span-6">
                     @php
                         $youtubeEmbedUrl = $company['youtube_embed_url'] ?? null;
                         $videoTitle = $company['video_title'] ?? 'Profil PT. Zein Internasional';
+                        $youtubeVideoId = $company['youtube_video_id'] ?? null;
+                        $thumbnail = $youtubeVideoId
+                            ? "https://img.youtube.com/vi/{$youtubeVideoId}/hqdefault.jpg"
+                            : ($company['hero_image_url'] ?? 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fm=webp&fit=crop&w=1280&q=75');
                     @endphp
 
                     @if(!empty($youtubeEmbedUrl))
-                        <div data-scroll-zoom class="relative rounded-2xl overflow-hidden shadow-xl border border-border aspect-video bg-ink"
-                             x-data="{ isPlaying: false }">
+                        <div data-scroll-zoom class="relative aspect-video overflow-hidden rounded-2xl border border-border bg-ink shadow-xl" x-data="{ isPlaying: false }">
                             <template x-if="!isPlaying">
-                                <div class="relative w-full h-full group cursor-pointer"
-                                     @click="isPlaying = true">
-                                    @php
-                                        $youtubeVideoId = $company['youtube_video_id'] ?? null;
-                                        $thumbnail = $youtubeVideoId 
-                                            ? "https://img.youtube.com/vi/{$youtubeVideoId}/hqdefault.jpg" 
-                                            : ($company['hero_image_url'] ?? 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fm=webp&fit=crop&w=1280&q=75');
-                                    @endphp
-                                    <img src="{{ $thumbnail }}" 
-                                         alt="{{ $videoTitle }}" 
-                                         width="640" 
-                                         height="360" 
-                                         loading="lazy" 
-                                         decoding="async" 
-                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
-                                    
-                                    <!-- Ink-tinted dark overlay -->
-                                    <div class="absolute inset-0 bg-dark/45 group-hover:bg-dark/30 transition-colors"></div>
-
-                                    <!-- Video Title Badge at Top -->
-                                    <div class="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none z-10">
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[11px] font-semibold text-white bg-dark/70 backdrop-blur-sm border border-white/20">
-                                            <svg class="w-3.5 h-3.5 text-accent fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                                            <span>Video Profil</span>
-                                        </span>
-                                    </div>
-
-                                    <!-- YouTube Play Button in Center -->
-                                    <div class="absolute inset-0 flex items-center justify-center z-10">
-                                        <button type="button" 
-                                                class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-dark/90 text-white flex items-center justify-center shadow-xl group-hover:scale-110 group-hover:bg-primary active:scale-95 transition-all duration-200 border border-white/40 backdrop-blur-sm focus:outline-none cursor-pointer"
-                                                aria-label="Putar video {{ $videoTitle }}">
-                                            <svg class="w-7 h-7 sm:w-8 sm:h-8 fill-current ml-1" viewBox="0 0 24 24">
-                                                <path d="M8 5v14l11-7z"/>
-                                            </svg>
+                                <div class="group relative h-full w-full cursor-pointer" @click="isPlaying = true">
+                                    <img src="{{ $thumbnail }}" alt="{{ $videoTitle }}" width="640" height="360" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105">
+                                    <div class="absolute inset-0 bg-dark/45 transition-colors group-hover:bg-dark/30"></div>
+                                    <span class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-sm border border-white/20 bg-dark/70 px-2.5 py-1 text-[11px] font-semibold text-white">
+                                        <svg class="h-3.5 w-3.5 fill-current text-accent" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                                        Video Profil
+                                    </span>
+                                    <div class="absolute inset-0 z-10 flex items-center justify-center">
+                                        <button type="button" class="flex h-16 w-16 items-center justify-center rounded-full border border-white/40 bg-dark/90 text-white shadow-xl transition-all duration-200 group-hover:scale-110 group-hover:bg-primary sm:h-20 sm:w-20" aria-label="Putar video {{ $videoTitle }}">
+                                            <svg class="ml-1 h-7 w-7 fill-current sm:h-8 sm:w-8" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                                         </button>
                                     </div>
-
-                                    <!-- Bottom duration/hint label -->
-                                    <div class="absolute bottom-4 inset-x-4 flex items-center justify-center pointer-events-none z-10">
-                                        <span class="text-xs font-medium text-white/90 bg-dark/65 px-3 py-1 rounded-sm backdrop-blur-sm">
-                                            Klik untuk Memutar Video
-                                        </span>
-                                    </div>
+                                    <span class="absolute inset-x-4 bottom-4 z-10 flex justify-center text-xs font-medium text-white/90">
+                                        <span class="rounded-sm bg-dark/65 px-3 py-1">Klik untuk Memutar Video</span>
+                                    </span>
                                 </div>
                             </template>
-                            
                             <template x-if="isPlaying">
-                                <iframe
-                                    src="{{ $youtubeEmbedUrl }}{{ str_contains($youtubeEmbedUrl, '?') ? '&' : '?' }}autoplay=1&rel=0"
-                                    title="{{ $videoTitle }}"
-                                    frameborder="0"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                    allowfullscreen
-                                    class="w-full h-full rounded-2xl"
-                                ></iframe>
+                                <iframe src="{{ $youtubeEmbedUrl }}{{ str_contains($youtubeEmbedUrl, '?') ? '&' : '?' }}autoplay=1&rel=0" title="{{ $videoTitle }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen class="h-full w-full rounded-2xl"></iframe>
                             </template>
                         </div>
                     @else
-                        <!-- Fallback: Placeholder Gambar jika link YouTube belum diisi -->
-                        <div class="relative rounded-2xl overflow-hidden shadow-lg border border-border aspect-video bg-sage">
-                            <img src="https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fm=webp&fit=crop&w=600&q=75" 
-                                 alt="Pelataran Masjid Nabawi Madinah" 
-                                 width="600"
-                                 height="450"
-                                 loading="lazy"
-                                 decoding="async"
-                                 class="w-full h-full object-cover">
-                            
-                            <!-- Lapisan Gelap -->
+                        <div class="relative aspect-video overflow-hidden rounded-2xl border border-border bg-sage shadow-lg">
+                            <img src="https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fm=webp&fit=crop&w=600&q=75" alt="Pelataran Masjid Nabawi Madinah" width="600" height="450" loading="lazy" decoding="async" class="h-full w-full object-cover">
                             <div class="absolute inset-0 bg-black/15"></div>
-
-                            <!-- Tombol Putar Video Bulat -->
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <button type="button"
-                                        onclick="openLightbox('https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fm=webp&fit=crop&w=1200&q=85', 'Dokumentasi Manasik & Perjalanan Jamaah PT. Zein Internasional')"
-                                        class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary/90 text-white flex items-center justify-center shadow-2xl hover:scale-105 transition-transform duration-200 cursor-pointer border-2 border-white/40 backdrop-blur-sm"
-                                        aria-label="Putar video dokumentasi">
-                                    <svg class="w-6 h-6 sm:w-8 sm:h-8 fill-current ml-1" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                <button type="button" onclick="openLightbox('https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fm=webp&fit=crop&w=1200&q=85', 'Dokumentasi Manasik & Perjalanan Jamaah PT. Zein Internasional')" class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white/40 bg-primary/90 text-white shadow-2xl transition-transform duration-200 hover:scale-105 sm:h-20 sm:w-20" aria-label="Putar video dokumentasi">
+                                    <svg class="ml-1 h-6 w-6 fill-current sm:h-8 sm:w-8" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                                 </button>
                             </div>
                         </div>
                     @endif
                 </div>
-
             </div>
-
         </div>
     </section>
 
@@ -174,21 +94,22 @@
 
             <div class="landing-packages" data-package-carousel data-reveal>
                 <div class="landing-packages-heading">
-                    <div class="text-center">
+                    <div class="landing-packages-headmain">
                         <p class="eyebrow">Program terbaru</p>
-                        <h2 class="display-2 mt-3">Paket Umroh</h2>
-                        <p class="mt-3 text-sm leading-relaxed text-text-body">
-                            Pilih jadwal keberangkatan terdekat bersama PT. Zein Internasional.
-                        </p>
+                        <h2 class="landing-packages-title">Paket Umroh</h2>
                     </div>
-                    <div class="landing-carousel-controls" aria-label="Kontrol paket">
-                        <button type="button" data-carousel-prev aria-label="Paket sebelumnya">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/></svg>
-                        </button>
-                        <button type="button" data-carousel-next aria-label="Paket berikutnya">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
-                        </button>
+                    <div class="landing-packages-headside">
+                        <p class="landing-packages-lead">Pilih jadwal keberangkatan terdekat bersama PT. Zein Internasional.</p>
+                        <a class="landing-packages-link" href="{{ route('paket') }}">Lihat semua paket umroh</a>
                     </div>
+                </div>
+                <div class="landing-carousel-controls" aria-label="Kontrol paket">
+                    <button type="button" data-carousel-prev aria-label="Paket sebelumnya">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                    <button type="button" data-carousel-next aria-label="Paket berikutnya">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
+                    </button>
                 </div>
 
                 <div class="landing-packages-track" data-carousel-track tabindex="0" aria-label="Daftar paket umroh. Geser untuk melihat paket lainnya.">
@@ -260,220 +181,315 @@
                     <div class="landing-carousel-pagination" data-carousel-pagination aria-label="Pilih posisi paket"></div>
                 @endif
 
-                <div class="landing-packages-cta">
-                    <a href="{{ route('paket') }}">Lihat Semua Paket Umroh <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-                </div>
             </div>
 
         </div>
     </section>
 
 
-    <!-- ════════════════════════════════════════
+            <!-- ════════════════════════════════════════
          4. SECTION 2 — LEGALITAS & SERTIFIKASI
+         Disamakan persis dengan section "Empat keberangkatan, dari yang terdekat"
          ════════════════════════════════════════ -->
-    <section id="legalitas" class="section legalitas-section relative overflow-hidden scroll-mt-24">
-        <div class="legalitas-bg" aria-hidden="true">
-            <img src="https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=1600&h=1000&q=75"
-                 srcset="https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=800&h=500&q=70 800w,
-                         https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=1200&h=750&q=72 1200w,
-                         https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=1600&h=1000&q=75 1600w"
-                 sizes="100vw"
-                 alt=""
-                 width="1600" height="1000"
-                 loading="lazy" decoding="async">
-        </div>
-        <div class="legalitas-overlay" aria-hidden="true"></div>
-        <div class="legalitas-clouds" aria-hidden="true">
-            <span class="legalitas-cloud legalitas-cloud--1"></span>
-            <span class="legalitas-cloud legalitas-cloud--2"></span>
-            <span class="legalitas-cloud legalitas-cloud--3"></span>
-        </div>
-        <div class="legalitas-mist" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
-        </div>
+    <section id="legalitas" class="section legalitas-section relative scroll-mt-24">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <linearGradient id="kuningan" x1="0" y1="0" x2="0.6" y2="1">
+                <stop offset="0" stop-color="#f6fbc4"/>
+                <stop offset="0.5" stop-color="#b7d13c"/>
+                <stop offset="1" stop-color="#7f9a20"/>
+            </linearGradient>
+        </defs>
+    </svg>
 
-        <div class="relative z-10 container-page">
+        <div class="container-page">
 
             <div data-reveal class="legalitas-head">
-                <p class="legalitas-eyebrow">
-                    <span class="legalitas-eyebrow-line" aria-hidden="true"></span>
-                    Legalitas &amp; Perizinan Resmi
-                </p>
-                <h2 class="display-2 legalitas-title">
-                    Terdaftar Resmi di Kementerian Agama RI
-                </h2>
-                <p class="legalitas-subtitle">
-                    Keamanan dan kepastian keberangkatan Anda terjamin dengan izin operasional resmi dan akreditasi A.
-                </p>
+                <h2 class="legalitas-title">Terdaftar Resmi di Kementerian Agama RI</h2>
+                <div class="legalitas-head-side">
+                    <p class="legalitas-lead">
+                        Keamanan dan kepastian keberangkatan Anda terjamin dengan izin operasional resmi dan akreditasi A. Cocokkan nama PT dan nomor izin di aplikasi SatuHaji sebelum membayar.
+                    </p>
+                    <a class="legalitas-link" href="{{ route('legalitas') }}">
+                        Lihat Dokumen SK &amp; Prinsip 5 Pasti Umrah
+                    </a>
+                </div>
             </div>
 
-            <div data-reveal-stagger="90" class="legalitas-grid">
-                @foreach($legalities as $legality)
-                    <article data-reveal-child class="legalitas-card">
-                        <div class="legalitas-card-top">
-                            <span class="legalitas-badge">{{ $legality['badge'] }}</span>
-                            <span class="legalitas-seal" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
-                            </span>
-                        </div>
-                        <h3 class="legalitas-card-title">{{ $legality['title'] }}</h3>
-                        <p class="legalitas-card-number">{{ $legality['number'] }}</p>
-                        <p class="legalitas-card-desc">{{ $legality['description'] }}</p>
-                        <div class="legalitas-card-foot">
-                            <span class="legalitas-card-status">
-                                <span class="legalitas-dot" aria-hidden="true"></span>
-                                Terverifikasi
-                            </span>
-                            <svg class="legalitas-card-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15 15 5m0 0H7m8 0v8" /></svg>
+            @php
+                $legalFoto = [
+                    ['id' => '1565019001609-0e34a6a22189', 'alt' => 'Ka’bah dikelilingi jamaah yang sedang tawaf'],
+                    ['id' => '1591604129939-f1efa4d9f7fa', 'alt' => 'Suasana Masjidil Haram di Makkah'],
+                    ['id' => '1575101261474-5cb5653bb416', 'alt' => 'Masjid Nabawi di bawah langit biru'],
+                    ['id' => '1497366754035-f200968a6e72', 'alt' => 'Ruang kantor perusahaan'],
+                    ['id' => '1450101499163-c8848c66ca85', 'alt' => 'Penandatanganan dokumen resmi'],
+                    ['id' => '1450101499163-c8848c66ca85', 'alt' => 'Dokumen akta pendirian perusahaan'],
+                    ['id' => '1554224155-6726b3ff858f', 'alt' => 'Dokumen administrasi dan perpajakan'],
+                    ['id' => '1488646953014-85cb44e25828', 'alt' => 'Perjalanan wisata dengan pesawat'],
+                ];
+                $legalTone = [1, 2, 4, 3, 5];
+            @endphp
+
+            <div class="legalitas-folders" data-legal-folders>
+                @foreach($legalities as $i => $legality)
+                    @php
+                        $foto = $legalFoto[$i % count($legalFoto)];
+                        $lowerTitle = strtolower($legality['title'] . ' ' . $legality['badge']);
+                        if (str_contains($lowerTitle, 'ppiu') || (str_contains($lowerTitle, 'kemenag') && $i === 0)) {
+                            $foto = $legalFoto[0];
+                        } elseif (str_contains($lowerTitle, 'pihk')) {
+                            $foto = $legalFoto[1];
+                        } elseif (str_contains($lowerTitle, 'akreditasi')) {
+                            $foto = $legalFoto[2];
+                        } elseif (str_contains($lowerTitle, 'nib')) {
+                            $foto = $legalFoto[3];
+                        } elseif (str_contains($lowerTitle, 'menkumham')) {
+                            $foto = $legalFoto[4];
+                        } elseif (str_contains($lowerTitle, 'notaris') || str_contains($lowerTitle, 'akta')) {
+                            $foto = $legalFoto[5];
+                        } elseif (str_contains($lowerTitle, 'pajak') || str_contains($lowerTitle, 'npwp')) {
+                            $foto = $legalFoto[6];
+                        } elseif (str_contains($lowerTitle, 'pariwisata') || str_contains($lowerTitle, 'usaha')) {
+                            $foto = $legalFoto[7];
+                        }
+                        preg_match('/\b(19|20)\d{2}\b/', $legality['number'], $tahunMatch);
+                        $tahun = $tahunMatch[0] ?? 'Resmi';
+                    @endphp
+
+                    <article class="legalitas-folder tone-{{ $legalTone[$i % 5] }}" data-legal-folder>
+                        <div class="legalitas-folder__in">
+                            <h3 class="legalitas-folder__tab">{{ $legality['badge'] }}</h3>
+                            <div class="legalitas-folder__body">
+                                <figure class="legalitas-folder__photo">
+                                    <img src="https://images.unsplash.com/photo-{{ $foto['id'] }}?auto=format&fit=crop&w=1200&q=70"
+                                         alt="{{ $foto['alt'] }}"
+                                         width="1200" height="675" loading="lazy" decoding="async">
+                                </figure>
+                                <div class="legalitas-potong">
+                                    <span class="legalitas-fil legalitas-fil--tl" aria-hidden="true"></span>
+                                    <span class="legalitas-fil legalitas-fil--br" aria-hidden="true"></span>
+
+                                    <p class="legalitas-folder__lead">{{ $legality['title'] }}</p>
+
+                                    <p class="legalitas-folder__meta">
+                                        <span class="legalitas-folder__num">{{ $tahun }}</span>
+                                        <span>tahun terbit,<br>dokumen resmi</span>
+                                    </p>
+
+                                    <dl class="legalitas-data">
+                                        <div><dt>Nomor</dt><dd>{{ $legality['number'] }}</dd></div>
+                                        <div><dt>Kategori</dt><dd>{{ $legality['badge'] }}</dd></div>
+                                        <div><dt>Status</dt><dd>Terverifikasi</dd></div>
+                                    </dl>
+
+                                    <p class="legalitas-folder__desc">{{ $legality['description'] }}</p>
+
+                                    <div class="legalitas-ajak">
+                                        <a class="legalitas-btn" href="{{ route('legalitas') }}">
+                                            Lihat dokumen
+                                            <svg viewBox="0 0 40 40" aria-hidden="true">
+                                                <path class="legalitas-btn__bintang" d="m20 1.5 5.4 5.4h7.7v7.7L38.5 20l-5.4 5.4v7.7h-7.7L20 38.5l-5.4-5.4H6.9v-7.7L1.5 20l5.4-5.4V6.9h7.7z"/>
+                                                <path class="legalitas-btn__ikon" d="M12.5 20h14.5M21 14l6 6-6 6"/>
+                                            </svg>
+                                        </a>
+                                        <span>Terverifikasi</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </article>
                 @endforeach
             </div>
 
-            <div class="legalitas-cta">
-                <a href="{{ route('legalitas') }}" class="legalitas-cta-btn">
-                    <span>Lihat Dokumen SK &amp; Prinsip 5 Pasti Umrah</span>
-                    <span class="legalitas-cta-icon" aria-hidden="true">
-                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 10h12m-5-5 5 5-5 5" /></svg>
-                    </span>
-                </a>
-            </div>
-
         </div>
     </section>
 
+    <script>
+    (() => {
+        const box = document.querySelector('[data-legal-folders]');
+        if (!box) return;
+        const items = [...box.querySelectorAll('.legalitas-folder')];
+        const n = items.length;
+        items.forEach((f, i) => {
+            f.style.setProperty('--i', i);
+            f.style.setProperty('--p', n > 1 ? (i / (n - 1)).toFixed(3) : 0);
+        });
+        const size = () => items.forEach(f => f.style.setProperty('--h', f.offsetHeight + 'px'));
+        size();
+        addEventListener('resize', size);
+        if (window.ResizeObserver) new ResizeObserver(size).observe(box);
+
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) return;
+        let ticking = false;
+        const update = () => {
+            ticking = false;
+            const vh = innerHeight;
+            if (vh <= 700) {
+                items.forEach(f => {
+                    const inner = f.querySelector('.legalitas-folder__in');
+                    const body = f.querySelector('.legalitas-folder__body');
+                    if (inner) inner.style.transform = '';
+                    if (body) body.style.setProperty('--dim', '0');
+                });
+                return;
+            }
+            items.forEach((f, i) => {
+                const next = items[i + 1];
+                if (!next) return;
+                const inner = f.querySelector('.legalitas-folder__in');
+                const body = f.querySelector('.legalitas-folder__body');
+                if (!inner) return;
+                const t = next.getBoundingClientRect().top;
+                const target = parseFloat(getComputedStyle(next).top) || 0;
+                const p = Math.max(0, Math.min(1, (vh - t) / Math.max(1, vh - target)));
+                inner.style.transform = p > 0 ? 'scale(' + (1 - 0.045 * p).toFixed(4) + ')' : '';
+                if (body) body.style.setProperty('--dim', (p * 0.3).toFixed(3));
+            });
+        };
+        const onScroll = () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(update);
+        };
+        addEventListener('scroll', onScroll, { passive: true });
+        addEventListener('resize', onScroll);
+        update();
+    })();
+    </script>
+
 
     <!-- ════════════════════════════════════════
-         SECTION — AUTHORIZED / SERTIFIKASI & OTORISASI
+         5. ALUR PENDAFTARAN — Gaya template "Dari chat sampai berangkat"
          ════════════════════════════════════════ -->
-    <section id="authorized" class="py-10 sm:py-12 bg-white border-b border-border scroll-mt-24 overflow-hidden">
+    <section id="skema-pendaftaran" class="process-tpl relative scroll-mt-24">
         <div class="container-page">
-            <div data-reveal class="text-center max-w-2xl mx-auto mb-6">
-                <h2 class="display-2 text-2xl sm:text-3xl">Tersertifikasi dan terotorisasi resmi</h2>
-                <p class="text-xs sm:text-sm text-text-body mt-2 leading-relaxed">
-                    Perusahaan kami sudah tersertifikasi dan diotorisasi oleh lembaga-lembaga resmi berikut.
-                </p>
-            </div>
 
-            <div class="flex items-center gap-3 sm:gap-4 mb-4">
-                <span class="h-px flex-1 bg-gradient-to-r from-transparent to-border-strong"></span>
-                <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted whitespace-nowrap">
-                    Legalitas &amp; Akreditasi Resmi
-                </span>
-                <span class="h-px flex-1 bg-gradient-to-l from-transparent to-border-strong"></span>
-            </div>
-        </div>
-
-        <div class="relative w-full overflow-hidden">
-            <div class="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-24 bg-gradient-to-r from-white to-transparent z-10"></div>
-            <div class="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-24 bg-gradient-to-l from-white to-transparent z-10"></div>
-
-            <div class="flex w-max py-1" style="animation: tpl-marquee 85s linear infinite;" onmouseenter="this.style.animationPlayState='paused'" onmouseleave="this.style.animationPlayState='running'">
-                @php
-                    $authRepeat = max(3, (int) ceil(12 / max(1, count($authorized))));
-                @endphp
-                @for($copy = 0; $copy < 2; $copy++)
-                    <div class="flex items-center gap-3 sm:gap-4 pr-3 sm:pr-4 shrink-0" @if($copy === 1) aria-hidden="true" @endif>
-                        @for($r = 0; $r < $authRepeat; $r++)
-                            @foreach($authorized as $auth)
-                                <div title="{{ $auth['name'] }}" class="group w-36 sm:w-44 h-16 sm:h-20 px-4 py-2.5 rounded-xl bg-white border border-border shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200 flex items-center justify-center shrink-0">
-                                    <img src="{{ asset($auth['logo']) }}"
-                                         alt="{{ $copy === 0 && $r === 0 ? $auth['name'] : '' }}"
-                                         width="140"
-                                         height="56"
-                                         loading="lazy"
-                                         decoding="async"
-                                         class="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105">
-                                </div>
-                            @endforeach
-                        @endfor
-                    </div>
-                @endfor
-            </div>
-        </div>
-    </section>
-
-
-    <!-- ════════════════════════════════════════
-         SECTION — PARTNERSHIP (MITRA KERJA SAMA)
-         ════════════════════════════════════════ -->
-    <section id="partnership" class="pt-10 pb-6 sm:pt-12 sm:pb-7 bg-white border-b border-border scroll-mt-24 overflow-hidden">
-        <div class="container-page">
-            <div data-reveal class="text-center max-w-2xl mx-auto mb-6">
-                <h2 class="display-2 text-2xl sm:text-3xl">Hotel, maskapai, dan bank mitra</h2>
-                <p class="text-xs sm:text-sm text-text-body mt-2 leading-relaxed">
-                    Kami bekerja sama dengan yang terbaik. Kami bangga dengan mitra kami, yang bekerja bersama untuk memberikan layanan yang terbaik.
-                </p>
-            </div>
-
-            <div class="flex items-center gap-3 sm:gap-4 mb-4">
-                <span class="h-px flex-1 bg-gradient-to-r from-transparent to-border-strong"></span>
-                <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted whitespace-nowrap">
-                    Hotel, Maskapai &amp; Bank Mitra
-                </span>
-                <span class="h-px flex-1 bg-gradient-to-l from-transparent to-border-strong"></span>
-            </div>
-        </div>
-
-        @php
-            $allPartners = array_merge(
-                $partners['hotel']['items'] ?? [],
-                $partners['airlines']['items'] ?? [],
-                $partners['bank']['items'] ?? []
-            );
-            $partnerRepeat = max(2, (int) ceil(14 / max(1, count($allPartners))));
-        @endphp
-
-        <div class="relative w-full overflow-hidden">
-            <div class="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-24 bg-gradient-to-r from-white to-transparent z-10"></div>
-            <div class="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-24 bg-gradient-to-l from-white to-transparent z-10"></div>
-
-            <div class="flex w-max py-1"
-                 style="animation: tpl-marquee 95s linear infinite reverse;"
-                 onmouseenter="this.style.animationPlayState='paused'"
-                 onmouseleave="this.style.animationPlayState='running'">
-                @for($copy = 0; $copy < 2; $copy++)
-                    <div class="flex items-center gap-3 sm:gap-4 pr-3 sm:pr-4 shrink-0" @if($copy === 1) aria-hidden="true" @endif>
-                        @for($r = 0; $r < $partnerRepeat; $r++)
-                            @foreach($allPartners as $item)
-                                <div title="{{ $item['name'] }}" class="group w-36 sm:w-44 h-16 sm:h-20 px-4 py-2.5 rounded-xl bg-white border border-border shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200 flex items-center justify-center shrink-0">
-                                    <img src="{{ asset($item['logo']) }}"
-                                         alt="{{ $copy === 0 && $r === 0 ? $item['name'] : '' }}"
-                                         width="140"
-                                         height="56"
-                                         loading="lazy"
-                                         decoding="async"
-                                         class="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105">
-                                </div>
-                            @endforeach
-                        @endfor
-                    </div>
-                @endfor
-            </div>
-        </div>
-    </section>
-
-
-    <!-- ════════════════════════════════════════
-         5. ALUR PENDAFTARAN (Skema Pendaftaran)
-         ════════════════════════════════════════ -->
-    <section id="skema-pendaftaran" class="bg-white border-b border-border scroll-mt-24">
-        <!-- Journey timeline: mengalir vertikal di mobile/tablet, bergeser ke samping mengikuti scroll di desktop -->
-        <div class="tpl-journey" data-journey>
-            <div class="tpl-journey-viewport">
-                <div class="container-page">
-                    <h2 data-reveal class="display-2 tpl-journey-heading">Tujuh tahap menuju Tanah Suci</h2>
+            <div data-reveal class="process-tpl__head">
+                <div class="process-tpl__copy">
+                    <h2 class="process-tpl__title">Tujuh tahap menuju Tanah Suci</h2>
+                    <p class="process-tpl__lead">
+                        Konsultasi paket, dokumen, pembayaran, hingga keberangkatan — semua tahap dibimbing admin dan konsultan resmi Zeintour.
+                    </p>
+                    <a class="legalitas-btn process-tpl__cta" href="https://wa.me/{{ $company['whatsapp'] }}?text={{ urlencode('Assalamualaikum, saya ingin konsultasi paket umrah Zeintour.') }}" target="_blank" rel="noopener">
+                        <span>Mulai dari chat</span>
+                        <svg viewBox="0 0 40 40" aria-hidden="true">
+                            <path class="legalitas-btn__bintang" d="m20 1.5 5.4 5.4h7.7v7.7L38.5 20l-5.4 5.4v7.7h-7.7L20 38.5l-5.4-5.4H6.9v-7.7L1.5 20l5.4-5.4V6.9h7.7z"/>
+                            <path class="legalitas-btn__ikon" d="M28.5 19.5a8.5 8.5 0 0 1-12.4 7L11.5 28l1.4-4.4a8.5 8.5 0 1 1 15.6-4.1z"/>
+                        </svg>
+                    </a>
                 </div>
-
-                <div class="tpl-journey-track" data-journey-track>
-                    <x-stepper :steps="$registrationSteps" />
-                </div>
+                <figure class="process-tpl__photo">
+                    <img src="{{ asset('images/steps/green-dome.avif') }}"
+                         alt="Kubah hijau Masjid Nabawi dilihat dari balik pagar"
+                         width="1200" height="900" loading="lazy" decoding="async">
+                </figure>
             </div>
+
+            @php
+                $journeySteps = [
+                    [
+                        'time' => 'Hari ini',
+                        'title' => 'Pilih Paket dan Konsultasi',
+                        'text' => 'Tentukan paket umrah atau haji khusus sesuai kebutuhan.',
+                    ],
+                    [
+                        'time' => 'Setelah cocok',
+                        'title' => 'Penyerahan Dokumen',
+                        'text' => 'Maks. 1 bulan pra-berangkat.',
+                    ],
+                    [
+                        'time' => 'Setelah dokumen',
+                        'title' => 'DP Rp 10 juta per orang',
+                        'text' => 'Ke rekening atas nama PT, lalu Anda menerima kuitansi.',
+                    ],
+                    [
+                        'time' => 'Setelah DP',
+                        'title' => 'Penerimaan Perlengkapan Ibadah',
+                        'text' => 'Menerima perlengkapan umrah.',
+                    ],
+                    [
+                        'time' => 'Setelah perlengkapan lengkap',
+                        'title' => 'Bimbingan Manasik',
+                        'text' => 'Mendapatkan informasi detail tentang keberangkatan.',
+                    ],
+                    [
+                        'time' => 'Setelah bimbingan manasik',
+                        'title' => 'Pelunasan',
+                        'text' => 'Pelunasan biaya paket diselesaikan paling lambat 40 hari sebelum keberangkatan.',
+                    ],
+                    [
+                        'time' => 'Hari keberangkatan',
+                        'title' => 'Berangkat Menuju Baitullah',
+                        'text' => 'Berkumpul sesuai jadwal, lalu berangkat bersama rombongan dan pembimbing.',
+                    ],
+                ];
+            @endphp
+
+            <ol class="process-tpl__steps" data-process-steps data-reveal-stagger="80">
+                <li class="process-tpl__unta" aria-hidden="true"></li>
+                <li class="process-tpl__tujuan" aria-hidden="true">
+                    <img src="{{ asset('images/steps/kabah.avif') }}" alt="" width="900" height="750" loading="lazy" decoding="async">
+                </li>
+                @foreach($journeySteps as $i => $step)
+                    <li data-reveal-child class="process-tpl__step">
+                        <span class="process-tpl__dot" aria-hidden="true"></span>
+                        <p class="process-tpl__time">{{ $step['time'] }}</p>
+                        <h3 class="process-tpl__step-title">{{ $step['title'] }}</h3>
+                        <p class="process-tpl__step-text">{{ $step['text'] }}</p>
+                    </li>
+                @endforeach
+            </ol>
+
         </div>
     </section>
+
+    <script>
+    (() => {
+        const list = document.querySelector('[data-process-steps]');
+        if (!list) return;
+        const steps = [...list.querySelectorAll('.process-tpl__step')];
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const setProgress = (p) => {
+            list.style.setProperty('--prog', p.toFixed(3));
+            steps.forEach((step, i) => {
+                const mark = steps.length > 1 ? i / (steps.length - 1) : 0;
+                step.classList.toggle('is-on', p >= mark - 0.01);
+            });
+        };
+        if (reduce) {
+            setProgress(1);
+            return;
+        }
+        list.classList.add('is-progress-ready');
+        let ticking = false;
+        let walkTimer;
+        const update = () => {
+            ticking = false;
+            const r = list.getBoundingClientRect();
+            const vh = innerHeight;
+            const narrow = innerWidth <= 1023;
+            let p;
+            if (narrow) {
+                p = (vh * 0.75 - r.top) / Math.max(1, r.height + vh * 0.15);
+            } else {
+                p = (vh * 0.8 - r.top) / (vh * 0.45);
+            }
+            setProgress(Math.min(1, Math.max(0, p)));
+            list.classList.add('is-jalan');
+            clearTimeout(walkTimer);
+            walkTimer = setTimeout(() => list.classList.remove('is-jalan'), 220);
+        };
+        const onScroll = () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(update);
+        };
+        addEventListener('scroll', onScroll, { passive: true });
+        addEventListener('resize', onScroll);
+        update();
+    })();
+    </script>
 
 
     <!-- ═══════════════════════════════════════════════════════════════
@@ -493,98 +509,55 @@
         <!-- ════════════════════════════════════════
              6. SKEMA PERJALANAN (Udara & Darat)
              ════════════════════════════════════════ -->
-        <section id="skema-perjalanan" class="section !pb-6 sm:!pb-8 relative z-10 scroll-mt-24">
+        <section id="skema-perjalanan" class="plans-tpl relative scroll-mt-24">
             <div class="container-page">
 
-            <div data-reveal class="journey-head">
-                <img class="journey-watermark" src="{{ asset('images/logo-zein-white.webp') }}" alt="" aria-hidden="true" loading="lazy">
-                <div class="journey-icon">
-                    <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
+                <div data-reveal class="plans-tpl__head">
+                    <h2 class="plans-tpl__title">Udara dan darat, satu standar layanan</h2>
+                    <p class="plans-tpl__lead">
+                        Standar layanan transportasi lengkap mulai dari bandara keberangkatan dan kedatangan hingga armada di Tanah Suci.
+                    </p>
                 </div>
-                <div class="journey-head-text">
-                    <h2>Udara dan darat, satu standar layanan</h2>
-                    <p>Standar layanan transportasi lengkap mulai dari bandara keberangkatan dan kedatangan hingga armada di Tanah Suci.</p>
+
+                <div class="plans-tpl__grid">
+                    <!-- TRANSPORTASI UDARA -->
+                    <article data-reveal class="plan-tpl plan-tpl--main">
+                        <p class="plan-tpl__tab">Transportasi Udara</p>
+                        <div class="plan-tpl__price">
+                            <span class="plan-tpl__num">4</span>
+                            <span class="plan-tpl__per">Di Bandara Keberangkatan dan Kedatangan</span>
+                            <div class="plan-tpl__koper" aria-hidden="true">
+                                <img src="{{ asset('images/steps/koper.avif') }}" alt="" width="290" height="369" loading="lazy" decoding="async">
+                            </div>
+                        </div>
+                        <ul class="plan-tpl__list">
+                            <li><span>Jamaah didampingi oleh tour leader dari Indonesia.</span></li>
+                            <li><span>Jamaah dijemput oleh petugas handling di bandara Jeddah atau Madinah.</span></li>
+                            <li><span>Bagasi diangkut oleh porter yang telah disiapkan oleh petugas handling.</span></li>
+                            <li><span>Jamaah diberikan makanan berupa catering/snack.</span></li>
+                        </ul>
+                    </article>
+
+                    <!-- TRANSPORTASI DARAT -->
+                    <article data-reveal class="plan-tpl">
+                        <div class="plan-tpl__intip" aria-hidden="true">
+                            <img class="plan-tpl__bus" src="{{ asset('images/steps/bus-coach.png') }}" alt="" width="700" height="354" loading="lazy" decoding="async">
+                        </div>
+                        <h3 class="plan-tpl__name">Transportasi Darat</h3>
+                        <div class="plan-tpl__price">
+                            <span class="plan-tpl__num">3</span>
+                            <span class="plan-tpl__per">Bus Syariah Kinglong &amp; Mercedes Benz (49 Seat)</span>
+                        </div>
+                        <ul class="plan-tpl__list">
+                            <li><span>Disediakan Bus Syariah jenis <strong>Kinglong &amp; Mercedes Benz</strong> dengan kapasitas <strong>49 seat</strong>, full AC dan memiliki toilet di dalamnya untuk mengantar jamaah ke hotel, tempat ibadah dan tempat-tempat ziarah.</span></li>
+                            <li><span>Disediakan snack pada setiap perjalanan.</span></li>
+                            <li><span>Didampingi Muthawif / Guide yang berpengalaman.</span></li>
+                        </ul>
+                    </article>
                 </div>
+
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
-                <!-- TRANSPORTASI UDARA -->
-                <article data-reveal class="journey-card">
-                    <div class="journey-card-head">
-                        <img class="journey-watermark" src="{{ asset('images/logo-zein-white.webp') }}" alt="" aria-hidden="true" loading="lazy">
-                        <div class="journey-icon">
-                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49c.15.26.42.42.7.42.08 0 .16-.01.24-.03l5.66-1.53 4.35-1.16 3.93-1.06c.81-.23 1.28-1.05 1.07-1.85z"/></svg>
-                        </div>
-                        <div>
-                            <span class="journey-kicker">Transportasi</span>
-                            <h3 class="font-display text-lg font-semibold text-text-main">Transportasi udara</h3>
-                        </div>
-                    </div>
-
-                    <div class="journey-body">
-                        <div class="journey-sub">
-                            <h4>Di Bandara Keberangkatan dan Kedatangan</h4>
-                        </div>
-
-                        <ul class="journey-list">
-                            <li class="journey-item">
-                                <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                                <span class="journey-item-text">Jamaah didampingi oleh tour leader dari Indonesia.</span>
-                            </li>
-                            <li class="journey-item">
-                                <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                                <span class="journey-item-text">Jamaah dijemput oleh petugas handling di bandara Jeddah atau Madinah.</span>
-                            </li>
-                            <li class="journey-item">
-                                <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                                <span class="journey-item-text">Bagasi diangkut oleh porter yang telah disiapkan oleh petugas handling.</span>
-                            </li>
-                            <li class="journey-item">
-                                <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                                <span class="journey-item-text">Jamaah diberikan makanan berupa catering/snack.</span>
-                            </li>
-                        </ul>
-                    </div>
-                </article>
-
-                <!-- TRANSPORTASI DARAT -->
-                <article data-reveal class="journey-card">
-                    <div class="journey-card-head">
-                        <img class="journey-watermark" src="{{ asset('images/logo-zein-white.webp') }}" alt="" aria-hidden="true" loading="lazy">
-                        <div class="journey-icon">
-                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" /></svg>
-                        </div>
-                        <div>
-                            <span class="journey-kicker">Transportasi</span>
-                            <h3 class="font-display text-lg font-semibold text-text-main">Transportasi darat</h3>
-                        </div>
-                    </div>
-
-                    <div class="journey-body">
-                        <div class="journey-sub">
-                            <h4>Bus Syariah Kinglong &amp; Mercedes Benz (49 Seat)</h4>
-                        </div>
-
-                        <ul class="journey-list">
-                            <li class="journey-item">
-                                <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                                <span class="journey-item-text">Disediakan Bus Syariah jenis <strong>Kinglong &amp; Mercedes Benz</strong> dengan kapasitas <strong>49 seat</strong>, full AC dan memiliki toilet di dalamnya untuk mengantar jamaah ke hotel, tempat ibadah dan tempat-tempat ziarah.</span>
-                            </li>
-                            <li class="journey-item">
-                                <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                                <span class="journey-item-text">Disediakan snack pada setiap perjalanan.</span>
-                            </li>
-                            <li class="journey-item">
-                                <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                                <span class="journey-item-text">Didampingi Muthawif / Guide yang berpengalaman.</span>
-                            </li>
-                        </ul>
-                    </div>
-                </article>
-            </div>
-
-        </div>
-    </section>
+        </section>
 
 
     <!-- ════════════════════════════════════════
@@ -593,174 +566,143 @@
     <section id="layanan-saudi" class="section !pt-6 sm:!pt-8 relative z-10 scroll-mt-24">
         <div class="container-page">
 
-            <div data-reveal class="journey-head">
-                <img class="journey-watermark" src="{{ asset('images/logo-zein-white.webp') }}" alt="" aria-hidden="true" loading="lazy">
-                <div class="journey-icon">
-                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" /></svg>
-                </div>
-                <div class="journey-head-text">
-                    <h2>Hotel, bimbingan, dan ziarah</h2>
-                    <p>Standar pelayanan hotel, bimbingan ibadah &amp; ziarah, serta destinasi tempat ziarah bersejarah yang dikunjungi di Madinah, Makkah, dan Jeddah.</p>
-                </div>
+            <div data-reveal class="saudi-head">
+                <h2 class="saudi-head__title">Hotel, bimbingan, dan ziarah</h2>
+                <p class="saudi-head__lead">Standar pelayanan hotel, bimbingan ibadah &amp; ziarah, serta destinasi tempat ziarah bersejarah yang dikunjungi di Madinah, Makkah, dan Jeddah.</p>
             </div>
 
-            <!-- Baris 1: Pelayanan di Hotel & Ibadah dan Ziarah (2 Kolom) -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch mb-10">
+                        @php
+                $ziarahLocations = $saudiServices['tempat_ziarah']['locations'] ?? [];
+                $svcGallery = [
+                    [
+                        'id' => 'hotel',
+                        'number' => '01',
+                        'chip' => 'Akomodasi',
+                        'badge' => null,
+                        'title' => 'Pelayanan di hotel',
+                        'short' => 'Pelayanan di hotel',
+                        'sub' => 'Kenyamanan & Fasilitas Akomodasi',
+                        'image' => 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1400&q=80',
+                        'type' => 'points',
+                        'points' => $saudiServices['hotel']['points'],
+                    ],
+                    [
+                        'id' => 'bimbingan',
+                        'number' => '02',
+                        'chip' => 'Bimbingan',
+                        'badge' => null,
+                        'title' => 'Ibadah dan ziarah',
+                        'short' => 'Ibadah dan ziarah',
+                        'sub' => 'Bimbingan & Pendampingan Ibadah',
+                        'image' => 'https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=1400&q=80',
+                        'type' => 'points',
+                        'points' => $saudiServices['ibadah_ziarah']['points'],
+                    ],
+                ];
 
-                <!-- PELAYANAN DI HOTEL -->
-                <article data-reveal class="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
-                    <div class="relative h-44 sm:h-48 w-full overflow-hidden bg-dark">
-                        <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80"
-                             alt="Pelayanan di hotel"
-                             loading="lazy"
-                             decoding="async"
-                             class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105">
-                        <div class="absolute inset-0 bg-gradient-to-t from-dark/90 via-dark/40 to-transparent"></div>
-                        <span class="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-xs px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-primary shadow-sm">
-                            Akomodasi
-                        </span>
-                        <div class="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                            <h3 class="font-display text-xl sm:text-2xl font-semibold text-white leading-tight">Pelayanan di hotel</h3>
-                            <p class="mt-0.5 text-xs text-white/80">Kenyamanan &amp; Fasilitas Akomodasi</p>
-                        </div>
-                    </div>
+                $ziarahMeta = [
+                    'Madinah' => [
+                        'number' => '03',
+                        'sub' => 'Kota Nabi & Masjid Nabawi',
+                        'image' => 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=1400&q=80',
+                    ],
+                    'Makkah' => [
+                        'number' => '04',
+                        'sub' => 'Kota Suci & Masjidil Haram',
+                        'image' => asset('images/profil-kontak-baitullah.jpg'),
+                        'pos' => '50% 86%',
+                    ],
+                    'Jeddah' => [
+                        'number' => '05',
+                        'sub' => 'Gerbang Laut Merah & Sejarah',
+                        'image' => 'https://images.unsplash.com/photo-1578895101408-1a36b834405b?auto=format&fit=crop&w=1400&q=80',
+                    ],
+                ];
 
-                    <div class="p-5 sm:p-6 flex-1 bg-white">
-                        <ul class="journey-list">
-                            @foreach($saudiServices['hotel']['points'] as $pt)
-                                <li class="journey-item">
-                                    <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                                    <span class="journey-item-text">{{ $pt }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </article>
-
-                <!-- IBADAH DAN ZIARAH -->
-                <article data-reveal class="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
-                    <div class="relative h-44 sm:h-48 w-full overflow-hidden bg-dark">
-                        <img src="https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=1000&q=80"
-                             alt="Ibadah dan ziarah"
-                             loading="lazy"
-                             decoding="async"
-                             class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105">
-                        <div class="absolute inset-0 bg-gradient-to-t from-dark/90 via-dark/40 to-transparent"></div>
-                        <span class="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-xs px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-primary shadow-sm">
-                            Bimbingan
-                        </span>
-                        <div class="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                            <h3 class="font-display text-xl sm:text-2xl font-semibold text-white leading-tight">Ibadah dan ziarah</h3>
-                            <p class="mt-0.5 text-xs text-white/80">Bimbingan &amp; Pendampingan Ibadah</p>
-                        </div>
-                    </div>
-
-                    <div class="p-5 sm:p-6 flex-1 bg-white">
-                        <ul class="journey-list">
-                            @foreach($saudiServices['ibadah_ziarah']['points'] as $pt)
-                                <li class="journey-item">
-                                    <span class="journey-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                                    <span class="journey-item-text">{{ $pt }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </article>
-
-            </div>
-
-            <!-- Baris 2: TEMPAT-TEMPAT ZIARAH YANG DIKUNJUNGI -->
-            <div data-reveal class="bg-white rounded-2xl p-6 sm:p-8 lg:p-10 border border-border shadow-lg">
-
-                {{-- HEADER SECTION --}}
-                <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 mb-7 sm:mb-9 pb-5 sm:pb-6 border-b border-border">
-                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-paper border border-border text-primary flex items-center justify-center shrink-0 shadow-2xs">
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 class="font-display text-xl font-semibold text-text-main">Tempat ziarah yang dikunjungi</h3>
-                        <p class="text-xs sm:text-sm text-text-body mt-0.5 leading-relaxed">
-                            Destinasi napak tilas sejarah Islam selama berada di Tanah Suci
-                        </p>
-                    </div>
-                </div>
-
-                {{-- CARD MADINAH, MAKKAH, JEDDAH --}}
-                @php
-                    $ziarahCards = [
-                        [
-                            'city' => 'Madinah',
-                            'subtitle' => 'Kota Nabi & Masjid Nabawi',
-                            'count' => count($saudiServices['tempat_ziarah']['locations']['Madinah']),
-                            'items' => $saudiServices['tempat_ziarah']['locations']['Madinah'],
-                            'image' => 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=900&q=80',
-                            'cols' => 'grid-cols-1',
-                        ],
-                        [
-                            'city' => 'Makkah',
-                            'subtitle' => 'Kota Suci & Masjidil Haram',
-                            'count' => count($saudiServices['tempat_ziarah']['locations']['Makkah']),
-                            'items' => $saudiServices['tempat_ziarah']['locations']['Makkah'],
-                            'image' => 'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=900&q=80',
-                            'cols' => 'grid-cols-1 sm:grid-cols-2',
-                        ],
-                        [
-                            'city' => 'Jeddah',
-                            'subtitle' => 'Gerbang Laut Merah & Sejarah',
-                            'count' => count($saudiServices['tempat_ziarah']['locations']['Jeddah']),
-                            'items' => $saudiServices['tempat_ziarah']['locations']['Jeddah'],
-                            'image' => 'https://images.unsplash.com/photo-1578895101408-1a36b834405b?auto=format&fit=crop&w=900&q=80',
-                            'cols' => 'grid-cols-1',
-                        ],
+                foreach ($ziarahLocations as $city => $places) {
+                    $meta = $ziarahMeta[$city] ?? [
+                        'number' => sprintf('%02d', count($svcGallery) + 1),
+                        'sub' => 'Destinasi ziarah bersejarah',
+                        'image' => 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=1400&q=80',
                     ];
-                @endphp
+                    $svcGallery[] = [
+                        'id' => 'ziarah-' . strtolower($city),
+                        'number' => $meta['number'],
+                        'chip' => 'Ziarah ' . $city,
+                        'badge' => count($places) . ' Tempat',
+                        'title' => $city,
+                        'short' => 'Ziarah ' . $city,
+                        'sub' => $meta['sub'],
+                        'image' => $meta['image'],
+                        'pos' => $meta['pos'] ?? '50% 50%',
+                        'type' => 'places',
+                        'places' => $places,
+                    ];
+                }
+            @endphp
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
-                    @foreach($ziarahCards as $card)
-                        <div class="{{ $card['city'] === 'Makkah' ? 'lg:col-span-5' : ($card['city'] === 'Madinah' ? 'lg:col-span-4' : 'lg:col-span-3') }} group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
-                            {{-- Cover Image Header --}}
-                            <div class="relative h-40 sm:h-44 w-full overflow-hidden bg-dark">
-                                <img src="{{ $card['image'] }}"
-                                     alt="Ziarah {{ $card['city'] }}"
-                                     loading="lazy"
-                                     decoding="async"
-                                     class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110">
-                                <div class="absolute inset-0 bg-gradient-to-t from-dark/90 via-dark/35 to-transparent"></div>
+            <div data-reveal class="svc-gallery" data-svc-gallery>
+                @foreach($svcGallery as $index => $item)
+                    <article class="svc-gallery__item {{ $index === 0 ? 'is-active' : '' }}"
+                             data-svc-item
+                             tabindex="0"
+                             role="button"
+                             aria-expanded="{{ $index === 0 ? 'true' : 'false' }}"
+                             aria-label="{{ $item['title'] }}">
+                        <div class="svc-gallery__bg" aria-hidden="true">
+                            <img src="{{ $item['image'] }}"
+                                 alt=""
+                                 loading="lazy"
+                                 decoding="async"
+                                 style="object-position: {{ $item['pos'] ?? '50% 50%' }}"
+                                 class="svc-gallery__img">
+                            <div class="svc-gallery__shade"></div>
+                        </div>
 
-                                <span class="absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-xs px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-primary shadow-sm">
-                                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
-                                    {{ $card['count'] }} Tempat
-                                </span>
-
-                                <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                                    <h4 class="font-display text-xl sm:text-2xl font-semibold text-white leading-tight">
-                                        {{ $card['city'] }}
-                                    </h4>
-                                    <p class="mt-0.5 text-[11px] sm:text-xs text-white/80">
-                                        {{ $card['subtitle'] }}
-                                    </p>
+                        <div class="svc-gallery__stage">
+                            <div class="svc-gallery__active">
+                                <div class="svc-gallery__chips">
+                                    <span class="svc-gallery__chip">{{ $item['chip'] }}</span>
+                                    @if(!empty($item['badge']))
+                                        <span class="svc-gallery__chip svc-gallery__chip--count">{{ $item['badge'] }}</span>
+                                    @endif
                                 </div>
+                                <h3 class="svc-gallery__title">{{ $item['title'] }}</h3>
+                                <p class="svc-gallery__sub">{{ $item['sub'] }}</p>
+
+                                @if($item['type'] === 'points')
+                                    <ul class="svc-gallery__points">
+                                        @foreach($item['points'] as $pt)
+                                            <li>
+                                                <span class="svc-gallery__check" aria-hidden="true">
+                                                    <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                                </span>
+                                                <span>{{ $pt }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @else
+                                    <ul class="svc-gallery__places">
+                                        @foreach($item['places'] as $loc)
+                                            <li>
+                                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                                                </svg>
+                                                <span>{{ $loc }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @endif
                             </div>
 
-                            {{-- Destinations List --}}
-                            <div class="p-4 sm:p-5 flex-1 bg-white">
-                                <ul class="grid {{ $card['cols'] }} gap-x-4 gap-y-2 text-xs sm:text-sm text-ink">
-                                    @foreach($card['items'] as $loc)
-                                        <li class="flex items-start gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-sage/60">
-                                            <span class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sage text-primary">
-                                                <svg class="h-2.5 w-2.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
-                                            </span>
-                                            <span class="font-medium text-ink leading-snug">{{ $loc }}</span>
-                                        </li>
-                                    @endforeach
-                                </ul>
+                            <div class="svc-gallery__label" aria-hidden="true">
+                                <span class="svc-gallery__vlabel">{{ $item['short'] }}</span>
+                                <span class="svc-gallery__num">{{ $item['number'] }}</span>
                             </div>
                         </div>
-                    @endforeach
-                </div>
+                    </article>
+                @endforeach
             </div>
 
         </div>
@@ -770,32 +712,49 @@
     <!-- ════════════════════════════════════════
          8. SECTION 4 — PERSYARATAN & HAK JAMAAH
          ════════════════════════════════════════ -->
-    <section id="hak-jamaah" class="section relative z-10">
+    <section id="hak-jamaah" class="faq-tpl relative z-10 scroll-mt-24">
         <div class="container-page">
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-                
-                <!-- Kiri: Info Sticky (Diam saat scroll pada desktop) -->
-                <div class="lg:col-span-4">
-                    <div class="lg:sticky lg:top-28 space-y-4">
-                        <div data-reveal class="space-y-4">
-                            <h2 class="display-2 text-white">Persyaratan dan hak jamaah</h2>
-                            <p class="text-sm text-white/70 leading-relaxed">
-                                Transparansi penuh: mulai syarat administrasi, kebijakan pembatalan, hak sebelum berangkat, selama di Saudi, hingga kepulangan.
-                            </p>
-                            <p class="border-t border-white/15 pt-4 text-xs text-white/55">
-                                <span class="font-semibold text-white/85">{{ count($pilgrimRights) }} topik</span> wajib diketahui sebelum pendaftaran.
-                            </p>
-                        </div>
+            <div class="faq-tpl__in">
+
+                <!-- Kiri: kepala section sticky (gaya FAQ template) -->
+                <div data-reveal class="faq-tpl__head">
+                    <h2 class="faq-tpl__title">Persyaratan dan hak jamaah</h2>
+                    <p class="faq-tpl__lead">
+                        Transparansi penuh: mulai syarat administrasi, kebijakan pembatalan, hak sebelum berangkat, selama di Saudi, hingga kepulangan.
+                    </p>
+                    <a class="faq-tpl__link"
+                       href="https://wa.me/{{ $company['whatsapp'] }}?text={{ urlencode('Assalamualaikum, saya ingin bertanya tentang persyaratan dan hak jamaah.') }}"
+                       target="_blank" rel="noopener noreferrer">
+                        Tanya admin
+                    </a>
+                    <p class="faq-tpl__meta">{{ count($pilgrimRights) }} topik wajib diketahui sebelum pendaftaran.</p>
+                    <div class="faq-tpl__unta-box">
+                        <button type="button" class="faq-tpl__mascot" aria-label="Sapa maskot Zein Tour">
+                        <span class="faq-tpl__mascot-shadow" aria-hidden="true"></span>
+                        <img src="{{ asset('images/mascot-zein.webp') }}"
+                             alt="Maskot Zein Tour memakai peci dan rompi hijau"
+                             width="665" height="960" loading="lazy" decoding="async"
+                             draggable="false">
+                    </button>
+                        <p class="faq-tpl__kata" aria-live="polite">Tanya saja dulu, tidak harus langsung daftar.</p>
                     </div>
                 </div>
 
-                <!-- Kanan: Accordion (6 Kategori) -->
-                <div class="lg:col-span-8 space-y-3.5" x-data="{ activeIndex: 0 }">
+                <!-- Kanan: daftar pertanyaan (details/summary) -->
+                <div data-reveal class="faq-tpl__list">
                     @foreach($pilgrimRights as $index => $item)
-                        <x-accordion :title="$item['title']" :index="$index">
-                            {!! $item['content'] !!}
-                        </x-accordion>
+                        <details class="faq-tpl__qa" name="faq-hak">
+                            <summary>
+                                <span>{{ $item['title'] }}</span>
+                                <span class="faq-tpl__plus" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <path d="M12 5v14M5 12h14"/>
+                                    </svg>
+                                </span>
+                            </summary>
+                            <div class="faq-tpl__a">{!! $item['content'] !!}</div>
+                        </details>
                     @endforeach
                 </div>
 
@@ -803,10 +762,94 @@
 
         </div>
     </section>
+
+    <script>
+    (() => {
+        const btn = document.querySelector('.faq-tpl__mascot');
+        const bubble = document.querySelector('.faq-tpl__kata');
+        if (!btn || !bubble) return;
+        const lines = [
+            'Tanya saja dulu, tidak harus langsung daftar.',
+            'Admin kami siap membantu tanpa biaya konsultasi.',
+            'Konsultasi dulu, baru tentukan paketnya.',
+        ];
+        let i = 0;
+        btn.addEventListener('click', () => {
+            i = (i + 1) % lines.length;
+            bubble.textContent = lines[i];
+            for (const el of [btn, bubble]) {
+                el.classList.remove('is-goyang');
+                void el.offsetWidth;
+                el.classList.add('is-goyang');
+            }
+        });
+    })();
+    </script>
     </div>
 
 
-    <!-- Testimoni jamaah: video + kutipan pilihan, satu kartu besar di kanan -->
+    <!-- ============================================================
+         SECTION — AUTHORIZED & PARTNERSHIP (SERTIFIKASI, OTORISASI & MITRA)
+         Satu section, satu baris logo
+         ============================================================ -->
+    <section id="authorized" class="py-10 sm:py-12 bg-white border-b border-border scroll-mt-24 overflow-hidden">
+        <span id="partnership" aria-hidden="true"></span>
+        <div class="container-page">
+            <div data-reveal class="legalitas-head">
+                <h2 class="legalitas-title">Tersertifikasi dan terotorisasi resmi</h2>
+                <div class="legalitas-head-side">
+                    <p class="legalitas-lead">
+                        Perusahaan kami sudah tersertifikasi dan diotorisasi oleh lembaga resmi, serta bekerja sama dengan hotel, maskapai, dan bank terbaik.
+                    </p>
+                    <a class="legalitas-link" href="{{ route('legalitas') }}">
+                        Legalitas, Akreditasi &amp; Mitra Resmi
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        @php
+            $allPartners = array_merge(
+                $partners['hotel']['items'] ?? [],
+                $partners['airlines']['items'] ?? [],
+                $partners['bank']['items'] ?? []
+            );
+            $trustAll = array_merge(
+                array_map(fn($a) => ['name' => $a['name'] ?? '', 'logo' => $a['logo'] ?? ''], $authorized),
+                array_map(fn($p) => ['name' => $p['name'] ?? '', 'logo' => $p['logo'] ?? ''], $allPartners)
+            );
+            $trustRepeat = max(2, (int) ceil(14 / max(1, count($trustAll))));
+        @endphp
+
+        <div class="relative w-full overflow-hidden">
+            <div class="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-24 bg-gradient-to-r from-white to-transparent z-10"></div>
+            <div class="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-24 bg-gradient-to-l from-white to-transparent z-10"></div>
+
+            <div class="flex w-max py-1" style="animation: tpl-marquee 85s linear infinite;" onmouseenter="this.style.animationPlayState='paused'" onmouseleave="this.style.animationPlayState='running'">
+                @for($copy = 0; $copy < 2; $copy++)
+                    <div class="flex items-center gap-3 sm:gap-4 pr-3 sm:pr-4 shrink-0" @if($copy === 1) aria-hidden="true" @endif>
+                        @for($r = 0; $r < $trustRepeat; $r++)
+                            @foreach($trustAll as $item)
+                                <div title="{{ $item['name'] }}" class="group w-36 sm:w-44 h-16 sm:h-20 px-4 py-2.5 rounded-xl bg-white border border-border shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200 flex items-center justify-center shrink-0">
+                                    <img src="{{ asset($item['logo']) }}"
+                                         alt="{{ $copy === 0 && $r === 0 ? $item['name'] : '' }}"
+                                         width="140"
+                                         height="56"
+                                         loading="lazy"
+                                         decoding="async"
+                                         class="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105">
+                                </div>
+                            @endforeach
+                        @endfor
+                    </div>
+                @endfor
+            </div>
+        </div>
+    </section>
+
+
+
+            <!-- Testimoni jamaah: video + kutipan pilihan, satu kartu besar di kanan -->
     <section id="testimoni-jamaah" class="section pb-0 bg-white">
         <style>
             /* Testimoni jamaah */
@@ -815,23 +858,15 @@
                 --zt-card-border: #E2E6DB;
                 --zt-text-dark: #0D2B20;
                 --zt-text-muted: #62706A;
-                --zt-serif-font: "Bricolage Grotesque", "Instrument Sans", sans-serif;
+                --zt-serif-font: "Instrument Sans", "Segoe UI", Helvetica, Arial, sans-serif;
                 --zt-sans-font: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
                 --zt-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-                max-width: 68rem;
+                max-width: 88rem;
                 width: 100%;
                 margin-inline: auto;
-                padding-inline: 1rem;
+                padding-inline: clamp(1rem, 3.5vw, 3rem);
                 box-sizing: border-box;
-            }
-
-            @media (min-width: 640px) {
-                .zt-ref-container { padding-inline: 1.5rem; }
-            }
-
-            @media (min-width: 1024px) {
-                .zt-ref-container { padding-inline: 2rem; }
             }
 
             .zt-ref-container * {
@@ -845,14 +880,19 @@
             }
             .zt-ref-heading h2 {
                 margin: 0;
-                font-family: var(--zt-serif-font) !important;
-                font-size: clamp(1.75rem, 2.9vw, 2.75rem);
-                font-weight: 600 !important;
-                letter-spacing: -0.026em;
-                color: var(--zt-text-dark);
-                line-height: 1.15;
-                letter-spacing: -0.02em;
+                font-family: 'Instrument Sans', var(--font-sans) !important;
+                font-size: clamp(34px, 4.3vw, 66px);
+                font-weight: 700 !important;
+                color: #1a2b12;
+                line-height: 1.02;
+                letter-spacing: -0.035em;
+                text-wrap: balance;
                 text-align: center;
+            }
+            @media (max-width: 960px) {
+                .zt-ref-heading h2 {
+                    font-size: clamp(30px, 8.4vw, 46px);
+                }
             }
 
             /* Grid Layout: Exactly 307px | 24px | 638px */
@@ -1224,8 +1264,8 @@
             /* Responsive */
             @media (max-width: 1024px) {
                 .zt-ref-container {
-                    max-width: 100%;
-                    width: calc(100% - 32px);
+                    max-width: 88rem;
+                    width: 100%;
                 }
                 .zt-ref-grid {
                     grid-template-columns: minmax(0, 0.38fr) minmax(0, 1fr);
@@ -1308,9 +1348,19 @@
         <div class="zt-ref-container">
 
             <!-- Judul -->
-            <div class="zt-ref-heading" data-reveal>
-                <p class="eyebrow" style="margin: 0 0 0.75rem;">Testimoni Jamaah</p>
-                <h2>Pengalaman nyata dari jamaah kami</h2>
+            @php
+                $ytChannelHead = ($company['social_media']['youtube'] ?? 'https://www.youtube.com/@ZEINTV7');
+            @endphp
+            <div data-reveal class="legalitas-head">
+                <h2 class="legalitas-title">Pengalaman nyata dari jamaah kami</h2>
+                <div class="legalitas-head-side">
+                    <p class="legalitas-lead">
+                        Testimoni langsung dari jamaah yang telah menunaikan ibadah Umrah dan Haji Khusus bersama PT. Zein Internasional.
+                    </p>
+                    <a class="legalitas-link" href="{{ $ytChannelHead }}" target="_blank" rel="noopener noreferrer">
+                        Lihat testimoni di YouTube
+                    </a>
+                </div>
             </div>
 
             @php
@@ -1666,8 +1716,8 @@
 
     @push('styles')
         <style>
-            .home-bento-gallery{position:relative;padding:3.5rem 1rem 7rem;overflow:clip;color:#0f172a;background:#fff}
-            .home-bento-gallery__container{width:100%;max-width:64rem;margin-inline:auto}
+            .home-bento-gallery{position:relative;padding:3.5rem 0 7rem;overflow:clip;color:#0f172a;background:#fff}
+            .home-bento-gallery__container{width:100%;max-width:88rem;margin-inline:auto;padding-inline:clamp(1rem,3.5vw,3rem)}
             .home-bento-gallery__header{max-width:42rem;margin:0 0 2rem;text-align:left}
             .home-bento-gallery__header h2{margin:0;color:#18352b;font-size:clamp(1.75rem,4vw,2.75rem);font-weight:700;line-height:1.2;letter-spacing:-.035em}
             .home-bento-gallery__header p{max-width:38rem;margin:.75rem 0 0;color:#64716b;font-size:.9rem;line-height:1.6}
@@ -1705,20 +1755,15 @@
 @push('styles')
 <style>
     /* Skema perjalanan & layanan Saudi */
-    .journey-head { position: relative; display: flex; align-items: center; gap: 16px; overflow: hidden; margin-bottom: 2.5rem; padding: 22px 24px; border-radius: 20px; background: linear-gradient(135deg, #08241a 0%, #14523c 55%, #1d6a4e 100%); box-shadow: 0 16px 38px rgba(8, 36, 26, .18); }
-    .journey-head::after { content: ''; position: absolute; top: -70px; right: -50px; width: 200px; height: 200px; border: 32px solid rgba(217, 231, 172, .07); border-radius: 50%; pointer-events: none; }
-    .journey-head .journey-icon { width: 54px; height: 54px; border-radius: 16px; }
-    .journey-head .journey-icon svg { width: 26px; height: 26px; }
-    .journey-head-text { position: relative; z-index: 1; min-width: 0; }
-    .journey-head h2 { color: #fff; font-family: var(--font-display); font-size: clamp(1.25rem, 2.4vw, 1.65rem); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
-    .journey-head p { max-width: 720px; margin: 6px 0 0; color: rgba(255, 255, 255, .76); font-size: 13px; line-height: 1.6; }
-    @media (min-width: 768px) { .journey-head { gap: 18px; padding: 26px 30px; } .journey-head p { font-size: 13.5px; } }
+    .saudi-head { display: grid; gap: 24px; justify-items: start; max-width: 640px; margin-bottom: clamp(32px, 4.5vw, 64px); }
+    .saudi-head__title { margin: 0; color: #1a2b12; font-family: 'Instrument Sans', var(--font-sans); font-size: clamp(34px, 4.3vw, 66px); font-weight: 700; line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; }
+    .saudi-head__lead { margin: 0; max-width: 34em; color: #5c6b63; font-size: clamp(17px, 1.2vw, 19px); line-height: 1.55; text-wrap: pretty; }
+    @media (max-width: 760px) { .saudi-head { gap: 16px; } .saudi-head__title { font-size: clamp(30px, 8.4vw, 46px); } }
     .journey-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #dce3d8; border-radius: 20px; background: #fff; box-shadow: 0 16px 38px rgba(8, 36, 26, .18); transition: transform .28s ease, box-shadow .28s ease; }
     .journey-card:hover { transform: translateY(-4px); box-shadow: 0 22px 48px rgba(8, 36, 26, .24); }
     .journey-card-head { position: relative; display: flex; align-items: center; gap: 14px; overflow: hidden; padding: 22px 24px; background: linear-gradient(135deg, #08241a 0%, #14523c 55%, #1d6a4e 100%); }
     .journey-card-head::after { content: ''; position: absolute; top: -70px; right: -55px; width: 190px; height: 190px; border: 30px solid rgba(217, 231, 172, .07); border-radius: 50%; pointer-events: none; }
     .journey-watermark { position: absolute; top: 50%; right: 12px; width: 150px; max-width: 32%; height: auto; transform: translateY(-50%); opacity: .08; filter: brightness(0) invert(1); pointer-events: none; user-select: none; }
-    .journey-head > .journey-watermark { right: 24px; width: 190px; max-width: 26%; opacity: .09; }
     .journey-icon { position: relative; z-index: 1; display: flex; width: 48px; height: 48px; flex-shrink: 0; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, .24); border-radius: 14px; background: rgba(255, 255, 255, .12); color: #e6f0b8; }
     .journey-icon svg { width: 24px; height: 24px; }
     .journey-card-head h3 { position: relative; z-index: 1; color: #fff; }
@@ -1736,15 +1781,23 @@
     .journey-item-text { color: var(--color-text-body); font-size: 13px; line-height: 1.65; }
     .journey-item-text strong { color: var(--color-ink); font-weight: 600; }
     @media (min-width: 640px) { .journey-item-text { font-size: 13.5px; } }
-    .landing-packages { position: relative; max-width: 1010px; margin: 0 auto; }
-    .landing-packages-heading { margin: 0 auto 24px; }
-    .landing-packages-heading .eyebrow { display: inline-flex; align-items: center; padding: 5px 12px; border: 1px solid var(--color-sage-dark); border-radius: 999px; background: var(--color-sage); color: var(--color-primary); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-    .landing-packages-heading .display-2 { color: var(--color-ink); }
-    .landing-packages-heading p:last-child { color: var(--color-text-body); }
+    .landing-packages { position: relative; max-width: none; margin: 0; }
+    .landing-packages-heading { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px clamp(24px, 5vw, 80px); align-items: end; margin: 0 0 clamp(32px, 4.5vw, 64px); text-align: left; }
+    .landing-packages-headmain { display: grid; gap: 14px; justify-items: start; }
+    .landing-packages-heading .eyebrow { margin: 0; color: var(--color-primary); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .landing-packages-title { margin: 0; color: #1a2b12; font-family: 'Instrument Sans', var(--font-sans); font-size: clamp(34px, 4.3vw, 66px); font-weight: 700; line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; }
+    .landing-packages-headside { display: grid; gap: 22px; justify-items: start; }
+    .landing-packages-lead { margin: 0; max-width: 34em; color: #5c6b63; font-size: clamp(17px, 1.2vw, 19px); line-height: 1.55; text-wrap: pretty; }
+    .landing-packages-link { display: inline-flex; align-items: center; gap: 10px; padding: 2px 0 5px; background: linear-gradient(#93c34a, #93c34a) no-repeat 0 100% / 100% 2px; color: #1a2b12; font-size: 17px; font-weight: 600; line-height: 1.3; text-decoration: none; transition: background-size .45s cubic-bezier(.2, .75, .15, 1); }
+    .landing-packages-link::before { content: ''; width: 15px; height: 15px; flex: none; background: #357d10; clip-path: polygon(50% 0, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%, 100% 50%, 85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50% 100%, 35.4% 85.4%, 14.6% 85.4%, 14.6% 64.6%, 0 50%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%); transition: transform .6s cubic-bezier(.2, .75, .15, 1); }
+    @media (hover: hover) {
+        .landing-packages-link:hover { background-size: 100% 46%; background-image: linear-gradient(#d9e88a, #d9e88a); }
+        .landing-packages-link:hover::before { transform: rotate(90deg); }
+    }
     .landing-packages-track { display: flex; gap: 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; cursor: grab; padding: 2px 3px 8px; touch-action: pan-y; }
     .landing-packages-track::-webkit-scrollbar { display: none; }
     .landing-packages-track.is-dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
-    .landing-package-card { display: flex; flex: 0 0 calc((100% - 36px) / 3); min-width: 0; flex-direction: column; overflow: hidden; scroll-snap-align: start; border: 1px solid var(--color-sage-dark); border-radius: 17px; background: #fff; box-shadow: 0 5px 18px rgba(8, 36, 26, .08); transition: box-shadow .2s ease, transform .2s ease; }
+    .landing-package-card { display: flex; flex: 0 0 calc((100% - 72px) / 5); min-width: 0; flex-direction: column; overflow: hidden; scroll-snap-align: start; border: 1px solid var(--color-sage-dark); border-radius: 17px; background: #fff; box-shadow: 0 5px 18px rgba(8, 36, 26, .08); transition: box-shadow .2s ease, transform .2s ease; }
     .landing-package-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(8, 36, 26, .12); }
     .landing-package-image { position: relative; display: block; overflow: hidden; aspect-ratio: 1 / 1; background: #f1f3f6; }
     .landing-package-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
@@ -1786,11 +1839,13 @@
     .landing-packages-cta a:hover { transform: translateY(-1px); background: var(--color-primary-hover); }
     .landing-packages-cta svg { width: 16px; height: 16px; }
     .landing-packages-empty { width: 100%; padding: 45px 20px; text-align: center; color: #748198; }
-    @media (max-width: 900px) { .landing-package-card { flex-basis: calc((100% - 18px) / 2); } }
+    @media (max-width: 1100px) { .landing-package-card { flex-basis: calc((100% - 54px) / 4); } }
+    @media (max-width: 900px) { .landing-package-card { flex-basis: calc((100% - 36px) / 3); } }
+    @media (max-width: 700px) { .landing-package-card { flex-basis: calc((100% - 18px) / 2); } }
     @media (max-width: 600px) {
-        .landing-packages { max-width: 100%; }
-        .landing-packages-heading { margin-bottom: 19px; }
-        .landing-packages-heading .display-2 { font-size: clamp(28px, 8vw, 36px); }
+        .landing-packages-heading { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 24px; }
+        .landing-packages-headmain { gap: 8px; }
+        .landing-packages-headside { gap: 14px; }
         .landing-packages-track { gap: 13px; margin-right: -1rem; padding-right: 1rem; }
         .landing-package-card { flex-basis: min(82vw, 350px); border-radius: 15px; }
         .landing-package-image { aspect-ratio: 1 / .94; }
@@ -1804,6 +1859,65 @@
         .landing-packages-cta { margin-top: 23px; }
     }
     @media (prefers-reduced-motion: reduce) { .landing-packages-track { scroll-behavior: auto; } .landing-package-card, .landing-package-image img, .landing-carousel-controls button, .landing-packages-cta a { transition: none; } }
+
+    /* Galeri elastis: hotel, bimbingan, dan ziarah */
+    #layanan-saudi { background: #fff; }
+
+    .svc-gallery { display: flex; height: 620px; gap: 14px; }
+    .svc-gallery__item { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border: 1px solid rgb(255 255 255 / .08); border-radius: 22px; background: #08241a; box-shadow: 0 18px 40px -26px rgb(8 36 26 / .55); cursor: pointer; filter: brightness(.55); outline: none; transition: flex 700ms cubic-bezier(.25, 1, .5, 1), filter 700ms cubic-bezier(.25, 1, .5, 1), box-shadow .4s ease; }
+    .svc-gallery__item:hover { filter: brightness(.75); }
+    .svc-gallery__item.is-active { flex: 4 1 0; filter: brightness(1); box-shadow: 0 24px 50px -24px rgb(8 36 26 / .65); }
+    .svc-gallery__item:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--color-accent); }
+    .svc-gallery__bg { position: absolute; inset: 0; }
+    .svc-gallery__img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 1000ms cubic-bezier(.25, 1, .5, 1); }
+    .svc-gallery__item.is-active .svc-gallery__img { transform: scale(1); }
+    .svc-gallery__shade { position: absolute; inset: 0; background: linear-gradient(to top, rgb(4 24 16 / .96) 0%, rgb(4 24 16 / .78) 34%, rgb(4 24 16 / .32) 66%, rgb(4 24 16 / .18) 100%); opacity: 0; transition: opacity 500ms ease; }
+    .svc-gallery__item.is-active .svc-gallery__shade { opacity: 1; }
+    .svc-gallery__stage { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 26px 28px; }
+    .svc-gallery__active { display: flex; max-height: 100%; flex-direction: column; gap: 8px; opacity: 0; transform: translateY(28px); pointer-events: none; transition: opacity 450ms ease, transform 450ms ease; }
+    .svc-gallery__item.is-active .svc-gallery__active { opacity: 1; transform: translateY(0); pointer-events: auto; transition-delay: 180ms; }
+    .svc-gallery__chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .svc-gallery__chip { display: inline-flex; align-items: center; border: 1px solid rgb(255 255 255 / .3); border-radius: 999px; background: rgb(255 255 255 / .12); padding: 5px 11px; color: #fff; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; line-height: 1.3; text-transform: uppercase; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    .svc-gallery__chip--count { border-color: rgb(196 214 0 / .45); background: rgb(196 214 0 / .16); color: #eef7c4; }
+    .svc-gallery__title { margin: 0; color: #fff; font-family: var(--font-display); font-size: clamp(1.9rem, 2.9vw, 2.9rem); font-weight: 800; line-height: .98; letter-spacing: -.02em; text-transform: uppercase; text-wrap: balance; }
+    .svc-gallery__sub { margin: 0 0 6px; color: rgb(255 255 255 / .82); font-size: 13.5px; line-height: 1.45; }
+    .svc-gallery__points { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .svc-gallery__points li { display: flex; align-items: flex-start; gap: 10px; border: 1px solid rgb(255 255 255 / .12); border-radius: 12px; background: rgb(8 36 26 / .5); padding: 9px 12px; color: rgb(255 255 255 / .9); font-size: 12.5px; line-height: 1.55; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    .svc-gallery__check { display: inline-flex; width: 20px; height: 20px; flex: 0 0 auto; align-items: center; justify-content: center; margin-top: 1px; border-radius: 6px; background: var(--color-accent); color: #0d2b20; }
+    .svc-gallery__check svg { width: 12px; height: 12px; }
+    .svc-gallery__places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+    .svc-gallery__places li { display: flex; align-items: flex-start; gap: 7px; border: 1px solid rgb(255 255 255 / .12); border-radius: 10px; background: rgb(8 36 26 / .48); padding: 7px 10px; color: rgb(255 255 255 / .92); font-size: 12px; line-height: 1.4; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    .svc-gallery__places svg { width: 13px; height: 13px; flex: 0 0 auto; margin-top: 2px; color: #c4d600; }
+    .svc-gallery__label { position: absolute; left: 50%; bottom: 26px; display: flex; flex-direction: column; align-items: center; gap: 10px; transform: translateX(-50%); opacity: 1; pointer-events: none; transition: opacity 300ms ease, transform 300ms ease; }
+    .svc-gallery__item.is-active .svc-gallery__label { opacity: 0; transform: translateX(-50%) scale(.85); }
+    .svc-gallery__vlabel { display: none; writing-mode: vertical-rl; white-space: nowrap; color: #fff; font-size: 15px; font-weight: 700; letter-spacing: .16em; line-height: 1; text-transform: uppercase; text-shadow: 0 1px 12px rgb(0 0 0 / .45); }
+    .svc-gallery__num { color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-shadow: 0 1px 12px rgb(0 0 0 / .45); }
+    @media (min-width: 961px) { .svc-gallery__vlabel { display: block; } .svc-gallery__num { display: none; } }
+
+    @media (max-width: 960px) {
+        .svc-gallery { flex-direction: column; height: auto; gap: 10px; }
+        .svc-gallery__item { flex: none; height: 76px; border-radius: 18px; filter: brightness(.62); transition: filter .4s ease, height .5s cubic-bezier(.25, 1, .5, 1); }
+        .svc-gallery__item:hover { filter: brightness(.72); }
+        .svc-gallery__item.is-active { flex: none; height: auto; filter: brightness(1); }
+        .svc-gallery__stage { position: relative; inset: auto; height: 100%; padding: 18px; }
+        .svc-gallery__item.is-active .svc-gallery__stage { padding: 20px 18px; }
+        .svc-gallery__active { max-height: none; opacity: 1; transform: none; transition: none; pointer-events: auto; }
+        .svc-gallery__item:not(.is-active) .svc-gallery__active { display: none; }
+        .svc-gallery__item.is-active .svc-gallery__label { display: none; }
+        .svc-gallery__label { left: 18px; right: 18px; bottom: auto; top: 50%; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; transform: translateY(-50%); }
+        .svc-gallery__vlabel { display: block; writing-mode: horizontal-tb; font-size: 12px; letter-spacing: .12em; }
+        .svc-gallery__num { display: block; font-size: 12px; color: #c4d600; }
+        .svc-gallery__title { font-size: clamp(1.7rem, 8vw, 2.3rem); }
+        .svc-gallery__sub { font-size: 13px; }
+    }
+    @media (max-width: 480px) {
+        .svc-gallery__places { grid-template-columns: minmax(0, 1fr); }
+        .svc-gallery__chip { font-size: 10px; padding: 4px 9px; }
+        .svc-gallery__points li { font-size: 12px; padding: 8px 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .svc-gallery__item, .svc-gallery__img, .svc-gallery__shade, .svc-gallery__active, .svc-gallery__label { transition: none !important; }
+    }
 </style>
 @endpush
 
@@ -1891,6 +2005,51 @@
             window.clearTimeout(resizeTimer);
             resizeTimer = window.setTimeout(buildDots, 120);
         }, { passive: true });
+    })();
+</script>
+@endpush
+
+@push('scripts')
+<script>
+    (() => {
+        const gallery = document.querySelector('[data-svc-gallery]');
+        if (!gallery) return;
+        const items = [...gallery.querySelectorAll('[data-svc-item]')];
+        if (!items.length) return;
+
+        const setActive = (activeItem) => {
+            items.forEach((item) => {
+                const isCurrent = item === activeItem;
+                item.classList.toggle('is-active', isCurrent);
+                item.setAttribute('aria-expanded', isCurrent ? 'true' : 'false');
+            });
+        };
+
+        const hoverFine = window.matchMedia('(hover: hover) and (pointer: fine)');
+        const isVertical = () => window.matchMedia('(max-width: 960px)').matches;
+
+        items.forEach((item, index) => {
+            item.addEventListener('click', () => setActive(item));
+            item.addEventListener('focus', () => setActive(item));
+            if (hoverFine.matches) {
+                item.addEventListener('mouseenter', () => setActive(item));
+            }
+            item.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    setActive(item);
+                    return;
+                }
+                const forward = isVertical() ? 'ArrowDown' : 'ArrowRight';
+                const backward = isVertical() ? 'ArrowUp' : 'ArrowLeft';
+                if (event.key === forward || event.key === backward) {
+                    event.preventDefault();
+                    const next = items[(index + (event.key === forward ? 1 : -1) + items.length) % items.length];
+                    setActive(next);
+                    next.focus();
+                }
+            });
+        });
     })();
 </script>
 @endpush

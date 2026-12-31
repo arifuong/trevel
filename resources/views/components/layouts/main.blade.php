@@ -40,7 +40,6 @@
 
     <!-- Preload Critical Typography Fonts -->
     <link rel="preload" href="{{ asset('fonts/instrument-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('fonts/bricolage-grotesque-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 
     <!-- Preload Critical LCP Hero Image with Responsive Srcset Matching Device DPR -->
     <link rel="preload" as="image" 
@@ -90,6 +89,9 @@
 
     <!-- Footer Component -->
     <x-footer :company="$company ?? null" />
+
+    <!-- Floating Social Links Dock -->
+    <x-social-dock :company="$company ?? null" />
 
     <!-- Scroll To Top Button -->
     <button id="scroll-top" 

@@ -22,7 +22,7 @@
     --pl-red: #a03040;
     --pl-amber: #b45309;
     --pl-font: 'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
-    --pl-heading: 'Bricolage Grotesque', 'Instrument Sans', 'Segoe UI', sans-serif;
+    --pl-heading: 'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
     background: #fff;
     color: var(--pl-text);
     font-family: var(--pl-font);

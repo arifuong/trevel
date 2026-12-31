@@ -21,7 +21,7 @@
     --pkg-red: #a03040;
     --pkg-orange: #8a5a12;
     --pkg-font: 'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
-    --pkg-heading: 'Bricolage Grotesque', 'Instrument Sans', 'Segoe UI', sans-serif;
+    --pkg-heading: 'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
     --pkg-radius: 14px;
     --pkg-radius-lg: 20px;
     background: var(--pkg-off-white);

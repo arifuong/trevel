@@ -4,7 +4,7 @@
     $phone = $company['whatsapp'] ?? '6281222222562';
 @endphp
 
-<section id="hero" class="relative isolate -mt-20 overflow-hidden bg-white text-ink">
+<section id="hero" class="relative isolate -mt-16 sm:-mt-24 overflow-hidden bg-white text-ink">
     {{-- Full-Bleed Atmospheric Hero Backdrop Ending Softly Above the Trust Strip --}}
     <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <picture data-hero-backdrop class="block h-full w-full will-change-transform">

@@ -10,6 +10,7 @@
     $fbUrl = $company['social_media']['facebook'] ?? 'https://id-id.facebook.com/PTZeinInternasional/';
     $ytUrl = $company['social_media']['youtube'] ?? 'https://www.youtube.com/@ZEINTV7';
     $igUrl = $company['social_media']['instagram'] ?? 'https://www.instagram.com/zeintour_official/';
+    $ttUrl = $company['social_media']['tiktok'] ?? 'https://www.tiktok.com/@zeintourofficial?_r=1&_t=ZS-9CgCwtOnf7J';
 @endphp
 
 <footer id="kontak" class="bg-ink text-white">
@@ -31,6 +32,9 @@
                 </a>
                 <a href="{{ $fbUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook PT. Zein Internasional" class="flex h-9 w-9 items-center justify-center rounded-md border border-white/15 text-white/65 transition-colors hover:border-white/40 hover:text-white">
                     <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.07C24 5.44 18.63.07 12 .07S0 5.44 0 12.07c0 5.99 4.39 10.95 10.13 11.85v-8.38H7.08v-3.47h3.05V9.43c0-3.01 1.79-4.67 4.53-4.67 1.31 0 2.68.24 2.68.24v2.95h-1.5c-1.5 0-1.96.93-1.96 1.87v2.25h3.33l-.53 3.47h-2.8v8.38C19.61 23.02 24 18.06 24 12.07Z"/></svg>
+                </a>
+                <a href="{{ $ttUrl }}" target="_blank" rel="noopener noreferrer" aria-label="TikTok Zein Tour" class="flex h-9 w-9 items-center justify-center rounded-md border border-white/15 text-white/65 transition-colors hover:border-white/40 hover:text-white">
+                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.3a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.73a8.19 8.19 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.16Z"/></svg>
                 </a>
             </div>
         </div>

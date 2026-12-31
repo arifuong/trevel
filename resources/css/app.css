@@ -27,9 +27,9 @@
 }
 
 /* ==================================================================
-   TYPE — self-hosted variable fonts
-   Instrument Sans carries the interface. Bricolage Grotesque carries
-   display voice. No third family, no borrowed editorial serif.
+   TYPE â€” self-hosted variable fonts
+   Instrument Sans carries the entire interface.
+
    ================================================================== */
 
 @font-face {
@@ -43,18 +43,6 @@
         U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-@font-face {
-    font-family: 'Bricolage Grotesque';
-    font-style: normal;
-    font-weight: 400 700;
-    font-stretch: 100%;
-    font-display: swap;
-    src: url('/fonts/bricolage-grotesque-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-        U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
-        U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../../resources/views/**/*.blade.php';
@@ -62,9 +50,9 @@
 
 @theme {
     --font-sans: 'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
-    --font-display: 'Bricolage Grotesque', 'Instrument Sans', 'Segoe UI', sans-serif;
+    --font-display: 'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
     /* Alias kept so any legacy `font-serif` utility resolves to the display voice. */
-    --font-serif: 'Bricolage Grotesque', 'Instrument Sans', 'Segoe UI', sans-serif;
+    --font-serif: 'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
     --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
 
     /* ------------------------------------------------------------------
@@ -709,7 +697,7 @@ body.ui-shell :where(input, textarea)::placeholder {
 }
 
 /* ==================================================================
-   MOTION — GSAP-driven, short, reduced-motion safe
+   MOTION â€” GSAP-driven, short, reduced-motion safe
    Elements remain visible without JS; GSAP handles entry choreography.
    ================================================================== */
 
@@ -1077,15 +1065,6 @@ body.ui-shell :where(input, textarea)::placeholder {
    LEGACY NAVBAR RESET (kept so dropdown/pill overrides stay quiet)
    ================================================================== */
 
-header#navbar nav a,
-header#navbar nav button,
-header#navbar [data-nav-item] {
-    background: transparent;
-    box-shadow: none;
-    border-color: transparent;
-    border-radius: 0;
-}
-
 header#navbar [data-nav-item]:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 4px;
@@ -1101,7 +1080,7 @@ header#navbar [data-nav-item]:focus-visible {
 }
 
 /* ==================================================================
-   GALLERY BENTO — responsive interactive media grid
+   GALLERY BENTO â€” responsive interactive media grid
    ================================================================== */
 
 .gallery-bento {
@@ -1229,445 +1208,521 @@ header#navbar [data-nav-item]:focus-visible {
 }
 
 /* ==================================================================
-   LEGALITAS / KEMENAG SECTION (Unsplash backdrop + drifting mist)
+   LEGALITAS â€” disamakan persis dengan section template
+   "Empat keberangkatan, dari yang terdekat" (Titian Safa)
    ================================================================== */
 
 .legalitas-section {
-    isolation: isolate;
-    background-color: var(--color-dark);
+    --leg-bg: #ffffff;
+    --leg-ink: #000000;
+    --leg-c1: #357d10;
+    --leg-c2: #c4d600;
+    --leg-c3: #93c34a;
+    --leg-c4: #e6efc9;
+    --leg-c5: #24610f;
+    --leg-muted: color-mix(in oklab, var(--leg-ink) 62%, var(--leg-bg));
+    --leg-line: color-mix(in oklab, var(--leg-ink) 12%, var(--leg-bg));
+    --legal-pad: clamp(16px, 6.9vw, 110px);
+    --legal-maxw: 1320px;
+    --legal-r: 34px;
+    --legal-fr: 40px;
+    --legal-sec: clamp(88px, 10vw, 150px);
+    --legal-ease: cubic-bezier(0.2, 0.75, 0.15, 1);
+    --leg-girih: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'120'%20viewBox%3D'0%200%20120%20120'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M60.00%200.00L77.57%2017.57L102.43%2017.57L102.43%2042.43L120.00%2060.00L102.43%2077.57L102.43%20102.43L77.57%20102.43L60.00%20120.00L42.43%20102.43L17.57%20102.43L17.57%2077.57L0.00%2060.00L17.57%2042.43L17.57%2017.57L42.43%2017.57Z'%20stroke-width%3D'1.7'%2F%3E%3Cpath%20d%3D'M60.00%2010.00L74.65%2024.64L95.36%2024.64L95.36%2045.35L110.00%2060.00L95.36%2074.65L95.36%2095.36L74.65%2095.36L60.00%20110.00L45.35%2095.36L24.64%2095.36L24.64%2074.65L10.00%2060.00L24.64%2045.35L24.64%2024.64L45.35%2024.64Z'%20stroke-width%3D'.8'%20stroke-opacity%3D'.65'%2F%3E%3Cpath%20d%3D'M60.00%2036.00L67.03%2043.03L76.97%2043.03L76.97%2052.97L84.00%2060.00L76.97%2067.03L76.97%2076.97L67.03%2076.97L60.00%2084.00L52.97%2076.97L43.03%2076.97L43.03%2067.03L36.00%2060.00L43.03%2052.97L43.03%2043.03L52.97%2043.03Z'%20stroke-width%3D'1.3'%2F%3E%3Cpath%20d%3D'M0%20-15L15%200L0%2015L-15%200ZM120%20-15L135%200L120%2015L105%200ZM0%20105L15%20120L0%20135L-15%20120ZM120%20105L135%20120L120%20135L105%20120Z'%20stroke-width%3D'1.3'%2F%3E%3Ccircle%20cx%3D'60'%20cy%3D'60'%20r%3D'4.5'%20fill%3D'%23000'%20stroke%3D'none'%2F%3E%3C%2Fsvg%3E");
+    background: var(--leg-bg);
+    color: var(--leg-ink);
+    padding-block: 0 var(--legal-sec);
+    font-family: 'Instrument Sans', var(--font-sans);
 }
 
-.legalitas-bg {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
+.legalitas-section .container-page {
+    width: min(100% - 2 * var(--legal-pad), var(--legal-maxw));
+    max-width: none;
+    margin-inline: auto;
+    padding-inline: 0;
 }
 
-.legalitas-bg img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 42%;
-    transform: scale(1.04);
-    animation: legalitas-bg-zoom 28s ease-in-out infinite alternate;
-    will-change: transform;
-}
-
-@keyframes legalitas-bg-zoom {
-    from { transform: scale(1.04); }
-    to { transform: scale(1.1); }
-}
-
-.legalitas-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background:
-        radial-gradient(85% 55% at 50% 0%, rgb(157 186 78 / 0.16), transparent 68%),
-        linear-gradient(180deg, rgb(6 30 22 / 0.88) 0%, rgb(6 30 22 / 0.72) 38%, rgb(6 30 22 / 0.82) 72%, rgb(6 30 22 / 0.93) 100%);
-}
-
-/* Soft drifting cloud / mist layers, echoing the sky above the Haram */
-.legalitas-clouds {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.legalitas-cloud {
-    position: absolute;
-    width: clamp(280px, 38vw, 560px);
-    height: clamp(110px, 13vw, 200px);
-    border-radius: 999px;
-    opacity: 0.78;
-    filter: blur(22px);
-    background:
-        radial-gradient(ellipse 36% 56% at 30% 56%, rgb(255 255 255 / 0.34), transparent 70%),
-        radial-gradient(ellipse 30% 50% at 54% 40%, rgb(255 255 255 / 0.28), transparent 72%),
-        radial-gradient(ellipse 32% 52% at 76% 60%, rgb(255 255 255 / 0.22), transparent 74%);
-    will-change: transform;
-    animation: legalitas-cloud-drift 26s ease-in-out infinite alternate;
-}
-
-.legalitas-cloud--1 {
-    top: -3.5rem;
-    left: -5rem;
-}
-
-.legalitas-cloud--2 {
-    top: 18%;
-    right: -6rem;
-    opacity: 0.55;
-    animation-duration: 32s;
-    animation-delay: -9s;
-}
-
-.legalitas-cloud--3 {
-    bottom: -4rem;
-    left: 22%;
-    opacity: 0.48;
-    animation-duration: 38s;
-    animation-delay: -16s;
-}
-
-@keyframes legalitas-cloud-drift {
-    from { transform: translate3d(0, 0, 0) scale(1); }
-    to { transform: translate3d(70px, 14px, 0) scale(1.08); }
-}
-
-/* White cloud mist along the bottom edge, matching the hero's cloud fade */
-.legalitas-mist {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    z-index: 2;
-    height: 8rem;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.legalitas-mist::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgb(255 255 255 / 0.96) 0%, rgb(255 255 255 / 0.7) 32%, rgb(255 255 255 / 0) 100%);
-}
-
-.legalitas-mist span {
-    position: absolute;
-    bottom: -2.5rem;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.95);
-    filter: blur(24px);
-    will-change: transform;
-    animation: legalitas-mist-breathe 14s ease-in-out infinite alternate;
-}
-
-.legalitas-mist span:nth-child(1) {
-    left: -4rem;
-    width: 55%;
-    height: 7rem;
-}
-
-.legalitas-mist span:nth-child(2) {
-    right: -4rem;
-    width: 55%;
-    height: 8rem;
-    bottom: -3rem;
-    animation-delay: -5s;
-}
-
-.legalitas-mist span:nth-child(3) {
-    left: 25%;
-    width: 50%;
-    height: 6rem;
-    bottom: -2.8rem;
-    background: rgb(255 255 255 / 0.88);
-    animation-delay: -9s;
-}
-
-@keyframes legalitas-mist-breathe {
-    from { transform: translate3d(0, 6px, 0) scale(1); }
-    to { transform: translate3d(0, -4px, 0) scale(1.06); }
-}
-
+/* header: sec-head template */
 .legalitas-head {
-    max-width: 44rem;
-    margin: 0 auto 2.5rem;
-    text-align: center;
-}
-
-.legalitas-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 1rem;
-    color: rgb(255 255 255 / 0.72);
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-}
-
-.legalitas-eyebrow-line {
-    display: inline-block;
-    width: 1.75rem;
-    height: 1px;
-    background: var(--color-accent);
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 24px clamp(24px, 5vw, 80px);
+    align-items: end;
+    margin-bottom: clamp(40px, 5vw, 72px);
 }
 
 .legalitas-title {
-    color: #fff;
-    font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.7rem);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    text-shadow: 0 2px 18px rgb(0 0 0 / 0.35);
+    margin: 0;
+    color: var(--leg-ink, #000000);
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: clamp(34px, 4.3vw, 66px);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
 }
 
-.legalitas-subtitle {
-    max-width: 36rem;
-    margin: 0.9rem auto 0;
-    color: rgb(255 255 255 / 0.82);
-    font-size: 0.875rem;
-    line-height: 1.7;
-}
-
-.legalitas-grid {
+.legalitas-head-side {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.125rem;
+    gap: 22px;
+    justify-items: start;
 }
 
-.legalitas-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: 1.25rem 1.25rem 1rem;
-    overflow: hidden;
-    border: 1px solid rgb(255 255 255 / 0.7);
-    border-radius: 18px;
-    background: linear-gradient(180deg, #ffffff 0%, #fbfdf9 100%);
-    box-shadow:
-        0 18px 40px -24px rgb(0 0 0 / 0.55),
-        0 2px 6px rgb(0 0 0 / 0.12);
-    transition:
-        transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 0.3s ease;
+.legalitas-lead {
+    margin: 0;
+    max-width: 34em;
+    color: var(--leg-muted, color-mix(in oklab, #000000 62%, #ffffff));
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: clamp(17px, 1.2vw, 19px);
+    line-height: 1.55;
+    text-wrap: pretty;
 }
 
-.legalitas-card::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
-}
-
-.legalitas-card:hover {
-    transform: translateY(-4px);
-    box-shadow:
-        0 26px 50px -24px rgb(0 0 0 / 0.62),
-        0 4px 10px rgb(0 0 0 / 0.14);
-}
-
-.legalitas-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.85rem;
-}
-
-.legalitas-badge {
+.legalitas-link {
     display: inline-flex;
     align-items: center;
-    max-width: 100%;
-    padding: 0.28rem 0.6rem;
-    border: 1px solid rgb(20 82 60 / 0.14);
-    border-radius: 999px;
-    background: var(--color-primary-light);
-    color: var(--color-primary);
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    line-height: 1.25;
-    text-transform: uppercase;
-}
-
-.legalitas-seal {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 999px;
-    background: var(--color-primary);
-    color: #fff;
-}
-
-.legalitas-seal svg {
-    width: 0.72rem;
-    height: 0.72rem;
-}
-
-.legalitas-card-title {
-    margin: 0 0 0.4rem;
-    color: var(--color-ink);
-    font-family: var(--font-sans);
-    font-size: 0.95rem;
-    font-weight: 700;
-    line-height: 1.35;
-    letter-spacing: -0.01em;
-}
-
-.legalitas-card-number {
-    align-self: flex-start;
-    max-width: 100%;
-    margin: 0 0 0.6rem;
-    padding: 0.22rem 0.5rem;
-    border-radius: 6px;
-    background: var(--color-sage);
-    color: var(--color-primary-hover);
-    font-size: 0.69rem;
+    gap: 10px;
+    padding: 2px 0 5px;
+    background: linear-gradient(#93c34a, #93c34a) no-repeat 0 100% / 100% 2px;
+    color: var(--leg-ink, #000000);
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: 17px;
     font-weight: 600;
-    line-height: 1.45;
-    letter-spacing: 0.01em;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: background-size 0.45s var(--legal-ease, cubic-bezier(0.2, 0.75, 0.15, 1));
+}
+
+.legalitas-link::before {
+    content: '';
+    width: 15px;
+    height: 15px;
+    flex: none;
+    background: var(--leg-c1, #357d10);
+    clip-path: polygon(50% 0, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%, 100% 50%, 85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50% 100%, 35.4% 85.4%, 14.6% 85.4%, 14.6% 64.6%, 0 50%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%);
+    transition: transform 0.6s var(--legal-ease, cubic-bezier(0.2, 0.75, 0.15, 1));
+}
+
+@media (hover: hover) {
+    .legalitas-link:hover {
+        background-size: 100% 46%;
+        background-image: linear-gradient(#d9e88a, #d9e88a);
+    }
+    .legalitas-link:hover::before {
+        transform: rotate(90deg);
+    }
+}
+
+/* ----- folders sticky stack: persis .folders / .folder template ----- */
+.legalitas-folders {
+    --tab-h: clamp(42px, 3.7vw, 54px);
+    --fr: var(--legal-fr);
+    --tr: calc(var(--tab-h) / 2);
+    display: grid;
+    gap: clamp(40px, 6vw, 90px);
+}
+
+.legalitas-folder {
+    position: sticky;
+    top: min(calc(clamp(14px, 2vw, 28px) + var(--i, 0) * var(--tab-h)), calc(100svh - var(--h, 0px) - 14px));
+    --plate: var(--leg-c1);
+    --on: var(--leg-ink);
+}
+
+.legalitas-folders .tone-1 { --plate: var(--leg-c1); --on: #f7fbe9; }
+.legalitas-folders .tone-2 { --plate: var(--leg-c4); --on: var(--leg-ink); }
+.legalitas-folders .tone-3 { --plate: var(--leg-c2); --on: var(--leg-ink); }
+.legalitas-folders .tone-4 { --plate: var(--leg-c3); --on: var(--leg-ink); }
+.legalitas-folders .tone-5 { --plate: var(--leg-c5); --on: #f7fbe9; }
+
+.legalitas-folder__in {
+    transform-origin: 50% 0;
+    will-change: transform;
+}
+
+.legalitas-folder__tab {
+    position: relative;
+    left: calc(var(--fr) + var(--tr) + var(--p, 0) * (100% - 2 * var(--fr) - 2 * var(--tr)));
+    transform: translateX(calc(var(--p, 0) * -100%));
+    display: flex;
+    align-items: center;
+    width: max-content;
+    max-width: calc(100% - 2 * var(--fr));
+    height: var(--tab-h);
+    margin: 0;
+    padding: 0 1.5em;
+    overflow: hidden;
+    border-radius: var(--tr) var(--tr) 0 0;
+    background: var(--plate);
+    color: var(--on);
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: clamp(15px, 1.2vw, 18px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.legalitas-folder__tab::before,
+.legalitas-folder__tab::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: var(--tr);
+    height: var(--tr);
+}
+
+.legalitas-folder__tab::before {
+    right: calc(100% - 1px);
+    background: radial-gradient(circle at 0 0, transparent calc(var(--tr) - 0.5px), var(--plate) var(--tr));
+}
+
+.legalitas-folder__tab::after {
+    left: calc(100% - 1px);
+    background: radial-gradient(circle at 100% 0, transparent calc(var(--tr) - 0.5px), var(--plate) var(--tr));
+}
+
+.legalitas-folder__body {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: end;
+    justify-items: start;
+    min-height: min(80svh, 650px);
+    padding: 12px;
+    border-radius: var(--legal-fr);
+    background: var(--plate);
+    color: var(--on);
+}
+
+.legalitas-folder__body::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--leg-ink);
+    opacity: var(--dim, 0);
+    pointer-events: none;
+}
+
+.legalitas-folder__photo {
+    position: absolute;
+    inset: 14px;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 28px;
+    background: var(--leg-c4);
+}
+
+.legalitas-folder__photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 38%;
+    transition: transform 0.6s var(--legal-ease);
+}
+
+.legalitas-folder:hover .legalitas-folder__photo img {
+    transform: scale(1.025);
+}
+
+.legalitas-potong {
+    --fl: 36px;
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    width: min(622px, 60%);
+    margin-top: 92px;
+    padding: 30px 34px 16px 22px;
+    border-radius: 0 34px 0 0;
+    background: var(--plate);
+    color: var(--on);
+}
+
+/* Tekstur girih emas di panel info â€” persis pola kartu template */
+.legalitas-potong::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    --gs: 96px;
+    --pudar: linear-gradient(104deg, rgb(0 0 0 / 0.3) 38%, #000 92%);
+    background: linear-gradient(118deg, rgb(196 214 0 / 0.14), rgb(226 236 120 / 0.34) 62%, rgb(180 204 60 / 0.24));
+    -webkit-mask: var(--leg-girih) 50% 50% / var(--gs), var(--pudar);
+    -webkit-mask-composite: source-in;
+    mask: var(--leg-girih) 50% 50% / var(--gs), var(--pudar);
+    mask-composite: intersect;
+}
+
+.legalitas-folders .tone-2 .legalitas-potong::before,
+.legalitas-folders .tone-3 .legalitas-potong::before,
+.legalitas-folders .tone-4 .legalitas-potong::before {
+    background: linear-gradient(118deg, rgb(90 120 20 / 0.18), rgb(110 144 26 / 0.36) 62%, rgb(90 120 20 / 0.24));
+}
+
+.legalitas-fil {
+    position: absolute;
+    width: var(--fl);
+    height: var(--fl);
+    pointer-events: none;
+    background: radial-gradient(circle at 100% 0, transparent calc(var(--fl) - 0.6px), var(--plate) var(--fl));
+}
+
+.legalitas-fil--tl { left: 2px; bottom: calc(100% - 1px); }
+.legalitas-fil--br { left: calc(100% - 1px); bottom: 2px; }
+
+.legalitas-folder__lead {
+    margin: 0;
+    max-width: 15em;
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: clamp(24px, 2.5vw, 38px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+
+.legalitas-folder__meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.legalitas-folder__num {
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: clamp(64px, 7vw, 112px);
+    font-weight: 400;
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+}
+
+.legalitas-data {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 18px;
+    width: 100%;
+    margin: 0;
+}
+
+.legalitas-data > div {
+    padding: 10px 0;
+    border-top: 1px solid color-mix(in oklab, var(--on) 26%, transparent);
+    min-width: 0;
+}
+
+.legalitas-data dt {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.35;
+    color: color-mix(in oklab, var(--on) 86%, var(--plate));
+}
+
+.legalitas-data dd {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     overflow-wrap: anywhere;
 }
 
-.legalitas-card-desc {
-    flex: 1;
-    margin: 0 0 0.9rem;
-    color: var(--color-text-body);
-    font-size: 0.78rem;
-    line-height: 1.65;
+.legalitas-folder__desc {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: color-mix(in oklab, var(--on) 84%, var(--plate));
 }
 
-.legalitas-card-foot {
+.legalitas-ajak {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-top: auto;
-    padding-top: 0.7rem;
-    border-top: 1px solid var(--color-border);
+    gap: 10px 18px;
+    font-size: 16px;
+    line-height: 1.3;
 }
 
-.legalitas-card-status {
+/* Tombol enamel hijau-lime warna logo Zein */
+.legalitas-btn {
+    --muka: linear-gradient(#2a7d50, #1b5e3c 52%, #12432b);
+    --bibir: #0b2a1a;
+    --sorot: 236 250 196;
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    color: var(--color-primary);
-    font-size: 0.72rem;
+    gap: 16px;
+    height: 56px;
+    padding: 0 9px 0 26px;
+    border-radius: 99px;
+    background: var(--muka);
+    color: #f7fbe9;
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: 17px;
     font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    box-shadow:
+        inset 0 1px 0 rgb(236 250 196 / 0.5),
+        inset 0 -10px 16px -12px rgb(4 26 14 / 0.6),
+        0 0 0 2px #b7d13c,
+        0 5px 0 2px #6f8a1f,
+        0 18px 22px -10px rgb(12 40 24 / 0.5);
+    transition: transform 0.28s var(--legal-ease), box-shadow 0.28s var(--legal-ease), color 0.45s var(--legal-ease);
 }
 
-.legalitas-dot {
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 999px;
-    background: var(--color-accent);
-    box-shadow: 0 0 0 3px rgb(157 186 78 / 0.2);
-}
-
-.legalitas-card-arrow {
-    width: 0.9rem;
-    height: 0.9rem;
-    flex: none;
-    color: var(--color-text-muted);
-    transition: transform 0.25s ease, color 0.25s ease;
-}
-
-.legalitas-card:hover .legalitas-card-arrow {
-    color: var(--color-primary);
-    transform: translate(2px, -2px);
-}
-
-.legalitas-cta {
-    margin-top: 2.25rem;
-    text-align: center;
-}
-
-.legalitas-cta-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.9rem;
-    padding: 0.5rem 0.55rem 0.5rem 1.45rem;
-    border-radius: 999px;
-    background: #fff;
-    color: var(--color-ink);
-    font-size: 0.82rem;
-    font-weight: 600;
-    box-shadow: 0 18px 36px -20px rgb(0 0 0 / 0.6);
-    transition:
-        transform 0.25s ease,
-        box-shadow 0.25s ease,
-        background-color 0.25s ease;
-}
-
-.legalitas-cta-btn:hover {
-    background: var(--color-sage);
+.legalitas-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 22px 42px -20px rgb(0 0 0 / 0.7);
 }
 
-.legalitas-cta-icon {
-    display: grid;
-    place-items: center;
+.legalitas-btn:hover {
+    box-shadow:
+        inset 0 1px 0 rgb(236 250 196 / 0.5),
+        inset 0 -10px 16px -12px rgb(4 26 14 / 0.6),
+        0 0 0 2px #c9de55,
+        0 7px 0 2px #6f8a1f,
+        0 22px 26px -10px rgb(12 40 24 / 0.55);
+}
+
+.legalitas-btn:active {
+    transform: translateY(5px);
+    box-shadow:
+        inset 0 3px 8px rgb(4 26 14 / 0.4),
+        0 0 0 2px #9fb92f,
+        0 0 0 2px #6f8a1f,
+        0 6px 10px -6px rgb(12 40 24 / 0.5);
+    transition-duration: 0.08s;
+}
+
+.legalitas-btn svg {
     flex: none;
-    width: 2.15rem;
-    height: 2.15rem;
-    border-radius: 999px;
-    background: var(--color-primary);
-    color: #fff;
-    transition: transform 0.25s ease;
+    width: 40px;
+    height: 40px;
+    overflow: visible;
 }
 
-.legalitas-cta-btn:hover .legalitas-cta-icon {
-    transform: translateX(3px);
+.legalitas-btn__bintang {
+    fill: url(#kuningan);
+    stroke: rgb(45 78 28 / 0.5);
+    stroke-width: 0.8;
+    transform-origin: 50% 50%;
+    transition: transform 0.7s var(--legal-ease);
 }
 
-.legalitas-cta-icon svg {
-    width: 1rem;
-    height: 1rem;
+.legalitas-btn__ikon {
+    fill: none;
+    stroke: #173d26;
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.45s var(--legal-ease);
 }
 
-@media (max-width: 1023px) {
-    .legalitas-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.9rem;
+.legalitas-btn:hover .legalitas-btn__bintang {
+    transform: rotate(90deg);
+}
+
+.legalitas-btn:hover .legalitas-btn__ikon {
+    transform: translateX(2.5px);
+}
+
+@media (hover: hover) {
+    .legalitas-container-cta-none {
+        display: none;
     }
 }
 
-@media (max-width: 575px) {
+@media (max-width: 760px) {
+    .legalitas-section {
+        --legal-r: 26px;
+        --legal-fr: 28px;
+    }
+
     .legalitas-head {
-        margin-bottom: 1.75rem;
-    }
-
-    .legalitas-grid {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .legalitas-card {
-        padding: 1.05rem 1.05rem 0.9rem;
+    .legalitas-folders {
+        --fr: var(--legal-fr);
     }
 
-    .legalitas-card-desc {
-        font-size: 0.8rem;
+    .legalitas-folder__body {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: stretch;
+        justify-items: stretch;
+        min-height: 0;
+        padding: 10px 10px 20px;
     }
 
-    .legalitas-cloud {
-        opacity: 0.42;
-        filter: blur(18px);
-    }
-
-    .legalitas-cta-btn {
+    .legalitas-folder__photo {
+        position: relative;
+        inset: auto;
+        order: -1;
         width: 100%;
-        justify-content: space-between;
-        padding-left: 1.1rem;
-        border-radius: 18px;
-        font-size: 0.76rem;
-        text-align: left;
+        min-height: 0;
+        aspect-ratio: 16 / 9;
+        border-radius: 20px;
+    }
+
+    .legalitas-potong {
+        --fl: 22px;
+        position: relative;
+        left: auto;
+        bottom: auto;
+        width: 100%;
+        margin-top: 0;
+        padding: 18px 12px 0;
+        gap: 14px;
+        border-radius: 0 26px 0 0;
+    }
+
+    .legalitas-fil {
+        display: none;
+    }
+
+    .legalitas-folder__meta {
+        font-size: 16px;
+    }
+
+    .legalitas-data {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .legalitas-data > div:nth-child(3) { order: 1; }
+
+    .legalitas-btn {
+        height: 52px;
+        font-size: 16px;
+        padding-left: 20px;
+    }
+}
+
+@media (max-height: 700px) {
+    .legalitas-folder {
+        position: relative;
+        top: auto;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .legalitas-bg img,
-    .legalitas-cloud,
-    .legalitas-mist span {
-        animation: none !important;
-    }
-
-    .legalitas-card,
-    .legalitas-card-arrow,
-    .legalitas-cta-btn,
-    .legalitas-cta-icon {
+    .legalitas-folder__in { transform: none !important; }
+    .legalitas-folder__photo img,
+    .legalitas-btn,
+    .legalitas-btn__bintang,
+    .legalitas-btn__ikon,
+    .legalitas-link,
+    .legalitas-link::before {
         transition: none !important;
     }
 }
@@ -1783,7 +1838,7 @@ header#navbar [data-nav-item]:focus-visible {
    ================================================================== */
 
 /* Mobile composition: full-bleed brand photo, then the form lifts over
-   it as one continuous sheet — same arrival logic as the login page. */
+   it as one continuous sheet â€” same arrival logic as the login page. */
 @media (max-width: 639px) {
     .register-page {
         padding-top: 0;
@@ -1852,7 +1907,7 @@ header#navbar [data-nav-item]:focus-visible {
 }
 
 /* ==================================================================
-   TEMPLATE DNA — Testlit / Selasar Properti / Kos Randu Bandung
+   TEMPLATE DNA â€” Testlit / Selasar Properti / Kos Randu Bandung
    Adapted to Zein Tour's jade / ink / paper / lime design tokens.
    ================================================================== */
 
@@ -2016,10 +2071,10 @@ header#navbar [data-nav-item]:focus-visible {
     }
 }
 
-/* 5. Journey Timeline — tujuh tahap menuju Baitullah
+/* 5. Journey Timeline â€” tujuh tahap menuju Baitullah
    Mobile/tablet: timeline vertikal ringkas (poin saja, tanpa deskripsi).
    Desktop: layar ditahan, jalan bergeser ke samping mengikuti scroll
-   (DNA "Dekat ke kampus, dekat ke makan" — Kos Randu Bandung). */
+   (DNA "Dekat ke kampus, dekat ke makan" â€” Kos Randu Bandung). */
 .tpl-journey {
     --journey-node: 2.5rem;
     --journey-gap: 1.15rem;
@@ -2247,7 +2302,7 @@ header#navbar [data-nav-item]:focus-visible {
     text-wrap: balance;
 }
 
-/* Tablet & desktop (mode gerak dikurangi): kartu ringkas mendatar — foto di kiri, judul di kanan */
+/* Tablet & desktop (mode gerak dikurangi): kartu ringkas mendatar â€” foto di kiri, judul di kanan */
 @media (min-width: 640px) {
     .tpl-journey-stop {
         display: grid;
@@ -2830,10 +2885,10 @@ header#navbar [data-nav-item]:focus-visible {
 [aria-expanded="true"] .hdr-bar-2 { opacity: 0; }
 [aria-expanded="true"] .hdr-bar-3 { transform: rotate(-45deg); }
 
-/* ═══════════════════════════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    MOBILE ANIMATED TAB BAR (Jamaah & Agen)
    Adapted from Animated Tab Bar.html to Zein Tour jade/ink theme
-   ═══════════════════════════════════════════════════════════════ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .mtb-svg-container {
     position: absolute;
     width: 0;
@@ -2970,6 +3025,1507 @@ header#navbar [data-nav-item]:focus-visible {
         transition: none !important;
     }
     .mtb-item.is-active .mtb-icon {
+        animation: none !important;
+    }
+}
+
+/* ==================================================================
+   ALUR PENDAFTARAN â€” "Tujuh tahap menuju Tanah Suci"
+   Gaya section "Dari chat sampai berangkat" template Titian Safa
+   ================================================================== */
+.process-tpl {
+    --p-bg: #ffffff;
+    --p-ink: #1a2b12;
+    --p-muted: color-mix(in oklab, var(--p-ink) 62%, var(--p-bg));
+    --p-soft: color-mix(in oklab, var(--p-ink) 4%, var(--p-bg));
+    --p-c1: #1b5e3c;
+    --p-sec: clamp(88px, 10vw, 150px);
+    --p-ease: cubic-bezier(0.2, 0.75, 0.15, 1);
+    background: var(--p-bg);
+    color: var(--p-ink);
+    padding: var(--p-sec) 0;
+    font-family: 'Instrument Sans', var(--font-sans);
+}
+
+.process-tpl .container-page {
+    width: min(100% - 2 * clamp(16px, 6.9vw, 110px), 1320px);
+    max-width: none;
+    margin-inline: auto;
+    padding-inline: 0;
+}
+
+.process-tpl__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 36px clamp(24px, 5vw, 80px);
+    align-items: center;
+    margin-bottom: clamp(48px, 5.5vw, 84px);
+}
+
+.process-tpl__copy {
+    display: grid;
+    gap: 26px;
+    justify-items: start;
+}
+
+.process-tpl__title {
+    margin: 0;
+    color: var(--p-ink);
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: clamp(2.125rem, 4.3vw, 4.125rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+}
+
+.process-tpl__lead {
+    margin: 0;
+    max-width: 34em;
+    color: var(--p-muted);
+    font-size: clamp(1.0625rem, 1.2vw, 1.1875rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+}
+
+.process-tpl__photo {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: 34px;
+    --lr: 34px;
+    --t: 26px;
+    --tw: 48%;
+    --s: 24px;
+    background: var(--p-soft);
+}
+
+/* Notch tab kanan atas seperti .tab-r di template */
+@supports (clip-path: shape(from 0 0, line to 1px 1px)) {
+    .process-tpl__photo {
+        border-radius: 0;
+        clip-path: shape(from 0 calc(var(--t) + var(--lr)),
+            arc to var(--lr) var(--t) of var(--lr) cw,
+            hline to calc(100% - var(--tw) - var(--s)),
+            curve to calc(100% - var(--tw) + var(--s)) 0 with calc(100% - var(--tw)) var(--t) / calc(100% - var(--tw)) 0,
+            hline to calc(100% - var(--lr)),
+            arc to 100% var(--lr) of var(--lr) cw,
+            vline to calc(100% - var(--lr)),
+            arc to calc(100% - var(--lr)) 100% of var(--lr) cw,
+            hline to var(--lr),
+            arc to 0 calc(100% - var(--lr)) of var(--lr) cw,
+            close);
+    }
+}
+
+.process-tpl__photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ----- Timeline 7 tahap: bar enamel + medali bintang ----- */
+.process-tpl__steps {
+    --p-bintang: polygon(50% 0, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%, 100% 50%, 85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50% 100%, 35.4% 85.4%, 14.6% 85.4%, 14.6% 64.6%, 0 50%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%);
+    --p-ketup: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='12'%3E%3Cpath d='M0 6l5-4 5 4-5 4zM14 6l3-2.4 3 2.4-3 2.4z' fill='%23d9ea7a' fill-opacity='.62'/%3E%3C/svg%3E");
+    --prog: 1;
+    counter-reset: langkah;
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 40px clamp(14px, 2vw, 30px);
+    margin: 0;
+    padding: 74px 0 0;
+    list-style: none;
+}
+
+.process-tpl__steps::before,
+.process-tpl__steps::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 17px;
+    height: 12px;
+    border-radius: 99px;
+}
+
+.process-tpl__steps::before {
+    background: var(--p-ketup) 6px 50% / 28px 12px repeat-x, linear-gradient(#dbe4b8, #f6fae4);
+    box-shadow:
+        inset 0 2px 4px rgb(45 78 28 / 0.42),
+        0 0 0 2px #b7d13c,
+        0 4px 0 2px #6f8a1f,
+        0 14px 16px -8px rgb(12 40 24 / 0.35);
+}
+
+.process-tpl__steps::after {
+    background:
+        linear-gradient(100deg, transparent 42%, rgb(232 250 170 / 0.6) 50%, transparent 58%) 0 0 / 240px 100%,
+        var(--p-ketup) 6px 50% / 28px 12px repeat-x,
+        linear-gradient(#2f8a56, #1b5e3c 52%, #12432b);
+    box-shadow: inset 0 1px 0 rgb(232 248 196 / 0.5);
+    clip-path: inset(0 calc(100% - var(--prog, 1) * 100%) 0 0 round 99px);
+    animation: proses-kilap 3.6s linear infinite;
+}
+
+@keyframes proses-kilap {
+    to { background-position: 240px 0, 6px 50%, 0 0; }
+}
+
+.process-tpl__step {
+    position: relative;
+    z-index: 1;
+    counter-increment: langkah;
+    min-width: 0;
+}
+
+.process-tpl__dot {
+    position: absolute;
+    top: -79px;
+    left: -6px;
+    z-index: 1;
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    filter: drop-shadow(0 4px 0 #6f8a1f) drop-shadow(0 9px 7px rgb(12 40 24 / 0.34));
+}
+
+.process-tpl__dot::before,
+.process-tpl__dot::after {
+    grid-area: 1 / 1;
+    clip-path: var(--p-bintang);
+}
+
+.process-tpl__dot::before {
+    content: '';
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(160deg, #f4fabf, #c3dc58 50%, #7f9a20);
+    transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.process-tpl__dot::after {
+    content: counter(langkah);
+    display: grid;
+    place-items: center;
+    width: 88%;
+    height: 88%;
+    padding-bottom: 1px;
+    font: 400 25px / 1 var(--font-sans);
+    color: #f7fbe9;
+    background: linear-gradient(#2f8a56, #1b5e3c 52%, #12432b);
+    transition: background 0.4s, color 0.4s;
+}
+
+.process-tpl__steps.is-progress-ready .process-tpl__step:not(.is-on) .process-tpl__dot {
+    transform: scale(0.8);
+    transition: transform 0.5s var(--p-ease);
+}
+
+.process-tpl__steps.is-progress-ready .process-tpl__step.is-on .process-tpl__dot {
+    transform: none;
+    transition: transform 0.7s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+
+.process-tpl__steps.is-progress-ready .process-tpl__step.is-on .process-tpl__dot::before {
+    transform: rotate(90deg);
+}
+
+.process-tpl__steps.is-progress-ready .process-tpl__step:not(.is-on) .process-tpl__dot::after {
+    color: #1b5e3c;
+    background: linear-gradient(#fbfff0, #e6efc8);
+}
+
+.process-tpl__time {
+    margin: 0;
+    color: var(--p-muted);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.process-tpl__step-title {
+    margin: 6px 0 10px;
+    color: var(--p-ink);
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: clamp(16px, 1.35vw, 21px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+}
+
+.process-tpl__step-text {
+    margin: 0;
+    max-width: 22em;
+    color: var(--p-muted);
+    font-size: clamp(13px, 0.95vw, 15px);
+    line-height: 1.5;
+}
+
+/* Unta berjalan di atas bar + Kabah di ujung */
+.process-tpl__unta {
+    position: absolute;
+    z-index: 2;
+    top: -71px;
+    left: calc(var(--prog, 1) * (100% - 172px) - 4px);
+    width: 92px;
+    aspect-ratio: 1;
+    background: url('/images/steps/unta-jalan.avif') 0 0 / 1000% 100% no-repeat;
+    pointer-events: none;
+}
+
+.process-tpl__steps.is-jalan .process-tpl__unta {
+    animation: proses-tapak 0.92s steps(10) infinite;
+}
+
+@keyframes proses-tapak {
+    to { background-position: 111.111% 0; }
+}
+
+.process-tpl__tujuan {
+    position: absolute;
+    z-index: 1;
+    right: -8px;
+    top: -47px;
+    width: 86px;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 8px rgb(12 40 24 / 0.3));
+}
+
+.process-tpl__tujuan img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Tablet & HP: timeline vertikal seperti template */
+@media (max-width: 1023px) {
+    .process-tpl__head {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .process-tpl__steps {
+        grid-auto-flow: row;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 36px;
+        padding: 0 0 72px 66px;
+    }
+
+    .process-tpl__steps::before,
+    .process-tpl__steps::after {
+        left: 17px;
+        right: auto;
+        top: 4px;
+        bottom: 0;
+        width: 12px;
+        height: auto;
+    }
+
+    .process-tpl__steps::before {
+        background: linear-gradient(90deg, #dbe4b8, #f6fae4);
+    }
+
+    .process-tpl__steps::after {
+        background:
+            linear-gradient(190deg, transparent 42%, rgb(232 250 170 / 0.6) 50%, transparent 58%) 0 0 / 100% 240px,
+            linear-gradient(90deg, #2f8a56, #1b5e3c 52%, #12432b);
+        clip-path: inset(0 0 calc(100% - var(--prog, 1) * 100%) 0 round 99px);
+        animation-name: proses-kilap-tegak;
+    }
+
+    .process-tpl__dot {
+        top: -6px;
+        left: -70px;
+        width: 50px;
+        height: 50px;
+    }
+
+    .process-tpl__dot::after {
+        font-size: 22px;
+    }
+
+    .process-tpl__unta {
+        width: 62px;
+        top: calc(var(--prog, 1) * (100% - 112px));
+        left: -14px;
+    }
+
+    .process-tpl__tujuan {
+        right: auto;
+        left: -14px;
+        top: auto;
+        bottom: -14px;
+        width: 76px;
+    }
+}
+
+@keyframes proses-kilap-tegak {
+    to { background-position: 0 240px, 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .process-tpl__steps::after,
+    .process-tpl__steps.is-jalan .process-tpl__unta {
+        animation: none;
+    }
+    .process-tpl__dot,
+    .process-tpl__dot::before,
+    .process-tpl__dot::after {
+        transition: none !important;
+    }
+}
+
+/* ==================================================================
+   TRANSPORTASI â€” "Udara dan darat, satu standar layanan"
+   Gaya section "Yang sudah dibayar, dan yang belum" template Titian Safa
+   ================================================================== */
+.plans-tpl {
+    --pl-girih: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'120'%20viewBox%3D'0%200%20120%20120'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M60.00%200.00L77.57%2017.57L102.43%2017.57L102.43%2042.43L120.00%2060.00L102.43%2077.57L102.43%20102.43L77.57%20102.43L60.00%20120.00L42.43%20102.43L17.57%20102.43L17.57%2077.57L0.00%2060.00L17.57%2042.43L17.57%2017.57L42.43%2017.57Z'%20stroke-width%3D'1.7'%2F%3E%3Cpath%20d%3D'M60.00%2010.00L74.65%2024.64L95.36%2024.64L95.36%2045.35L110.00%2060.00L95.36%2074.65L95.36%2095.36L74.65%2095.36L60.00%20110.00L45.35%2095.36L24.64%2095.36L24.64%2074.65L10.00%2060.00L24.64%2045.35L24.64%2024.64L45.35%2024.64Z'%20stroke-width%3D'.8'%20stroke-opacity%3D'.65'%2F%3E%3Cpath%20d%3D'M60.00%2036.00L67.03%2043.03L76.97%2043.03L76.97%2052.97L84.00%2060.00L76.97%2067.03L76.97%2076.97L67.03%2076.97L60.00%2084.00L52.97%2076.97L43.03%2076.97L43.03%2067.03L36.00%2060.00L43.03%2052.97L43.03%2043.03L52.97%2043.03Z'%20stroke-width%3D'1.3'%2F%3E%3Cpath%20d%3D'M0%20-15L15%200L0%2015L-15%200ZM120%20-15L135%200L120%2015L105%200ZM0%20105L15%20120L0%20135L-15%20120ZM120%20105L135%20120L120%20135L105%20120Z'%20stroke-width%3D'1.3'%2F%3E%3Ccircle%20cx%3D'60'%20cy%3D'60'%20r%3D'4.5'%20fill%3D'%23000'%20stroke%3D'none'%2F%3E%3C%2Fsvg%3E");
+    --pl-bg: #ffffff;
+    --pl-ink: #1a2b12;
+    --pl-muted: color-mix(in oklab, var(--pl-ink) 62%, var(--pl-bg));
+    --pl-line: color-mix(in oklab, var(--pl-ink) 12%, var(--pl-bg));
+    --pl-soft: #eef4d9;
+    --pl-c1: #357d10;
+    --pl-c3: #c4d600;
+    --pl-r: 34px;
+    --pl-sec: clamp(76px, 8vw, 128px);
+    position: relative;
+    z-index: 10;
+    background: var(--pl-bg);
+    color: var(--pl-ink);
+    padding: var(--pl-sec) 0;
+    font-family: 'Instrument Sans', var(--font-sans);
+}
+
+.plans-tpl .container-page {
+    width: min(100% - 2 * clamp(16px, 6.9vw, 110px), 1320px);
+    max-width: none;
+    margin-inline: auto;
+    padding-inline: 0;
+}
+
+.plans-tpl__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 24px clamp(24px, 5vw, 80px);
+    align-items: end;
+    margin-bottom: clamp(48px, 6.6vw, 104px);
+}
+
+.plans-tpl__title {
+    margin: 0;
+    color: var(--pl-ink);
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: clamp(34px, 4.3vw, 66px);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+}
+
+.plans-tpl__lead {
+    margin: 0;
+    max-width: 34em;
+    color: var(--pl-muted);
+    font-size: clamp(17px, 1.2vw, 19px);
+    line-height: 1.55;
+    text-wrap: pretty;
+}
+
+.plans-tpl__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: clamp(8px, 1.2vw, 18px);
+    align-items: stretch;
+}
+
+.plan-tpl {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    padding: clamp(24px, 2.6vw, 38px);
+    border-radius: var(--pl-r);
+    background: var(--pl-soft);
+    box-shadow: inset 0 0 0 1px rgb(120 150 20 / 0.3);
+}
+
+.plan-tpl::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    --gs: 96px;
+    --pudar: linear-gradient(104deg, rgb(0 0 0 / 0.3) 38%, #000 92%);
+    background: linear-gradient(118deg, rgb(90 120 20 / 0.18), rgb(110 144 26 / 0.36) 62%, rgb(90 120 20 / 0.24));
+    -webkit-mask: var(--pl-girih) 50% 50% / var(--gs), var(--pudar);
+    -webkit-mask-composite: source-in;
+    mask: var(--pl-girih) 50% 50% / var(--gs), var(--pudar);
+    mask-composite: intersect;
+}
+
+.plan-tpl--main {
+    margin-top: 52px;
+    min-height: clamp(380px, 34vw, 470px);
+    padding-top: clamp(34px, 3.4vw, 48px);
+    border-top-left-radius: 0;
+    background: var(--pl-c1);
+    color: #f7fbe9;
+    box-shadow: inset 0 0 0 1px rgb(196 214 0 / 0.35);
+}
+
+.plan-tpl--main::before {
+    background: linear-gradient(118deg, rgb(196 214 0 / 0.14), rgb(226 236 120 / 0.34) 62%, rgb(180 204 60 / 0.24));
+}
+
+.plan-tpl__tab {
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    display: flex;
+    align-items: center;
+    height: 52px;
+    margin: 0;
+    padding: 0 1.3em;
+    border-radius: 26px 26px 0 0;
+    background: var(--pl-c1);
+    color: #f7fbe9;
+    font-size: 17px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.plan-tpl__tab::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    bottom: 0;
+    width: 26px;
+    height: 26px;
+    background: radial-gradient(circle at 100% 0, transparent 25.5px, var(--pl-c1) 26px);
+}
+
+.plan-tpl__name {
+    margin: 0;
+    font-size: clamp(20px, 1.7vw, 24px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.plan-tpl__price {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 4px 12px;
+    width: 100%;
+    margin: 0;
+}
+
+.plan-tpl--main .plan-tpl__price {
+    flex: 1;
+    align-content: flex-start;
+}
+
+.plan-tpl__num {
+    font-size: clamp(72px, 8vw, 120px);
+    font-weight: 400;
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+}
+
+.plan-tpl__per {
+    padding-bottom: 4px;
+    font-size: 17px;
+    line-height: 1.35;
+    color: var(--pl-muted);
+}
+
+.plan-tpl--main .plan-tpl__per {
+    max-width: 13.5em;
+    color: #f7fbe9;
+}
+
+.plan-tpl__koper {
+    position: absolute;
+    right: clamp(0px, 2vw, 26px);
+    bottom: -20px;
+    z-index: 1;
+    width: clamp(210px, 20vw, 290px);
+    aspect-ratio: 11 / 14;
+    pointer-events: none;
+}
+
+.plan-tpl__koper img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.plan-tpl__list {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--pl-line);
+    list-style: none;
+    font-size: 17px;
+}
+
+.plan-tpl__list li {
+    display: flex;
+    gap: 10px;
+    line-height: 1.5;
+}
+
+.plan-tpl__list li::before {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 0.55em;
+    border-radius: 50%;
+    background: var(--pl-c1);
+}
+
+.plan-tpl--main .plan-tpl__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 28px;
+    margin-top: auto;
+    border-color: rgb(247 251 233 / 0.2);
+}
+
+.plan-tpl--main .plan-tpl__list li::before {
+    background: var(--pl-c3);
+}
+
+/* Bus mengintip dari balik kartu kanan (pengganti unta) */
+.plan-tpl__intip {
+    position: absolute;
+    right: clamp(14px, 2.4vw, 34px);
+    bottom: calc(100% - 1px);
+    width: clamp(170px, 15vw, 220px);
+    aspect-ratio: 1600 / 810;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.plan-tpl__bus {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform: translateY(26%);
+    filter: drop-shadow(0 6px 8px rgb(12 40 24 / 0.25));
+}
+
+@media (max-width: 760px) {
+    .plans-tpl {
+        --pl-r: 26px;
+        padding: 64px 0;
+    }
+
+    .plans-tpl__head {
+        grid-template-columns: minmax(0, 1fr);
+        margin-bottom: 72px;
+    }
+
+    .plans-tpl__title {
+        font-size: clamp(30px, 8.4vw, 46px);
+    }
+
+    .plans-tpl__grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(12px, 3vw, 20px);
+    }
+
+    .plan-tpl--main {
+        margin-top: 112px;
+        min-height: 0;
+    }
+
+    .plan-tpl__tab {
+        height: 46px;
+        border-radius: 23px 23px 0 0;
+        font-size: 15px;
+    }
+
+    .plan-tpl__tab::after {
+        width: 23px;
+        height: 23px;
+        background: radial-gradient(circle at 100% 0, transparent 22.5px, var(--pl-c1) 23px);
+    }
+
+    .plan-tpl__num {
+        font-size: clamp(64px, 18vw, 92px);
+    }
+
+    .plan-tpl__per {
+        font-size: 15px;
+    }
+
+    .plan-tpl--main .plan-tpl__price {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .plan-tpl--main .plan-tpl__per {
+        max-width: 16em;
+    }
+
+    .plan-tpl__koper {
+        right: -16px;
+        bottom: -22px;
+        width: 178px;
+    }
+
+    .plan-tpl--main .plan-tpl__list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .plan-tpl__list {
+        font-size: 16px;
+    }
+
+    .plan-tpl__intip {
+        width: clamp(150px, 42vw, 190px);
+    }
+}
+
+/* ==================================================================
+   HEADER — gaya template "Titian Safa"
+   Bar penuh solid, logo kiri, menu tengah dgn marker lime, tools kanan
+   ================================================================== */
+.zein-hdr {
+    --zh-bg: #ffffff;
+    --zh-ink: #1a2b12;
+    --zh-line: color-mix(in oklab, var(--zh-ink) 14%, var(--zh-bg));
+    --zh-marker: #c4d600;
+    --zh-ease: cubic-bezier(0.2, 0.75, 0.15, 1);
+    background: var(--zh-bg);
+    color: var(--zh-ink);
+    transition: transform 0.5s var(--zh-ease), box-shadow 0.3s ease;
+}
+
+.zein-hdr.is-solid {
+    box-shadow: 0 1px 0 var(--zh-line);
+}
+
+.zein-hdr.is-hidden {
+    transform: translateY(-100%);
+}
+
+.zein-hdr__in {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 20px;
+    width: min(100% - 2 * clamp(16px, 6.9vw, 110px), 1320px);
+    margin-inline: auto;
+    height: clamp(64px, 6.2vw, 82px);
+}
+
+.zein-hdr__logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    text-decoration: none;
+}
+
+.zein-hdr__logo-img {
+    display: block;
+    height: clamp(44px, 4.2vw, 58px);
+    width: auto;
+}
+
+.zein-hdr__nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px clamp(16px, 2.4vw, 34px);
+    min-width: 0;
+}
+
+.zh-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0 0.08em;
+    border: 0;
+    background: linear-gradient(var(--zh-marker), var(--zh-marker)) no-repeat 0 88% / 0% 46%;
+    color: var(--zh-ink);
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-size 0.45s var(--zh-ease), color 0.3s ease;
+}
+
+.zh-link:hover,
+.zh-link[data-active='true'] {
+    background-size: 100% 46%;
+    color: var(--zh-ink);
+}
+
+.zh-link:focus-visible,
+.zh-btn:focus-visible,
+.zh-menu-btn:focus-visible,
+.zh-drawer-link:focus-visible,
+.zh-drawer-sublink:focus-visible {
+    outline: 2px solid #357d10;
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.zh-chevron {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.25s ease;
+}
+
+.zh-drop {
+    position: relative;
+}
+
+.zh-drop::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 16px;
+}
+
+.zh-drop:hover .zh-chevron,
+.zh-drop:focus-within .zh-chevron {
+    transform: rotate(180deg);
+}
+
+.zh-drop__panel {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    z-index: 60;
+    width: 480px;
+    margin-top: 14px;
+    padding: 14px;
+    translate: -50% 0;
+    border: 1px solid var(--zh-line);
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow:
+        0 26px 54px -26px rgb(20 40 10 / 0.4),
+        0 10px 22px -16px rgb(20 40 10 / 0.25);
+}
+
+.zh-drop__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.zh-drop__grid > li {
+    display: flex;
+}
+
+.zh-drop__item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    color: var(--zh-ink);
+    text-decoration: none;
+    transition: background-color 0.25s ease;
+}
+
+.zh-drop__title {
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.zh-drop__desc {
+    color: color-mix(in oklab, var(--zh-ink) 60%, #fff);
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.zh-drop__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding: 10px 12px 4px;
+    border-top: 1px solid var(--zh-line);
+    color: #357d10;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.zh-drop__foot svg {
+    width: 16px;
+    height: 16px;
+}
+
+@media (hover: hover) {
+    .zh-drop__item:hover {
+        background: #eef4d9;
+    }
+}
+
+.zein-hdr__tools {
+    grid-column: 3;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.zh-btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    height: 44px;
+    padding: 0 1.6em;
+    border: 0;
+    border-radius: 99px;
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.45s var(--zh-ease), box-shadow 0.3s ease;
+}
+
+.zh-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--zh-marker);
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 0.5s var(--zh-ease);
+}
+
+.zh-btn--line {
+    background: transparent;
+    color: var(--zh-ink);
+    box-shadow: inset 0 0 0 1.2px var(--zh-ink);
+}
+
+.zh-btn--solid {
+    margin-left: 6px;
+    background: var(--zh-ink);
+    color: var(--zh-bg);
+}
+
+.zh-btn--line:hover,
+.zh-btn--solid:hover {
+    color: var(--zh-ink);
+}
+
+.zh-btn--line:hover::before,
+.zh-btn--solid:hover::before {
+    clip-path: inset(0 0 0 0);
+}
+
+.zh-btn--solid:hover {
+    box-shadow: 0 12px 24px -14px rgb(60 90 10 / 0.55);
+}
+
+.zh-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.16);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.zh-menu-btn {
+    position: relative;
+    isolation: isolate;
+    display: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--zh-ink);
+    box-shadow: inset 0 0 0 1.2px var(--zh-line);
+    cursor: pointer;
+    transition: color 0.4s var(--zh-ease);
+}
+
+.zh-menu-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--zh-ink);
+    clip-path: circle(0% at 50% 50%);
+    transition: clip-path 0.45s var(--zh-ease);
+}
+
+.zh-menu-btn:hover {
+    color: var(--zh-bg);
+}
+
+.zh-menu-btn:hover::before {
+    clip-path: circle(50% at 50% 50%);
+}
+
+.zh-menu-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Drawer mobile */
+.zein-hdr__drawer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    max-height: calc(100svh - 64px);
+    overflow-y: auto;
+    padding: 8px clamp(16px, 5vw, 32px) 28px;
+    background: var(--zh-bg);
+    box-shadow:
+        0 1px 0 var(--zh-line),
+        0 26px 44px -26px rgb(20 40 10 / 0.35);
+}
+
+.zein-hdr__drawer-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.zh-drawer-link {
+    padding: 10px 0;
+    color: var(--zh-ink);
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: clamp(22px, 4.6vw, 26px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    text-decoration: none;
+}
+
+.zh-drawer-label {
+    margin-top: 12px;
+    padding: 8px 0 2px;
+    color: #357d10;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.zh-drawer-sublink {
+    padding: 7px 0;
+    color: var(--zh-ink);
+    font-size: 17px;
+    font-weight: 500;
+    text-decoration: none;
+    opacity: 0.82;
+}
+
+.zh-drawer-sublink:hover {
+    opacity: 1;
+}
+
+.zein-hdr__drawer-cta {
+    display: grid;
+    gap: 8px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--zh-line);
+}
+
+@media (max-width: 1100px) {
+    .zein-hdr__nav {
+        display: none;
+    }
+
+    .zh-menu-btn {
+        display: inline-grid;
+    }
+}
+
+@media (max-width: 639px) {
+    .zein-hdr__tools > .zh-btn {
+        display: none;
+    }
+
+    .zein-hdr__in {
+        gap: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .zein-hdr,
+    .zh-link,
+    .zh-btn,
+    .zh-btn::before,
+    .zh-menu-btn,
+    .zh-menu-btn::before,
+    .zh-chevron {
+        transition: none !important;
+    }
+}
+
+/* ==================================================================
+   PERSYARATAN & HAK JAMAAH (FAQ) — gaya section template
+   "Yang paling sering ditanyakan" (Titian Safa)
+   ================================================================== */
+.faq-tpl {
+    --fq-bg: #ffffff;
+    --fq-ink: #000000;
+    --fq-muted: color-mix(in oklab, var(--fq-ink) 62%, var(--fq-bg));
+    --fq-line: color-mix(in oklab, var(--fq-ink) 14%, var(--fq-bg));
+    --fq-c1: #357d10;
+    --fq-c2: #c4d600;
+    --fq-sec: clamp(88px, 10vw, 150px);
+    --fq-ease: cubic-bezier(0.2, 0.75, 0.15, 1);
+    background: var(--fq-bg);
+    color: var(--fq-ink);
+    padding: var(--fq-sec) 0;
+    font-family: 'Instrument Sans', var(--font-sans);
+}
+
+.faq-tpl .container-page {
+    width: min(100% - 2 * clamp(16px, 6.9vw, 110px), 1320px);
+    max-width: none;
+    margin-inline: auto;
+    padding-inline: 0;
+}
+
+.faq-tpl__in {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+    gap: 40px clamp(32px, 6vw, 110px);
+    align-items: start;
+}
+
+.faq-tpl__head {
+    position: sticky;
+    top: 110px;
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+}
+
+.faq-tpl__title {
+    margin: 0;
+    color: var(--fq-ink, #000000);
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: clamp(34px, 4.3vw, 66px);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+}
+
+.faq-tpl__lead {
+    margin: 0;
+    max-width: 34em;
+    color: var(--fq-muted, color-mix(in oklab, #000000 62%, #ffffff));
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: clamp(17px, 1.2vw, 19px);
+    line-height: 1.55;
+    text-wrap: pretty;
+}
+
+.faq-tpl__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 0 5px;
+    background: linear-gradient(#93c34a, #93c34a) no-repeat 0 100% / 100% 2px;
+    color: var(--fq-ink, #000000);
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: background-size 0.45s var(--fq-ease, cubic-bezier(0.2, 0.75, 0.15, 1));
+}
+
+.faq-tpl__link::before {
+    content: '';
+    width: 15px;
+    height: 15px;
+    flex: none;
+    background: var(--fq-c1, #357d10);
+    clip-path: polygon(50% 0, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%, 100% 50%, 85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50% 100%, 35.4% 85.4%, 14.6% 85.4%, 14.6% 64.6%, 0 50%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%);
+    transition: transform 0.6s var(--fq-ease, cubic-bezier(0.2, 0.75, 0.15, 1));
+}
+
+@media (hover: hover) {
+    .faq-tpl__link:hover {
+        background-size: 100% 46%;
+        background-image: linear-gradient(#d9e88a, #d9e88a);
+    }
+    .faq-tpl__link:hover::before {
+        transform: rotate(90deg);
+    }
+}
+
+.faq-tpl__meta {
+    margin: -8px 0 0;
+    color: var(--fq-muted, color-mix(in oklab, #000000 62%, #ffffff));
+    font-family: 'Instrument Sans', var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Unta duduk + balon kata */
+.faq-tpl__unta-box {
+    position: relative;
+    width: max-content;
+    margin-top: clamp(6px, 1.4vw, 20px);
+}
+
+.faq-tpl__mascot {
+    position: relative;
+    display: block;
+    width: clamp(160px, 15.5vw, 228px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transform-origin: 50% 96%;
+    transition: transform 0.5s var(--fq-ease);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.faq-tpl__mascot:hover {
+    transform: scale(1.03);
+}
+
+.faq-tpl__mascot img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 18px 20px rgb(20 40 10 / 0.18));
+    transform-origin: 50% 92%;
+    animation: mascot-bob 3.6s ease-in-out infinite;
+    pointer-events: none;
+    user-select: none;
+}
+
+.faq-tpl__mascot-shadow {
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    bottom: -2%;
+    height: 7%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgb(20 40 10 / 0.28), transparent 70%);
+    filter: blur(4px);
+    animation: mascot-shadow 3.6s ease-in-out infinite;
+}
+
+@keyframes mascot-bob {
+    0%, 100% { transform: translateY(0) rotate(-1.2deg) scale(1); }
+    50% { transform: translateY(-6px) rotate(1.4deg) scale(1.012); }
+}
+
+@keyframes mascot-shadow {
+    0%, 100% { transform: scaleX(1); opacity: 0.85; }
+    50% { transform: scaleX(0.9); opacity: 0.55; }
+}
+
+.faq-tpl__kata {
+    position: absolute;
+    left: 78%;
+    top: 4%;
+    width: max-content;
+    max-width: 13.5em;
+    margin: 0;
+    padding: 11px 16px;
+    border-radius: 22px 22px 22px 6px;
+    background: var(--fq-bg);
+    color: var(--fq-ink);
+    box-shadow:
+        0 0 0 1.4px rgb(120 150 20 / 0.5),
+        0 16px 28px -18px rgb(20 40 10 / 0.45);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.is-goyang {
+    animation: faq-goyang 0.7s var(--fq-ease);
+}
+
+@keyframes faq-goyang {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.06, 0.93); }
+    50% { transform: scale(0.96, 1.05) rotate(-2.4deg); }
+    75% { transform: scale(1.02, 0.98) rotate(1.6deg); }
+    100% { transform: none; }
+}
+
+/* Daftar pertanyaan */
+.faq-tpl__list {
+    display: grid;
+    min-width: 0;
+}
+
+.faq-tpl__qa {
+    position: relative;
+    border-bottom: 1px solid var(--fq-line);
+}
+
+.faq-tpl__qa::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: var(--fq-ink);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--rule, 1));
+}
+
+.faq-tpl__qa summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px 0;
+    color: var(--fq-ink);
+    font-size: clamp(18px, 1.6vw, 23px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    cursor: pointer;
+    list-style: none;
+}
+
+.faq-tpl__qa summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-tpl__plus {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    transition: transform 0.35s var(--fq-ease);
+}
+
+.faq-tpl__plus::before,
+.faq-tpl__plus::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    clip-path: polygon(50% 0, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%, 100% 50%, 85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50% 100%, 35.4% 85.4%, 14.6% 85.4%, 14.6% 64.6%, 0 50%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%);
+    transition: background 0.35s ease;
+}
+
+.faq-tpl__plus::before {
+    inset: 0;
+    background: linear-gradient(160deg, #f4fabf, #c4d600 50%, #7f9a20);
+}
+
+.faq-tpl__plus::after {
+    inset: 4px;
+    background: linear-gradient(#357d10, #24610f 55%, #1a4a0b);
+}
+
+.faq-tpl__plus svg {
+    width: 20px;
+    height: 20px;
+    color: #f7fbe9;
+    transition: transform 0.45s var(--fq-ease);
+}
+
+.faq-tpl__qa[open] .faq-tpl__plus svg {
+    transform: rotate(45deg);
+}
+
+.faq-tpl__qa[open] .faq-tpl__plus::after {
+    background: linear-gradient(#c4d600, #93c34a);
+}
+
+.faq-tpl__qa[open] .faq-tpl__plus svg {
+    color: #1a2b12;
+}
+
+@media (hover: hover) {
+    .faq-tpl__qa summary:hover .faq-tpl__plus {
+        transform: scale(1.08) rotate(8deg);
+    }
+}
+
+.faq-tpl__qa summary:focus-visible {
+    outline: 2px solid var(--fq-c1);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+.faq-tpl__a {
+    max-width: 44em;
+    padding: 0 64px 26px 0;
+    color: var(--fq-muted);
+    font-size: 16px;
+    line-height: 1.55;
+    animation: faq-buka 0.35s ease;
+}
+
+@keyframes faq-buka {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
+.faq-tpl__a > :first-child {
+    margin-top: 0;
+}
+
+.faq-tpl__a > :last-child {
+    margin-bottom: 0;
+}
+
+.faq-tpl__a p {
+    margin: 0 0 10px;
+}
+
+.faq-tpl__a ul,
+.faq-tpl__a ol {
+    margin: 8px 0 12px;
+    padding-left: 1.35em;
+}
+
+.faq-tpl__a li {
+    margin-bottom: 6px;
+}
+
+.faq-tpl__a li::marker {
+    color: var(--fq-c1);
+    font-weight: 600;
+}
+
+.faq-tpl__a strong {
+    color: var(--fq-ink);
+}
+
+.faq-tpl__a [class*="rounded-xl"],
+.faq-tpl__a [class*="rounded-sm"] {
+    margin-top: 10px;
+}
+
+@media (max-width: 760px) {
+    .faq-tpl {
+        padding: 64px 0;
+    }
+
+    .faq-tpl__in {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 36px;
+    }
+
+    .faq-tpl__head {
+        position: static;
+    }
+
+    .faq-tpl__title {
+        font-size: clamp(30px, 8.4vw, 46px);
+    }
+
+    .faq-tpl__mascot {
+        width: clamp(140px, 40vw, 180px);
+    }
+
+    .faq-tpl__kata {
+        left: 74%;
+        max-width: 9.5em;
+        font-size: 15px;
+    }
+
+    .faq-tpl__qa summary {
+        gap: 16px;
+        padding: 20px 0;
+    }
+
+    .faq-tpl__plus {
+        width: 40px;
+        height: 40px;
+    }
+
+    .faq-tpl__plus::after {
+        inset: 3.5px;
+    }
+
+    .faq-tpl__plus svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .faq-tpl__a {
+        padding-right: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .faq-tpl__mascot,
+    .faq-tpl__mascot img,
+    .faq-tpl__mascot-shadow,
+    .faq-tpl__plus,
+    .faq-tpl__plus svg,
+    .faq-tpl__link {
+        transition: none !important;
+    }
+    .is-goyang,
+    .faq-tpl__a {
+        animation: none !important;
+    }
+    .faq-tpl__mascot img,
+    .faq-tpl__mascot-shadow {
         animation: none !important;
     }
 }

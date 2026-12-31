@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 /* ==========================================================================
    Admin Theme — Fernly-inspired calm workspace, Zein Tour palette.
@@ -22,7 +21,7 @@ body.ui-admin {
     --adm-primary-soft: #eef4ef;
 
     background-color: var(--adm-bg) !important;
-    font-family: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     color: var(--adm-ink);
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
